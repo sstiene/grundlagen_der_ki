@@ -1,0 +1,143 @@
+/*-- scss:defaults --*/
+$font-family-sans-serif: Arial, "Liberation Sans", Helvetica, sans-serif;
+$presentation-font-size-root: 30px;
+$presentation-heading-font: "Arial Narrow", "Liberation Sans Narrow", Arial, sans-serif;
+$presentation-heading-color: #000;
+$presentation-heading-font-weight: 700;
+$presentation-h2-font-size: 1.45em;
+$link-color: #0070C0;
+$hs-cyan: #00B0F0;
+$body-color: #111;
+
+/*-- scss:rules --*/
+// Folientitel wie in der HS-Vorlage: zentriert, cyanfarbene Linie darunter
+.reveal .slides section > h2 {
+  text-align: center;
+  border-bottom: 2px solid $hs-cyan;
+  padding-bottom: .25em;
+  margin: 0 1.2em .6em 1.2em;
+}
+.reveal .slide-logo { max-height: 2.4em !important; top: 10px; right: 14px; bottom: auto !important; }
+.reveal .footer { font-size: .45em; font-weight: bold; color: #333; text-align: left; left: 4em; }
+.reveal .footer::before { content: ""; position: absolute; left: 0; right: -60vw; top: -8px; border-top: 2px solid $hs-cyan; }
+
+// Unterkapitel-Folien (## Titel {.unterkapitel}): Trennfolie im HS-Look
+.reveal .slides section.unterkapitel > h2 {
+  text-align: left; border: none; border-left: 12px solid $hs-cyan; background: #F2FBFE;
+  padding: .7em .9em; margin: 1.4em 0 .4em 0; font-size: 1.9em;
+}
+.reveal .slides section.unterkapitel > p { color: #444; padding-left: 1.3em; }
+.reveal .slides section.unterkapitel .uk-inhalt { margin: .6em 0 0 1.3em; font-size: .9em; color: #333; }
+.reveal .slides section.unterkapitel .uk-inhalt a { color: #333; }
+.reveal .slides section.unterkapitel .uk-inhalt li::marker { color: $hs-cyan; }
+// Position oben links: "7.3 Beispiel · 2/5"
+.reveal .crumb { position: fixed; top: 10px; left: 14px; z-index: 30; font: bold 14px Arial, sans-serif;
+  color: #0090C8; background: #EAF8FE; border-radius: 12px; padding: 3px 10px; cursor: pointer; }
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+
+// Quellenzeile unten links
+.reveal .quelle { position: absolute; left: 0; bottom: .3em; font-size: .42em; color: #666; }
+// Abbildungen aus Code auf verfügbare Breite skalieren
+.reveal .cell-output-display img { width: 100%; height: auto; max-height: 440px; object-fit: contain; }
+.reveal .columns .cell-output-display img { max-height: 380px; }
+
+
+// Code-"Chips" wie torch.nn.ReLU()
+.reveal .chip code { background: #111; color: #8BE9FD; padding: .1em .5em; border-radius: .3em; font-size: .6em; }
+
+.reveal .lernziele li { margin: .2em 0; }
+.reveal .lernziele a { color: #000; }
+.reveal .lernziele .nr { color: $hs-cyan; font-weight: bold; display: inline-block; width: 2.2em; }
+.reveal .nn-widget { font-size: .72em; }
+// Folienmenü: Unterkapitel fett, Folien eingerückt
+.slide-menu-items li.menu-uk { font-weight: bold; border-left: 4px solid #00B0F0; }
+.slide-menu-items li.menu-sub { padding-left: 2.2em !important; font-size: .92em; }
+
+// Folien mit eingebetteter Vollbild-Animation
+.reveal.iframe-folie .slide-logo, .reveal.iframe-folie .footer, .reveal.iframe-folie .crumb,
+.reveal.iframe-folie .quelle { display: none !important; }
+.reveal .slides section > h2:empty { display: none; }
+.reveal.iframe-folie .slide-number { display: none !important; }
+
+// Vertiefung: in Folien ausgeblendet, per Knopf/Taste I im Seitenpanel
+.reveal .vertiefung { display: none; }
+.vt-btn { position: fixed; right: 12px; bottom: 10px; z-index: 40; font: bold 14px Arial, sans-serif; color: #fff;
+  background: #00B0F0; border: none; border-radius: 16px; padding: 6px 14px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+.vt-btn:hover { background: #0090C8; }
+.vt-panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(46vw, 720px); z-index: 50; background: #fff;
+  box-shadow: -6px 0 24px rgba(0,0,0,.18); border-left: 6px solid #00B0F0; padding: 22px 30px; overflow-y: auto;
+  transform: translateX(105%); transition: transform .3s ease; font: 18px/1.55 Arial, "Liberation Sans", sans-serif; color: #222; }
+.vt-panel.open { transform: none; }
+.vt-panel h3 { margin: 0 2em .6em 0; font-size: 1.25em; color: #000; }
+.vt-panel ul { padding-left: 1.2em; } .vt-panel li { margin: .35em 0; }
+.vt-panel a { color: #0070C0; }
+.vt-panel code { background: #eef2f8; padding: 0 .3em; border-radius: 4px; font-size: .9em; }
+.vt-x { position: absolute; top: 14px; right: 16px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+.vt-skript { display: inline-block; margin-top: 1em; font-weight: bold; }
+
+.vt-panel strong, .vt-panel b { font-weight: bold; } .vt-panel em, .vt-panel i { font-style: italic; }
+.vt-panel p { margin: 0 0 .8em 0; }
+// 🤖 KI fragen
+.ki-btn { position: fixed; right: 12px; bottom: 46px; z-index: 40; font: bold 14px Arial, sans-serif; color: #fff;
+  background: #6A4FC8; border: none; border-radius: 16px; padding: 6px 14px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+.ki-btn:hover { background: #563BB0; }
+.ki-panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(46vw, 720px); z-index: 55; background: #fff; display: flex; flex-direction: column;
+  box-shadow: -6px 0 24px rgba(0,0,0,.18); border-left: 6px solid #6A4FC8; padding: 18px 24px 12px; gap: 10px;
+  transform: translateX(105%); transition: transform .3s ease; font: 16px/1.5 Arial, "Liberation Sans", sans-serif; color: #222; }
+.ki-panel.open { transform: none; }
+.ki-panel h3 { margin: 0; font-size: 1.2em; color: #3d2a8a; }
+.ki-ctx { font-size: .85em; color: #555; background: #f4f1fd; border-radius: 6px; padding: 4px 8px; }
+.ki-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+.ki-quick button { font: 13px Arial, sans-serif; border: 1px solid #cfc6f2; background: #faf8ff; border-radius: 14px; padding: 4px 10px; cursor: pointer; }
+.ki-quick button:hover { background: #ece6ff; }
+.ki-log { flex: 1; overflow-y: auto; border-top: 1px solid #eee; padding-top: 8px; }
+.ki-q { background: #eef4ff; border-radius: 10px; padding: 6px 10px; margin: 8px 0 4px 15%; }
+.ki-a { padding: 2px 4px; margin-bottom: 10px; } .ki-a p { margin: 0 0 .6em; } .ki-a pre { background: #1d2330; color: #e6e6e6; padding: 8px; border-radius: 6px; overflow-x: auto; font-size: .85em; }
+.ki-a code { background: #eef2f8; padding: 0 .25em; border-radius: 3px; } .ki-a pre code { background: none; }
+.ki-a b, .ki-q b { font-weight: bold; } .ki-a i { font-style: italic; } .ki-a h4 { margin: .6em 0 .3em; font-size: 1em; }
+.ki-err { background: #fff2f2; border-left: 4px solid #d62728; padding: 6px 10px; font-size: .9em; }
+.ki-info { color: #3d2a8a; font-size: .9em; margin: 6px 0; }
+.ki-form textarea { width: 100%; box-sizing: border-box; font: 15px Arial, sans-serif; border: 1px solid #ccc; border-radius: 8px; padding: 6px 8px; resize: vertical; }
+.ki-row { display: flex; gap: 6px; margin-top: 6px; } .ki-row button { font: 13px Arial, sans-serif; border: 1px solid #ccc; background: #fff; border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+.ki-row .ki-send { background: #6A4FC8; color: #fff; border-color: #6A4FC8; } .ki-row .ki-gear { margin-left: auto; }
+.ki-set { display: grid; gap: 6px; font-size: .85em; } .ki-set input { width: 100%; box-sizing: border-box; font: 14px monospace; padding: 3px 6px; }
+.ki-note { font-size: .75em; color: #888; }
+
+.ki-set[hidden] { display: none; }
+.ki-a ul { list-style: disc; padding-left: 1.4em; margin: 0 0 .6em; } .ki-a ol { list-style: decimal; padding-left: 1.6em; margin: 0 0 .6em; }
+// beide Knöpfe gleich breit, rechts unten übereinander (Footer-Text bleibt frei)
+.vt-btn, .ki-btn { min-width: 128px; text-align: left; }
+// auf Vollbild-Animationen nur kompakte Symbol-Knöpfe über der Erklärzeile
+.reveal.iframe-folie ~ .vt-btn, .reveal.iframe-folie ~ .ki-btn { min-width: 0; width: 34px; height: 32px; padding: 0;
+  font-size: 0; bottom: 80px; opacity: .85; text-align: center; }
+.reveal.iframe-folie ~ .vt-btn::before, .reveal.iframe-folie ~ .ki-btn::before { content: attr(data-icon); font-size: 16px; line-height: 32px; }
+.reveal.iframe-folie ~ .ki-btn { right: 52px; }
+// 🐍 Python-Übungen
+.reveal .py-aufgabe .loesung, .reveal .py-aufgabe .pruefung { display: none !important; }
+.py-aufgabe { font-size: 16px; text-align: left; }
+.py-bar { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; flex-wrap: wrap; }
+.py-bar button { font: 13px Arial, sans-serif; border: 1px solid #c9d2e0; background: #fff; border-radius: 7px; padding: 3px 10px; cursor: pointer; }
+.py-bar .py-run { background: #1f9d6b; border-color: #1f9d6b; color: #fff; font-weight: bold; }
+.py-status { font: 12px Arial, sans-serif; color: #888; margin-left: auto; }
+.py-ed { width: 100%; box-sizing: border-box; font: 14px/1.4 Consolas, "Liberation Mono", monospace; background: #1d2330; color: #e6e9ef;
+  border: none; border-radius: 8px; padding: 8px 10px; tab-size: 4; resize: vertical; caret-color: #fff; }
+.py-out { margin-top: 6px; max-height: 250px; overflow: auto; }
+.py-out pre { margin: 0 0 4px; font: 13px/1.35 Consolas, monospace; background: #f4f6f9; padding: 6px 8px; border-radius: 6px; white-space: pre-wrap; box-shadow: none; width: auto; }
+.py-out pre.py-err { background: #fff2f2; color: #a01c1c; } .py-out pre.py-ok { background: #ecf9f2; color: #146c48; }
+.py-out img { max-width: 100%; max-height: 230px; display: block; }
+.py-aufgabe .hinweis { font-size: 14px; background: #fff8e6; border-left: 4px solid #f0b400; padding: 6px 10px; margin-top: 6px; border-radius: 0 6px 6px 0; }
+// Lernziele zweispaltig, dichte Tabellen
+.reveal .lernziele.zweispaltig ul { columns: 2; column-gap: 2.5em; font-size: .82em; }
+.reveal .lernziele.zweispaltig li { break-inside: avoid; }
+.reveal table.spick { font-size: .5em; }
+.reveal table.spick td, .reveal table.spick th { padding: .25em .5em; }
+.reveal section table { font-size: .62em; }
+.reveal div.sourceCode pre, .reveal pre.sourceCode { font-size: .66em; }
+.reveal .columns div.sourceCode pre { font-size: .6em; }
+.reveal section table { font-size: .74em; }
+.reveal table.spick { font-size: .6em; }
+.reveal .haken ul { list-style: none; padding-left: 0; margin-left: 0; }
+.reveal .haken li { margin: .2em 0; font-size: .9em; }
+.reveal section.quellen #refs { font-size: .62em; }
+.reveal .fig-h260 .cell-output-display img { max-height: 260px; }
+.reveal .fig-h300 .cell-output-display img { max-height: 300px; }

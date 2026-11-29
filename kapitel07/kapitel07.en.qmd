@@ -1,0 +1,28 @@
+---
+title: "Chapter 7 · Neural Networks"
+subtitle: "Foundations of Artificial Intelligence – Quarto pilot (sections 7.1–7.6)"
+author: "Prof. Dr. Stefan Stiene · Osnabrück University of Applied Sciences"
+lang: en
+bibliography: literatur.bib
+format:
+  revealjs:
+    theme: [default, hsos.scss]
+    logo: bilder/hs-logo.png
+    footer: "Prof. Dr. Stefan Stiene · [Deutsche Version](kapitel07.html) · [📖 Study script](kapitel07.en-skript.html)"
+    slide-number: c/t
+    controls-layout: bottom-right
+    menu: {side: left, numbers: true}
+    chalkboard: {theme: whiteboard}
+    width: 1280
+    height: 720
+    hash: true
+    fig-format: svg
+    html-math-method:
+      method: mathjax
+      url: libs/mathjax/tex-svg-full.js
+    include-after-body: widgets.html
+execute:
+  echo: false
+---
+
+{{< include _inhalt.en.qmd >}}

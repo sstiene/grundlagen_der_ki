@@ -1,0 +1,27 @@
+---
+title: "Kapitel 7 · Neuronale Netze"
+subtitle: "Grundlagen der Künstlichen Intelligenz – Pilot in Quarto (Unterkapitel 7.1–7.6)"
+author: "Prof. Dr. Stefan Stiene · Hochschule Osnabrück"
+lang: de
+bibliography: literatur.bib
+format:
+  html:
+    toc: true
+    toc-title: "Inhalt"
+    toc-depth: 2
+    css: skript.css
+    embed-resources: true
+    fig-format: svg
+    html-math-method:
+      method: mathjax
+      url: libs/mathjax/tex-svg-full.js
+    include-after-body: widgets.html
+execute:
+  echo: false
+---
+
+::: {.zu-folien}
+[🎞 Zu den Folien](kapitel07.html) · [English version](kapitel07.en-skript.html)
+:::
+
+{{< include _inhalt.de.qmd >}}

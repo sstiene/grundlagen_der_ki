@@ -1,0 +1,23 @@
+/* Lernskript (HTML-Fassung derselben Quelle) */
+body { font-family: Arial, "Liberation Sans", sans-serif; }
+h2 { border-bottom: 2px solid #00B0F0; padding-bottom: .2em; margin-top: 2.2em; }
+h2.unterkapitel, .unterkapitel > h2 { border: none; border-left: 10px solid #00B0F0; background: #F2FBFE; padding: .4em .7em; margin-top: 3em; }
+.vertiefung { border-left: 5px solid #00B0F0; background: #F6FBFE; padding: .8em 1.1em; margin: 1.2em 0; border-radius: 0 6px 6px 0; }
+.vertiefung::before { content: "Zum Nachlesen"; display: block; font-weight: bold; color: #0090C8; text-transform: uppercase; font-size: .8em; letter-spacing: .06em; margin-bottom: .4em; }
+:lang(en) .vertiefung::before { content: "Read more"; }
+.quelle { font-size: .85em; color: #666; }
+.chip code { background: #111; color: #8BE9FD; padding: .1em .5em; border-radius: .3em; }
+.nn-widget { margin: 1em 0; }
+.lernziele .nr { color: #00B0F0; font-weight: bold; display: inline-block; width: 2.4em; }
+.zu-folien { font-size: .95em; margin-bottom: 1.5em; }
+.py-aufgabe .loesung, .py-aufgabe .pruefung { display: none !important; }
+.py-bar { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; flex-wrap: wrap; }
+.py-bar button { font: 13px Arial, sans-serif; border: 1px solid #c9d2e0; background: #fff; border-radius: 7px; padding: 3px 10px; cursor: pointer; }
+.py-bar .py-run { background: #1f9d6b; border-color: #1f9d6b; color: #fff; font-weight: bold; }
+.py-status { font-size: 12px; color: #888; margin-left: auto; }
+.py-ed { width: 100%; box-sizing: border-box; font: 14px/1.4 Consolas, monospace; background: #1d2330; color: #e6e9ef; border: none; border-radius: 8px; padding: 8px 10px; }
+.py-out pre { font: 13px/1.35 Consolas, monospace; background: #f4f6f9; padding: 6px 8px; border-radius: 6px; white-space: pre-wrap; }
+.py-out pre.py-err { background: #fff2f2; color: #a01c1c; } .py-out pre.py-ok { background: #ecf9f2; color: #146c48; }
+.py-out img { max-width: 100%; }
+.py-aufgabe .hinweis { background: #fff8e6; border-left: 4px solid #f0b400; padding: 6px 10px; margin-top: 6px; }
+.notes { display: none; }  /* Sprechernotizen nur in der Sprecheransicht der Folien */

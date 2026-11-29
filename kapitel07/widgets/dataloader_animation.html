@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dataset, DataLoader, Batch, Epoch – how training feeds the data</title>
+<style>
+:root{--ink:#1d2330;--muted:#6b7280;--line:#dfe3ea;--bg:#f4f6f9;--accent:#2f6fdb;--c0:#2f6fdb;--c1:#e8833a;--ok:#1f9d6b;--warm:#e8833a;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#e9edf3;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);overflow:hidden}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1280px;height:720px;background:var(--bg);transform-origin:center center;border-radius:14px;box-shadow:0 8px 40px rgba(20,30,50,.15);overflow:hidden}
+.panel{position:absolute;background:#fff;border:1px solid var(--line);border-radius:14px}
+.ptitle{position:absolute;left:14px;top:10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ptitle code{text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink);font-size:12.5px}
+code,.mono{font-family:var(--mono)}
+/* top bar */
+#top{position:absolute;left:24px;right:24px;top:12px;height:48px;display:flex;align-items:center;gap:6px;font-size:13px}
+#top h1{font-size:16px;margin:0 auto 0 0;white-space:nowrap}
+#top h1 span{color:var(--muted);font-weight:500}
+button,select{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 9px;cursor:pointer;color:var(--ink)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;min-width:84px}
+button:hover{border-color:#b9c3d3}
+label.tg{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.sep{width:1px;height:26px;background:var(--line);margin:0 2px}
+/* dataset cards */
+.card{position:absolute;width:108px;height:58px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:6px 8px 5px 10px;font-size:12px;line-height:1.35;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--cc)}
+.card b{font-size:13px}
+.card .cl{float:right;font-size:10.5px;color:var(--cc);font-weight:700}
+.card .v{display:block;color:var(--muted);font-family:var(--mono);font-size:11px;white-space:nowrap}
+.card.read{box-shadow:0 0 0 3px #fff3df;border-color:#f0c98a}
+.card.seen::after{content:"✓";position:absolute;right:7px;bottom:4px;color:var(--ok);font-weight:700;font-size:12px}
+.card.fly{z-index:20;box-shadow:0 6px 18px rgba(20,30,50,.18)}
+.card.tensor{background:#f5f8ff;border-color:#bcd0f5}
+.card.tensor .v{color:var(--accent)}
+.card.small{width:92px;height:38px;padding:3px 5px 2px 9px;font-size:10.5px;line-height:1.25}
+.card.small b{font-size:11px}
+.card.small .v{font-size:9.5px;letter-spacing:-.2px}
+.card.small .cl{display:none}
+/* sampler chips */
+.chip{position:absolute;width:34px;height:28px;border-radius:7px;border:1px solid var(--line);background:#fff;font:600 13px var(--mono);display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.chip.cur{background:#fff3df;border-color:#e8a33a;color:#7a4a06}
+.chip.used{opacity:.35}
+.chip.drop{opacity:.35;text-decoration:line-through}
+#bracket{position:absolute;height:6px;border:2px solid #e8a33a;border-top:none;border-radius:0 0 6px 6px;transition:all .3s;opacity:0}
+/* transform station */
+#tbox{position:absolute;left:316px;top:212px;width:132px;height:82px;border:2px dashed #b9c9e6;border-radius:12px;text-align:center;font-size:12px;color:var(--muted);padding-top:8px}
+#tbox b{display:block;color:var(--ink);font-size:13px;font-family:var(--mono)}
+#tbox.on{border-color:var(--accent);background:#eef4ff}
+#tray{position:absolute;left:468px;top:190px;width:300px;height:172px;border:2px solid var(--line);border-radius:12px;background:#fafbfd}
+#tray.on{border-color:#e8a33a}
+#trayLbl{position:absolute;left:472px;top:171px;font-size:12px;color:var(--muted);font-weight:600}
+#shape{position:absolute;left:316px;top:366px;width:452px;text-align:center;font:12px/1.35 var(--mono);color:var(--ink)}
+.block{position:absolute;width:86px;border-radius:8px;border:2px solid var(--ink);background:#fff;overflow:hidden;z-index:25;box-shadow:0 6px 18px rgba(20,30,50,.18)}
+.block i{display:block;height:var(--h);border-bottom:1px solid #fff}
+.blabel{position:absolute;z-index:26;font:600 12px var(--mono);background:var(--ink);color:#fff;border-radius:6px;padding:2px 6px;white-space:nowrap}
+/* model */
+#net line{stroke:#c9d2e0;transition:stroke .25s,stroke-width .4s}
+#net line.fw{stroke:var(--accent)}
+#net line.bw{stroke:var(--warm)}
+#net circle{fill:#fff;stroke:#8a96aa;stroke-width:2;transition:fill .25s}
+#net circle.fw{fill:#dbe7fb;stroke:var(--accent)}
+#net circle.bw{fill:#fde7d6;stroke:var(--warm)}
+.ph{position:absolute;left:1098px;width:146px;height:44px;border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:12px;color:var(--muted);background:#fff;transition:all .25s}
+.ph b{display:block;color:var(--ink);font-size:13px}
+.ph.on{border-color:var(--accent);background:#eef4ff;box-shadow:0 0 0 3px #e3edff}
+.ph.on.bwd{border-color:var(--warm);background:#fff4ea;box-shadow:0 0 0 3px #fde7d6}
+#lossVal{position:absolute;left:820px;top:352px;width:270px;font-size:13px;color:var(--muted)}
+#lossVal b{color:var(--ink);font-family:var(--mono)}
+/* code */
+#code{position:absolute;left:300px;top:418px;width:480px;height:222px;background:#1d2330;border-radius:14px;padding:30px 12px 8px;font:13.5px/1.5 var(--mono);color:#cfd6e3;white-space:pre}
+#code .ln{display:block;border-radius:5px;padding:0 6px;transition:background .25s}
+#code .ln.on{background:#3a4560;color:#fff}
+#code .kw{color:#8fb4ff}#code .cm{color:#7f8aa0}#code .nb{color:#ffcf8a}
+#code .ptitle{color:#8e98ab}
+/* counters + chart */
+.cnt{position:absolute;top:448px;width:104px;height:58px;border:1px solid var(--line);border-radius:10px;padding:5px 9px;background:#fff}
+.cnt span{display:block;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.cnt b{font-size:22px;font-variant-numeric:tabular-nums}
+.cnt b small{font-size:13px;color:var(--muted);font-weight:500}
+.cnt.pulse{animation:pulse .6s}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,111,219,.45)}100%{box-shadow:0 0 0 12px rgba(47,111,219,0)}}
+#formula{position:absolute;left:814px;top:512px;width:430px;font-size:12px;color:var(--muted)}
+#formula b{color:var(--ink);font-family:var(--mono);font-weight:600}
+#chart{position:absolute;left:806px;top:530px}
+/* narration */
+#narr{position:absolute;left:24px;right:24px;top:652px;height:56px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;padding:8px 16px;font-size:16.5px;line-height:1.4;display:flex;align-items:center}
+#narr code{background:#eef2f8;border-radius:5px;padding:0 4px;font-size:15px}
+#banner{position:absolute;left:300px;top:250px;width:480px;text-align:center;font-size:22px;font-weight:700;color:var(--ok);background:rgba(255,255,255,.95);border:2px solid var(--ok);border-radius:14px;padding:16px;z-index:40;opacity:0;pointer-events:none}
+/* glossary */
+#gloss{position:absolute;inset:70px 120px 80px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(20,30,50,.25);z-index:60;padding:22px 28px;display:none;overflow:auto}
+#gloss.open{display:block}
+#gloss h2{margin:0 0 10px;font-size:20px}
+#gloss dl{display:grid;grid-template-columns:150px 1fr;gap:9px 16px;margin:0;font-size:15px;line-height:1.45}
+#gloss dt{font-weight:700;font-family:var(--mono);font-size:14px}
+#gloss dd{margin:0}
+#gloss .x{position:absolute;right:16px;top:14px}
+.hint{font-size:11.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div id="top">
+    <h1 data-t="title"></h1>
+    <button class="primary" id="bPlay"></button>
+    <button id="bStep" data-tt="tStep">⏭</button>
+    <button id="bReset" data-tt="tReset">↺</button>
+    <select id="sSpeed" data-tt="tSpeed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+    <span class="sep"></span>
+    <label class="tg">batch_size <select id="sB"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>12</option></select></label>
+    <label class="tg"><input type="checkbox" id="cShuf" checked> shuffle</label>
+    <label class="tg"><input type="checkbox" id="cDrop"> drop_last</label>
+    <label class="tg">epochs <select id="sE"><option>2</option><option selected>3</option><option>5</option></select></label>
+    <span class="sep"></span>
+    <button id="bGloss" data-t="terms"></button>
+    <button id="bLang">DE</button>
+    <button id="bFull" data-tt="tFull">⛶</button>
+  </div>
+
+  <!-- Dataset -->
+  <div class="panel" style="left:24px;top:76px;width:260px;height:564px"><div class="ptitle">Dataset <code>train_data</code></div></div>
+  <div id="dsNote" class="hint" style="position:absolute;left:38px;top:552px;width:236px;line-height:1.45"></div>
+
+  <!-- DataLoader -->
+  <div class="panel" style="left:300px;top:76px;width:480px;height:328px"><div class="ptitle">DataLoader <code id="dlSig"></code></div></div>
+  <div class="hint" style="position:absolute;left:316px;top:110px" data-t="sampler"></div>
+  <div id="chips"></div><div id="bracket"></div>
+  <div id="tbox"><span data-t="getitem"></span><b>transform</b><span class="mono" style="font-size:10.5px">ToTensor · Standardize</span></div>
+  <div id="tray"></div><div id="trayLbl" data-t="batch"></div>
+  <div id="shape"></div>
+
+  <!-- Model -->
+  <div class="panel" style="left:796px;top:76px;width:460px;height:328px"><div class="ptitle" data-t="modelT"></div></div>
+  <svg id="net" width="210" height="230" style="position:absolute;left:880px;top:108px"></svg>
+  <div class="ph" id="ph0" style="top:110px"><b>① forward</b><span class="mono">pred = model(X)</span></div>
+  <div class="ph" id="ph1" style="top:160px"><b>② loss</b><span class="mono">loss_fn(pred, y)</span></div>
+  <div class="ph bwd" id="ph2" style="top:210px"><b>③ backward</b><span class="mono">loss.backward()</span></div>
+  <div class="ph bwd" id="ph3" style="top:260px"><b>④ step</b><span class="mono">optimizer.step()</span></div>
+  <div id="lossVal"></div>
+
+  <!-- Code -->
+  <div id="code"><div class="ptitle">training loop</div><div id="codeBody"></div></div>
+
+  <!-- Counters -->
+  <div class="panel" style="left:796px;top:418px;width:460px;height:222px"><div class="ptitle" data-t="progress"></div></div>
+  <div class="cnt" id="cE" style="left:810px"><span>epoch</span><b>0</b></div>
+  <div class="cnt" id="cB" style="left:922px"><span>batch</span><b>0</b></div>
+  <div class="cnt" id="cS" style="left:1034px"><span data-t="steps"></span><b>0</b></div>
+  <div class="cnt" id="cX" style="left:1146px;width:96px"><span data-t="seen"></span><b>0</b></div>
+  <div id="formula"></div>
+  <svg id="chart" width="440" height="104"></svg>
+
+  <div id="narr"><div id="narrIn"></div></div>
+  <div id="banner"></div>
+  <div id="gloss"><button class="x" id="glossX">✕</button><h2 data-t="terms"></h2><dl id="glossBody"></dl></div>
+</div></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+/* ------------------------------------------------------------ texts */
+const T={
+ en:{title:'Dataset → DataLoader → Batch → Epoch',
+  play:'▶ Play',pause:'⏸ Pause',tStep:'Next phase (→)',tReset:'Start again (R)',tSpeed:'Speed',tFull:'Full screen (F)',terms:'Terms',
+  sampler:'sampler – the order of the indices in this epoch',getitem:'dataset[i] →',batch:'batch (collate)',modelT:'model + optimizer',
+  progress:'progress',steps:'steps (updates)',seen:'examples seen',
+  dsNote:'12 passengers (age · fare · class).<br><code>len(train_data) = 12</code><br><code>train_data[i] → (x, y)</code><br>The dataset is only <b>read</b> – never used up.',
+  died:'died',surv:'survived',
+  formula:(N,B,nb,E,drop,r)=>`batches per epoch = ${drop&&r?`⌊${N}/${B}⌋`:`⌈${N}/${B}⌉`} = <b>${nb}</b> · updates in total = ${E} × ${nb} = <b>${E*nb}</b>`,
+  intro:'The <b>Dataset</b> holds 12 examples. Press <b>▶ Play</b> (Space) – or <b>⏭</b> (→) to go through training one phase at a time.',
+  epoch:(e,sh)=>`<b>Epoch ${e}</b> starts. The DataLoader asks its sampler for an order of all indices – ${sh?'<b>shuffled anew</b> in every epoch (<code>shuffle=True</code>).':'always the <b>stored order</b> (<code>shuffle=False</code>).'}`,
+  fetch:(b,nb,B,idx)=>`<b>Batch ${b} of ${nb}:</b> the DataLoader takes the next ${B} ind${B>1?'ices':'ex'} [${idx}] and calls <code>train_data[i]</code> for each – <code>__getitem__</code> reads the row and applies the <code>transform</code>.`,
+  collate:(B)=>`<b>collate:</b> the ${B} example${B>1?'s are':' is'} stacked into <b>one</b> tensor <code>X</code> of shape [${B}, 3] and a label tensor <code>y</code> of shape [${B}].`,
+  forward:(B)=>`<b>Forward pass:</b> the model computes predictions for all ${B} example${B>1?'s':''} of the batch <b>at once</b>.`,
+  loss:(B,l)=>`<b>Loss:</b> one number for the whole batch – the mean over its ${B} example${B>1?'s':''} (here <b>${l}</b>).`,
+  backward:()=>`<code>loss.backward()</code>: gradients for every weight – computed from <b>this batch only</b>.`,
+  step:(s)=>`<code>optimizer.step()</code>: the weights change <b>once</b>. That was <b>step ${s}</b> – one update per batch.`,
+  epochEnd:(e,nb,r)=>`<b>Epoch ${e} complete:</b> ${r?`all examples except the last ${r} (<code>drop_last=True</code>)`:'every example'} was used ${r?'':'exactly '}once – ${nb} batch${nb>1?'es':''} = ${nb} update${nb>1?'s':''}.`,
+  epochBanner:(e)=>`Epoch ${e} complete ✓`,
+  done:(E,nb)=>`<b>Training finished:</b> ${E} epochs × ${nb} batches = <b>${E*nb} updates</b>. Change <code>batch_size</code> or <code>shuffle</code> and press ↺.`,
+  doneBanner:'Training finished',
+  gloss:[['Dataset','Stores the examples. Answers two questions: <code>len(dataset)</code> – how many? and <code>dataset[i]</code> – give me example i as (x, y). It is only read, never used up.'],
+   ['transform','Is applied by <code>__getitem__</code> to ONE example when it is read, e.g. numbers → tensor, standardise. <code>target_transform</code> does the same for the label.'],
+   ['DataLoader','Feeds the training loop: decides the order (sampler, <code>shuffle</code>), fetches <code>batch_size</code> examples with <code>dataset[i]</code> and stacks them into tensors (collate).'],
+   ['Batch','The examples that go through the network together: <code>X</code> has shape [batch_size, features]. One batch → one loss → one update.'],
+   ['Step / iteration','One pass through the inner loop: forward, loss, backward, <code>optimizer.step()</code>. Number of updates per epoch = number of batches.'],
+   ['Epoch','One complete pass over the training data: every example is used once. Afterwards the DataLoader starts again – with <code>shuffle=True</code> in a new order.'],
+   ['shuffle','<code>True</code>: new random order in every epoch – batches mix classes and differ every time. <code>False</code>: always the same batches in the same order.'],
+   ['drop_last','If the data do not split evenly, the last batch is smaller. <code>drop_last=True</code> skips it.']],
+ },
+ de:{title:'Dataset → DataLoader → Batch → Epoche',
+  play:'▶ Start',pause:'⏸ Pause',tStep:'Nächste Phase (→)',tReset:'Neu starten (R)',tSpeed:'Tempo',tFull:'Vollbild (F)',terms:'Begriffe',
+  sampler:'Sampler – Reihenfolge der Indizes in dieser Epoche',getitem:'dataset[i] →',batch:'Batch (collate)',modelT:'Modell + Optimierer',
+  progress:'Fortschritt',steps:'Schritte (Updates)',seen:'Beispiele gesehen',
+  dsNote:'12 Passagiere (Alter · Preis · Klasse).<br><code>len(train_data) = 12</code><br><code>train_data[i] → (x, y)</code><br>Der Datensatz wird nur <b>gelesen</b> – nie verbraucht.',
+  died:'gestorben',surv:'überlebt',
+  formula:(N,B,nb,E,drop,r)=>`Batches pro Epoche = ${drop&&r?`⌊${N}/${B}⌋`:`⌈${N}/${B}⌉`} = <b>${nb}</b> · Updates insgesamt = ${E} × ${nb} = <b>${E*nb}</b>`,
+  intro:'Das <b>Dataset</b> enthält 12 Beispiele. <b>▶ Start</b> (Leertaste) – oder mit <b>⏭</b> (→) Phase für Phase durch das Training gehen.',
+  epoch:(e,sh)=>`<b>Epoche ${e}</b> beginnt. Der DataLoader holt sich vom Sampler eine Reihenfolge aller Indizes – ${sh?'in jeder Epoche <b>neu gemischt</b> (<code>shuffle=True</code>).':'immer die <b>gespeicherte Reihenfolge</b> (<code>shuffle=False</code>).'}`,
+  fetch:(b,nb,B,idx)=>`<b>Batch ${b} von ${nb}:</b> Der DataLoader nimmt die nächsten ${B} Indizes [${idx}] und ruft für jeden <code>train_data[i]</code> auf – <code>__getitem__</code> liest die Zeile und wendet die <code>transform</code> an.`,
+  collate:(B)=>`<b>collate:</b> Die ${B} Beispiele werden zu <b>einem</b> Tensor <code>X</code> der Form [${B}, 3] und einem Label-Tensor <code>y</code> der Form [${B}] gestapelt.`,
+  forward:(B)=>`<b>Forward-Pass:</b> Das Modell berechnet die Vorhersagen für alle ${B} Beispiele des Batches <b>gleichzeitig</b>.`,
+  loss:(B,l)=>`<b>Loss:</b> eine Zahl für den ganzen Batch – der Mittelwert über seine ${B} Beispiele (hier <b>${l}</b>).`,
+  backward:()=>`<code>loss.backward()</code>: Gradienten für jedes Gewicht – berechnet <b>nur aus diesem Batch</b>.`,
+  step:(s)=>`<code>optimizer.step()</code>: Die Gewichte ändern sich <b>einmal</b>. Das war <b>Schritt ${s}</b> – ein Update pro Batch.`,
+  epochEnd:(e,nb,r)=>`<b>Epoche ${e} fertig:</b> ${r?`alle Beispiele außer den letzten ${r} (<code>drop_last=True</code>)`:'jedes Beispiel'} wurde ${r?'':'genau '}einmal verwendet – ${nb} Batches = ${nb} Updates.`,
+  epochBanner:(e)=>`Epoche ${e} fertig ✓`,
+  done:(E,nb)=>`<b>Training fertig:</b> ${E} Epochen × ${nb} Batches = <b>${E*nb} Updates</b>. <code>batch_size</code> oder <code>shuffle</code> ändern und ↺ drücken.`,
+  doneBanner:'Training fertig',
+  gloss:[['Dataset','Speichert die Beispiele. Beantwortet zwei Fragen: <code>len(dataset)</code> – wie viele? und <code>dataset[i]</code> – gib mir Beispiel i als (x, y). Es wird nur gelesen, nie verbraucht.'],
+   ['transform','Wird von <code>__getitem__</code> auf EIN Beispiel angewendet, wenn es gelesen wird, z. B. Zahlen → Tensor, standardisieren. <code>target_transform</code> macht dasselbe für das Label.'],
+   ['DataLoader','Versorgt die Trainingsschleife: bestimmt die Reihenfolge (Sampler, <code>shuffle</code>), holt <code>batch_size</code> Beispiele mit <code>dataset[i]</code> und stapelt sie zu Tensoren (collate).'],
+   ['Batch','Die Beispiele, die gemeinsam durch das Netz gehen: <code>X</code> hat die Form [batch_size, Merkmale]. Ein Batch → ein Loss → ein Update.'],
+   ['Schritt / Iteration','Ein Durchlauf der inneren Schleife: forward, loss, backward, <code>optimizer.step()</code>. Updates pro Epoche = Anzahl der Batches.'],
+   ['Epoche','Ein vollständiger Durchgang durch die Trainingsdaten: jedes Beispiel wird einmal verwendet. Danach beginnt der DataLoader von vorn – mit <code>shuffle=True</code> in neuer Reihenfolge.'],
+   ['shuffle','<code>True</code>: in jeder Epoche neue zufällige Reihenfolge – Batches mischen die Klassen und sind jedes Mal anders. <code>False</code>: immer dieselben Batches in derselben Reihenfolge.'],
+   ['drop_last','Geht die Anzahl nicht auf, ist der letzte Batch kleiner. <code>drop_last=True</code> lässt ihn weg.']],
+ }};
+let L='en';
+const t=k=>T[L][k];
+
+/* ------------------------------------------------------------ data */
+const RAW=[[22,7.3,3,0],[38,71.3,1,1],[26,7.9,3,1],[35,53.1,1,1],[35,8.1,3,0],[54,51.9,1,0],[2,21.1,3,0],[27,11.1,3,1],[14,30.1,2,1],[4,16.7,3,1],[58,26.6,1,1],[20,8.1,3,0]];
+const N=RAW.length;
+const MU=[0,1,2].map(j=>RAW.reduce((a,r)=>a+r[j],0)/N);
+const SD=[0,1,2].map(j=>Math.sqrt(RAW.reduce((a,r)=>a+(r[j]-MU[j])**2,0)/N));
+const TX=RAW.map(r=>[0,1,2].map(j=>(r[j]-MU[j])/SD[j]));
+const CC=c=>c?'var(--c1)':'var(--c0)';
+const f1=v=>(Math.round(v*10)/10).toString();
+const f2s=v=>v.toFixed(1);
+
+/* ------------------------------------------------------------ layout */
+const DS_POS=i=>({x:38+(i%2)*120, y:108+Math.floor(i/2)*74});
+const CHIP_POS=k=>({x:316+k*38.5, y:130});
+const TBOX={x:382, y:253};
+function trayPos(k,B){
+  const cols=B<=3?B:(B===4?2:3), rows=Math.ceil(B/cols), w=92, h=38, gx=6, gy=5;
+  const W=cols*w+(cols-1)*gx, H=rows*h+(rows-1)*gy;
+  const x0=468+(300-W)/2, y0=194+(164-H)/2;
+  return {x:x0+(k%cols)*(w+gx), y:y0+Math.floor(k/cols)*(h+gy)};
+}
+const MODEL_IN={x:808, y:200};
+
+/* ------------------------------------------------------------ state */
+let cfg={}, order=[], run=0, playing=false, waitRes=null, speed=1;
+let epoch=0, bInEpoch=0, steps=0, seen=0, losses=[], weights=[];
+const stage=$('stage');
+function readCfg(){ cfg={B:+$('sB').value, shuffle:$('cShuf').checked, drop:$('cDrop').checked, E:+$('sE').value};
+  cfg.r=N%cfg.B; cfg.nb=cfg.drop?Math.floor(N/cfg.B):Math.ceil(N/cfg.B); }
+let seed=7; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
+const gauss=()=>{ let u=0,v=0; while(!u)u=rnd(); while(!v)v=rnd(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
+
+/* ------------------------------------------------------------ helpers */
+class Abort extends Error{}
+const alive=id=>{ if(id!==run) throw new Abort(); };
+const sleep=(ms,id)=>new Promise(r=>setTimeout(r,ms/speed)).then(()=>alive(id));
+function gate(id){ if(playing) return Promise.resolve().then(()=>alive(id)); return new Promise(r=>{waitRes=r;}).then(()=>alive(id)); }
+function release(){ if(waitRes){ const r=waitRes; waitRes=null; r(); } }
+function move(el,x,y,ms,id,extra={}){
+  const a=el.animate([{left:el.style.left,top:el.style.top},{left:x+'px',top:y+'px',...extra}],{duration:ms/speed,easing:'cubic-bezier(.45,.05,.3,1)',fill:'forwards'});
+  return a.finished.then(()=>{ el.style.left=x+'px'; el.style.top=y+'px'; Object.assign(el.style,extra); a.cancel(); alive(id); });
+}
+function narrate(html){ $('narrIn').innerHTML=html; }
+let lastSay=['intro',[]];
+function say(k,...a){ lastSay=[k,a]; const v=t(k); narrate(typeof v==='function'?v(...a):v); }
+function setCode(on){ document.querySelectorAll('#codeBody .ln').forEach((l,i)=>l.classList.toggle('on',on.includes(i))); }
+function setPh(i){ for(let k=0;k<4;k++) $('ph'+k).classList.toggle('on',k===i); }
+function cnt(id,val,total){ const el=$(id); el.querySelector('b').innerHTML=total?`${val}<small> / ${total}</small>`:val; el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); }
+async function banner(text,id,ms=1300){ const b=$('banner'); b.textContent=text;
+  await b.animate([{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'scale(1)',offset:.2},{opacity:1,offset:.8},{opacity:0}],{duration:ms/speed}).finished; alive(id); }
+
+/* ------------------------------------------------------------ build static parts */
+function cardHTML(i,tensor){ const r=RAW[i];
+  return `<b>#${i}</b><span class="cl">${r[3]?t('surv'):t('died')}</span><span class="v">${tensor?`[${TX[i].map(f2s).join(',')}]`:`${r[0]} · ${f1(r[1])} · ${r[2]}`}</span>`; }
+function buildDataset(){
+  document.querySelectorAll('.card').forEach(c=>c.remove());
+  for(let i=0;i<N;i++){ const c=document.createElement('div'); c.className='card ds'; c.id='ds'+i;
+    c.style.setProperty('--cc',CC(RAW[i][3])); const p=DS_POS(i); c.style.left=p.x+'px'; c.style.top=p.y+'px';
+    c.innerHTML=cardHTML(i,false); stage.appendChild(c); }
+}
+function buildChips(){
+  const box=$('chips'); box.innerHTML='';
+  for(let i=0;i<N;i++){ const c=document.createElement('div'); c.className='chip'; c.id='ch'+i; c.textContent=i;
+    const p=CHIP_POS(order.indexOf(i)); c.style.left=p.x+'px'; c.style.top=p.y+'px'; box.appendChild(c); }
+  $('bracket').style.opacity=0;
+}
+const CODE=()=>[
+ `train_loader = <span class="nb">DataLoader</span>(train_data, batch_size=<span class="nb">${cfg.B}</span>,`,
+ `                          shuffle=<span class="nb">${cfg.shuffle?'True':'False'}</span>${cfg.drop?', drop_last=<span class="nb">True</span>':''})`,
+ `<span class="kw">for</span> epoch <span class="kw">in</span> range(<span class="nb">${cfg.E}</span>):`,
+ `    <span class="kw">for</span> X, y <span class="kw">in</span> train_loader:   <span class="cm"># next batch</span>`,
+ `        pred = model(X)`,
+ `        loss = loss_fn(pred, y)`,
+ `        optimizer.zero_grad()`,
+ `        loss.backward()`,
+ `        optimizer.step()`];
+function buildCode(){ $('codeBody').innerHTML=CODE().map(l=>`<span class="ln">${l}</span>`).join(''); }
+const LAYERS=[3,4,2];
+function nodePos(l,k){ const n=LAYERS[l]; return {x:30+l*82, y:115+(k-(n-1)/2)*48}; }
+function buildNet(){
+  const s=$('net'); let h='';
+  weights=[];
+  for(let l=0;l<2;l++) for(let a=0;a<LAYERS[l];a++) for(let b=0;b<LAYERS[l+1];b++){
+    const p=nodePos(l,a), q=nodePos(l+1,b), w=0.4+rnd()*1.6; weights.push(w);
+    h+=`<line data-l="${l}" x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke-width="${w.toFixed(2)}"/>`; }
+  LAYERS.forEach((n,l)=>{ for(let k=0;k<n;k++){ const p=nodePos(l,k); h+=`<circle data-l="${l}" cx="${p.x}" cy="${p.y}" r="11"/>`; } });
+  h+=`<text x="${nodePos(0,0).x-18}" y="226" font-size="11" fill="#6b7280">input</text><text x="${nodePos(2,0).x-16}" y="226" font-size="11" fill="#6b7280">output</text>`;
+  s.innerHTML=h;
+}
+function drawChart(){
+  const s=$('chart'), W=440, H=104, l=34, r=8, tp=8, b=20, total=cfg.E*cfg.nb;
+  const X=i=>l+(W-l-r)*(total<=1?0.5:(i-1)/(total-1)), Y=v=>tp+(H-tp-b)*(1-Math.min(v,1)/1);
+  let h=`<line x1="${l}" y1="${H-b}" x2="${W-r}" y2="${H-b}" stroke="#dfe3ea"/><line x1="${l}" y1="${tp}" x2="${l}" y2="${H-b}" stroke="#dfe3ea"/>`;
+  h+=`<text x="2" y="${tp+8}" font-size="10" fill="#6b7280">loss</text><text x="${W-r}" y="${H-5}" font-size="10" fill="#6b7280" text-anchor="end">${L==='de'?'Schritt':'step'} →</text>`;
+  for(let e=1;e<cfg.E;e++){ const x=(X(e*cfg.nb)+X(e*cfg.nb+1))/2; h+=`<line x1="${x}" y1="${tp}" x2="${x}" y2="${H-b}" stroke="#b9c3d3" stroke-dasharray="3 3"/><text x="${x+3}" y="${H-b-4}" font-size="9.5" fill="#9aa1ad">${L==='de'?'Epoche':'epoch'} ${e+1}</text>`; }
+  if(losses.length){ h+=`<polyline fill="none" stroke="#2f6fdb" stroke-width="1.6" points="${losses.map((v,i)=>`${X(i+1)},${Y(v)}`).join(' ')}"/>`;
+    h+=losses.map((v,i)=>`<circle cx="${X(i+1)}" cy="${Y(v)}" r="${i===losses.length-1?3.6:2.2}" fill="#2f6fdb"/>`).join(''); }
+  s.innerHTML=h;
+}
+function texts(){
+  document.querySelectorAll('[data-t]').forEach(e=>{ const v=t(e.dataset.t); if(typeof v==='string') e.innerHTML=v; });
+  document.querySelectorAll('[data-tt]').forEach(e=>e.title=t(e.dataset.tt));
+  $('dsNote').innerHTML=t('dsNote');
+  $('bPlay').textContent=playing?t('pause'):t('play');
+  $('bLang').textContent=L==='en'?'DE':'EN';
+  $('glossBody').innerHTML=t('gloss').map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+  $('dlSig').textContent=`(batch_size=${cfg.B}, shuffle=${cfg.shuffle?'True':'False'}${cfg.drop?', drop_last=True':''})`;
+  $('formula').innerHTML=t('formula')(N,cfg.B,cfg.nb,cfg.E,cfg.drop,cfg.r);
+  document.querySelectorAll('.card.ds').forEach(c=>{ const i=+c.id.slice(2); c.querySelector('.cl').textContent=RAW[i][3]?t('surv'):t('died'); });
+  document.querySelectorAll('.cnt span').forEach(s=>{ if(s.dataset.t) s.textContent=t(s.dataset.t); });
+  drawChart();
+}
+
+/* ------------------------------------------------------------ the training "movie" */
+function permutation(){ const a=[...Array(N).keys()]; if(!cfg.shuffle) return a;
+  for(let i=N-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+async function phaseEpoch(e,id){
+  setCode([2]); setPh(-1); say('epoch', e,cfg.shuffle);
+  cnt('cE',e,cfg.E); cnt('cB',0,cfg.nb);
+  document.querySelectorAll('.card.ds').forEach(c=>c.classList.remove('seen'));
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('used','cur','drop'));
+  $('bracket').style.opacity=0;
+  if(e>1 || cfg.shuffle){
+    order=permutation();
+    // chips jump up, move to their new slot, land
+    await Promise.all([...Array(N).keys()].map(i=>{ const el=$('ch'+i), p=CHIP_POS(order.indexOf(i));
+      el.animate([{transform:'translateY(0)'},{transform:'translateY(-14px)',offset:.3},{transform:'translateY(-14px)',offset:.7},{transform:'translateY(0)'}],{duration:900/speed});
+      return move(el,p.x,p.y,900,id); }));
+  }
+  if(cfg.drop && cfg.r) for(let k=N-cfg.r;k<N;k++) $('ch'+order[k]).classList.add('drop');
+  await sleep(700,id);
+}
+async function phaseFetch(b,id){
+  const B=cfg.B, idx=order.slice((b-1)*B, Math.min(b*B,N)), nB=idx.length;
+  setCode([3]); setPh(-1); cnt('cB',b,cfg.nb);
+  say('fetch', b,cfg.nb,nB,idx.join(', '));
+  idx.forEach(i=>$('ch'+i).classList.add('cur'));
+  const p0=CHIP_POS((b-1)*B), p1=CHIP_POS((b-1)*B+nB-1), br=$('bracket');
+  br.style.left=(p0.x)+'px'; br.style.width=(p1.x-p0.x+34)+'px'; br.style.top='160px'; br.style.opacity=1;
+  $('tray').classList.add('on'); $('shape').textContent='';
+  const stagger=Math.max(90,600/nB);
+  const flights=idx.map((i,k)=>(async()=>{
+    await sleep(k*stagger,id);
+    const src=$('ds'+i); src.classList.add('read');
+    const c=document.createElement('div'); c.className='card fly tmp'; c.style.setProperty('--cc',CC(RAW[i][3]));
+    const p=DS_POS(i); c.style.left=p.x+'px'; c.style.top=p.y+'px'; c.innerHTML=cardHTML(i,false); stage.appendChild(c);
+    $('tbox').classList.add('on');
+    await move(c,TBOX.x-54,TBOX.y-29,520,id);
+    c.innerHTML=cardHTML(i,true); c.classList.add('tensor','small');
+    c.animate([{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:220/speed});
+    await sleep(160,id);
+    const q=trayPos(k,nB); await move(c,q.x,q.y,420,id);
+    src.classList.remove('read'); src.classList.add('seen'); c.dataset.k=k;
+  })());
+  await Promise.all(flights);
+  $('tbox').classList.remove('on');
+  seen+=nB; cnt('cX',seen);
+  await sleep(350,id);
+  return idx;
+}
+async function phaseCollate(idx,id){
+  const nB=idx.length;
+  setCode([3]); say('collate', nB);
+  const cards=[...document.querySelectorAll('.card.tmp')];
+  const bx=575, by=212, rowH=Math.max(5,Math.min(12,130/nB));
+  await Promise.all(cards.map((c,k)=>move(c,bx-10,by+k*rowH-10,520,id,{opacity:'0.15'})));
+  cards.forEach(c=>c.remove());
+  const blk=document.createElement('div'); blk.className='block tmp'; blk.id='blk';
+  blk.innerHTML=idx.map(i=>`<i style="--h:${rowH}px;background:${CC(RAW[i][3])}"></i>`).join('');
+  blk.style.left=bx+'px'; blk.style.top=by+'px'; stage.appendChild(blk);
+  const lb=document.createElement('div'); lb.className='blabel tmp'; lb.id='blbl'; lb.innerHTML=`X [${nB}, 3] · y [${nB}]`;
+  lb.style.left=(bx-16)+'px'; lb.style.top=(by+nB*rowH+8)+'px'; stage.appendChild(lb);
+  blk.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:350/speed});
+  $('shape').innerHTML=`Feature batch shape: torch.Size([${nB}, 3])<br>Labels batch shape: torch.Size([${nB}])`;
+  await sleep(1100,id);
+}
+function pulse(dir,id){
+  const ls=[0,1], order2=dir==='fw'?ls:[...ls].reverse();
+  return (async()=>{
+    for(const l of order2){
+      document.querySelectorAll(`#net line[data-l="${l}"]`).forEach(e=>e.classList.add(dir));
+      document.querySelectorAll(`#net circle[data-l="${dir==='fw'?l+1:l}"]`).forEach(e=>e.classList.add(dir));
+      await sleep(380,id);
+    }
+    await sleep(250,id);
+    document.querySelectorAll('#net .fw,#net .bw').forEach(e=>e.classList.remove('fw','bw'));
+  })();
+}
+async function phaseForward(idx,id){
+  setCode([4]); setPh(0); say('forward', idx.length);
+  const blk=$('blk'), lb=$('blbl');
+  await Promise.all([move(blk,MODEL_IN.x-8,MODEL_IN.y-10,600,id), move(lb,MODEL_IN.x-14,MODEL_IN.y-30,600,id)]);
+  document.querySelectorAll('#net circle[data-l="0"]').forEach(e=>e.classList.add('fw'));
+  await pulse('fw',id);
+}
+async function phaseLoss(idx,id){
+  setCode([5]); setPh(1);
+  const B=idx.length, base=0.62*Math.exp(-(seen-B)/30)+0.1, v=Math.max(0.03,base+gauss()*0.22/Math.sqrt(B));
+  losses.push(v); drawChart();
+  $('lossVal').innerHTML=`loss (${L==='de'?'Batch':'batch'} ${bInEpoch}) = <b>${v.toFixed(3)}</b> <span class="hint">${L==='de'?'Mittelwert über':'mean over'} ${B}</span>`;
+  say('loss', B,v.toFixed(3));
+  await sleep(1300,id);
+}
+async function phaseBackward(id){
+  setCode([6,7]); setPh(2); say('backward');
+  await pulse('bw',id);
+}
+async function phaseStep(idx,id){
+  setCode([8]); setPh(3); steps++; cnt('cS',steps,cfg.E*cfg.nb);
+  say('step', steps);
+  document.querySelectorAll('#net line').forEach((e,k)=>{ weights[k]=Math.max(0.3,Math.min(3,weights[k]+gauss()*0.35)); e.setAttribute('stroke-width',weights[k].toFixed(2)); });
+  idx.forEach(i=>{ $('ch'+i).classList.remove('cur'); $('ch'+i).classList.add('used'); });
+  const blk=$('blk'), lb=$('blbl');
+  await Promise.all([blk.animate([{opacity:1},{opacity:0}],{duration:600/speed,fill:'forwards'}).finished, lb.animate([{opacity:1},{opacity:0}],{duration:600/speed,fill:'forwards'}).finished]);
+  alive(id); blk.remove(); lb.remove(); $('shape').textContent='';
+  $('tray').classList.remove('on');
+  await sleep(700,id);
+}
+async function movie(id){
+  try{
+    for(let e=1;e<=cfg.E;e++){
+      epoch=e; await gate(id); await phaseEpoch(e,id);
+      for(let b=1;b<=cfg.nb;b++){
+        bInEpoch=b;
+        await gate(id); const idx=await phaseFetch(b,id);
+        await gate(id); await phaseCollate(idx,id);
+        await gate(id); await phaseForward(idx,id);
+        await gate(id); await phaseLoss(idx,id);
+        await gate(id); await phaseBackward(id);
+        await gate(id); await phaseStep(idx,id);
+      }
+      setPh(-1); setCode([]); say('epochEnd', e,cfg.nb,cfg.drop?cfg.r:0);
+      await banner(t('epochBanner')(e),id);
+      await gate(id);
+    }
+    say('done', cfg.E,cfg.nb); await banner(t('doneBanner'),id,1800);
+    playing=false; texts();
+  }catch(err){ if(!(err instanceof Abort)) console.error(err); }
+}
+
+/* ------------------------------------------------------------ reset / controls */
+function reset(){
+  run++; release(); playing=false; seed=7;
+  document.querySelectorAll('.tmp').forEach(e=>e.remove());
+  readCfg(); epoch=0; bInEpoch=0; steps=0; seen=0; losses=[];
+  order=[...Array(N).keys()];
+  buildDataset(); buildChips(); buildCode(); buildNet();
+  ['cE','cB','cS','cX'].forEach(c=>$(c).querySelector('b').textContent='0');
+  $('tray').classList.remove('on'); $('shape').textContent=''; $('lossVal').innerHTML=''; setPh(-1); setCode([0,1]);
+  texts(); say('intro');
+  movie(run);
+}
+$('bPlay').onclick=()=>{ playing=!playing; texts(); if(playing) release(); };
+$('bStep').onclick=()=>{ playing=false; texts(); release(); };
+$('bReset').onclick=reset;
+['sB','cShuf','cDrop','sE'].forEach(k=>$(k).onchange=e=>{ e.target.blur(); reset(); });
+$('sSpeed').onchange=e=>{ speed=+e.target.value; e.target.blur(); };
+document.querySelectorAll('#top button').forEach(b=>b.addEventListener('click',()=>b.blur()));
+$('bLang').onclick=()=>{ L=L==='en'?'de':'en'; document.documentElement.lang=L; texts(); say(lastSay[0],...lastSay[1]); };
+$('bGloss').onclick=()=>$('gloss').classList.toggle('open');
+$('glossX').onclick=()=>$('gloss').classList.remove('open');
+$('bFull').onclick=()=>{ try{ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); }catch(e){} };
+document.addEventListener('keydown',ev=>{
+  if(ev.target.tagName==='SELECT' && ev.key!==' ') return;
+  if(ev.target.tagName==='INPUT') ev.target.blur();
+  if(ev.key===' '){ ev.preventDefault(); $('bPlay').click(); }
+  else if(ev.key==='ArrowRight'){ $('bStep').click(); }
+  else if(ev.key==='r'||ev.key==='R'){ reset(); }
+  else if(ev.key==='f'||ev.key==='F'){ $('bFull').click(); }
+  else if(ev.key==='Escape'){ $('gloss').classList.remove('open'); }
+});
+function fit(){ const s=Math.min(innerWidth/1300, innerHeight/740); stage.style.transform=`scale(${s})`; }
+addEventListener('resize',fit); fit();
+if((navigator.language||'').startsWith('de')) L='de';
+/* Einbettung in Folien: ?lang=de|en setzt die Sprache; im iframe leitet der Präsentations-Klicker
+   (Bild auf/ab) an reveal.js weiter, Pfeiltasten und Leertaste steuern weiter die Animation. */
+const QS=new URLSearchParams(location.search);
+if(QS.get('lang')==='de'||QS.get('lang')==='en'){ L=QS.get('lang'); document.documentElement.lang=L; }
+const EMBEDDED=window.self!==window.top;
+if(EMBEDDED){
+  /* In Folien: Tastatur und Klicker steuern IMMER die Folien, die Animation wird mit der Maus bedient
+     (▶ Start, ⏭, ↺ …). So bleibt man nach einem Klick in die Animation nicht "gefangen". */
+  T.de.intro='Das <b>Dataset</b> enthält 12 Beispiele. Mit <b>▶ Start</b> abspielen – oder mit <b>⏭</b> Phase für Phase durch das Training gehen.';
+  T.en.intro='The <b>Dataset</b> holds 12 examples. Click <b>▶ Play</b> – or <b>⏭</b> to go through training one phase at a time.';
+  const NAV={ArrowRight:'next',ArrowDown:'next',PageDown:'next',' ':'next',n:'next',N:'next',
+             ArrowLeft:'prev',ArrowUp:'prev',PageUp:'prev',p:'prev',P:'prev',o:'toggleOverview',O:'toggleOverview',Escape:'toggleOverview'};
+  document.addEventListener('keydown',ev=>{
+    if(ev.key==='Escape' && $('gloss').classList.contains('open')) return;   // erst Begriffe-Fenster schließen
+    const m=NAV[ev.key]; if(!m) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    window.parent.postMessage(JSON.stringify({method:m}),'*');
+  },true);
+}
+reset();
+</script>
+</body>
+</html>
