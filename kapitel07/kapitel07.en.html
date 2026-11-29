@@ -221,7 +221,7 @@
 
 <section id="title-slide" class="quarto-title-block center">
   <h1 class="title">Chapter 7 · Neural Networks</h1>
-  <p class="subtitle">Foundations of Artificial Intelligence – Quarto pilot (sections 7.1–7.6)</p>
+  <p class="subtitle">Foundations of Artificial Intelligence</p>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
@@ -336,7 +336,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <div class="columns">
 <div class="column" style="width:33%;">
 <p><strong>Sigmoid</strong> <span class="math inline">\(\;g(z)=\frac{1}{1+e^{-z}}\)</span></p>
-<div id="2439790f" class="cell" data-execution_count="4">
+<div id="cd29d9a1" class="cell" data-execution_count="4">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -348,7 +348,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <p><span class="chip"><code>torch.nn.Sigmoid()</code></span></p>
 </div><div class="column" style="width:33%;">
 <p><strong>Tanh</strong> <span class="math inline">\(\;g(z)=\tanh(z)\)</span></p>
-<div id="72b0bd6b" class="cell" data-execution_count="5">
+<div id="4acd0d50" class="cell" data-execution_count="5">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -360,7 +360,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <p><span class="chip"><code>torch.nn.Tanh()</code></span></p>
 </div><div class="column" style="width:33%;">
 <p><strong>ReLU</strong> <span class="math inline">\(\;g(z)=\max(0,z)\)</span></p>
-<div id="09c2a3b7" class="cell" data-execution_count="6">
+<div id="5e574301" class="cell" data-execution_count="6">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -433,7 +433,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <h2>A perceptron with numbers</h2>
 <div class="columns">
 <div class="column" style="width:52%;">
-<div id="565c5cb5" class="cell" data-execution_count="7">
+<div id="cf6be518" class="cell" data-execution_count="7">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -459,7 +459,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <h2>The decision boundary</h2>
 <div class="columns">
 <div class="column" style="width:50%;">
-<div id="2a728acb" class="cell" data-execution_count="8">
+<div id="c6d38920" class="cell" data-execution_count="8">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -512,7 +512,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <h2>Multiple outputs</h2>
 <div class="columns">
 <div class="column" style="width:55%;">
-<div id="5ad7abff" class="cell" data-execution_count="9">
+<div id="adbdb9c6" class="cell" data-execution_count="9">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -609,7 +609,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 </ul>
 </div><div class="column" style="width:45%;">
 <div class="fig-h300">
-<div id="cf09f76c" class="cell" data-execution_count="11">
+<div id="cc50d881" class="cell" data-execution_count="11">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -691,7 +691,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <h2>What does training have to learn?</h2>
 <div class="columns">
 <div class="column" style="width:50%;">
-<div id="049969f7" class="cell" data-execution_count="12">
+<div id="b9f25734" class="cell" data-execution_count="12">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -772,7 +772,7 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <p>⚠️ <code>BCEWithLogitsLoss</code> and <code>CrossEntropyLoss</code> already contain sigmoid or softmax – the network outputs the <strong>raw values</strong> (logits).</p>
 </div>
 </div><div class="column" style="width:36%;">
-<div id="c1a8c5db" class="cell" data-execution_count="14">
+<div id="86984bb4" class="cell" data-execution_count="14">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -801,7 +801,7 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <h2>Optimisation: walking downhill</h2>
 <div class="columns">
 <div class="column" style="width:52%;">
-<div id="5ecb219d" class="cell" data-execution_count="15">
+<div id="19289f83" class="cell" data-execution_count="15">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -916,7 +916,7 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <section id="example-forward-pass" class="slide level2">
 <h2>Example: forward pass</h2>
 <div class="fig-h300">
-<div id="e0daa1cb" class="cell" data-execution_count="16">
+<div id="580d00fa" class="cell" data-execution_count="16">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -954,7 +954,7 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <p><span class="math display">\[w_i \leftarrow w_i - \eta\,\frac{\partial E}{\partial w_i}
 \qquad\text{e.g.}\quad w_5 \leftarrow 0.5 - 0.1\cdot(-0.24) = 0.524\]</span></p>
 <div class="fig-h300">
-<div id="acd0ad29" class="cell" data-execution_count="17">
+<div id="3a45153f" class="cell" data-execution_count="17">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1076,7 +1076,7 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <h2>Reading loss curves</h2>
 <div class="columns">
 <div class="column" style="width:58%;">
-<div id="691177f6" class="cell" data-execution_count="19">
+<div id="704e3b6c" class="cell" data-execution_count="19">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -1184,7 +1184,7 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <h2>Learning-rate schedules</h2>
 <div class="columns">
 <div class="column" style="width:56%;">
-<div id="40f77861" class="cell" data-execution_count="20">
+<div id="53ff8f08" class="cell" data-execution_count="20">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -1241,7 +1241,7 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <li><strong>Smaller model</strong> or <strong>pretrained</strong> model (transfer learning → ch.&nbsp;8)</li>
 </ul>
 </div><div class="column" style="width:48%;">
-<div id="0a2077e3" class="cell" data-execution_count="22">
+<div id="9aba32fd" class="cell" data-execution_count="22">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -1623,7 +1623,7 @@ Wilson, Ashia C., Rebecca Roelofs, Mitchell Stern, Nathan Srebro, and Benjamin R
   <div class="quarto-auto-generated-content" style="display: none;">
 <p><img src="bilder/hs-logo.png" class="slide-logo"></p>
 <div class="footer footer-default">
-<p>Prof.&nbsp;Dr.&nbsp;Stefan Stiene · <a href="kapitel07.html">Deutsche Version</a> · <a href="kapitel07.en-skript.html">📖 Study script</a></p>
+<p>Prof.&nbsp;Dr.&nbsp;Stefan Stiene · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="kapitel07.html">Deutsche Version</a> · <a href="kapitel07.en-skript.html">📖 Study script</a></p>
 </div>
 </div></div>
 

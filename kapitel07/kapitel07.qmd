@@ -1,6 +1,6 @@
 ---
 title: "Kapitel 7 · Neuronale Netze"
-subtitle: "Grundlagen der Künstlichen Intelligenz – Pilot in Quarto (Unterkapitel 7.1–7.6)"
+subtitle: "Grundlagen der Künstlichen Intelligenz"
 author: "Prof. Dr. Stefan Stiene · Hochschule Osnabrück"
 lang: de
 bibliography: literatur.bib
@@ -8,7 +8,7 @@ format:
   revealjs:
     theme: [default, hsos.scss]
     logo: bilder/hs-logo.png
-    footer: "Prof. Dr. Stefan Stiene · [English version](kapitel07.en.html) · [📖 Lernskript](kapitel07-skript.html)"
+    footer: "Prof. Dr. Stefan Stiene · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de) · [English version](kapitel07.en.html) · [📖 Lernskript](kapitel07-skript.html)"
     slide-number: c/t
     controls-layout: bottom-right
     menu: {side: left, numbers: true}

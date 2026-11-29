@@ -1,6 +1,6 @@
 ---
 title: "Chapter 7 · Neural Networks"
-subtitle: "Foundations of Artificial Intelligence – Quarto pilot (sections 7.1–7.6)"
+subtitle: "Foundations of Artificial Intelligence"
 author: "Prof. Dr. Stefan Stiene · Osnabrück University of Applied Sciences"
 lang: en
 bibliography: literatur.bib
@@ -25,3 +25,7 @@ execute:
 :::
 
 {{< include _inhalt.en.qmd >}}
+
+::: {.lizenz}
+© 2026 Prof. Dr. Stefan Stiene, Osnabrück University of Applied Sciences. Texts and own figures are licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). Excluded are cited and linked third-party content and bundled libraries (own licences).
+:::

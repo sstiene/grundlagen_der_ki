@@ -26,3 +26,16 @@ quarto render
 ```
 
 Inhalte stehen in `kapitel07/_inhalt.de.qmd` und `kapitel07/_inhalt.en.qmd`, Abbildungen werden mit `nnfig.py` erzeugt, interaktive Elemente liegen in `widgets.js`.
+
+## Lizenz
+
+[![CC BY 4.0](https://img.shields.io/badge/Lizenz-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/deed.de)
+
+Texte und eigene Abbildungen: © 2026 Prof. Dr. Stefan Stiene, Hochschule Osnabrück, lizenziert unter
+[Creative Commons Namensnennung 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.de).
+Ausgenommen sind zitierte Inhalte Dritter, eingebundene Bibliotheken (reveal.js, MathJax u. a., jeweils eigene Lizenzen)
+und das Logo der Hochschule Osnabrück. Details: [LICENSE](LICENSE).
+
+Vorgeschlagene Namensnennung: *„Grundlagen der Künstlichen Intelligenz“ von Prof. Dr. Stefan Stiene, Hochschule Osnabrück,
+https://github.com/sstiene/grundlagen_der_ki, CC BY 4.0.*
+
