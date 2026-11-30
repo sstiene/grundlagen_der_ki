@@ -55,7 +55,7 @@ Beim *Lernen* werden nur die Gewichte und der Bias verändert; die Struktur blei
 
 - ▶ [3Blue1Brown: *But what is a neural network?*](https://www.youtube.com/watch?v=aircAruvnKk) – Video, ca. 19 min, sehr anschaulich
 - 📖 [Nielsen: *Neural Networks and Deep Learning*, Kap. 1 „Perceptrons“](https://neuralnetworksanddeeplearning.com/chap1.html) – freies Online-Buch, Einstieg
-- 📖 [Zhang et al.: *Dive into Deep Learning*, Abschnitt 5.1](https://d2l.ai/chapter_multilayer-perceptrons/mlp.html) – Open Access, mit PyTorch-Code
+- 📖 [Zhang et al.: *Dive into Deep Learning*, „Multilayer Perceptrons“](https://d2l.ai/chapter_multilayer-perceptrons/mlp.html) – Open Access, mit PyTorch-Code
 :::
 
 ## Vektorschreibweise
@@ -71,9 +71,28 @@ $$
 In der Literatur häufig auch: $\;y = f(\langle \mathbf{w}, \mathbf{x}\rangle + b)$
 :::
 
+::: {.fragment}
+**Beispiel:** $\mathbf{x} = (1,\ 2)$, $\mathbf{w} = (3,\ -2)$, $w_0 = 1$
+
+$$\mathbf{x}^T\mathbf{w} = 1\cdot 3 + 2\cdot(-2) = -1 \qquad \hat y = g(1 + (-1)) = g(0)$$
+
+Mit Sigmoid: $\hat y = 0{,}5$ – der Punkt liegt genau auf der Entscheidungsgrenze.
+:::
+
 
 ::: {.notes}
 Zwei Schreibweisen für dasselbe: w0 heißt in vielen Büchern b (Bias).
+:::
+
+::: {.vertiefung}
+Die Summe $w_1x_1 + w_2x_2 + \dots + w_mx_m$ ist nichts anderes als das **Skalarprodukt** zweier Vektoren: $\mathbf{x}^T\mathbf{w}$. Die Vektorschreibweise ist kürzer und zeigt, was der Computer tatsächlich rechnet: eine einzige Operation statt einer Schleife über alle Eingänge. Bibliotheken wie NumPy und PyTorch sind genau auf solche Vektor- und Matrixoperationen optimiert.
+
+In vielen Büchern und Bibliotheken heißt der Bias $b$ statt $w_0$, und statt $\mathbf{x}^T\mathbf{w}$ steht $\langle \mathbf{w}, \mathbf{x}\rangle$ oder $\mathbf{w}\cdot\mathbf{x}$ – gemeint ist immer dasselbe. Geometrisch misst das Skalarprodukt, wie weit $\mathbf{x}$ in Richtung von $\mathbf{w}$ zeigt; darauf beruht die Entscheidungsgrenze in 7.3.
+
+**Weiterlernen**
+
+- 📖 [Dive into Deep Learning, „Linear Algebra“](https://d2l.ai/chapter_preliminaries/linear-algebra.html) – Skalarprodukt und Matrix-Vektor-Produkt mit Code
+- ▶ [3Blue1Brown: „Dot products and duality“](https://www.3blue1brown.com/lessons/dot-products/) – anschauliche Bedeutung des Skalarprodukts
 :::
 
 ## Warum braucht ein Perceptron einen Bias?
@@ -106,63 +125,53 @@ Aktivierungsfunktionen
 - Wir wollen aber einen **universellen Funktionsapproximator**.
 - Zusätzlich begrenzt z. B. Sigmoid den Ausgang auf $[0,1]$ – große Netze bleiben numerisch stabil.
 
-## Typische Aktivierungsfunktionen
+::: {.fragment}
+Zwei lineare Schichten hintereinander sind wieder **eine** lineare Schicht:
 
-:::: {.columns}
-::: {.column width="33%"}
-**Sigmoid** $\;g(z)=\frac{1}{1+e^{-z}}$
-```{python}
-activation('Sigmoid', figsize=(3.6, 2.6))
-```
-[`torch.nn.Sigmoid()`]{.chip}
+$$
+\mathbf{W}^{(2)}\big(\mathbf{W}^{(1)}\mathbf{x} + \mathbf{b}^{(1)}\big) + \mathbf{b}^{(2)}
+= \underbrace{\mathbf{W}^{(2)}\mathbf{W}^{(1)}}_{\mathbf{W}'}\,\mathbf{x} + \underbrace{\mathbf{W}^{(2)}\mathbf{b}^{(1)} + \mathbf{b}^{(2)}}_{\mathbf{b}'}
+$$
 :::
-::: {.column width="33%"}
-**Tanh** $\;g(z)=\tanh(z)$
-```{python}
-activation('Tanh', figsize=(3.6, 2.6))
-```
-[`torch.nn.Tanh()`]{.chip}
-:::
-::: {.column width="33%"}
-**ReLU** $\;g(z)=\max(0,z)$
-```{python}
-activation('ReLU', figsize=(3.6, 2.6))
-```
-[`torch.nn.ReLU()`]{.chip}
-:::
-::::
 
 ::: {.vertiefung}
-Die Aktivierungsfunktion entscheidet, wie stark ein Neuron „feuert“. **Sigmoid** drückt jede Zahl in den Bereich 0 bis 1 und war lange Standard. **Tanh** sieht ähnlich aus, ist aber um 0 zentriert (−1 bis 1). **ReLU** lässt positive Werte unverändert durch und setzt negative auf 0 – das ist extrem billig zu berechnen und heute in versteckten Schichten der Normalfall.
+Eine Schicht ohne Aktivierungsfunktion berechnet $\mathbf{W}\mathbf{x} + \mathbf{b}$ – eine affine Abbildung, also Drehen, Strecken und Verschieben ($\mathbf{b}$ ist hier der Bias-Vektor, also die $w_0$ aller Neuronen). Hängt man zwei solche Schichten hintereinander, kommt wieder eine affine Abbildung heraus (Formel auf der Folie). Egal wie viele Schichten: Ohne Nichtlinearität kann das Netz nur gerade Entscheidungsgrenzen lernen und ist nicht mächtiger als ein einzelnes Perceptron.
 
-Wichtig für später (Backpropagation): Gelernt wird über die **Ableitung**. Bei Sigmoid und Tanh wird die Ableitung für große $|z|$ fast 0 – dann lernen frühe Schichten kaum noch („auslaufende Gradienten“). Probieren Sie das auf der interaktiven Folie aus. In PyTorch wählen Sie die Funktion einfach als Schicht: `nn.Sigmoid()`, `nn.Tanh()`, `nn.ReLU()`.
+Erst die Nichtlinearität $g$ zwischen den Schichten erlaubt es, Geraden zu „knicken“ und zu kombinieren. Das **universelle Approximationstheorem** besagt, dass schon ein Netz mit einer ausreichend breiten verdeckten Schicht und nichtlinearer Aktivierung jede stetige Funktion auf einem beschränkten Bereich beliebig genau annähern kann. In der Praxis sind tiefere, schmalere Netze meist effizienter. Probieren Sie es im NN Lab Mini (7.4) aus: Mit der Aktivierung „keine (linear)“ bleibt jede Grenze eine Gerade.
 
 **Weiterlernen**
 
-- 📖 [Dive into Deep Learning, Abschnitt 5.1.2 „Activation Functions“](https://d2l.ai/chapter_multilayer-perceptrons/mlp.html) – mit Plots der Ableitungen
-- 📖 [Prince: *Understanding Deep Learning*, Kap. 3](https://udlbook.github.io/udlbook/) – freies Lehrbuch (CC BY-NC-ND), sehr gute Abbildungen
+- 📖 [Nielsen, Kap. 4 „A visual proof that neural nets can compute any function“](https://neuralnetworksanddeeplearning.com/chap4.html) – interaktive Erklärung des Approximationssatzes
+- 📖 [Dive into Deep Learning, „Multilayer Perceptrons“](https://d2l.ai/chapter_multilayer-perceptrons/mlp.html)
 :::
 
-## Vor- und Nachteile
+## Interaktiv: Aktivierungsfunktionen im Vergleich
 
-| | Vorteile | Nachteile |
-|---|---|---|
-| **Sigmoid** | Ausgang in $[0,1]$, als Wahrscheinlichkeit lesbar | Ableitung nahe 0 für große $\lvert z\rvert$ („auslaufende Gradienten“), nicht nullzentriert |
-| **Tanh** | nullzentriert | ebenfalls auslaufende Gradienten |
-| **ReLU** | sehr billig, schnellere Konvergenz | „sterbende Neuronen“: für $z\le 0$ ist Ausgang **und** Gradient 0 |
-
-: {.striped}
-
-::: {.quelle}
-Nach @oppermann2022akt und @leung2021relu
+::: {.nl-aufgabe}
+**Aufgabe:** Wo ist die Ableitung von Sigmoid am größten – und wie groß ist sie dort? Wie groß ist sie bei $z = 5$? Vergleichen Sie mit Tanh und ReLU und lesen Sie jeweils Vor- und Nachteile im Steckbrief.
 :::
-
-## Interaktiv: Funktion und Ableitung
 
 ::: {.nn-widget data-widget="aktivierung"}
 :::
 
-Lernen geschieht über die **Ableitung** (→ Backpropagation): wo $g'(z)\approx 0$, lernt das Neuron kaum.
+::: {.quelle}
+Steckbriefe nach @oppermann2022akt und @leung2021relu
+:::
+
+::: {.vertiefung}
+Die Aktivierungsfunktion entscheidet, wie stark ein Neuron „feuert“. **Sigmoid** drückt jede Zahl in den Bereich 0 bis 1 und war lange Standard. **Tanh** sieht ähnlich aus, ist aber um 0 zentriert (−1 bis 1). **ReLU** lässt positive Werte unverändert durch und setzt negative auf 0 – das ist extrem billig zu berechnen und heute in verdeckten Schichten der Normalfall. **Leaky ReLU** und **GELU** sind Varianten von ReLU. In PyTorch wählen Sie die Funktion einfach als Schicht, z. B. `nn.ReLU()`; der Steckbrief rechts nennt jeweils die passende Schicht.
+
+Die durchgezogene Linie ist $g(z)$, die gestrichelte die Ableitung $g'(z)$. Beim Training (Backpropagation, 7.9) wird der Fehler Schicht für Schicht zurückgereicht und dabei jedes Mal mit $g'(z)$ multipliziert. Bei Sigmoid ist $g'(z)$ höchstens 0,25 (bei $z = 0$) und für $|z| > 5$ praktisch 0 – Neuronen in diesem „gesättigten“ Bereich lernen kaum noch („auslaufende Gradienten“). Tanh hat höchstens die Ableitung 1, sättigt aber genauso. Weil Sigmoid-Ausgaben außerdem immer positiv sind (nicht nullzentriert), verläuft das Training oft im Zickzack.
+
+ReLU hat für $z > 0$ die Ableitung 1 und sättigt dort nicht; deshalb lernen tiefe Netze mit ReLU meist schneller. Sein Nachteil sind „sterbende“ Neuronen: Gerät ein Neuron dauerhaft in den Bereich $z \le 0$, bekommt es keinen Gradienten mehr und erholt sich nicht. Leaky ReLU (kleine Steigung für $z < 0$) und GELU (glatte Version, Standard in Transformern) mildern das. Sigmoid bleibt als **Ausgang** einer Ja/Nein-Entscheidung richtig, weil man den Wert als Wahrscheinlichkeit lesen kann. Welche Funktion wann passt, fasst 7.13 zusammen.
+
+**Weiterlernen**
+
+- 📖 [Dive into Deep Learning, „Multilayer Perceptrons“ – Activation Functions](https://d2l.ai/chapter_multilayer-perceptrons/mlp.html) – mit Plots der Ableitungen
+- 📖 [Dive into Deep Learning, „Numerical Stability and Initialization“](https://d2l.ai/chapter_multilayer-perceptrons/numerical-stability-and-init.html) – auslaufende und explodierende Gradienten
+- 🌐 [Leung: „The Dying ReLU Problem, Clearly Explained“](https://towardsdatascience.com/the-dying-relu-problem-clearly-explained-42d0c54e0d24)
+- 📖 [Prince: *Understanding Deep Learning*, Kap. 3](https://udlbook.github.io/udlbook/) – freies Lehrbuch, sehr gute Abbildungen
+:::
 
 ## 7.3 Beispiel {#sec-beispiel .unterkapitel}
 
@@ -194,6 +203,16 @@ $$\hat{y} = g(1 - 3 - 4) = g(-6) \approx 0{,}002$$
 Beispiel nach @amini2024mit
 :::
 
+::: {.vertiefung}
+Hier wird das Perceptron einmal Schritt für Schritt ausgerechnet. Mit Bias $w_0 = 1$ und Gewichten $w_1 = 3$, $w_2 = -2$ ergibt sich für die Eingabe $\mathbf{x} = (-1, 2)$ die gewichtete Summe $z = 1 + 3\cdot(-1) - 2\cdot 2 = -6$. Die Sigmoid-Funktion macht daraus $\hat y = 1/(1 + e^{6}) \approx 0{,}0025$ – das Perceptron ist sich sehr sicher, dass dieser Punkt zur Klasse 0 gehört.
+
+Beachten Sie die Rollen: $x_1, x_2$ sind die **Daten** und ändern sich von Beispiel zu Beispiel; $w_0, w_1, w_2$ sind die **Parameter**, gelten für alle Beispiele und werden beim Training gelernt. Übung: Berechnen Sie $\hat y$ für $\mathbf{x} = (1, 1)$. (Lösung: $z = 2$, $\hat y \approx 0{,}88$.)
+
+**Weiterlernen**
+
+- ▶ [MIT 6.S191: Introduction to Deep Learning](http://introtodeeplearning.com/) – Vorlesung 1 enthält genau dieses Beispiel
+:::
+
 ## Die Entscheidungsgrenze
 
 :::: {.columns}
@@ -223,10 +242,24 @@ Ein einzelnes Perceptron kann also nur Klassen trennen, die sich durch eine Gera
 
 ## Interaktiv: Perceptron-Spielplatz
 
+::: {.nl-aufgabe}
+**Aufgabe:** Stellen Sie die Gewichte so ein, dass der schwarze Punkt $(-1, 2)$ **blau** wird ($\hat y > 0{,}5$). Was bewirkt $w_0$, was das Verhältnis von $w_1$ zu $w_2$?
+:::
+
 ::: {.nn-widget data-widget="perceptron"}
 :::
 
-## Zusammenfassung
+::: {.vertiefung}
+Links stellen Sie die drei Parameter und einen Eingabepunkt ein, rechts sehen Sie, wie das Perceptron den ganzen Eingaberaum einteilt. Die gestrichelte Linie ist die Entscheidungsgrenze $w_0 + w_1x_1 + w_2x_2 = 0$. Der Bias $w_0$ **verschiebt** die Linie parallel, das Verhältnis $w_1 : w_2$ bestimmt ihre **Richtung**, und die Größe der Gewichte bestimmt, wie **scharf** der Übergang zwischen Rot und Blau ist: große Gewichte ergeben einen harten, kleine einen weichen Übergang. Kehren Sie alle Vorzeichen um, tauschen Rot und Blau die Seiten.
+
+Genau diese Einstellungen sucht das Training automatisch – nur in viel mehr Dimensionen und für viele Neuronen gleichzeitig.
+
+**Weiterlernen**
+
+- 🧪 [TensorFlow Playground](https://playground.tensorflow.org) – dasselbe mit beliebig vielen Neuronen
+:::
+
+## Zusammenfassung: das Perceptron
 
 Das Perceptron ist ein **linearer Klassifikator** in drei Schritten:
 
@@ -239,6 +272,16 @@ Das Perceptron ist ein **linearer Klassifikator** in drei Schritten:
 import torch.nn as nn
 perceptron = nn.Sequential(nn.Linear(2, 1), nn.Sigmoid())
 ```
+:::
+
+::: {.vertiefung}
+Das Perceptron ist der Baustein aller weiteren Netze in dieser Vorlesung. In PyTorch übernimmt `nn.Linear(2, 1)` die Schritte 1 und 2 (gewichtete Summe plus Bias), `nn.Sigmoid()` den Schritt 3. Beim Training werden nur die drei Zahlen in `nn.Linear` verändert.
+
+Was ein einzelnes Perceptron **nicht** kann: Daten klassifizieren, die sich nicht durch eine Gerade trennen lassen, etwa XOR oder einen Kreis in einem Ring. Frank Rosenblatt stellte das Perceptron 1958 vor; Marvin Minsky und Seymour Papert zeigten 1969 diese Grenzen, was die Forschung an neuronalen Netzen für Jahre bremste. Die Lösung sind mehrere Neuronen in mehreren Schichten (7.4) – und ein Verfahren, um sie zu trainieren (Backpropagation, 7.9).
+
+**Weiterlernen**
+
+- ▶ [3Blue1Brown: *But what is a neural network?*](https://www.youtube.com/watch?v=aircAruvnKk) – Video, ca. 19 min
 :::
 
 ## 7.4 Vom Perceptron zum Neuronalen Netz {#sec-netz .unterkapitel}
@@ -263,16 +306,39 @@ $$z_i = w_{0,i} + \sum_{j=1}^{m} x_j\, w_{j,i}$$
 Inhalt analog zu @amini2024mit
 :::
 
+::: {.vertiefung}
+Mehrere Ausgänge bedeuten einfach mehrere Perceptrons, die **dieselben Eingaben** sehen, aber jeweils eigene Gewichte haben. Das Gewicht $w_{j,i}$ verbindet Eingang $j$ mit Ausgang $i$; jeder Ausgang hat seinen eigenen Bias $w_{0,i}$. Typisches Beispiel ist die Klassifikation in $K$ Klassen: ein Ausgang pro Klasse, der größte gewinnt (später als Wahrscheinlichkeiten mit Softmax, 7.7).
+
+Weil alle Ausgänge dieselben Eingaben verwenden, lassen sie sich gemeinsam als **eine** Matrixmultiplikation schreiben – das ist der Kern von 7.5.
+
+**Weiterlernen**
+
+- 📖 [Dive into Deep Learning, „Multilayer Perceptrons“](https://d2l.ai/chapter_multilayer-perceptrons/mlp.html)
+:::
+
 ## Schichten (Layer)
 
 ```{python}
 #| fig-align: center
-network((2, 3, 2), in_labels=['$x_1$', '$x_2$'], colors=['white'] * 3, edge_color='#999', figsize=(7, 3.6),
+network((2, 3, 2), in_labels=['$x_1$', '$x_2$'], colors=['white'] * 3, edge_color='#999', figsize=(6.4, 3.0),
         layer_names=[T[L]['il'], T[L]['hid'], T[L]['ol']])
 ```
 
 - Alle Neuronen benachbarter Layer verbunden → **Dense Network**
 - Ab zwei Hidden Layers spricht man von einem **Deep Neural Network**
+- Zählweise: der Input-Layer zählt meist nicht mit → hier ein Netz mit **2 Layern**
+- Parameter: $(2\cdot 3 + 3) + (3\cdot 2 + 2) = 17$ Gewichte und Biases
+
+::: {.vertiefung}
+Ein Layer nimmt die Ausgaben des vorigen Layers als Eingaben. Die Neuronen in der Mitte heißen **verdeckt** (hidden), weil ihre Werte in den Trainingsdaten nicht vorkommen – das Netz legt beim Training selbst fest, welche Zwischenmerkmale dort entstehen. Im NN Lab Mini auf der nächsten Folie können Sie sich diese Zwischenmerkmale ansehen.
+
+Die Anzahl der Parameter wächst schnell: Ein Dense Layer mit $n$ Eingängen und $m$ Neuronen hat $n\cdot m$ Gewichte und $m$ Biases. Bei einem Bild mit 784 Pixeln und 16 Neuronen sind das schon 12 560 Parameter (7.7). Die Begriffe sind in der Literatur nicht ganz einheitlich: Manche zählen den Input-Layer mit, manche nicht. Im Zweifel gibt man die Anzahl der Hidden Layer und ihre Größen an, z. B. „2-3-2“.
+
+**Weiterlernen**
+
+- ▶ [3Blue1Brown: *But what is a neural network?*](https://www.youtube.com/watch?v=aircAruvnKk) – Schichten am Beispiel der Ziffernerkennung
+- 📖 [Dive into Deep Learning, „Multilayer Perceptrons“](https://d2l.ai/chapter_multilayer-perceptrons/mlp.html)
+:::
 
 ## Interaktiv: NN Lab Mini – warum Hidden Layer?
 
@@ -300,39 +366,109 @@ Mit **{ } PyTorch-Code** sehen Sie das PyTorch-Programm, das genau Ihren Einstel
 ## Ein Layer als Matrixmultiplikation
 
 $$
-\mathbf{x}^{(1)} = g\!\left(\mathbf{W}^{(1)}\mathbf{x}^{(0)} + \mathbf{w}_0^{(1)}\right)
+\mathbf{x}^{(l)} = g\big(\mathbf{W}^{(l)}\,\mathbf{x}^{(l-1)} + \mathbf{w}_0^{(l)}\big)
 $$
 
 $$
-\underbrace{\begin{bmatrix} w_{1,1} & \cdots & w_{1,n}\\ \vdots & \ddots & \vdots\\ w_{m,1} & \cdots & w_{m,n}\end{bmatrix}}_{\mathbf{W}^{(i)}}
-\underbrace{\begin{bmatrix} x_1\\ \vdots\\ x_n\end{bmatrix}}_{\mathbf{x}^{(i-1)}}
+\underbrace{\begin{bmatrix} w_{1,1} & w_{2,1} & \cdots & w_{n,1}\\ \vdots & \vdots & \ddots & \vdots\\ w_{1,m} & w_{2,m} & \cdots & w_{n,m}\end{bmatrix}}_{\mathbf{W}^{(l)}\;(m\times n)}
+\underbrace{\begin{bmatrix} x_1\\ \vdots\\ x_n\end{bmatrix}}_{\mathbf{x}^{(l-1)}\;(n)}
 +
-\underbrace{\begin{bmatrix} w_{0,1}\\ \vdots\\ w_{0,m}\end{bmatrix}}_{\mathbf{w}_0^{(i)}}
+\underbrace{\begin{bmatrix} w_{0,1}\\ \vdots\\ w_{0,m}\end{bmatrix}}_{\mathbf{w}_0^{(l)}\;(m)}
 $$
 
-::: {.notes}
-Eingangsvektor von x1 bis xn (nicht bis xm). W(i) · x(i-1), nicht W(i) · x(i).
+:::: {.columns}
+::: {.column width="50%"}
+- **Zeile** $i$: alle Gewichte, die **in** Neuron $i$ führen
+- **Spalte** $j$: alle Gewichte, die **von** Eingang $j$ ausgehen
 :::
+::: {.column width="50%"}
+- $g$ wird **elementweise** angewendet
+- Ein Layer = **eine** Matrixmultiplikation → ideal für GPUs
+:::
+::::
 
 ::: {.quelle}
 Darstellung angelehnt an @sanderson2017nn
 :::
 
-## Beispiel: Dimensionen
+::: {.vertiefung}
+Auf der Folie „Mehrere Ausgänge“ wurde jedes Neuron einzeln berechnet: $z_i = w_{0,i} + \sum_j x_j\, w_{j,i}$. Schreibt man die Gewichte aller $m$ Neuronen als Zeilen untereinander, entsteht die Matrix $\mathbf{W}$ mit $m$ Zeilen und $n$ Spalten – und alle $m$ Summen werden mit **einer** Matrix-Vektor-Multiplikation berechnet. Der hochgestellte Index $(l)$ zählt die Layer: $\mathbf{x}^{(0)}$ ist die Eingabe, $\mathbf{x}^{(1)}$ die Ausgabe des ersten Layers usw.
+
+Diese Schreibweise ist mehr als Kosmetik: Grafikkarten führen Matrixmultiplikationen extrem schnell parallel aus. Das ist ein Hauptgrund, warum Deep Learning erst mit GPUs praktikabel wurde. Zur Auffrischung: Man rechnet „Zeile mal Spalte“; das Ergebnis hat so viele Zeilen wie die linke Matrix und so viele Spalten wie die rechte.
+
+**Weiterlernen**
+
+- ▶ [3Blue1Brown: „Linear transformations and matrices“](https://www.3blue1brown.com/lessons/linear-transformations/) – was eine Matrixmultiplikation anschaulich bedeutet
+- 📖 [Dive into Deep Learning, „Linear Algebra“](https://d2l.ai/chapter_preliminaries/linear-algebra.html)
+:::
+
+## Beispiel mit Zahlen
+
+Ein Layer mit 3 Eingängen und 2 Neuronen (Aktivierung ReLU):
 
 $$
-\underbrace{\begin{pmatrix} 1 & 5 & 9\\ 2 & 6 & 10\\ 3 & 7 & 11\\ 4 & 8 & 12\end{pmatrix}}_{\mathbf{W}^{(1)}\;(4\times 3)}
-\cdot
-\underbrace{\begin{pmatrix} x^{(0)}_1\\ x^{(0)}_2\\ x^{(0)}_3\end{pmatrix}}_{\mathbf{x}^{(0)}\;(3\times 1)}
-=
-\underbrace{\begin{pmatrix} x^{(1)}_1\\ x^{(1)}_2\\ x^{(1)}_3\\ x^{(1)}_4\end{pmatrix}}_{\mathbf{x}^{(1)}\;(4\times 1)}
+\underbrace{\begin{pmatrix} 1 & -1 & 2\\ 0 & 3 & -2\end{pmatrix}}_{\mathbf{W}\;(2\times 3)}
+\underbrace{\begin{pmatrix} 2\\ 1\\ 0{,}5\end{pmatrix}}_{\mathbf{x}\;(3)}
++
+\underbrace{\begin{pmatrix} 0{,}5\\ -3\end{pmatrix}}_{\mathbf{w}_0\;(2)}
 $$
 
 ::: {.fragment}
-Jede **Zeile** von $\mathbf{W}$ gehört zu einem Neuron des nächsten Layers, jede **Spalte** zu einem Eingang.
-In PyTorch: `nn.Linear(3, 4)` speichert genau diese $4\times 3$-Matrix.
+$$
+= \begin{pmatrix} 1\cdot 2 - 1\cdot 1 + 2\cdot 0{,}5 + 0{,}5\\ 0\cdot 2 + 3\cdot 1 - 2\cdot 0{,}5 - 3\end{pmatrix}
+= \begin{pmatrix} 2{,}5\\ -1\end{pmatrix}
+\;\xrightarrow{\;\text{ReLU}\;}\;
+\begin{pmatrix} 2{,}5\\ 0\end{pmatrix}
+$$
 :::
 
+::: {.fragment}
+```python
+layer = nn.Linear(3, 2)      # speichert W (2×3) und w0 (2), zufällig initialisiert
+layer.weight.shape           # torch.Size([2, 3])  ← (Ausgänge × Eingänge)
+layer.bias.shape             # torch.Size([2])
+```
+:::
+
+::: {.vertiefung}
+Rechnen Sie das Beispiel einmal selbst: Jede **Zeile** von $\mathbf{W}$ wird mit dem Eingabevektor multipliziert (Skalarprodukt), dann kommt der Bias dazu. Neuron 1 erhält $z_1 = 2{,}5$ und bleibt nach ReLU unverändert. Neuron 2 erhält $z_2 = -1$; ReLU setzt den Wert auf 0 – dieses Neuron ist für diese Eingabe „aus“.
+
+In PyTorch heißt die Matrix `weight` und der Bias-Vektor `bias`. Achten Sie auf die Reihenfolge: `nn.Linear(3, 2)` bekommt zuerst die Anzahl der Eingänge, speichert die Matrix aber als (Ausgänge × Eingänge) = (2 × 3) – genau wie in der Formel. Übung: Was ändert sich für $x_3 = 2$ statt $0{,}5$? (Lösung: $\mathbf{z} = (5{,}5;\ -4)$, nach ReLU $(5{,}5;\ 0)$.)
+
+**Weiterlernen**
+
+- 🌐 [PyTorch-Tutorial „Build the Neural Network“](https://pytorch.org/tutorials/beginner/basics/buildmodel_tutorial.html) – `nn.Linear` und seine Parameter ansehen
+:::
+
+## Dimensionen im ganzen Netz
+
+Beispiel: handgeschriebene Ziffern (MNIST, $28\times 28 = 784$ Pixel) mit dem Netz 784 → 16 → 16 → 10
+
+| Layer | PyTorch | $\mathbf{W}$ | $\mathbf{w}_0$ | Ausgabe: 1 Bild → Batch mit $B$ Bildern |
+|---|---|---|---|---|
+| 1 | `nn.Linear(784, 16)` | $16\times 784$ | 16 | $16$ → $B\times 16$ |
+| 2 | `nn.Linear(16, 16)` | $16\times 16$ | 16 | $16$ → $B\times 16$ |
+| 3 | `nn.Linear(16, 10)` | $10\times 16$ | 10 | $10$ → $B\times 10$ |
+
+: {.striped}
+
+::: {.fragment}
+Ein ganzer Batch auf einmal: $\;\mathbf{X}^{(l)} = g\big(\mathbf{X}^{(l-1)}\,\mathbf{W}^{(l)\top} + \mathbf{w}_0^{(l)}\big)$ mit $\mathbf{X}^{(0)}$ der Form $B\times 784$ – in PyTorch `X @ W.T + b`
+:::
+
+::: {.fragment}
+⚠️ Die Eingangsgröße eines Layers muss zur Ausgangsgröße des vorigen passen – sonst: `RuntimeError: mat1 and mat2 shapes cannot be multiplied`
+:::
+
+::: {.vertiefung}
+Für jede Schicht gilt: Die Gewichtsmatrix hat so viele **Zeilen**, wie die Schicht Neuronen hat, und so viele **Spalten**, wie die vorige Schicht Werte liefert. Deshalb müssen die Zahlen in `nn.Linear(…)` wie Dominosteine zusammenpassen: Die zweite Zahl eines Layers ist die erste des nächsten. Wenn nicht, bricht PyTorch mit einer Fehlermeldung über nicht passende Formen ab – einer der häufigsten Fehler beim Bauen eigener Netze.
+
+In der Praxis verarbeitet das Netz nicht ein Bild, sondern einen **Batch** von $B$ Bildern gleichzeitig (7.10). Die Eingaben stehen dann als Zeilen in einer Matrix $\mathbf{X}$ der Form $B\times 784$. Damit die Dimensionen passen, rechnet man $\mathbf{X}\mathbf{W}^\top$ statt $\mathbf{W}\mathbf{x}$ – inhaltlich dasselbe, nur für alle Bilder auf einmal. Der Bias wird zu jeder Zeile addiert („Broadcasting“). Die erste Dimension (die Batchgröße) läuft unverändert durch das ganze Netz.
+
+**Weiterlernen**
+
+- 🌐 [PyTorch-Tutorial „Build the Neural Network“](https://pytorch.org/tutorials/beginner/basics/buildmodel_tutorial.html) – zeigt die Formen der Zwischenergebnisse für ein MNIST-ähnliches Netz
+:::
 
 ## 7.6 Netze in PyTorch & Keras {#sec-frameworks .unterkapitel}
 
@@ -380,7 +516,7 @@ Den Rückwärtsweg (Backpropagation, 7.9) müssen Sie nicht programmieren: PyTor
 **Weiterlernen**
 
 - 🌐 [PyTorch-Tutorial „Build the Neural Network“](https://pytorch.org/tutorials/beginner/basics/buildmodel_tutorial.html) – offizielle Einführung
-- 📖 [Dive into Deep Learning, Kap. 6 „Builders’ Guide“](https://d2l.ai/chapter_builders-guide/index.html) – Layer und Module selbst bauen
+- 📖 [Dive into Deep Learning, „Builders’ Guide“](https://d2l.ai/chapter_builders-guide/index.html) – Layer und Module selbst bauen
 :::
 
 ## Dasselbe Netz in Keras / TensorFlow
@@ -450,6 +586,16 @@ Dafür brauchen wir ein **Maß für den Fehler** – die Verlustfunktion.
 
 ::: {.quelle}
 Beispiel nach @sanderson2017nn
+:::
+
+::: {.vertiefung}
+Die Zahl 12 960 zeigt, warum man Gewichte nicht von Hand einstellen kann – und das ist ein winziges Netz. Moderne Bildnetze haben Millionen, große Sprachmodelle Milliarden Parameter. Alle werden mit demselben Verfahren gefunden, das die nächsten Unterkapitel aufbauen: den Fehler messen (Verlustfunktion, 7.7), die Richtung bestimmen und einen kleinen Schritt machen (Gradientenabstieg, 7.8) und die dafür nötigen Ableitungen effizient berechnen (Backpropagation, 7.9).
+
+Die Eingabe ist das Bild als Vektor: Die $28\times 28$ Grauwerte werden zeilenweise hintereinandergeschrieben (in PyTorch mit `nn.Flatten()`). Die zehn Ausgänge stehen für die Ziffern 0–9; trainiert ist das Netz, wenn bei einer „3“ der vierte Ausgang am stärksten ist.
+
+**Weiterlernen**
+
+- ▶ [3Blue1Brown: *But what is a neural network?*](https://www.youtube.com/watch?v=aircAruvnKk) – dasselbe Netz, sehr anschaulich erklärt
 :::
 
 ## Verlustfunktion: Wie falsch liegt das Netz?
@@ -545,7 +691,7 @@ Die **Lernrate** $\eta$ bestimmt die Schrittweite. Ist sie zu klein, dauert es e
 **Weiterlernen**
 
 - ▶ [3Blue1Brown, Kapitel 2: Gradient descent](https://www.3blue1brown.com/topics/neural-networks) – Video
-- 📖 [Dive into Deep Learning, Kap. 12.3 „Gradient Descent“](https://d2l.ai/chapter_optimization/gd.html) – mit interaktiven Code-Beispielen
+- 📖 [Dive into Deep Learning, „Gradient Descent“](https://d2l.ai/chapter_optimization/gd.html) – mit interaktiven Code-Beispielen
 :::
 
 ## Dasselbe Prinzip in 13 000 Dimensionen
@@ -560,6 +706,17 @@ $$
 - Ein **großer** Eintrag bedeutet: Dieses Gewicht hat großen Einfluss auf den Fehler.
 - Wie man $\nabla J$ effizient berechnet → **Backpropagation** (7.9)
 
+::: {.vertiefung}
+In einer Dimension ist die Ableitung eine Zahl: die Steigung. Bei 13 002 Parametern (12 960 Gewichte + 42 Biases) gibt es 13 002 partielle Ableitungen – eine pro Parameter. Zusammen bilden sie den **Gradienten** $\nabla J$, einen Vektor, der in die Richtung zeigt, in der $J$ am stärksten steigt. Der Gradientenabstieg geht deshalb in Richtung $-\nabla J$.
+
+Jeder Parameter wird proportional zu „seiner“ partiellen Ableitung verändert: Gewichte mit großem Einfluss auf den Fehler ändern sich stark, unwichtige kaum. Vorstellen kann man sich 13 000 Dimensionen nicht – das Prinzip ist aber genau dasselbe wie im eindimensionalen Bild auf der vorigen Folie.
+
+**Weiterlernen**
+
+- ▶ [3Blue1Brown, Kapitel 2: Gradient descent](https://www.3blue1brown.com/topics/neural-networks) – der Gradient als „Bedeutung“ jedes Gewichts
+- 📖 [Dive into Deep Learning, „Gradient Descent“](https://d2l.ai/chapter_optimization/gd.html)
+:::
+
 ## Batch, Mini-Batch, stochastisch
 
 | Variante | Gradient berechnet aus | Eigenschaften |
@@ -572,6 +729,22 @@ $$
 
 ::: {.fragment}
 Im Sprachgebrauch heißt auch Mini-Batch-GD meist „SGD“. Die Mini-Batches liefert der **DataLoader** (7.10).
+:::
+
+::: {.fragment}
+**Begriffe:** **Iteration** = ein Update mit einem Mini-Batch · **Epoche** = alle $N$ Trainingsbeispiele einmal gesehen · Updates pro Epoche = $\lceil N / B\rceil$
+
+Beispiel MNIST: $N = 60\,000$, $B = 64$ → 938 Updates pro Epoche
+:::
+
+::: {.vertiefung}
+Für den exakten Gradienten müsste man den Loss über **alle** Trainingsbeispiele mitteln – bei den 60 000 MNIST-Trainingsbildern für jeden einzelnen Schritt. Das ist teuer und unnötig: Der Mittelwert über eine zufällige Stichprobe (Mini-Batch) zeigt schon recht genau in die richtige Richtung. Man macht dann viele billige, leicht verrauschte Schritte statt weniger teurer, exakter Schritte.
+
+Das Rauschen ist oft sogar nützlich, weil es hilft, flachen Bereichen und schlechten Mulden zu entkommen. Kleine Batches bedeuten mehr Rauschen und mehr Schritte pro Epoche, große Batches glattere Schritte und eine bessere Auslastung der GPU. Typisch sind 32 bis 256 Beispiele (7.13). Im NN Lab Mini (7.11) können Sie die Batchgröße direkt verändern.
+
+**Weiterlernen**
+
+- 📖 [Dive into Deep Learning, „Minibatch Stochastic Gradient Descent“](https://d2l.ai/chapter_optimization/minibatch-sgd.html) – Vergleich der drei Varianten mit Messungen
 :::
 
 ## 7.9 Backpropagation {#sec-backprop .unterkapitel}
@@ -630,6 +803,16 @@ Fehler: $E = \tfrac12(\hat y - y)^2 = \tfrac12(0{,}4-1)^2 = 0{,}18 \qquad \delta
 Aufbau nach @hmkcode_bp, eigene Zahlen
 :::
 
+::: {.vertiefung}
+Das Beispielnetz ist absichtlich minimal: zwei Eingänge, zwei verdeckte Neuronen, ein Ausgang, keine Aktivierungsfunktion, kein Bias. So bleibt jede Rechnung im Kopf nachvollziehbar. Der **Vorwärtsdurchlauf** berechnet Schicht für Schicht die Werte: zuerst $h_1, h_2$ aus den Eingaben, dann $\hat y$ aus $h_1, h_2$. Die Zwischenwerte $h_1 = 0{,}4$ und $h_2 = 0{,}5$ werden **gespeichert** – der Rückwärtsdurchlauf braucht sie.
+
+Der Fehler $E = \tfrac12(\hat y - y)^2$ ist der quadratische Fehler für ein Beispiel; der Faktor $\tfrac12$ sorgt nur dafür, dass die Ableitung einfach wird: $\partial E/\partial \hat y = \hat y - y = \delta$. Das Netz sagt 0,4 statt 1 voraus – $\delta = -0{,}6$ bedeutet „die Ausgabe ist um 0,6 zu klein“.
+
+**Weiterlernen**
+
+- 📖 [Nielsen, Kap. 2 „How the backpropagation algorithm works“](https://neuralnetworksanddeeplearning.com/chap2.html)
+:::
+
 ## Beispiel: Rückwärts rechnen
 
 :::: {.columns}
@@ -651,6 +834,15 @@ analog über $h_2$: $\;\frac{\partial E}{\partial w_3} = -0{,}24,\;\frac{\partia
 :::
 ::::
 
+::: {.vertiefung}
+Für die Gewichte der Ausgangsschicht reicht ein Schritt der Kettenregel: Aus $\hat y = w_5 h_1 + w_6 h_2$ folgt $\partial \hat y/\partial w_5 = h_1$ und damit $\partial E/\partial w_5 = \delta\cdot h_1$. Ein Gewicht bekommt also einen umso größeren Gradienten, je größer der Fehler ($\delta$) und je größer das Signal ist, das durch dieses Gewicht fließt ($h_1$).
+
+Für die verdeckte Schicht geht die Kette einen Schritt weiter: $w_1$ beeinflusst $h_1$, und $h_1$ beeinflusst $\hat y$ über $w_5$. Deshalb gilt $\partial E/\partial w_1 = \delta\cdot w_5\cdot x_1$. Der Fehler wird über das Gewicht $w_5$ „zurückverteilt“: Ein verdecktes Neuron, das stark zum Ausgang beiträgt, bekommt einen großen Anteil am Fehler. Hätte $h_1$ eine Aktivierungsfunktion, käme noch der Faktor $g'(z)$ hinzu.
+
+**Weiterlernen**
+
+- ▶ [3Blue1Brown: „Backpropagation calculus“](https://www.3blue1brown.com/lessons/backpropagation-calculus) – dieselbe Kettenregel, Schritt für Schritt animiert
+:::
 
 ## Beispiel: Gewichte aktualisieren
 
@@ -696,7 +888,21 @@ print(W1.grad)                   # tensor([[-0.3000, -0.6000], [-0.2400, -0.4800
 ```
 
 ::: {.fragment}
-`requires_grad=True` → PyTorch zeichnet den Rechenweg auf; `backward()` wendet die Kettenregel an.
+- `requires_grad=True` → PyTorch zeichnet jeden Rechenschritt in einem **Rechengraphen** auf
+- `backward()` läuft den Graphen rückwärts und wendet die **Kettenregel** an
+- Ergebnis in `.grad` – dieselben Zahlen wie von Hand (vorige Folien)
+- In `nn.Linear` passiert das automatisch für alle Gewichte und Biases
+:::
+
+::: {.vertiefung}
+Dasselbe Beispiel in PyTorch: Die Gewichte werden als Tensoren mit `requires_grad=True` angelegt. Ab dann merkt sich PyTorch jede Rechenoperation in einem **Rechengraphen**. `E.backward()` durchläuft diesen Graphen rückwärts, wendet die Kettenregel an und legt die Gradienten in `.grad` ab – es kommen genau die Zahlen heraus, die wir von Hand berechnet haben.
+
+In echten Netzen sehen Sie diese Tensoren nicht direkt: `nn.Linear` legt seine Gewichte automatisch mit `requires_grad=True` an, und `loss.backward()` füllt die `.grad`-Felder aller Parameter. Der Optimierer liest sie in `optimizer.step()` aus und ändert die Gewichte (7.10).
+
+**Weiterlernen**
+
+- 🌐 [PyTorch-Tutorial „Automatic Differentiation with torch.autograd“](https://docs.pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html)
+- 🌐 [PyTorch: „A Gentle Introduction to torch.autograd“](https://docs.pytorch.org/tutorials/beginner/blitz/autograd_tutorial.html) – mit Bild des Rechengraphen
 :::
 
 ## 7.10 Training in PyTorch {#sec-dataloader .unterkapitel}
@@ -771,6 +977,16 @@ In der Schleife wiederholt sich für jeden Mini-Batch: ① Vorhersage berechnen,
 - Beide Kurven plotten → zeigt Lernrate (7.11) und Overfitting (7.12)
 - Werkzeuge: TensorBoard, Weights & Biases, MLflow (→ Kapitel MLOps)
 
+::: {.vertiefung}
+Der Trainings-Loss allein sagt nicht, ob das Netz gut ist – er misst nur, wie gut es die Beispiele kennt, die es schon gesehen hat. Deshalb wertet man nach jeder Epoche zusätzlich einen **Validierungsdatensatz** aus, der nie für Gewichtsupdates verwendet wird. `model.eval()` schaltet dabei Schichten wie Dropout in den Vorhersagemodus, und `torch.no_grad()` spart Speicher und Zeit, weil keine Gradienten gebraucht werden. Zu Beginn der nächsten Epoche schaltet `model.train()` wieder um.
+
+Aus dem Verlauf beider Kurven lassen sich die wichtigsten Entscheidungen ableiten: Passt die Lernrate (7.11)? Beginnt Overfitting (7.12)? Wann soll man aufhören (Early Stopping)? Werkzeuge wie TensorBoard oder Weights & Biases zeichnen die Kurven automatisch auf.
+
+**Weiterlernen**
+
+- 🌐 [PyTorch-Tutorial „Optimizing Model Parameters“](https://pytorch.org/tutorials/beginner/basics/optimization_tutorial.html) – Trainings- und Testschleife
+:::
+
 ## 7.11 Optimierer & Lernrate {#sec-optimierer .unterkapitel}
 
 Wie groß sind die Schritte – und in welche Richtung?
@@ -794,6 +1010,16 @@ Wenn Sie nur einen Wert tunen können: diesen.
 :::
 :::
 ::::
+
+::: {.vertiefung}
+Die Lernrate $\eta$ legt fest, wie weit jeder Schritt des Gradientenabstiegs geht: $w \leftarrow w - \eta\,\partial J/\partial w$. Die drei Bilder zeigen denselben Abstieg auf einer Parabel. Links ist $\eta$ so klein, dass das Minimum nach acht Schritten noch weit entfernt ist. In der Mitte ist man nach wenigen Schritten am Ziel. Rechts ist $\eta$ so groß, dass jeder Schritt über das Minimum hinausspringt; auf der anderen Seite ist die Steigung noch größer, die Schritte werden immer länger, und das Training **divergiert**.
+
+Wie groß „zu groß“ ist, hängt von der Krümmung der Verlustfunktion ab und lässt sich vorher nicht berechnen. Deshalb probiert man Lernraten aus (7.13) und beobachtet die Loss-Kurve (nächste Folie).
+
+**Weiterlernen**
+
+- 📖 [Dive into Deep Learning, „Gradient Descent“](https://d2l.ai/chapter_optimization/gd.html) – Einfluss der Lernrate mit Code zum Ausprobieren
+:::
 
 ## Loss-Kurven lesen
 
@@ -826,7 +1052,46 @@ Praktischer Tipp: Starten Sie mit dem Standardwert des Optimierers (Adam: $10^{-
 - 🌐 [Karpathy: „A Recipe for Training Neural Networks“](https://karpathy.github.io/2019/04/25/recipe/) – praktisches Vorgehen
 :::
 
+## SGD, Momentum, Adam
+
+| | Update-Regel (vereinfacht) | Idee |
+|---|---|---|
+| **SGD** | $w \leftarrow w - \eta\, g$ | einfach bergab |
+| **SGD + Momentum** | $v \leftarrow \beta v + g,\quad w \leftarrow w - \eta\, v$ | Kugel mit Schwung, dämpft Zickzack |
+| **Adam** | $m \leftarrow \beta_1 m + (1-\beta_1) g,\quad s \leftarrow \beta_2 s + (1-\beta_2) g^2$<br>$w \leftarrow w - \eta\, \frac{m}{\sqrt{s}+\epsilon}$ | Momentum + Schrittweite **pro Gewicht** |
+| **AdamW** | wie Adam, Weight Decay getrennt | Standard für Transformer |
+
+: {.striped}
+
+$g = \partial J/\partial w$ (aus dem aktuellen Mini-Batch). Typisch: $\beta = 0{,}9$; $\beta_1 = 0{,}9$, $\beta_2 = 0{,}999$
+
+```python
+torch.optim.SGD(model.parameters(), lr=0.1, momentum=0.9)
+torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=0.01)
+```
+
+::: {.quelle}
+@kingma2015adam; @loshchilov2019adamw
+:::
+
+::: {.vertiefung}
+**Momentum** merkt sich eine laufende Summe $v$ der bisherigen Gradienten. Zeigen die Gradienten immer wieder in dieselbe Richtung, wird der Schritt größer; springen sie hin und her, heben sie sich teilweise auf. Das Bild ist eine schwere Kugel, die bergab rollt.
+
+**Adam** (*Adaptive Moment Estimation*) kombiniert Momentum ($m$, gleitender Mittelwert der Gradienten) mit einer gleitenden Schätzung ihrer Größe ($s$, Mittelwert der quadrierten Gradienten). Durch die Division $m/\sqrt{s}$ ist der Schritt für jedes Gewicht ungefähr $\eta$ groß – unabhängig davon, ob dessen Gradient winzig oder riesig ist. Das macht Adam robust gegenüber schlecht skalierten Problemen und der Wahl der Lernrate. In der Originalformel kommt noch eine Korrektur für die ersten Schritte hinzu (*bias correction*).
+
+**AdamW** behebt eine Schwäche von Adam: Dort wirkt L2-Regularisierung durch die Division mit $\sqrt{s}$ ungleichmäßig. AdamW zieht die Gewichte direkt (entkoppelt) Richtung 0. Wenn Sie Adam mit Weight Decay nutzen wollen, nehmen Sie AdamW.
+
+**Weiterlernen**
+
+- 📖 [Dive into Deep Learning, „Optimization Algorithms“](https://d2l.ai/chapter_optimization/index.html) – Momentum, Adam u. a. mit Herleitung und Code
+- 🌐 [PyTorch-Dokumentation `torch.optim`](https://pytorch.org/docs/stable/optim.html)
+:::
+
 ## Interaktiv: Optimierer im Vergleich
+
+::: {.nl-aufgabe}
+**Aufgabe:** Erhöhen Sie im „schmalen Tal“ die Lernrate von SGD, bis es divergiert. Vergleichen Sie dann Momentum und Adam. Setzen Sie bei „Zwei Mulden“ per Klick verschiedene Startpunkte.
+:::
 
 ::: {.nn-widget data-widget="optimierer"}
 :::
@@ -863,41 +1128,6 @@ Die Spirale ist für ein kleines Netz schwer – hier sieht man die Unterschiede
 - 🌐 [CS231n: Parameter updates](https://cs231n.github.io/neural-networks-3/) – SGD, Momentum, Adam im Vergleich
 :::
 
-## SGD, Momentum, Adam
-
-| | Update-Regel (vereinfacht) | Idee |
-|---|---|---|
-| **SGD** | $w \leftarrow w - \eta\, g$ | einfach bergab |
-| **SGD + Momentum** | $v \leftarrow \beta v + g,\quad w \leftarrow w - \eta\, v$ | Kugel mit Schwung, dämpft Zickzack |
-| **Adam** | $m \leftarrow \beta_1 m + (1-\beta_1) g,\quad s \leftarrow \beta_2 s + (1-\beta_2) g^2$<br>$w \leftarrow w - \eta\, \frac{m}{\sqrt{s}+\epsilon}$ | Momentum + Schrittweite **pro Gewicht** |
-| **AdamW** | wie Adam, Weight Decay getrennt | Standard für Transformer |
-
-: {.striped}
-
-$g = \partial J/\partial w$ (aus dem aktuellen Mini-Batch). Typisch: $\beta = 0{,}9$; $\beta_1 = 0{,}9$, $\beta_2 = 0{,}999$
-
-```python
-torch.optim.SGD(model.parameters(), lr=0.1, momentum=0.9)
-torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=0.01)
-```
-
-::: {.quelle}
-@kingma2015adam; @loshchilov2019adamw
-:::
-
-::: {.vertiefung}
-**Momentum** merkt sich eine laufende Summe $v$ der bisherigen Gradienten. Zeigen die Gradienten immer wieder in dieselbe Richtung, wird der Schritt größer; springen sie hin und her, heben sie sich teilweise auf. Das Bild ist eine schwere Kugel, die bergab rollt.
-
-**Adam** (*Adaptive Moment Estimation*) kombiniert Momentum ($m$, gleitender Mittelwert der Gradienten) mit einer gleitenden Schätzung ihrer Größe ($s$, Mittelwert der quadrierten Gradienten). Durch die Division $m/\sqrt{s}$ ist der Schritt für jedes Gewicht ungefähr $\eta$ groß – unabhängig davon, ob dessen Gradient winzig oder riesig ist. Das macht Adam robust gegenüber schlecht skalierten Problemen und der Wahl der Lernrate. In der Originalformel kommt noch eine Korrektur für die ersten Schritte hinzu (*bias correction*).
-
-**AdamW** behebt eine Schwäche von Adam: Dort wirkt L2-Regularisierung durch die Division mit $\sqrt{s}$ ungleichmäßig. AdamW zieht die Gewichte direkt (entkoppelt) Richtung 0. Wenn Sie Adam mit Weight Decay nutzen wollen, nehmen Sie AdamW.
-
-**Weiterlernen**
-
-- 📖 [Dive into Deep Learning, Kap. 12 „Optimization Algorithms“](https://d2l.ai/chapter_optimization/index.html) – Momentum, Adam u. a. mit Herleitung und Code
-- 🌐 [PyTorch-Dokumentation `torch.optim`](https://pytorch.org/docs/stable/optim.html)
-:::
-
 ## Lernraten-Schedules
 
 :::: {.columns}
@@ -918,6 +1148,16 @@ scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
 # ...nach jeder Epoche: scheduler.step()
 # Alternativen: StepLR, OneCycleLR, ReduceLROnPlateau
 ```
+
+::: {.vertiefung}
+Eine konstante Lernrate ist ein Kompromiss: Am Anfang dürfte sie größer sein, um schnell voranzukommen, am Ende kleiner, um sich im Minimum einzupendeln statt darum herumzuspringen. Ein **Schedule** ändert die Lernrate deshalb während des Trainings. Bei **StepLR** wird sie nach festen Epochen um einen Faktor (z. B. 10) gesenkt, beim **Cosinus-Schedule** fällt sie glatt bis fast 0. Ein kurzes **Warmup** – die Lernrate in den ersten Schritten langsam hochfahren – verhindert, dass die zufällig initialisierten Gewichte gleich am Anfang durch zu große Schritte durcheinandergeraten; das ist besonders bei Adam und Transformern wichtig.
+
+`ReduceLROnPlateau` reagiert dagegen auf den Validierungs-Loss: Stagniert er einige Epochen lang, wird die Lernrate gesenkt. Für erste Experimente reicht eine konstante Lernrate; für das finale Training lohnt sich meist ein Cosinus-Schedule.
+
+**Weiterlernen**
+
+- 🌐 [PyTorch-Dokumentation: „How to adjust learning rate“](https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate) – alle Schedules mit Beispielen
+:::
 
 ## 7.12 Regularisierung {#sec-regularisierung .unterkapitel}
 
@@ -994,7 +1234,7 @@ Dropout: @srivastava2014dropout
 
 **Weiterlernen**
 
-- 📖 [Dive into Deep Learning, Abschnitte 3.7 „Weight Decay“ und 5.6 „Dropout“](https://d2l.ai/chapter_multilayer-perceptrons/dropout.html)
+- 📖 [Dive into Deep Learning, „Dropout“](https://d2l.ai/chapter_multilayer-perceptrons/dropout.html)
 - 📄 [Srivastava et al. (2014): Dropout](https://jmlr.org/papers/v15/srivastava14a.html) – Originalartikel, gut lesbar
 :::
 
@@ -1053,31 +1293,83 @@ Hyperparameter werden auf den **Validierungsdaten** bewertet – nie auf den Tes
 Nach @godbole2023playbook
 :::
 
-## Spickzettel: gute Startwerte
-
-| Hyperparameter | Startwert | Abweichen, wenn … |
-|---|---|---|
-| Optimierer | **AdamW** | große Bild-CNNs von Grund auf, viel Rechenzeit → SGD + Momentum 0,9 |
-| Lernrate | Adam: $10^{-3}$ (Transformer: $10^{-4}$ – $5\cdot 10^{-4}$) | Loss-Kurve zeigt zu groß/klein; Fine-Tuning: $10^{-5}$ – $5\cdot 10^{-5}$ |
-| Schedule | Cosinus (+ kurzes Warmup) | kurze Experimente: konstant |
-| Aktivierung (verdeckt) | **ReLU** (Transformer: GELU) | viele „tote“ Neuronen → Leaky ReLU |
-| Batchgröße | 32 – 256, so groß wie der GPU-Speicher erlaubt | größer → Lernrate mit anpassen |
-| Epochen | bis der Validierungs-Loss nicht mehr sinkt | Early Stopping nutzen |
-| Weight Decay | AdamW: 0,01 ; SGD: $10^{-4}$ – $5\cdot 10^{-4}$ | Overfitting → erhöhen |
-| Dropout | 0 – 0,2 (bei großen Dense-Layern bis 0,5) | Overfitting → erhöhen |
-| Initialisierung | Standard von PyTorch | sehr tiefe Netze: He/Kaiming (ReLU), Glorot (tanh) |
-
-: {.striped .spick}
-
 ::: {.vertiefung}
-Diese Tabelle enthält **Startwerte**, die in der Praxis für viele Aufgaben funktionieren – keine Garantie für das Optimum. Sie stammen aus den Standardwerten der Bibliotheken, aus Originalarbeiten (z. B. Adam: $10^{-3}$; BERT-Fine-Tuning: $2\cdot 10^{-5}$ bis $5\cdot 10^{-5}$) und aus Praxisleitfäden wie dem *Deep Learning Tuning Playbook* von Google.
+**Parameter** sind die Zahlen, die das Training selbst einstellt: Gewichte und Biases. **Hyperparameter** sind alle Entscheidungen, die vorher getroffen werden müssen und die das Training nicht selbst lernen kann – wie groß die Schritte sind, wie das Netz aufgebaut ist, wie stark regularisiert wird. Gute Hyperparameter findet man durch Ausprobieren und Vergleichen, und zwar auf **Validierungsdaten**. Nähme man dafür die Testdaten, wäre die Testgenauigkeit am Ende zu optimistisch, weil das Modell indirekt an die Testdaten angepasst wurde.
 
-Zwei Faustregeln helfen beim Abweichen: Erstens ändern Sie **einen** Hyperparameter nach dem anderen und vergleichen auf den Validierungsdaten. Zweitens hängen Hyperparameter zusammen: Wer die Batchgröße verdoppelt, kann (bei SGD) oft auch die Lernrate etwa verdoppeln (*Linear Scaling Rule*); wer mehr Dropout nutzt, braucht eventuell mehr Epochen. Beim **Fine-Tuning** vortrainierter Modelle ist die Lernrate etwa 10- bis 100-mal kleiner als beim Training von Null, weil die vortrainierten Gewichte nicht zerstört werden sollen.
+Nicht alle Hyperparameter sind gleich wichtig. Die Lernrate hat fast immer den größten Einfluss; ein schlecht gewählter Wert kann das Training komplett scheitern lassen. Details wie $\beta_1$, $\beta_2$ oder $\epsilon$ bei Adam lässt man dagegen fast immer auf den Standardwerten. Die folgenden Folien gehen die wichtigsten Entscheidungen der Reihe nach durch; der Spickzettel am Ende fasst alles zusammen.
 
 **Weiterlernen**
 
-- 🌐 [Google: Deep Learning Tuning Playbook](https://github.com/google-research/tuning_playbook) – ausführlicher Leitfaden (CC BY 4.0)
-- 📖 [Nielsen, Kap. 3 „How to choose a neural network's hyper-parameters?“](https://neuralnetworksanddeeplearning.com/chap3.html)
+- 🌐 [Google: Deep Learning Tuning Playbook](https://github.com/google-research/tuning_playbook) – welche Hyperparameter man wann tunen sollte
+:::
+
+## Systematisch vorgehen
+
+1. **Daten ansehen**: Verteilung, Labels, Ausreißer – vor jedem Code
+2. **Einfache Baseline** + vollständige Trainings- und Validierungs-Pipeline
+3. **Einen Batch auswendig lernen** lassen: Loss → 0? Sonst ist ein Fehler im Code
+4. **Lernrate** finden (Range-Test oder kleine log-Suche, siehe nächste Folie)
+5. **Größer machen**, bis Overfitting sichtbar wird – dann **regularisieren**
+6. **Zufallssuche** (statt Gitter) über die restlichen Hyperparameter, z. B. mit Optuna
+7. Immer nur **eine Sache ändern**, Seeds fixieren, alles protokollieren
+
+::: {.quelle}
+Nach @karpathy2019recipe; Zufallssuche: @bergstra2012random
+:::
+
+::: {.vertiefung}
+Neuronale Netze „scheitern leise“: Ein Fehler im Code führt meist nicht zu einer Fehlermeldung, sondern nur zu einem etwas schlechteren Ergebnis. Deshalb lohnt sich ein schrittweises Vorgehen. Der wichtigste Test ist Schritt 3: Wenn das Netz nicht einmal einen einzelnen kleinen Batch auswendig lernen kann, stimmt etwas Grundsätzliches nicht (Labels vertauscht, Softmax doppelt, Lernrate falsch, `zero_grad()` vergessen …).
+
+Für die Suche nach Hyperparametern ist **Zufallssuche** effizienter als ein Gitter: Bei einem Gitter mit 3 × 3 Werten testen Sie für den wichtigen Parameter nur 3 verschiedene Werte, bei 9 Zufallsversuchen dagegen 9. Werkzeuge wie **Optuna** automatisieren das und brechen schlechte Versuche früh ab. Aber: Bei den meisten Projekten reichen ein guter Startpunkt aus dem Spickzettel, eine Lernraten-Suche und Early Stopping.
+
+**Weiterlernen**
+
+- 🌐 [Karpathy: „A Recipe for Training Neural Networks“](https://karpathy.github.io/2019/04/25/recipe/) – das Vorgehen ausführlich, sehr lesenswert
+- 🌐 [Google: Deep Learning Tuning Playbook](https://github.com/google-research/tuning_playbook)
+- 🌐 [Optuna](https://optuna.org/) – Open-Source-Werkzeug für Hyperparameter-Suche
+:::
+
+## Welche Lernrate?
+
+:::: {.columns}
+::: {.column width="52%"}
+**Learning-Rate-Range-Test**
+
+1. Lernrate pro Batch exponentiell von $10^{-7}$ bis $1$ erhöhen
+2. Loss gegen Lernrate (log) plotten
+3. Wählen: etwa **eine Größenordnung unter** der Lernrate, bei der der Loss wieder ansteigt
+
+**Oder: kleine Suche**
+
+$\eta \in \{10^{-4},\ 3\cdot 10^{-4},\ 10^{-3},\ 3\cdot 10^{-3}\}$ für wenige Epochen, beste nehmen
+:::
+::: {.column width="48%"}
+| Situation | typische Lernrate |
+|---|---|
+| Adam/AdamW, kleines Netz | $10^{-3}$ |
+| AdamW, Transformer | $10^{-4}$ – $5\cdot 10^{-4}$ + Warmup |
+| Fine-Tuning vortrainiert | $10^{-5}$ – $5\cdot 10^{-5}$ |
+| SGD + Momentum, CNN | $0{,}1$ (Batch 256), mit Schedule |
+
+: {.striped}
+
+Immer auf **log-Skala** suchen!
+:::
+::::
+
+::: {.quelle}
+@smith2017clr; @godbole2023playbook
+:::
+
+::: {.vertiefung}
+Beim **Learning-Rate-Range-Test** trainiert man das Netz einmal kurz und erhöht dabei die Lernrate von Batch zu Batch exponentiell, z. B. von $10^{-7}$ bis 1. Trägt man den Loss gegen die Lernrate auf (logarithmische Achse), sieht man typischerweise drei Bereiche: Erst passiert fast nichts (zu klein), dann fällt der Loss deutlich, schließlich steigt er steil an (zu groß). Eine gute Lernrate liegt im fallenden Bereich, etwa eine Größenordnung unter dem Anstieg. Manche Bibliotheken bieten dafür einen fertigen „LR Finder“.
+
+Ohne Range-Test genügt oft eine kleine Suche: vier Werte im Abstand von etwa Faktor 3, jeweils wenige Epochen, dann den besten nehmen. Wichtig ist die logarithmische Skala: Zwischen $10^{-4}$ und $10^{-3}$ liegt ein ebenso großer Schritt wie zwischen $10^{-3}$ und $10^{-2}$.
+
+**Weiterlernen**
+
+- 📄 [Smith (2017): Cyclical Learning Rates for Training Neural Networks](https://arxiv.org/abs/1506.01186) – Ursprung des Range-Tests
+- 🌐 [CS231n: Hyperparameter optimization](https://cs231n.github.io/neural-networks-3/)
 :::
 
 ## Adam oder SGD?
@@ -1124,38 +1416,6 @@ Für die Praxis gilt: Der Unterschied zwischen beiden ist meist kleiner als der 
 - 📄 [Loshchilov & Hutter (2019): Decoupled Weight Decay Regularization (AdamW)](https://arxiv.org/abs/1711.05101)
 :::
 
-## Welche Lernrate?
-
-:::: {.columns}
-::: {.column width="52%"}
-**Learning-Rate-Range-Test**
-
-1. Lernrate pro Batch exponentiell von $10^{-7}$ bis $1$ erhöhen
-2. Loss gegen Lernrate (log) plotten
-3. Wählen: etwa **eine Größenordnung unter** der Lernrate, bei der der Loss wieder ansteigt
-
-**Oder: kleine Suche**
-
-$\eta \in \{10^{-4},\ 3\cdot 10^{-4},\ 10^{-3},\ 3\cdot 10^{-3}\}$ für wenige Epochen, beste nehmen
-:::
-::: {.column width="48%"}
-| Situation | typische Lernrate |
-|---|---|
-| Adam/AdamW, kleines Netz | $10^{-3}$ |
-| AdamW, Transformer | $10^{-4}$ – $5\cdot 10^{-4}$ + Warmup |
-| Fine-Tuning vortrainiert | $10^{-5}$ – $5\cdot 10^{-5}$ |
-| SGD + Momentum, CNN | $0{,}1$ (Batch 256), mit Schedule |
-
-: {.striped}
-
-Immer auf **log-Skala** suchen!
-:::
-::::
-
-::: {.quelle}
-@smith2017clr; @godbole2023playbook
-:::
-
 ## Welche Aktivierungsfunktion?
 
 | Wo? | Empfehlung | Warum |
@@ -1174,30 +1434,42 @@ Immer auf **log-Skala** suchen!
 Die Aktivierung der **verdeckten** Schichten ist selten entscheidend – die des **Ausgangs** folgt direkt aus der Aufgabe (vgl. 7.7).
 :::
 
-## Systematisch vorgehen
-
-1. **Daten ansehen**: Verteilung, Labels, Ausreißer – vor jedem Code
-2. **Einfache Baseline** + vollständige Trainings- und Validierungs-Pipeline
-3. **Einen Batch auswendig lernen** lassen: Loss → 0? Sonst ist ein Fehler im Code
-4. **Lernrate** finden (Range-Test oder kleine log-Suche)
-5. **Größer machen**, bis Overfitting sichtbar wird – dann **regularisieren**
-6. **Zufallssuche** (statt Gitter) über die restlichen Hyperparameter, z. B. mit Optuna
-7. Immer nur **eine Sache ändern**, Seeds fixieren, alles protokollieren
-
-::: {.quelle}
-Nach @karpathy2019recipe; Zufallssuche: @bergstra2012random
-:::
-
 ::: {.vertiefung}
-Neuronale Netze „scheitern leise“: Ein Fehler im Code führt meist nicht zu einer Fehlermeldung, sondern nur zu einem etwas schlechteren Ergebnis. Deshalb lohnt sich ein schrittweises Vorgehen. Der wichtigste Test ist Schritt 3: Wenn das Netz nicht einmal einen einzelnen kleinen Batch auswendig lernen kann, stimmt etwas Grundsätzliches nicht (Labels vertauscht, Softmax doppelt, Lernrate falsch, `zero_grad()` vergessen …).
+Für die **verdeckten** Schichten ist ReLU der robuste Standard: einfach, schnell und für positive Werte ohne auslaufende Gradienten. In großen Modellen wie Transformern haben sich glatte Varianten wie GELU oder SiLU durchgesetzt; der Unterschied ist meist klein. Sigmoid und Tanh tauchen in modernen Netzen vor allem dort auf, wo ein Wert zwischen 0 und 1 bzw. −1 und 1 gebraucht wird, zum Beispiel als „Ventil“ in LSTM-Zellen (Kapitel 9).
 
-Für die Suche nach Hyperparametern ist **Zufallssuche** effizienter als ein Gitter: Bei einem Gitter mit 3 × 3 Werten testen Sie für den wichtigen Parameter nur 3 verschiedene Werte, bei 9 Zufallsversuchen dagegen 9. Werkzeuge wie **Optuna** automatisieren das und brechen schlechte Versuche früh ab. Aber: Bei den meisten Projekten reichen ein guter Startpunkt aus dem Spickzettel, eine Lernraten-Suche und Early Stopping.
+Für den **Ausgang** gibt es dagegen keine Wahl: Er folgt aus der Aufgabe und muss zur Verlustfunktion passen (7.7) – keine Aktivierung bei Regression, Sigmoid bei Ja/Nein oder mehreren unabhängigen Labels, Softmax bei genau einer von $K$ Klassen. In PyTorch steckt Sigmoid bzw. Softmax oft schon in der Verlustfunktion.
 
 **Weiterlernen**
 
-- 🌐 [Karpathy: „A Recipe for Training Neural Networks“](https://karpathy.github.io/2019/04/25/recipe/) – das Vorgehen ausführlich, sehr lesenswert
-- 🌐 [Google: Deep Learning Tuning Playbook](https://github.com/google-research/tuning_playbook)
-- 🌐 [Optuna](https://optuna.org/) – Open-Source-Werkzeug für Hyperparameter-Suche
+- 📖 [Dive into Deep Learning, „Multilayer Perceptrons“](https://d2l.ai/chapter_multilayer-perceptrons/mlp.html)
+- 📖 [Prince: *Understanding Deep Learning*, Kap. 3](https://udlbook.github.io/udlbook/) – Aktivierungsfunktionen im Vergleich
+:::
+
+## Spickzettel: gute Startwerte
+
+| Hyperparameter | Startwert | Abweichen, wenn … |
+|---|---|---|
+| Optimierer | **AdamW** | große Bild-CNNs von Grund auf, viel Rechenzeit → SGD + Momentum 0,9 |
+| Lernrate | Adam: $10^{-3}$ (Transformer: $10^{-4}$ – $5\cdot 10^{-4}$) | Loss-Kurve zeigt zu groß/klein; Fine-Tuning: $10^{-5}$ – $5\cdot 10^{-5}$ |
+| Schedule | Cosinus (+ kurzes Warmup) | kurze Experimente: konstant |
+| Aktivierung (verdeckt) | **ReLU** (Transformer: GELU) | viele „tote“ Neuronen → Leaky ReLU |
+| Batchgröße | 32 – 256, so groß wie der GPU-Speicher erlaubt | größer → Lernrate mit anpassen |
+| Epochen | bis der Validierungs-Loss nicht mehr sinkt | Early Stopping nutzen |
+| Weight Decay | AdamW: 0,01 ; SGD: $10^{-4}$ – $5\cdot 10^{-4}$ | Overfitting → erhöhen |
+| Dropout | 0 – 0,2 (bei großen Dense-Layern bis 0,5) | Overfitting → erhöhen |
+| Initialisierung | Standard von PyTorch | sehr tiefe Netze: He/Kaiming (ReLU), Glorot (tanh) |
+
+: {.striped .spick}
+
+::: {.vertiefung}
+Diese Tabelle enthält **Startwerte**, die in der Praxis für viele Aufgaben funktionieren – keine Garantie für das Optimum. Sie stammen aus den Standardwerten der Bibliotheken, aus Originalarbeiten (z. B. Adam: $10^{-3}$; BERT-Fine-Tuning: $2\cdot 10^{-5}$ bis $5\cdot 10^{-5}$) und aus Praxisleitfäden wie dem *Deep Learning Tuning Playbook* von Google.
+
+Zwei Faustregeln helfen beim Abweichen: Erstens ändern Sie **einen** Hyperparameter nach dem anderen und vergleichen auf den Validierungsdaten. Zweitens hängen Hyperparameter zusammen: Wer die Batchgröße verdoppelt, kann (bei SGD) oft auch die Lernrate etwa verdoppeln (*Linear Scaling Rule*); wer mehr Dropout nutzt, braucht eventuell mehr Epochen. Beim **Fine-Tuning** vortrainierter Modelle ist die Lernrate etwa 10- bis 100-mal kleiner als beim Training von Null, weil die vortrainierten Gewichte nicht zerstört werden sollen.
+
+**Weiterlernen**
+
+- 🌐 [Google: Deep Learning Tuning Playbook](https://github.com/google-research/tuning_playbook) – ausführlicher Leitfaden (CC BY 4.0)
+- 📖 [Nielsen, Kap. 3 „How to choose a neural network's hyper-parameters?“](https://neuralnetworksanddeeplearning.com/chap3.html)
 :::
 
 ## Kapitel 7 auf einen Blick
@@ -1219,6 +1491,19 @@ Für die Suche nach Hyperparametern ist **Zufallssuche** effizienter als ein Git
 Diese Vorlesung orientiert sich an beiden Quellen.
 :::
 ::::
+
+::: {.vertiefung}
+Kapitel 7 in einem Satz: Ein neuronales Netz besteht aus Schichten von Perceptrons (Matrixmultiplikation plus Nichtlinearität) und lernt, indem es eine Verlustfunktion mit Gradientenabstieg minimiert; die Gradienten liefert Backpropagation. Alles Weitere – Optimierer, Lernrate, Regularisierung, Hyperparameter – sind Werkzeuge, damit dieses Lernen schnell, stabil und auf neue Daten übertragbar wird.
+
+**Zur Selbstkontrolle** – können Sie …
+
+1. einen Vorwärtsdurchlauf für ein kleines Netz von Hand rechnen?
+2. begründen, warum ein Netz ohne Nichtlinearität nur linear trennen kann?
+3. die Form der Gewichtsmatrix von `nn.Linear(784, 16)` angeben?
+4. die vier Schritte der Trainingsschleife erklären?
+5. an einer Loss-Kurve erkennen, ob die Lernrate zu groß ist?
+6. zwei Maßnahmen gegen Overfitting nennen und begründen?
+:::
 
 ## Quellen {.quellen .scrollable}
 

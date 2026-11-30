@@ -115,7 +115,7 @@ def bias_plots(lang='de'):
             ax.spines[s].set_position('zero')
         ax.set_xticks([]); ax.set_yticks([]); ax.set_xlim(-3, 3); ax.set_ylim(-3, 3)
         ax.set_xlabel('$x$', loc='right'); ax.set_ylabel('$y$', loc='top', rotation=0)
-        ax.set_title(title, fontsize=13, pad=10)
+        ax.set_title(title, fontsize=13, pad=22)
     return fig
 
 

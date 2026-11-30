@@ -138,7 +138,7 @@ $body-color: #111;
 .reveal table.spick { font-size: .6em; }
 .reveal .haken ul { list-style: none; padding-left: 0; margin-left: 0; }
 .reveal .haken li { margin: .2em 0; font-size: .9em; }
-.reveal section.quellen #refs { font-size: .62em; }
+.reveal section.quellen #refs { font-size: .78em; }
 .reveal .fig-h260 .cell-output-display img { max-height: 260px; }
 .reveal .fig-h300 .cell-output-display img { max-height: 300px; }
 /* NN Lab Mini */
@@ -174,3 +174,16 @@ $body-color: #111;
 .reveal .nl-stats { font-size: 14px; }
 .reveal .nl pre.nl-code { background: #1d2330 !important; color: #e6e9ef !important; font-size: 13px; width: auto; box-shadow: none; }
 .reveal .nl-aufgabe { margin-bottom: .25em; }
+
+.reveal table code { white-space: nowrap; }
+// Steckbrief Aktivierungsfunktion
+.act-info { width: 420px; font-size: 16px; line-height: 1.35; text-align: left; background: #f4f5f7; border-radius: 10px; padding: 8px 12px; }
+.act-info .act-name { font-weight: bold; font-size: 18px; color: #2F6FDF; }
+.act-info .act-f { font-family: Consolas, "Liberation Mono", monospace; font-size: 14px; margin: 2px 0; }
+.act-info .act-r { color: #69707d; font-size: 14px; margin-bottom: 4px; }
+.act-info .act-h { font-weight: bold; margin-top: 6px; }
+.act-info ul { margin: 2px 0 0 1.1em !important; padding: 0; list-style: disc !important; }
+.act-info li { margin: 1px 0; font-size: 15px; }
+.act-info .act-pt { margin-top: 6px; }
+.act-info .act-pt code { background: #1d2330; color: #e6e9ef; padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+.reveal .nn-widget[data-widget="aktivierung"] { font-size: 16px; }

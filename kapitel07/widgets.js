@@ -27,43 +27,112 @@
     return row;
   }
 
-  // ---------------------------------------------------------------- Aktivierungsfunktion + Ableitung
+  // ---------------------------------------------------------------- Aktivierungsfunktion + Ableitung + Steckbrief
+  const gelu = z => 0.5 * z * (1 + Math.tanh(Math.sqrt(2 / Math.PI) * (z + 0.044715 * z ** 3)));
   const ACTS = {
     Sigmoid: [z => 1 / (1 + Math.exp(-z)), z => { const s = 1 / (1 + Math.exp(-z)); return s * (1 - s); }],
     Tanh: [z => Math.tanh(z), z => 1 - Math.tanh(z) ** 2],
     ReLU: [z => Math.max(0, z), z => (z > 0 ? 1 : 0)],
+    'Leaky ReLU': [z => (z > 0 ? z : 0.1 * z), z => (z > 0 ? 1 : 0.1)],
+    GELU: [gelu, z => (gelu(z + 1e-4) - gelu(z - 1e-4)) / 2e-4],
     Linear: [z => z, () => 1],
   };
+  const INFO = {
+    de: {
+      Sigmoid: { f: 'g(z) = 1 / (1 + e^(−z))', r: 'Wertebereich (0, 1) · max. Ableitung 0,25 bei z = 0', pt: 'nn.Sigmoid()',
+        pro: ['Ausgang als Wahrscheinlichkeit lesbar', 'glatt und überall differenzierbar'],
+        con: ['Ableitung ≈ 0 für |z| > 5 → auslaufende Gradienten', 'nicht nullzentriert → Zickzack beim Training', 'Exponentialfunktion relativ teuer'],
+        use: 'Ausgang bei Ja/Nein-Klassifikation (steckt in nn.BCEWithLogitsLoss), Gates in LSTM' },
+      Tanh: { f: 'g(z) = tanh(z)', r: 'Wertebereich (−1, 1) · max. Ableitung 1 bei z = 0', pt: 'nn.Tanh()',
+        pro: ['nullzentriert → stabilere Updates als Sigmoid', 'stärkere Ableitung als Sigmoid'],
+        con: ['sättigt ebenfalls → auslaufende Gradienten in tiefen Netzen'],
+        use: 'RNN/LSTM, kleine Netze; selten in tiefen Hidden Layern' },
+      ReLU: { f: 'g(z) = max(0, z)', r: 'Wertebereich [0, ∞) · Ableitung 0 oder 1', pt: 'nn.ReLU()',
+        pro: ['extrem billig (Vergleich mit 0)', 'kein Sättigen für z > 0 → schnelles Training', 'erzeugt viele Nullen (dünn besetzte Aktivierungen)'],
+        con: ['„sterbende“ Neuronen: für z ≤ 0 ist der Gradient 0', 'nicht nullzentriert, nicht differenzierbar bei 0'],
+        use: 'Standard für Hidden Layer in MLPs und CNNs' },
+      'Leaky ReLU': { f: 'g(z) = z für z > 0, sonst 0,1·z', r: 'Wertebereich (−∞, ∞) · Ableitung 1 oder 0,1', pt: 'nn.LeakyReLU(0.1)',
+        pro: ['wie ReLU, aber kleiner Gradient auch für z < 0 → keine toten Neuronen'],
+        con: ['zusätzlicher Hyperparameter (Steigung)', 'in der Praxis oft nur wenig besser als ReLU'],
+        use: 'wenn viele Neuronen „tot“ sind; GANs' },
+      GELU: { f: 'g(z) = z · Φ(z)  (Φ: Normalverteilung)', r: 'Wertebereich ≈ [−0,17; ∞) · glatt', pt: 'nn.GELU()',
+        pro: ['glatte Version von ReLU, kleine Werte für z < 0', 'etwas bessere Ergebnisse in großen Modellen'],
+        con: ['teurer zu berechnen als ReLU'],
+        use: 'Standard in Transformern (BERT, GPT) und modernen CNNs' },
+      Linear: { f: 'g(z) = z  (keine Aktivierung)', r: 'Wertebereich (−∞, ∞) · Ableitung 1', pt: '– (einfach weglassen)',
+        pro: ['beliebige Zahlen als Ausgabe'],
+        con: ['in Hidden Layern nutzlos: mehrere lineare Layer = ein linearer Layer'],
+        use: 'Ausgang bei Regression; Logits vor CrossEntropyLoss' },
+    },
+    en: {
+      Sigmoid: { f: 'g(z) = 1 / (1 + e^(−z))', r: 'range (0, 1) · max. derivative 0.25 at z = 0', pt: 'nn.Sigmoid()',
+        pro: ['output readable as a probability', 'smooth, differentiable everywhere'],
+        con: ['derivative ≈ 0 for |z| > 5 → vanishing gradients', 'not zero-centred → zig-zag training', 'exponential is relatively expensive'],
+        use: 'output for yes/no classification (inside nn.BCEWithLogitsLoss), LSTM gates' },
+      Tanh: { f: 'g(z) = tanh(z)', r: 'range (−1, 1) · max. derivative 1 at z = 0', pt: 'nn.Tanh()',
+        pro: ['zero-centred → more stable updates than sigmoid', 'larger derivative than sigmoid'],
+        con: ['also saturates → vanishing gradients in deep networks'],
+        use: 'RNN/LSTM, small networks; rarely in deep hidden layers' },
+      ReLU: { f: 'g(z) = max(0, z)', r: 'range [0, ∞) · derivative 0 or 1', pt: 'nn.ReLU()',
+        pro: ['extremely cheap (comparison with 0)', 'no saturation for z > 0 → fast training', 'produces many zeros (sparse activations)'],
+        con: ['"dying" neurons: gradient 0 for z ≤ 0', 'not zero-centred, not differentiable at 0'],
+        use: 'standard for hidden layers in MLPs and CNNs' },
+      'Leaky ReLU': { f: 'g(z) = z for z > 0, else 0.1·z', r: 'range (−∞, ∞) · derivative 1 or 0.1', pt: 'nn.LeakyReLU(0.1)',
+        pro: ['like ReLU, but small gradient also for z < 0 → no dead neurons'],
+        con: ['additional hyperparameter (slope)', 'in practice often only slightly better than ReLU'],
+        use: 'when many neurons are "dead"; GANs' },
+      GELU: { f: 'g(z) = z · Φ(z)  (Φ: normal distribution)', r: 'range ≈ [−0.17, ∞) · smooth', pt: 'nn.GELU()',
+        pro: ['smooth version of ReLU, small values for z < 0', 'slightly better results in large models'],
+        con: ['more expensive to compute than ReLU'],
+        use: 'standard in transformers (BERT, GPT) and modern CNNs' },
+      Linear: { f: 'g(z) = z  (no activation)', r: 'range (−∞, ∞) · derivative 1', pt: '– (simply omit)',
+        pro: ['arbitrary numbers as output'],
+        con: ['useless in hidden layers: several linear layers = one linear layer'],
+        use: 'output for regression; logits before CrossEntropyLoss' },
+    },
+  }[LANG === 'de' ? 'de' : 'en'];
+  const IL = LANG === 'de' ? { pro: 'Vorteile', con: 'Nachteile', use: 'Typischer Einsatz' } : { pro: 'Advantages', con: 'Disadvantages', use: 'Typical use' };
 
   function aktivierung(root) {
-    let name = 'Sigmoid', showD = true;
-    const W = 640, H = 360, X = z => (z + 5) / 10 * W, Y = v => H / 2 - v * 110;
-    const svg = svgEl('svg', { width: W, height: H, style: 'background:#fff;border:1px solid #ddd' });
-    const radios = el('div', {}, [el('span', { style: 'margin-right:.6em' }, [TXT.func + ':'])]);
+    let name = root.dataset.start || 'Sigmoid', showD = true;
+    const W = 620, H = 380, X = z => (z + 5) / 10 * W, Y = v => H / 2 - v * 112;
+    const svg = svgEl('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, style: 'background:#fff;border:1px solid #ddd;max-width:100%;height:auto' });
+    const group = 'act' + Math.random().toString(36).slice(2);          // ein Name für alle Radiobuttons → schließen sich gegenseitig aus
+    const radios = el('div', { style: 'display:flex;flex-wrap:wrap;gap:.2em 1em;align-items:center' }, [el('span', {}, [TXT.func + ':'])]);
     Object.keys(ACTS).forEach(n => {
-      const r = el('input', { type: 'radio', name: 'act' + Math.random(), value: n });
-      if (n === name) r.checked = true;
-      r.addEventListener('change', () => { name = n; draw(); });
-      radios.append(el('label', { style: 'margin-right:1em' }, [r, ' ' + n]));
+      const r = el('input', { type: 'radio', name: group, value: n });
+      r.checked = n === name;
+      r.addEventListener('change', () => { if (r.checked) { name = n; draw(); } });
+      radios.append(el('label', { style: 'white-space:nowrap;cursor:pointer' }, [r, ' ' + n]));
     });
     const cb = el('input', { type: 'checkbox' }); cb.checked = true; cb.addEventListener('change', () => { showD = cb.checked; draw(); });
-    root.append(radios, el('label', {}, [cb, ' ' + TXT.deriv]), el('div', { style: 'margin-top:.4em' }, [svg]));
+    const info = el('div', { class: 'act-info' });
+    root.append(radios, el('label', { style: 'cursor:pointer' }, [cb, ' ' + TXT.deriv]),
+      el('div', { style: 'display:flex;gap:1em;align-items:flex-start;flex-wrap:wrap;margin-top:.4em' }, [svg, info]));
+    root.addEventListener('keydown', e => { if (e.target.matches('input')) e.stopPropagation(); });
     function line(f, color, width, dash) {
-      const pts = []; for (let z = -5; z <= 5.001; z += 0.05) pts.push(`${X(z)},${Y(f(z))}`);
+      const pts = []; for (let z = -5; z <= 5.001; z += 0.05) pts.push(`${X(z)},${Math.max(-50, Math.min(H + 50, Y(f(z))))}`);
       return svgEl('polyline', { points: pts.join(' '), fill: 'none', stroke: color, 'stroke-width': width, 'stroke-dasharray': dash || '' });
     }
+    const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
     function draw() {
       svg.replaceChildren(
         svgEl('line', { x1: 0, x2: W, y1: Y(0), y2: Y(0), stroke: '#000' }),
         svgEl('line', { x1: X(0), x2: X(0), y1: 0, y2: H, stroke: '#000' }));
       [-1, 1].forEach(v => { const t = svgEl('text', { x: X(0) + 6, y: Y(v) + 5, 'font-size': 14 }); t.textContent = v; svg.append(t, svgEl('line', { x1: X(0) - 4, x2: X(0) + 4, y1: Y(v), y2: Y(v), stroke: '#000' })); });
+      [-5, 5].forEach(v => { const t = svgEl('text', { x: X(v) + (v < 0 ? 4 : -18), y: Y(0) + 18, 'font-size': 14 }); t.textContent = v; svg.append(t); });
       const [f, d] = ACTS[name];
       svg.append(line(f, '#2F6FDF', 4));
-      const lg = svgEl('text', { x: W - 120, y: 24, fill: '#2F6FDF', 'font-size': 16 }); lg.textContent = 'g(z)'; svg.append(lg);
+      const lg = svgEl('text', { x: 14, y: 24, fill: '#2F6FDF', 'font-size': 16 }); lg.textContent = 'g(z)'; svg.append(lg);
       if (showD) {
         svg.append(line(d, '#D62728', 2.5, '7 5'));
-        const ld = svgEl('text', { x: W - 120, y: 46, fill: '#D62728', 'font-size': 16 }); ld.textContent = "g'(z)"; svg.append(ld);
+        const ld = svgEl('text', { x: 14, y: 46, fill: '#D62728', 'font-size': 16 }); ld.textContent = "g'(z)"; svg.append(ld);
       }
+      const I = INFO[name];
+      info.innerHTML = `<div class="act-name">${esc(name)}</div><div class="act-f">${esc(I.f)}</div><div class="act-r">${esc(I.r)}</div>` +
+        `<div class="act-h act-pro">✅ ${IL.pro}</div><ul>${I.pro.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` +
+        `<div class="act-h act-con">⚠️ ${IL.con}</div><ul>${I.con.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` +
+        `<div class="act-h">${IL.use}</div><div>${esc(I.use)}</div><div class="act-pt"><code>${esc(I.pt)}</code></div>`;
     }
     draw();
   }

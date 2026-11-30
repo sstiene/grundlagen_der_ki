@@ -120,7 +120,7 @@
     div.csl-indent {
       margin-left: 2em;
     }  </style>
-  <link rel="stylesheet" href="kapitel07.en_files/libs/revealjs/dist/theme/quarto-b9d1a3bd91cff8f4624e967cc5216a3b.css">
+  <link rel="stylesheet" href="kapitel07.en_files/libs/revealjs/dist/theme/quarto-2a353c4d5cd2976eaea822bf557b9565.css">
   <link href="kapitel07.en_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="kapitel07.en_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="kapitel07.en_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -276,7 +276,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <ul>
 <li>▶ <a href="https://www.youtube.com/watch?v=aircAruvnKk">3Blue1Brown: <em>But what is a neural network?</em></a> – video, approx. 19 min, very intuitive</li>
 <li>📖 <a href="https://neuralnetworksanddeeplearning.com/chap1.html">Nielsen: <em>Neural Networks and Deep Learning</em>, ch.&nbsp;1 “Perceptrons”</a> – free online book</li>
-<li>📖 <a href="https://d2l.ai/chapter_multilayer-perceptrons/mlp.html">Zhang et al.: <em>Dive into Deep Learning</em>, section 5.1</a> – open access, with PyTorch code</li>
+<li>📖 <a href="https://d2l.ai/chapter_multilayer-perceptrons/mlp.html">Zhang et al.: <em>Dive into Deep Learning</em>, “Multilayer Perceptrons”</a> – open access, with PyTorch code</li>
 </ul>
 </div>
 </section>
@@ -291,6 +291,11 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <div class="fragment">
 <p>Often written in the literature as: <span class="math inline">\(\;y = f(\langle \mathbf{w}, \mathbf{x}\rangle + b)\)</span></p>
 </div>
+<div class="fragment">
+<p><strong>Example:</strong> <span class="math inline">\(\mathbf{x} = (1, 2)\)</span>, <span class="math inline">\(\mathbf{w} = (3, -2)\)</span>, <span class="math inline">\(w_0 = 1\)</span></p>
+<p><span class="math display">\[\mathbf{x}^T\mathbf{w} = 1\cdot 3 + 2\cdot(-2) = -1 \qquad \hat y = g(1 + (-1)) = g(0)\]</span></p>
+<p>With sigmoid: <span class="math inline">\(\hat y = 0.5\)</span> – the point lies exactly on the decision boundary.</p>
+</div>
 <aside class="notes">
 <p>Two notations for the same thing: many textbooks call w0 simply b (bias).</p>
 <style type="text/css">
@@ -304,6 +309,15 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
+<div class="vertiefung">
+<p>The sum <span class="math inline">\(w_1x_1 + w_2x_2 + \dots + w_mx_m\)</span> is nothing but the <strong>dot product</strong> of two vectors: <span class="math inline">\(\mathbf{x}^T\mathbf{w}\)</span>. Vector notation is shorter and shows what the computer actually computes: a single operation instead of a loop over all inputs. Libraries such as NumPy and PyTorch are optimised precisely for such vector and matrix operations.</p>
+<p>Many books and libraries call the bias <span class="math inline">\(b\)</span> instead of <span class="math inline">\(w_0\)</span>, and write <span class="math inline">\(\langle \mathbf{w}, \mathbf{x}\rangle\)</span> or <span class="math inline">\(\mathbf{w}\cdot\mathbf{x}\)</span> instead of <span class="math inline">\(\mathbf{x}^T\mathbf{w}\)</span> – it always means the same thing. Geometrically, the dot product measures how far <span class="math inline">\(\mathbf{x}\)</span> points in the direction of <span class="math inline">\(\mathbf{w}\)</span>; the decision boundary in 7.3 is based on this.</p>
+<p><strong>Learn more</strong></p>
+<ul>
+<li>📖 <a href="https://d2l.ai/chapter_preliminaries/linear-algebra.html">Dive into Deep Learning, “Linear Algebra”</a> – dot product and matrix-vector product with code</li>
+<li>▶ <a href="https://www.3blue1brown.com/lessons/dot-products/">3Blue1Brown: “Dot products and duality”</a> – what the dot product means visually</li>
+</ul>
+</div>
 </section>
 <section id="why-does-a-perceptron-need-a-bias" class="slide level2">
 <h2>Why does a perceptron need a bias?</h2>
@@ -330,100 +344,46 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <li>But we want a <strong>universal function approximator</strong>.</li>
 <li>In addition, e.g.&nbsp;the sigmoid bounds the output to <span class="math inline">\([0,1]\)</span> – large networks stay numerically stable.</li>
 </ul>
-</section>
-<section id="typical-activation-functions" class="slide level2">
-<h2>Typical activation functions</h2>
-<div class="columns">
-<div class="column" style="width:33%;">
-<p><strong>Sigmoid</strong> <span class="math inline">\(\;g(z)=\frac{1}{1+e^{-z}}\)</span></p>
-<div id="5ac656f0" class="cell" data-execution_count="4">
-<div class="cell-output cell-output-display">
-<div>
-<figure>
-<p><img data-src="kapitel07.en_files/figure-revealjs/cell-5-output-1.svg"></p>
-</figure>
+<div class="fragment">
+<p>Two linear layers in a row are again <strong>one</strong> linear layer:</p>
+<p><span class="math display">\[
+\mathbf{W}^{(2)}\big(\mathbf{W}^{(1)}\mathbf{x} + \mathbf{b}^{(1)}\big) + \mathbf{b}^{(2)}
+= \underbrace{\mathbf{W}^{(2)}\mathbf{W}^{(1)}}_{\mathbf{W}'}\,\mathbf{x} + \underbrace{\mathbf{W}^{(2)}\mathbf{b}^{(1)} + \mathbf{b}^{(2)}}_{\mathbf{b}'}
+\]</span></p>
 </div>
-</div>
-</div>
-<p><span class="chip"><code>torch.nn.Sigmoid()</code></span></p>
-</div><div class="column" style="width:33%;">
-<p><strong>Tanh</strong> <span class="math inline">\(\;g(z)=\tanh(z)\)</span></p>
-<div id="b61d6edd" class="cell" data-execution_count="5">
-<div class="cell-output cell-output-display">
-<div>
-<figure>
-<p><img data-src="kapitel07.en_files/figure-revealjs/cell-6-output-1.svg"></p>
-</figure>
-</div>
-</div>
-</div>
-<p><span class="chip"><code>torch.nn.Tanh()</code></span></p>
-</div><div class="column" style="width:33%;">
-<p><strong>ReLU</strong> <span class="math inline">\(\;g(z)=\max(0,z)\)</span></p>
-<div id="57234d44" class="cell" data-execution_count="6">
-<div class="cell-output cell-output-display">
-<div>
-<figure>
-<p><img data-src="kapitel07.en_files/figure-revealjs/cell-7-output-1.svg"></p>
-</figure>
-</div>
-</div>
-</div>
-<p><span class="chip"><code>torch.nn.ReLU()</code></span></p>
-</div></div>
 <div class="vertiefung">
-<p>The activation function decides how strongly a neuron “fires”. <strong>Sigmoid</strong> squeezes any number into the range 0 to 1 and was the standard for a long time. <strong>Tanh</strong> looks similar but is centred at 0 (−1 to 1). <strong>ReLU</strong> passes positive values unchanged and sets negative ones to 0 – extremely cheap to compute and today the default in hidden layers.</p>
-<p>Important for later (backpropagation): learning works through the <strong>derivative</strong>. For sigmoid and tanh the derivative is almost 0 for large <span class="math inline">\(|z|\)</span> – early layers then hardly learn (“vanishing gradients”). Try it on the interactive slide. In PyTorch you simply pick the function as a layer: <code>nn.Sigmoid()</code>, <code>nn.Tanh()</code>, <code>nn.ReLU()</code>.</p>
+<p>A layer without an activation function computes <span class="math inline">\(\mathbf{W}\mathbf{x} + \mathbf{b}\)</span> – an affine map, i.e.&nbsp;rotating, stretching and shifting (<span class="math inline">\(\mathbf{b}\)</span> is the bias vector, the <span class="math inline">\(w_0\)</span> of all neurons). Chaining two such layers again gives an affine map (formula on the slide). No matter how many layers: without a non-linearity the network can only learn straight decision boundaries and is no more powerful than a single perceptron.</p>
+<p>Only the non-linearity <span class="math inline">\(g\)</span> between the layers allows lines to be “bent” and combined. The <strong>universal approximation theorem</strong> states that even a network with one sufficiently wide hidden layer and a non-linear activation can approximate any continuous function on a bounded region arbitrarily well. In practice, deeper and narrower networks are usually more efficient. Try it in NN Lab Mini (7.4): with the activation “none (linear)” every boundary stays a straight line.</p>
 <p><strong>Learn more</strong></p>
 <ul>
-<li>📖 <a href="https://d2l.ai/chapter_multilayer-perceptrons/mlp.html">Dive into Deep Learning, section 5.1.2 “Activation Functions”</a> – with plots of the derivatives</li>
-<li>📖 <a href="https://udlbook.github.io/udlbook/">Prince: <em>Understanding Deep Learning</em>, ch.&nbsp;3</a> – free textbook (CC BY-NC-ND), excellent figures</li>
+<li>📖 <a href="https://neuralnetworksanddeeplearning.com/chap4.html">Nielsen, ch.&nbsp;4 “A visual proof that neural nets can compute any function”</a> – interactive explanation of the approximation theorem</li>
+<li>📖 <a href="https://d2l.ai/chapter_multilayer-perceptrons/mlp.html">Dive into Deep Learning, “Multilayer Perceptrons”</a></li>
 </ul>
 </div>
 </section>
-<section id="pros-and-cons" class="slide level2">
-<h2>Pros and cons</h2>
-<table class="table-striped caption-top">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead>
-<tr class="header">
-<th></th>
-<th>Advantages</th>
-<th>Disadvantages</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><strong>Sigmoid</strong></td>
-<td>output in <span class="math inline">\([0,1]\)</span>, readable as a probability</td>
-<td>derivative close to 0 for large <span class="math inline">\(\lvert z\rvert\)</span> (vanishing gradients), not zero-centred</td>
-</tr>
-<tr class="even">
-<td><strong>Tanh</strong></td>
-<td>zero-centred</td>
-<td>vanishing gradients as well</td>
-</tr>
-<tr class="odd">
-<td><strong>ReLU</strong></td>
-<td>very cheap, faster convergence</td>
-<td>“dying neurons”: for <span class="math inline">\(z\le 0\)</span> output <strong>and</strong> gradient are 0</td>
-</tr>
-</tbody>
-</table>
-<div class="quelle">
-<p>After <span class="citation" data-cites="oppermann2022akt">Oppermann (<a href="#/references" role="doc-biblioref" onclick="">2022</a>)</span> and <span class="citation" data-cites="leung2021relu">Leung (<a href="#/references" role="doc-biblioref" onclick="">2021</a>)</span></p>
+<section id="interactive-comparing-activation-functions" class="slide level2">
+<h2>Interactive: comparing activation functions</h2>
+<div class="nl-aufgabe">
+<p><strong>Task:</strong> Where is the derivative of the sigmoid largest – and how large is it there? How large is it at <span class="math inline">\(z = 5\)</span>? Compare with tanh and ReLU and read the advantages and disadvantages in each profile.</p>
 </div>
-</section>
-<section id="interactive-function-and-derivative" class="slide level2">
-<h2>Interactive: function and derivative</h2>
 <div class="nn-widget" data-widget="aktivierung">
 
 </div>
-<p>Learning works through the <strong>derivative</strong> (→ backpropagation): where <span class="math inline">\(g'(z)\approx 0\)</span>, the neuron hardly learns.</p>
+<div class="quelle">
+<p>Profiles based on <span class="citation" data-cites="oppermann2022akt">Oppermann (<a href="#/references" role="doc-biblioref" onclick="">2022</a>)</span> and <span class="citation" data-cites="leung2021relu">Leung (<a href="#/references" role="doc-biblioref" onclick="">2021</a>)</span></p>
+</div>
+<div class="vertiefung">
+<p>The activation function decides how strongly a neuron “fires”. The <strong>sigmoid</strong> squeezes any number into the range 0 to 1 and was the standard for a long time. <strong>Tanh</strong> looks similar but is centred around 0 (−1 to 1). <strong>ReLU</strong> passes positive values unchanged and sets negative ones to 0 – extremely cheap to compute and today the norm in hidden layers. <strong>Leaky ReLU</strong> and <strong>GELU</strong> are variants of ReLU. In PyTorch you simply choose the function as a layer, e.g.&nbsp;<code>nn.ReLU()</code>; the profile on the right names the matching layer.</p>
+<p>The solid line is <span class="math inline">\(g(z)\)</span>, the dashed line the derivative <span class="math inline">\(g'(z)\)</span>. During training (backpropagation, 7.9) the error is passed back layer by layer and multiplied by <span class="math inline">\(g'(z)\)</span> each time. For the sigmoid, <span class="math inline">\(g'(z)\)</span> is at most 0.25 (at <span class="math inline">\(z = 0\)</span>) and practically 0 for <span class="math inline">\(|z| &gt; 5\)</span> – neurons in this “saturated” range hardly learn any more (“vanishing gradients”). Tanh has a maximum derivative of 1 but saturates in the same way. Because sigmoid outputs are also always positive (not zero-centred), training often zig-zags.</p>
+<p>ReLU has derivative 1 for <span class="math inline">\(z &gt; 0\)</span> and does not saturate there; that is why deep networks with ReLU usually learn faster. Its drawback are “dying” neurons: if a neuron ends up permanently in the range <span class="math inline">\(z \le 0\)</span>, it no longer receives a gradient and never recovers. Leaky ReLU (small slope for <span class="math inline">\(z &lt; 0\)</span>) and GELU (smooth version, standard in transformers) mitigate this. The sigmoid remains right as the <strong>output</strong> of a yes/no decision because its value can be read as a probability. Section 7.13 summarises which function fits when.</p>
+<p><strong>Learn more</strong></p>
+<ul>
+<li>📖 <a href="https://d2l.ai/chapter_multilayer-perceptrons/mlp.html">Dive into Deep Learning, “Multilayer Perceptrons” – activation functions</a> – with plots of the derivatives</li>
+<li>📖 <a href="https://d2l.ai/chapter_multilayer-perceptrons/numerical-stability-and-init.html">Dive into Deep Learning, “Numerical Stability and Initialization”</a> – vanishing and exploding gradients</li>
+<li>🌐 <a href="https://towardsdatascience.com/the-dying-relu-problem-clearly-explained-42d0c54e0d24">Leung: “The Dying ReLU Problem, Clearly Explained”</a></li>
+<li>📖 <a href="https://udlbook.github.io/udlbook/">Prince: <em>Understanding Deep Learning</em>, ch.&nbsp;3</a> – free textbook, very good figures</li>
+</ul>
+</div>
 </section>
 <section id="sec-beispiel" class="slide level2 unterkapitel">
 <h2>7.3 Example</h2>
@@ -433,11 +393,11 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <h2>A perceptron with numbers</h2>
 <div class="columns">
 <div class="column" style="width:52%;">
-<div id="06f39de6" class="cell" data-execution_count="7">
+<div id="ae1dc722" class="cell" data-execution_count="4">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
-<p><img data-src="kapitel07.en_files/figure-revealjs/cell-8-output-1.svg"></p>
+<p><img data-src="kapitel07.en_files/figure-revealjs/cell-5-output-1.svg"></p>
 </figure>
 </div>
 </div>
@@ -454,16 +414,24 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <div class="quelle">
 <p>Example after <span class="citation" data-cites="amini2024mit">Amini and Soleimany (<a href="#/references" role="doc-biblioref" onclick="">2024</a>)</span></p>
 </div>
+<div class="vertiefung">
+<p>Here the perceptron is computed step by step. With bias <span class="math inline">\(w_0 = 1\)</span> and weights <span class="math inline">\(w_1 = 3\)</span>, <span class="math inline">\(w_2 = -2\)</span>, the input <span class="math inline">\(\mathbf{x} = (-1, 2)\)</span> gives the weighted sum <span class="math inline">\(z = 1 + 3\cdot(-1) - 2\cdot 2 = -6\)</span>. The sigmoid turns this into <span class="math inline">\(\hat y = 1/(1 + e^{6}) \approx 0.0025\)</span> – the perceptron is very sure that this point belongs to class 0.</p>
+<p>Note the roles: <span class="math inline">\(x_1, x_2\)</span> are the <strong>data</strong> and change from example to example; <span class="math inline">\(w_0, w_1, w_2\)</span> are the <strong>parameters</strong>, apply to all examples and are learned during training. Exercise: compute <span class="math inline">\(\hat y\)</span> for <span class="math inline">\(\mathbf{x} = (1, 1)\)</span>. (Solution: <span class="math inline">\(z = 2\)</span>, <span class="math inline">\(\hat y \approx 0.88\)</span>.)</p>
+<p><strong>Learn more</strong></p>
+<ul>
+<li>▶ <a href="http://introtodeeplearning.com/">MIT 6.S191: Introduction to Deep Learning</a> – lecture 1 contains exactly this example</li>
+</ul>
+</div>
 </section>
 <section id="the-decision-boundary" class="slide level2">
 <h2>The decision boundary</h2>
 <div class="columns">
 <div class="column" style="width:50%;">
-<div id="51922f03" class="cell" data-execution_count="8">
+<div id="2187585e" class="cell" data-execution_count="5">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
-<p><img data-src="kapitel07.en_files/figure-revealjs/cell-9-output-1.svg"></p>
+<p><img data-src="kapitel07.en_files/figure-revealjs/cell-6-output-1.svg"></p>
 </figure>
 </div>
 </div>
@@ -488,12 +456,23 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 </section>
 <section id="interactive-perceptron-playground" class="slide level2">
 <h2>Interactive: perceptron playground</h2>
+<div class="nl-aufgabe">
+<p><strong>Task:</strong> Set the weights so that the black point <span class="math inline">\((-1, 2)\)</span> turns <strong>blue</strong> (<span class="math inline">\(\hat y &gt; 0.5\)</span>). What does <span class="math inline">\(w_0\)</span> do, and what does the ratio of <span class="math inline">\(w_1\)</span> to <span class="math inline">\(w_2\)</span> do?</p>
+</div>
 <div class="nn-widget" data-widget="perceptron">
 
 </div>
+<div class="vertiefung">
+<p>On the left you set the three parameters and an input point; on the right you see how the perceptron divides the whole input space. The dashed line is the decision boundary <span class="math inline">\(w_0 + w_1x_1 + w_2x_2 = 0\)</span>. The bias <span class="math inline">\(w_0\)</span> <strong>shifts</strong> the line in parallel, the ratio <span class="math inline">\(w_1 : w_2\)</span> determines its <strong>direction</strong>, and the size of the weights determines how <strong>sharp</strong> the transition between red and blue is: large weights give a hard transition, small ones a soft one. If you flip all signs, red and blue swap sides.</p>
+<p>Training searches for exactly these settings automatically – only in many more dimensions and for many neurons at once.</p>
+<p><strong>Learn more</strong></p>
+<ul>
+<li>🧪 <a href="https://playground.tensorflow.org">TensorFlow Playground</a> – the same with any number of neurons</li>
+</ul>
+</div>
 </section>
-<section id="summary" class="slide level2">
-<h2>Summary</h2>
+<section id="summary-the-perceptron" class="slide level2">
+<h2>Summary: the perceptron</h2>
 <p>The perceptron is a <strong>linear classifier</strong> in three steps:</p>
 <ol type="1">
 <li>Compute the dot product of input and weights</li>
@@ -504,6 +483,14 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="" aria-label="1"></a><span class="im">import</span> torch.nn <span class="im">as</span> nn</span>
 <span id="cb1-2"><a href="" aria-label="2"></a>perceptron <span class="op">=</span> nn.Sequential(nn.Linear(<span class="dv">2</span>, <span class="dv">1</span>), nn.Sigmoid())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+<div class="vertiefung">
+<p>The perceptron is the building block of all further networks in this course. In PyTorch, <code>nn.Linear(2, 1)</code> performs steps 1 and 2 (weighted sum plus bias) and <code>nn.Sigmoid()</code> step 3. Training only changes the three numbers inside <code>nn.Linear</code>.</p>
+<p>What a single perceptron <strong>cannot</strong> do: classify data that cannot be separated by a straight line, such as XOR or a circle inside a ring. Frank Rosenblatt introduced the perceptron in 1958; Marvin Minsky and Seymour Papert demonstrated these limits in 1969, which slowed down research on neural networks for years. The solution is several neurons in several layers (7.4) – and a method to train them (backpropagation, 7.9).</p>
+<p><strong>Learn more</strong></p>
+<ul>
+<li>▶ <a href="https://www.youtube.com/watch?v=aircAruvnKk">3Blue1Brown: <em>But what is a neural network?</em></a> – video, approx. 19 min</li>
+</ul>
+</div>
 </section>
 <section id="sec-netz" class="slide level2 unterkapitel">
 <h2>7.4 From perceptron to neural network</h2>
@@ -512,11 +499,11 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <h2>Multiple outputs</h2>
 <div class="columns">
 <div class="column" style="width:55%;">
-<div id="8ccead7f" class="cell" data-execution_count="9">
+<div id="49e9f8e6" class="cell" data-execution_count="6">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
-<p><img data-src="kapitel07.en_files/figure-revealjs/cell-10-output-1.svg"></p>
+<p><img data-src="kapitel07.en_files/figure-revealjs/cell-7-output-1.svg"></p>
 </figure>
 </div>
 </div>
@@ -528,14 +515,33 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <div class="quelle">
 <p>Content adapted from <span class="citation" data-cites="amini2024mit">Amini and Soleimany (<a href="#/references" role="doc-biblioref" onclick="">2024</a>)</span></p>
 </div>
+<div class="vertiefung">
+<p>Multiple outputs simply mean several perceptrons that see <strong>the same inputs</strong> but each have their own weights. The weight <span class="math inline">\(w_{j,i}\)</span> connects input <span class="math inline">\(j\)</span> with output <span class="math inline">\(i\)</span>; each output has its own bias <span class="math inline">\(w_{0,i}\)</span>. A typical example is classification into <span class="math inline">\(K\)</span> classes: one output per class, the largest wins (later as probabilities with softmax, 7.7).</p>
+<p>Because all outputs use the same inputs, they can be written together as <strong>one</strong> matrix multiplication – that is the core of 7.5.</p>
+<p><strong>Learn more</strong></p>
+<ul>
+<li>📖 <a href="https://d2l.ai/chapter_multilayer-perceptrons/mlp.html">Dive into Deep Learning, “Multilayer Perceptrons”</a></li>
+</ul>
+</div>
 </section>
 <section id="layers" class="slide level2">
 <h2>Layers</h2>
 
-<img data-src="kapitel07.en_files/figure-revealjs/cell-11-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><ul>
+<img data-src="kapitel07.en_files/figure-revealjs/cell-8-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><ul>
 <li>All neurons of neighbouring layers connected → <strong>dense network</strong></li>
 <li>From two hidden layers on we speak of a <strong>deep neural network</strong></li>
+<li>Counting: the input layer is usually not counted → here a network with <strong>2 layers</strong></li>
+<li>Parameters: <span class="math inline">\((2\cdot 3 + 3) + (3\cdot 2 + 2) = 17\)</span> weights and biases</li>
 </ul>
+<div class="vertiefung">
+<p>A layer takes the outputs of the previous layer as its inputs. The neurons in the middle are called <strong>hidden</strong> because their values do not appear in the training data – during training the network decides by itself which intermediate features develop there. In NN Lab Mini on the next slide you can look at these intermediate features.</p>
+<p>The number of parameters grows quickly: a dense layer with <span class="math inline">\(n\)</span> inputs and <span class="math inline">\(m\)</span> neurons has <span class="math inline">\(n\cdot m\)</span> weights and <span class="math inline">\(m\)</span> biases. For an image with 784 pixels and 16 neurons that is already 12,560 parameters (7.7). The terminology is not entirely consistent in the literature: some count the input layer, some do not. If in doubt, state the number and sizes of the hidden layers, e.g.&nbsp;“2-3-2”.</p>
+<p><strong>Learn more</strong></p>
+<ul>
+<li>▶ <a href="https://www.youtube.com/watch?v=aircAruvnKk">3Blue1Brown: <em>But what is a neural network?</em></a> – layers in the digit recognition example</li>
+<li>📖 <a href="https://d2l.ai/chapter_multilayer-perceptrons/mlp.html">Dive into Deep Learning, “Multilayer Perceptrons”</a></li>
+</ul>
+</div>
 </section>
 <section id="interactive-nn-lab-mini-why-hidden-layers" class="slide level2">
 <h2>Interactive: NN Lab Mini – why hidden layers?</h2>
@@ -561,42 +567,127 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="a-layer-as-matrix-multiplication" class="slide level2">
 <h2>A layer as matrix multiplication</h2>
 <p><span class="math display">\[
-\mathbf{x}^{(1)} = g\!\left(\mathbf{W}^{(1)}\mathbf{x}^{(0)} + \mathbf{w}_0^{(1)}\right)
+\mathbf{x}^{(l)} = g\big(\mathbf{W}^{(l)}\,\mathbf{x}^{(l-1)} + \mathbf{w}_0^{(l)}\big)
 \]</span></p>
 <p><span class="math display">\[
-\underbrace{\begin{bmatrix} w_{1,1} &amp; \cdots &amp; w_{1,n}\\ \vdots &amp; \ddots &amp; \vdots\\ w_{m,1} &amp; \cdots &amp; w_{m,n}\end{bmatrix}}_{\mathbf{W}^{(i)}}
-\underbrace{\begin{bmatrix} x_1\\ \vdots\\ x_n\end{bmatrix}}_{\mathbf{x}^{(i-1)}}
+\underbrace{\begin{bmatrix} w_{1,1} &amp; w_{2,1} &amp; \cdots &amp; w_{n,1}\\ \vdots &amp; \vdots &amp; \ddots &amp; \vdots\\ w_{1,m} &amp; w_{2,m} &amp; \cdots &amp; w_{n,m}\end{bmatrix}}_{\mathbf{W}^{(l)}\;(m\times n)}
+\underbrace{\begin{bmatrix} x_1\\ \vdots\\ x_n\end{bmatrix}}_{\mathbf{x}^{(l-1)}\;(n)}
 +
-\underbrace{\begin{bmatrix} w_{0,1}\\ \vdots\\ w_{0,m}\end{bmatrix}}_{\mathbf{w}_0^{(i)}}
+\underbrace{\begin{bmatrix} w_{0,1}\\ \vdots\\ w_{0,m}\end{bmatrix}}_{\mathbf{w}_0^{(l)}\;(m)}
 \]</span></p>
-<aside class="notes">
-<p>Input vector runs from x1 to xn (not xm). W(i) · x(i-1), not W(i) · x(i).</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
+<div class="columns">
+<div class="column" style="width:50%;">
+<ul>
+<li><strong>Row</strong> <span class="math inline">\(i\)</span>: all weights leading <strong>into</strong> neuron <span class="math inline">\(i\)</span></li>
+<li><strong>Column</strong> <span class="math inline">\(j\)</span>: all weights leaving <strong>from</strong> input <span class="math inline">\(j\)</span></li>
+</ul>
+</div><div class="column" style="width:50%;">
+<ul>
+<li><span class="math inline">\(g\)</span> is applied <strong>element-wise</strong></li>
+<li>One layer = <strong>one</strong> matrix multiplication → ideal for GPUs</li>
+</ul>
+</div></div>
 <div class="quelle">
 <p>Presentation inspired by <span class="citation" data-cites="sanderson2017nn">Sanderson (<a href="#/references" role="doc-biblioref" onclick="">2017</a>)</span></p>
 </div>
+<div class="vertiefung">
+<p>On the slide “Multiple outputs” each neuron was computed individually: <span class="math inline">\(z_i = w_{0,i} + \sum_j x_j\, w_{j,i}\)</span>. Writing the weights of all <span class="math inline">\(m\)</span> neurons as rows below each other gives the matrix <span class="math inline">\(\mathbf{W}\)</span> with <span class="math inline">\(m\)</span> rows and <span class="math inline">\(n\)</span> columns – and all <span class="math inline">\(m\)</span> sums are computed with <strong>one</strong> matrix-vector multiplication. The superscript <span class="math inline">\((l)\)</span> counts the layers: <span class="math inline">\(\mathbf{x}^{(0)}\)</span> is the input, <span class="math inline">\(\mathbf{x}^{(1)}\)</span> the output of the first layer, and so on.</p>
+<p>This notation is more than cosmetics: graphics cards execute matrix multiplications extremely fast in parallel. That is a main reason why deep learning only became practical with GPUs. As a refresher: you compute “row times column”; the result has as many rows as the left matrix and as many columns as the right one.</p>
+<p><strong>Learn more</strong></p>
+<ul>
+<li>▶ <a href="https://www.3blue1brown.com/lessons/linear-transformations/">3Blue1Brown: “Linear transformations and matrices”</a> – what a matrix multiplication means visually</li>
+<li>📖 <a href="https://d2l.ai/chapter_preliminaries/linear-algebra.html">Dive into Deep Learning, “Linear Algebra”</a></li>
+</ul>
+</div>
 </section>
-<section id="example-dimensions" class="slide level2">
-<h2>Example: dimensions</h2>
+<section id="example-with-numbers" class="slide level2">
+<h2>Example with numbers</h2>
+<p>A layer with 3 inputs and 2 neurons (activation ReLU):</p>
 <p><span class="math display">\[
-\underbrace{\begin{pmatrix} 1 &amp; 5 &amp; 9\\ 2 &amp; 6 &amp; 10\\ 3 &amp; 7 &amp; 11\\ 4 &amp; 8 &amp; 12\end{pmatrix}}_{\mathbf{W}^{(1)}\;(4\times 3)}
-\cdot
-\underbrace{\begin{pmatrix} x^{(0)}_1\\ x^{(0)}_2\\ x^{(0)}_3\end{pmatrix}}_{\mathbf{x}^{(0)}\;(3\times 1)}
-=
-\underbrace{\begin{pmatrix} x^{(1)}_1\\ x^{(1)}_2\\ x^{(1)}_3\\ x^{(1)}_4\end{pmatrix}}_{\mathbf{x}^{(1)}\;(4\times 1)}
+\underbrace{\begin{pmatrix} 1 &amp; -1 &amp; 2\\ 0 &amp; 3 &amp; -2\end{pmatrix}}_{\mathbf{W}\;(2\times 3)}
+\underbrace{\begin{pmatrix} 2\\ 1\\ 0.5\end{pmatrix}}_{\mathbf{x}\;(3)}
++
+\underbrace{\begin{pmatrix} 0.5\\ -3\end{pmatrix}}_{\mathbf{w}_0\;(2)}
 \]</span></p>
 <div class="fragment">
-<p>Each <strong>row</strong> of <span class="math inline">\(\mathbf{W}\)</span> belongs to one neuron of the next layer, each <strong>column</strong> to one input. In PyTorch, <code>nn.Linear(3, 4)</code> stores exactly this <span class="math inline">\(4\times 3\)</span> matrix.</p>
+<p><span class="math display">\[
+= \begin{pmatrix} 1\cdot 2 - 1\cdot 1 + 2\cdot 0.5 + 0.5\\ 0\cdot 2 + 3\cdot 1 - 2\cdot 0.5 - 3\end{pmatrix}
+= \begin{pmatrix} 2.5\\ -1\end{pmatrix}
+\;\xrightarrow{\;\text{ReLU}\;}\;
+\begin{pmatrix} 2.5\\ 0\end{pmatrix}
+\]</span></p>
+</div>
+<div class="fragment">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="" aria-label="1"></a>layer <span class="op">=</span> nn.Linear(<span class="dv">3</span>, <span class="dv">2</span>)      <span class="co"># stores W (2×3) and w0 (2), randomly initialised</span></span>
+<span id="cb2-2"><a href="" aria-label="2"></a>layer.weight.shape           <span class="co"># torch.Size([2, 3])  ← (outputs × inputs)</span></span>
+<span id="cb2-3"><a href="" aria-label="3"></a>layer.bias.shape             <span class="co"># torch.Size([2])</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="vertiefung">
+<p>Work through the example yourself: each <strong>row</strong> of <span class="math inline">\(\mathbf{W}\)</span> is multiplied by the input vector (dot product), then the bias is added. Neuron 1 gets <span class="math inline">\(z_1 = 2.5\)</span> and stays unchanged after ReLU. Neuron 2 gets <span class="math inline">\(z_2 = -1\)</span>; ReLU sets the value to 0 – this neuron is “off” for this input.</p>
+<p>In PyTorch the matrix is called <code>weight</code> and the bias vector <code>bias</code>. Note the order: <code>nn.Linear(3, 2)</code> receives the number of inputs first, but stores the matrix as (outputs × inputs) = (2 × 3) – exactly as in the formula. Exercise: what changes for <span class="math inline">\(x_3 = 2\)</span> instead of <span class="math inline">\(0.5\)</span>? (Solution: <span class="math inline">\(\mathbf{z} = (5.5, -4)\)</span>, after ReLU <span class="math inline">\((5.5, 0)\)</span>.)</p>
+<p><strong>Learn more</strong></p>
+<ul>
+<li>🌐 <a href="https://pytorch.org/tutorials/beginner/basics/buildmodel_tutorial.html">PyTorch tutorial “Build the Neural Network”</a> – inspecting <code>nn.Linear</code> and its parameters</li>
+</ul>
+</div>
+</section>
+<section id="dimensions-in-the-whole-network" class="slide level2">
+<h2>Dimensions in the whole network</h2>
+<p>Example: handwritten digits (MNIST, <span class="math inline">\(28\times 28 = 784\)</span> pixels) with the network 784 → 16 → 16 → 10</p>
+<table class="table-striped caption-top">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Layer</th>
+<th>PyTorch</th>
+<th><span class="math inline">\(\mathbf{W}\)</span></th>
+<th><span class="math inline">\(\mathbf{w}_0\)</span></th>
+<th>Output: 1 image → batch of <span class="math inline">\(B\)</span> images</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><code>nn.Linear(784, 16)</code></td>
+<td><span class="math inline">\(16\times 784\)</span></td>
+<td>16</td>
+<td><span class="math inline">\(16\)</span> → <span class="math inline">\(B\times 16\)</span></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><code>nn.Linear(16, 16)</code></td>
+<td><span class="math inline">\(16\times 16\)</span></td>
+<td>16</td>
+<td><span class="math inline">\(16\)</span> → <span class="math inline">\(B\times 16\)</span></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><code>nn.Linear(16, 10)</code></td>
+<td><span class="math inline">\(10\times 16\)</span></td>
+<td>10</td>
+<td><span class="math inline">\(10\)</span> → <span class="math inline">\(B\times 10\)</span></td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p>A whole batch at once: <span class="math inline">\(\;\mathbf{X}^{(l)} = g\big(\mathbf{X}^{(l-1)}\,\mathbf{W}^{(l)\top} + \mathbf{w}_0^{(l)}\big)\)</span> with <span class="math inline">\(\mathbf{X}^{(0)}\)</span> of shape <span class="math inline">\(B\times 784\)</span> – in PyTorch <code>X @ W.T + b</code></p>
+</div>
+<div class="fragment">
+<p>⚠️ The input size of a layer must match the output size of the previous one – otherwise: <code>RuntimeError: mat1 and mat2 shapes cannot be multiplied</code></p>
+</div>
+<div class="vertiefung">
+<p>For every layer: the weight matrix has as many <strong>rows</strong> as the layer has neurons and as many <strong>columns</strong> as the previous layer delivers values. That is why the numbers in <code>nn.Linear(…)</code> must fit together like dominoes: the second number of one layer is the first number of the next. If not, PyTorch aborts with an error about mismatching shapes – one of the most common mistakes when building your own networks.</p>
+<p>In practice the network does not process one image but a <strong>batch</strong> of <span class="math inline">\(B\)</span> images at once (7.10). The inputs are then the rows of a matrix <span class="math inline">\(\mathbf{X}\)</span> of shape <span class="math inline">\(B\times 784\)</span>. To make the dimensions fit, one computes <span class="math inline">\(\mathbf{X}\mathbf{W}^\top\)</span> instead of <span class="math inline">\(\mathbf{W}\mathbf{x}\)</span> – the same content, just for all images at once. The bias is added to every row (“broadcasting”). The first dimension (the batch size) passes unchanged through the whole network.</p>
+<p><strong>Learn more</strong></p>
+<ul>
+<li>🌐 <a href="https://pytorch.org/tutorials/beginner/basics/buildmodel_tutorial.html">PyTorch tutorial “Build the Neural Network”</a> – shows the shapes of intermediate results for an MNIST-like network</li>
+</ul>
 </div>
 </section>
 <section id="sec-frameworks" class="slide level2 unterkapitel">
@@ -607,19 +698,19 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <h2>A network in PyTorch</h2>
 <div class="columns">
 <div class="column" style="width:55%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" data-code-line-numbers="|4-7|8-11"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="" aria-label="1"></a><span class="im">import</span> torch</span>
-<span id="cb2-2"><a href="" aria-label="2"></a><span class="im">import</span> torch.nn <span class="im">as</span> nn</span>
-<span id="cb2-3"><a href="" aria-label="3"></a></span>
-<span id="cb2-4"><a href="" aria-label="4"></a><span class="kw">class</span> Net(nn.Module):</span>
-<span id="cb2-5"><a href="" aria-label="5"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>):</span>
-<span id="cb2-6"><a href="" aria-label="6"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>()</span>
-<span id="cb2-7"><a href="" aria-label="7"></a>        <span class="va">self</span>.layer1 <span class="op">=</span> nn.Linear(<span class="dv">2</span>, <span class="dv">3</span>)</span>
-<span id="cb2-8"><a href="" aria-label="8"></a>        <span class="va">self</span>.layer2 <span class="op">=</span> nn.Linear(<span class="dv">3</span>, <span class="dv">2</span>)</span>
-<span id="cb2-9"><a href="" aria-label="9"></a>    <span class="kw">def</span> forward(<span class="va">self</span>, x):</span>
-<span id="cb2-10"><a href="" aria-label="10"></a>        x <span class="op">=</span> torch.sigmoid(<span class="va">self</span>.layer1(x))</span>
-<span id="cb2-11"><a href="" aria-label="11"></a>        <span class="cf">return</span> torch.sigmoid(<span class="va">self</span>.layer2(x))</span>
-<span id="cb2-12"><a href="" aria-label="12"></a></span>
-<span id="cb2-13"><a href="" aria-label="13"></a>model <span class="op">=</span> Net()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" data-code-line-numbers="|4-7|8-11"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="" aria-label="1"></a><span class="im">import</span> torch</span>
+<span id="cb3-2"><a href="" aria-label="2"></a><span class="im">import</span> torch.nn <span class="im">as</span> nn</span>
+<span id="cb3-3"><a href="" aria-label="3"></a></span>
+<span id="cb3-4"><a href="" aria-label="4"></a><span class="kw">class</span> Net(nn.Module):</span>
+<span id="cb3-5"><a href="" aria-label="5"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>):</span>
+<span id="cb3-6"><a href="" aria-label="6"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>()</span>
+<span id="cb3-7"><a href="" aria-label="7"></a>        <span class="va">self</span>.layer1 <span class="op">=</span> nn.Linear(<span class="dv">2</span>, <span class="dv">3</span>)</span>
+<span id="cb3-8"><a href="" aria-label="8"></a>        <span class="va">self</span>.layer2 <span class="op">=</span> nn.Linear(<span class="dv">3</span>, <span class="dv">2</span>)</span>
+<span id="cb3-9"><a href="" aria-label="9"></a>    <span class="kw">def</span> forward(<span class="va">self</span>, x):</span>
+<span id="cb3-10"><a href="" aria-label="10"></a>        x <span class="op">=</span> torch.sigmoid(<span class="va">self</span>.layer1(x))</span>
+<span id="cb3-11"><a href="" aria-label="11"></a>        <span class="cf">return</span> torch.sigmoid(<span class="va">self</span>.layer2(x))</span>
+<span id="cb3-12"><a href="" aria-label="12"></a></span>
+<span id="cb3-13"><a href="" aria-label="13"></a>model <span class="op">=</span> Net()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li><code>__init__</code>: <strong>which</strong> layers exist (with weights)</li>
 <li><code>forward</code>: <strong>how</strong> the data flows</li>
@@ -627,11 +718,11 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 </ul>
 </div><div class="column" style="width:45%;">
 <div class="fig-h300">
-<div id="d462354c" class="cell" data-execution_count="11">
+<div id="6152bddc" class="cell" data-execution_count="8">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="kapitel07.en_files/figure-revealjs/cell-12-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+<p><img data-src="kapitel07.en_files/figure-revealjs/cell-9-output-1.svg" class="quarto-figure quarto-figure-center"></p>
 </figure>
 </div>
 </div>
@@ -644,20 +735,20 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <p><strong>Learn more</strong></p>
 <ul>
 <li>🌐 <a href="https://pytorch.org/tutorials/beginner/basics/buildmodel_tutorial.html">PyTorch tutorial “Build the Neural Network”</a> – official introduction</li>
-<li>📖 <a href="https://d2l.ai/chapter_builders-guide/index.html">Dive into Deep Learning, ch.&nbsp;6 “Builders’ Guide”</a> – building your own layers and modules</li>
+<li>📖 <a href="https://d2l.ai/chapter_builders-guide/index.html">Dive into Deep Learning, “Builders’ Guide”</a> – building your own layers and modules</li>
 </ul>
 </div>
 </section>
 <section id="the-same-network-in-keras-tensorflow" class="slide level2">
 <h2>The same network in Keras / TensorFlow</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="" aria-label="1"></a><span class="im">import</span> keras</span>
-<span id="cb3-2"><a href="" aria-label="2"></a>model <span class="op">=</span> keras.Sequential([</span>
-<span id="cb3-3"><a href="" aria-label="3"></a>    keras.Input(shape<span class="op">=</span>(<span class="dv">2</span>,)),</span>
-<span id="cb3-4"><a href="" aria-label="4"></a>    keras.layers.Dense(<span class="dv">3</span>, activation<span class="op">=</span><span class="st">"sigmoid"</span>),</span>
-<span id="cb3-5"><a href="" aria-label="5"></a>    keras.layers.Dense(<span class="dv">2</span>, activation<span class="op">=</span><span class="st">"sigmoid"</span>),</span>
-<span id="cb3-6"><a href="" aria-label="6"></a>])</span>
-<span id="cb3-7"><a href="" aria-label="7"></a>model.<span class="bu">compile</span>(optimizer<span class="op">=</span><span class="st">"sgd"</span>, loss<span class="op">=</span><span class="st">"mse"</span>)</span>
-<span id="cb3-8"><a href="" aria-label="8"></a>model.fit(X, y, epochs<span class="op">=</span><span class="dv">25</span>)          <span class="co"># built-in training loop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="" aria-label="1"></a><span class="im">import</span> keras</span>
+<span id="cb4-2"><a href="" aria-label="2"></a>model <span class="op">=</span> keras.Sequential([</span>
+<span id="cb4-3"><a href="" aria-label="3"></a>    keras.Input(shape<span class="op">=</span>(<span class="dv">2</span>,)),</span>
+<span id="cb4-4"><a href="" aria-label="4"></a>    keras.layers.Dense(<span class="dv">3</span>, activation<span class="op">=</span><span class="st">"sigmoid"</span>),</span>
+<span id="cb4-5"><a href="" aria-label="5"></a>    keras.layers.Dense(<span class="dv">2</span>, activation<span class="op">=</span><span class="st">"sigmoid"</span>),</span>
+<span id="cb4-6"><a href="" aria-label="6"></a>])</span>
+<span id="cb4-7"><a href="" aria-label="7"></a>model.<span class="bu">compile</span>(optimizer<span class="op">=</span><span class="st">"sgd"</span>, loss<span class="op">=</span><span class="st">"mse"</span>)</span>
+<span id="cb4-8"><a href="" aria-label="8"></a>model.fit(X, y, epochs<span class="op">=</span><span class="dv">25</span>)          <span class="co"># built-in training loop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="fragment">
 <table class="table-striped caption-top">
 <colgroup>
@@ -709,11 +800,11 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <h2>What does training have to learn?</h2>
 <div class="columns">
 <div class="column" style="width:50%;">
-<div id="c2c6f6a8" class="cell" data-execution_count="12">
+<div id="b0c221f5" class="cell" data-execution_count="9">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
-<p><img data-src="kapitel07.en_files/figure-revealjs/cell-13-output-1.svg"></p>
+<p><img data-src="kapitel07.en_files/figure-revealjs/cell-10-output-1.svg"></p>
 </figure>
 </div>
 </div>
@@ -732,11 +823,19 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <div class="quelle">
 <p>Example after <span class="citation" data-cites="sanderson2017nn">Sanderson (<a href="#/references" role="doc-biblioref" onclick="">2017</a>)</span></p>
 </div>
+<div class="vertiefung">
+<p>The number 12,960 shows why weights cannot be set by hand – and this is a tiny network. Modern image networks have millions of parameters, large language models billions. All of them are found with the same method that the next sections build up: measuring the error (loss function, 7.7), determining the direction and taking a small step (gradient descent, 7.8) and computing the required derivatives efficiently (backpropagation, 7.9).</p>
+<p>The input is the image as a vector: the <span class="math inline">\(28\times 28\)</span> grey values are written one row after another (in PyTorch with <code>nn.Flatten()</code>). The ten outputs stand for the digits 0–9; the network is trained when, for a “3”, the fourth output is the strongest.</p>
+<p><strong>Learn more</strong></p>
+<ul>
+<li>▶ <a href="https://www.youtube.com/watch?v=aircAruvnKk">3Blue1Brown: <em>But what is a neural network?</em></a> – the same network, explained very intuitively</li>
+</ul>
+</div>
 </section>
 <section id="loss-function-how-wrong-is-the-network" class="slide level2">
 <h2>Loss function: how wrong is the network?</h2>
 
-<img data-src="kapitel07.en_files/figure-revealjs/cell-14-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><p><span class="math display">\[
+<img data-src="kapitel07.en_files/figure-revealjs/cell-11-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><p><span class="math display">\[
 J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{x}^{(i)};\mathbf{W})}_{\text{prediction}},\ \underbrace{\mathbf{y}^{(i)}}_{\text{label}}\big)
 \qquad\text{e.g.}\quad \mathcal{L} = \lVert \hat{\mathbf{y}} - \mathbf{y}\rVert^2
 \]</span></p>
@@ -790,11 +889,11 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <p>⚠️ <code>BCEWithLogitsLoss</code> and <code>CrossEntropyLoss</code> already contain sigmoid or softmax – the network outputs the <strong>raw values</strong> (logits).</p>
 </div>
 </div><div class="column" style="width:36%;">
-<div id="3da3609f" class="cell" data-execution_count="14">
+<div id="165dfc13" class="cell" data-execution_count="11">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
-<p><img data-src="kapitel07.en_files/figure-revealjs/cell-15-output-1.svg"></p>
+<p><img data-src="kapitel07.en_files/figure-revealjs/cell-12-output-1.svg"></p>
 </figure>
 </div>
 </div>
@@ -819,11 +918,11 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <h2>Optimisation: walking downhill</h2>
 <div class="columns">
 <div class="column" style="width:52%;">
-<div id="62e05b49" class="cell" data-execution_count="15">
+<div id="6567a370" class="cell" data-execution_count="12">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
-<p><img data-src="kapitel07.en_files/figure-revealjs/cell-16-output-1.svg"></p>
+<p><img data-src="kapitel07.en_files/figure-revealjs/cell-13-output-1.svg"></p>
 </figure>
 </div>
 </div>
@@ -844,7 +943,7 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <p><strong>Learn more</strong></p>
 <ul>
 <li>▶ <a href="https://www.3blue1brown.com/topics/neural-networks">3Blue1Brown, chapter 2: Gradient descent</a> – video</li>
-<li>📖 <a href="https://d2l.ai/chapter_optimization/gd.html">Dive into Deep Learning, ch.&nbsp;12.3 “Gradient Descent”</a> – with interactive code examples</li>
+<li>📖 <a href="https://d2l.ai/chapter_optimization/gd.html">Dive into Deep Learning, “Gradient Descent”</a> – with interactive code examples</li>
 </ul>
 </div>
 </section>
@@ -860,6 +959,15 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <li>A <strong>large</strong> entry means: this weight has a large influence on the error.</li>
 <li>How to compute <span class="math inline">\(\nabla J\)</span> efficiently → <strong>backpropagation</strong> (7.9)</li>
 </ul>
+<div class="vertiefung">
+<p>In one dimension the derivative is a number: the slope. With 13,002 parameters (12,960 weights + 42 biases) there are 13,002 partial derivatives – one per parameter. Together they form the <strong>gradient</strong> <span class="math inline">\(\nabla J\)</span>, a vector pointing in the direction in which <span class="math inline">\(J\)</span> increases most steeply. Gradient descent therefore moves in the direction <span class="math inline">\(-\nabla J\)</span>.</p>
+<p>Each parameter changes in proportion to “its” partial derivative: weights with a large influence on the error change a lot, unimportant ones hardly at all. Nobody can imagine 13,000 dimensions – but the principle is exactly the same as in the one-dimensional picture on the previous slide.</p>
+<p><strong>Learn more</strong></p>
+<ul>
+<li>▶ <a href="https://www.3blue1brown.com/topics/neural-networks">3Blue1Brown, chapter 2: Gradient descent</a> – the gradient as the “importance” of each weight</li>
+<li>📖 <a href="https://d2l.ai/chapter_optimization/gd.html">Dive into Deep Learning, “Gradient Descent”</a></li>
+</ul>
+</div>
 </section>
 <section id="batch-mini-batch-stochastic" class="slide level2">
 <h2>Batch, mini-batch, stochastic</h2>
@@ -896,6 +1004,18 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 </table>
 <div class="fragment">
 <p>In everyday usage mini-batch GD is usually also called “SGD”. The mini-batches are supplied by the <strong>DataLoader</strong> (7.10).</p>
+</div>
+<div class="fragment">
+<p><strong>Terms:</strong> <strong>iteration</strong> = one update with one mini-batch · <strong>epoch</strong> = all <span class="math inline">\(N\)</span> training examples seen once · updates per epoch = <span class="math inline">\(\lceil N / B\rceil\)</span></p>
+<p>Example MNIST: <span class="math inline">\(N = 60{,}000\)</span>, <span class="math inline">\(B = 64\)</span> → 938 updates per epoch</p>
+</div>
+<div class="vertiefung">
+<p>For the exact gradient you would have to average the loss over <strong>all</strong> training examples – for the 60,000 MNIST training images, for every single step. That is expensive and unnecessary: the average over a random sample (mini-batch) already points quite accurately in the right direction. You then take many cheap, slightly noisy steps instead of a few expensive, exact ones.</p>
+<p>The noise is often even useful because it helps to escape flat regions and poor basins. Small batches mean more noise and more steps per epoch; large batches mean smoother steps and better GPU utilisation. Typical are 32 to 256 examples (7.13). In NN Lab Mini (7.11) you can change the batch size directly.</p>
+<p><strong>Learn more</strong></p>
+<ul>
+<li>📖 <a href="https://d2l.ai/chapter_optimization/minibatch-sgd.html">Dive into Deep Learning, “Minibatch Stochastic Gradient Descent”</a> – the three variants compared with measurements</li>
+</ul>
 </div>
 </section>
 <section id="sec-backprop" class="slide level2 unterkapitel">
@@ -934,11 +1054,11 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <section id="example-forward-pass" class="slide level2">
 <h2>Example: forward pass</h2>
 <div class="fig-h300">
-<div id="be9cfde5" class="cell" data-execution_count="16">
+<div id="85b30fcb" class="cell" data-execution_count="13">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="kapitel07.en_files/figure-revealjs/cell-17-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+<p><img data-src="kapitel07.en_files/figure-revealjs/cell-14-output-1.svg" class="quarto-figure quarto-figure-center"></p>
 </figure>
 </div>
 </div>
@@ -951,6 +1071,14 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 </div>
 <div class="quelle">
 <p>Structure after <span class="citation" data-cites="hmkcode_bp"><span class="nocase">hmkcode</span> (<a href="#/references" role="doc-biblioref" onclick="">2019</a>)</span>, own numbers</p>
+</div>
+<div class="vertiefung">
+<p>The example network is deliberately minimal: two inputs, two hidden neurons, one output, no activation function, no bias. This keeps every calculation easy to follow. The <strong>forward pass</strong> computes the values layer by layer: first <span class="math inline">\(h_1, h_2\)</span> from the inputs, then <span class="math inline">\(\hat y\)</span> from <span class="math inline">\(h_1, h_2\)</span>. The intermediate values <span class="math inline">\(h_1 = 0.4\)</span> and <span class="math inline">\(h_2 = 0.5\)</span> are <strong>stored</strong> – the backward pass needs them.</p>
+<p>The error <span class="math inline">\(E = \tfrac12(\hat y - y)^2\)</span> is the squared error for one example; the factor <span class="math inline">\(\tfrac12\)</span> only makes the derivative simple: <span class="math inline">\(\partial E/\partial \hat y = \hat y - y = \delta\)</span>. The network predicts 0.4 instead of 1 – <span class="math inline">\(\delta = -0.6\)</span> means “the output is 0.6 too small”.</p>
+<p><strong>Learn more</strong></p>
+<ul>
+<li>📖 <a href="https://neuralnetworksanddeeplearning.com/chap2.html">Nielsen, ch.&nbsp;2 “How the backpropagation algorithm works”</a></li>
+</ul>
 </div>
 </section>
 <section id="example-backward-pass" class="slide level2">
@@ -966,17 +1094,25 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <p>likewise via <span class="math inline">\(h_2\)</span>: <span class="math inline">\(\;\frac{\partial E}{\partial w_3} = -0.24,\;\frac{\partial E}{\partial w_4} = -0.48\)</span></p>
 </div>
 </div></div>
+<div class="vertiefung">
+<p>For the weights of the output layer one step of the chain rule is enough: from <span class="math inline">\(\hat y = w_5 h_1 + w_6 h_2\)</span> it follows that <span class="math inline">\(\partial \hat y/\partial w_5 = h_1\)</span> and therefore <span class="math inline">\(\partial E/\partial w_5 = \delta\cdot h_1\)</span>. A weight thus receives a larger gradient the larger the error (<span class="math inline">\(\delta\)</span>) and the larger the signal flowing through this weight (<span class="math inline">\(h_1\)</span>).</p>
+<p>For the hidden layer the chain goes one step further: <span class="math inline">\(w_1\)</span> influences <span class="math inline">\(h_1\)</span>, and <span class="math inline">\(h_1\)</span> influences <span class="math inline">\(\hat y\)</span> via <span class="math inline">\(w_5\)</span>. Hence <span class="math inline">\(\partial E/\partial w_1 = \delta\cdot w_5\cdot x_1\)</span>. The error is “distributed back” via the weight <span class="math inline">\(w_5\)</span>: a hidden neuron that contributes strongly to the output receives a large share of the error. If <span class="math inline">\(h_1\)</span> had an activation function, the factor <span class="math inline">\(g'(z)\)</span> would be added.</p>
+<p><strong>Learn more</strong></p>
+<ul>
+<li>▶ <a href="https://www.3blue1brown.com/lessons/backpropagation-calculus">3Blue1Brown: “Backpropagation calculus”</a> – the same chain rule, animated step by step</li>
+</ul>
+</div>
 </section>
 <section id="example-updating-the-weights" class="slide level2">
 <h2>Example: updating the weights</h2>
 <p><span class="math display">\[w_i \leftarrow w_i - \eta\,\frac{\partial E}{\partial w_i}
 \qquad\text{e.g.}\quad w_5 \leftarrow 0.5 - 0.1\cdot(-0.24) = 0.524\]</span></p>
 <div class="fig-h300">
-<div id="092aaa77" class="cell" data-execution_count="17">
+<div id="28af4f40" class="cell" data-execution_count="14">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="kapitel07.en_files/figure-revealjs/cell-18-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+<p><img data-src="kapitel07.en_files/figure-revealjs/cell-15-output-1.svg" class="quarto-figure quarto-figure-center"></p>
 </figure>
 </div>
 </div>
@@ -1000,17 +1136,31 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 </section>
 <section id="backpropagation-in-pytorch-autograd" class="slide level2">
 <h2>Backpropagation in PyTorch: autograd</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" data-code-line-numbers="|1-3|4-6|7|8-9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="" aria-label="1"></a>x  <span class="op">=</span> torch.tensor([<span class="fl">1.0</span>, <span class="fl">2.0</span>])</span>
-<span id="cb4-2"><a href="" aria-label="2"></a>W1 <span class="op">=</span> torch.tensor([[<span class="fl">0.2</span>, <span class="fl">0.1</span>], [<span class="op">-</span><span class="fl">0.1</span>, <span class="fl">0.3</span>]], requires_grad<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb4-3"><a href="" aria-label="3"></a>W2 <span class="op">=</span> torch.tensor([<span class="fl">0.5</span>, <span class="fl">0.4</span>], requires_grad<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb4-4"><a href="" aria-label="4"></a>h <span class="op">=</span> W1 <span class="op">@</span> x                       <span class="co"># [0.4, 0.5]</span></span>
-<span id="cb4-5"><a href="" aria-label="5"></a>y_hat <span class="op">=</span> W2 <span class="op">@</span> h                   <span class="co"># 0.4</span></span>
-<span id="cb4-6"><a href="" aria-label="6"></a>E <span class="op">=</span> <span class="fl">0.5</span> <span class="op">*</span> (y_hat <span class="op">-</span> <span class="fl">1.0</span>) <span class="op">**</span> <span class="dv">2</span>     <span class="co"># 0.18</span></span>
-<span id="cb4-7"><a href="" aria-label="7"></a>E.backward()                     <span class="co"># backpropagation – automatic!</span></span>
-<span id="cb4-8"><a href="" aria-label="8"></a><span class="bu">print</span>(W2.grad)                   <span class="co"># tensor([-0.2400, -0.3000])</span></span>
-<span id="cb4-9"><a href="" aria-label="9"></a><span class="bu">print</span>(W1.grad)                   <span class="co"># tensor([[-0.3000, -0.6000], [-0.2400, -0.4800]])</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-code-line-numbers="|1-3|4-6|7|8-9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="" aria-label="1"></a>x  <span class="op">=</span> torch.tensor([<span class="fl">1.0</span>, <span class="fl">2.0</span>])</span>
+<span id="cb5-2"><a href="" aria-label="2"></a>W1 <span class="op">=</span> torch.tensor([[<span class="fl">0.2</span>, <span class="fl">0.1</span>], [<span class="op">-</span><span class="fl">0.1</span>, <span class="fl">0.3</span>]], requires_grad<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb5-3"><a href="" aria-label="3"></a>W2 <span class="op">=</span> torch.tensor([<span class="fl">0.5</span>, <span class="fl">0.4</span>], requires_grad<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb5-4"><a href="" aria-label="4"></a>h <span class="op">=</span> W1 <span class="op">@</span> x                       <span class="co"># [0.4, 0.5]</span></span>
+<span id="cb5-5"><a href="" aria-label="5"></a>y_hat <span class="op">=</span> W2 <span class="op">@</span> h                   <span class="co"># 0.4</span></span>
+<span id="cb5-6"><a href="" aria-label="6"></a>E <span class="op">=</span> <span class="fl">0.5</span> <span class="op">*</span> (y_hat <span class="op">-</span> <span class="fl">1.0</span>) <span class="op">**</span> <span class="dv">2</span>     <span class="co"># 0.18</span></span>
+<span id="cb5-7"><a href="" aria-label="7"></a>E.backward()                     <span class="co"># backpropagation – automatic!</span></span>
+<span id="cb5-8"><a href="" aria-label="8"></a><span class="bu">print</span>(W2.grad)                   <span class="co"># tensor([-0.2400, -0.3000])</span></span>
+<span id="cb5-9"><a href="" aria-label="9"></a><span class="bu">print</span>(W1.grad)                   <span class="co"># tensor([[-0.3000, -0.6000], [-0.2400, -0.4800]])</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="fragment">
-<p><code>requires_grad=True</code> → PyTorch records the computation; <code>backward()</code> applies the chain rule.</p>
+<ul>
+<li><code>requires_grad=True</code> → PyTorch records every computation step in a <strong>computational graph</strong></li>
+<li><code>backward()</code> traverses the graph backwards and applies the <strong>chain rule</strong></li>
+<li>Result in <code>.grad</code> – the same numbers as by hand (previous slides)</li>
+<li>In <code>nn.Linear</code> this happens automatically for all weights and biases</li>
+</ul>
+</div>
+<div class="vertiefung">
+<p>The same example in PyTorch: the weights are created as tensors with <code>requires_grad=True</code>. From then on PyTorch records every operation in a <strong>computational graph</strong>. <code>E.backward()</code> traverses this graph backwards, applies the chain rule and stores the gradients in <code>.grad</code> – exactly the numbers we computed by hand.</p>
+<p>In real networks you do not see these tensors directly: <code>nn.Linear</code> automatically creates its weights with <code>requires_grad=True</code>, and <code>loss.backward()</code> fills the <code>.grad</code> fields of all parameters. The optimiser reads them in <code>optimizer.step()</code> and changes the weights (7.10).</p>
+<p><strong>Learn more</strong></p>
+<ul>
+<li>🌐 <a href="https://docs.pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html">PyTorch tutorial “Automatic Differentiation with torch.autograd”</a></li>
+<li>🌐 <a href="https://docs.pytorch.org/tutorials/beginner/blitz/autograd_tutorial.html">PyTorch: “A Gentle Introduction to torch.autograd”</a> – with a picture of the computational graph</li>
+</ul>
 </div>
 </section>
 <section id="sec-dataloader" class="slide level2 unterkapitel">
@@ -1031,18 +1181,18 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 </section>
 <section id="the-training-loop" class="slide level2">
 <h2>The training loop</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-code-line-numbers="|1-3|5|6-7|8-9|10|11|12"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="" aria-label="1"></a>model <span class="op">=</span> Net()</span>
-<span id="cb5-2"><a href="" aria-label="2"></a>loss_fn <span class="op">=</span> nn.MSELoss()</span>
-<span id="cb5-3"><a href="" aria-label="3"></a>optimizer <span class="op">=</span> torch.optim.SGD(model.parameters(), lr<span class="op">=</span><span class="fl">0.01</span>)</span>
-<span id="cb5-4"><a href="" aria-label="4"></a></span>
-<span id="cb5-5"><a href="" aria-label="5"></a><span class="cf">for</span> epoch <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">25</span>):                      <span class="co"># epoch: all data once</span></span>
-<span id="cb5-6"><a href="" aria-label="6"></a>    model.train()</span>
-<span id="cb5-7"><a href="" aria-label="7"></a>    <span class="cf">for</span> X, y <span class="kw">in</span> train_loader:                <span class="co"># mini-batches from the DataLoader</span></span>
-<span id="cb5-8"><a href="" aria-label="8"></a>        pred <span class="op">=</span> model(X)                      <span class="co"># ① forward</span></span>
-<span id="cb5-9"><a href="" aria-label="9"></a>        loss <span class="op">=</span> loss_fn(pred, y)              <span class="co"># ② loss</span></span>
-<span id="cb5-10"><a href="" aria-label="10"></a>        optimizer.zero_grad()                <span class="co"># clear old gradients</span></span>
-<span id="cb5-11"><a href="" aria-label="11"></a>        loss.backward()                      <span class="co"># ③ backpropagation</span></span>
-<span id="cb5-12"><a href="" aria-label="12"></a>        optimizer.step()                     <span class="co"># ④ update weights</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" data-code-line-numbers="|1-3|5|6-7|8-9|10|11|12"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="" aria-label="1"></a>model <span class="op">=</span> Net()</span>
+<span id="cb6-2"><a href="" aria-label="2"></a>loss_fn <span class="op">=</span> nn.MSELoss()</span>
+<span id="cb6-3"><a href="" aria-label="3"></a>optimizer <span class="op">=</span> torch.optim.SGD(model.parameters(), lr<span class="op">=</span><span class="fl">0.01</span>)</span>
+<span id="cb6-4"><a href="" aria-label="4"></a></span>
+<span id="cb6-5"><a href="" aria-label="5"></a><span class="cf">for</span> epoch <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">25</span>):                      <span class="co"># epoch: all data once</span></span>
+<span id="cb6-6"><a href="" aria-label="6"></a>    model.train()</span>
+<span id="cb6-7"><a href="" aria-label="7"></a>    <span class="cf">for</span> X, y <span class="kw">in</span> train_loader:                <span class="co"># mini-batches from the DataLoader</span></span>
+<span id="cb6-8"><a href="" aria-label="8"></a>        pred <span class="op">=</span> model(X)                      <span class="co"># ① forward</span></span>
+<span id="cb6-9"><a href="" aria-label="9"></a>        loss <span class="op">=</span> loss_fn(pred, y)              <span class="co"># ② loss</span></span>
+<span id="cb6-10"><a href="" aria-label="10"></a>        optimizer.zero_grad()                <span class="co"># clear old gradients</span></span>
+<span id="cb6-11"><a href="" aria-label="11"></a>        loss.backward()                      <span class="co"># ③ backpropagation</span></span>
+<span id="cb6-12"><a href="" aria-label="12"></a>        optimizer.step()                     <span class="co"># ④ update weights</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="fragment">
 <p>12 examples, <code>batch_size=4</code> → 3 updates per epoch → 25 epochs = <strong>75 updates</strong></p>
 </div>
@@ -1060,16 +1210,24 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 </section>
 <section id="monitoring-training-validation" class="slide level2">
 <h2>Monitoring training: validation</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" data-code-line-numbers="|1-2|3-4|5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="" aria-label="1"></a>    model.<span class="bu">eval</span>()                         <span class="co"># dropout off, BatchNorm fixed</span></span>
-<span id="cb6-2"><a href="" aria-label="2"></a>    <span class="cf">with</span> torch.no_grad():                <span class="co"># no gradients needed</span></span>
-<span id="cb6-3"><a href="" aria-label="3"></a>        val_loss <span class="op">=</span> <span class="bu">sum</span>(loss_fn(model(X), y).item()</span>
-<span id="cb6-4"><a href="" aria-label="4"></a>                       <span class="cf">for</span> X, y <span class="kw">in</span> val_loader) <span class="op">/</span> <span class="bu">len</span>(val_loader)</span>
-<span id="cb6-5"><a href="" aria-label="5"></a>    <span class="bu">print</span>(<span class="ss">f"Epoch </span><span class="sc">{</span>epoch<span class="sc">}</span><span class="ss">: train </span><span class="sc">{</span>loss<span class="sc">.</span>item()<span class="sc">:.3f}</span><span class="ss">  val </span><span class="sc">{</span>val_loss<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" data-code-line-numbers="|1-2|3-4|5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="" aria-label="1"></a>    model.<span class="bu">eval</span>()                         <span class="co"># dropout off, BatchNorm fixed</span></span>
+<span id="cb7-2"><a href="" aria-label="2"></a>    <span class="cf">with</span> torch.no_grad():                <span class="co"># no gradients needed</span></span>
+<span id="cb7-3"><a href="" aria-label="3"></a>        val_loss <span class="op">=</span> <span class="bu">sum</span>(loss_fn(model(X), y).item()</span>
+<span id="cb7-4"><a href="" aria-label="4"></a>                       <span class="cf">for</span> X, y <span class="kw">in</span> val_loader) <span class="op">/</span> <span class="bu">len</span>(val_loader)</span>
+<span id="cb7-5"><a href="" aria-label="5"></a>    <span class="bu">print</span>(<span class="ss">f"Epoch </span><span class="sc">{</span>epoch<span class="sc">}</span><span class="ss">: train </span><span class="sc">{</span>loss<span class="sc">.</span>item()<span class="sc">:.3f}</span><span class="ss">  val </span><span class="sc">{</span>val_loss<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>After every epoch, evaluate on <strong>validation data</strong> that is never used for training</li>
 <li>Plot both curves → reveals learning rate (7.11) and overfitting (7.12) problems</li>
 <li>Tools: TensorBoard, Weights &amp; Biases, MLflow (→ chapter MLOps)</li>
 </ul>
+<div class="vertiefung">
+<p>The training loss alone does not tell you whether the network is good – it only measures how well the network knows the examples it has already seen. That is why, after each epoch, a <strong>validation set</strong> is evaluated as well, which is never used for weight updates. <code>model.eval()</code> switches layers such as dropout into prediction mode, and <code>torch.no_grad()</code> saves memory and time because no gradients are needed. At the start of the next epoch, <code>model.train()</code> switches back.</p>
+<p>The course of both curves supports the most important decisions: is the learning rate suitable (7.11)? Is overfitting starting (7.12)? When should training stop (early stopping)? Tools such as TensorBoard or Weights &amp; Biases record the curves automatically.</p>
+<p><strong>Learn more</strong></p>
+<ul>
+<li>🌐 <a href="https://pytorch.org/tutorials/beginner/basics/optimization_tutorial.html">PyTorch tutorial “Optimizing Model Parameters”</a> – training and test loop</li>
+</ul>
+</div>
 </section>
 <section id="sec-optimierer" class="slide level2 unterkapitel">
 <h2>7.11 Optimisers &amp; learning rate</h2>
@@ -1078,7 +1236,7 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <section id="the-learning-rate" class="slide level2">
 <h2>The learning rate</h2>
 
-<img data-src="kapitel07.en_files/figure-revealjs/cell-19-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><div class="columns">
+<img data-src="kapitel07.en_files/figure-revealjs/cell-16-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><div class="columns">
 <div class="column" style="width:50%;">
 <ul>
 <li><strong>too small</strong>: very slow, may get stuck in flat regions</li>
@@ -1089,16 +1247,24 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <p>The learning rate is the <strong>most important hyperparameter</strong>. If you can tune only one value: this one.</p>
 </div>
 </div></div>
+<div class="vertiefung">
+<p>The learning rate <span class="math inline">\(\eta\)</span> determines how far each step of gradient descent goes: <span class="math inline">\(w \leftarrow w - \eta\,\partial J/\partial w\)</span>. The three pictures show the same descent on a parabola. On the left, <span class="math inline">\(\eta\)</span> is so small that the minimum is still far away after eight steps. In the middle, the goal is reached after a few steps. On the right, <span class="math inline">\(\eta\)</span> is so large that every step overshoots the minimum; on the other side the slope is even larger, the steps get longer and longer, and training <strong>diverges</strong>.</p>
+<p>How large “too large” is depends on the curvature of the loss function and cannot be computed in advance. That is why learning rates are tried out (7.13) and the loss curve is monitored (next slide).</p>
+<p><strong>Learn more</strong></p>
+<ul>
+<li>📖 <a href="https://d2l.ai/chapter_optimization/gd.html">Dive into Deep Learning, “Gradient Descent”</a> – effect of the learning rate with code to try out</li>
+</ul>
+</div>
 </section>
 <section id="reading-loss-curves" class="slide level2">
 <h2>Reading loss curves</h2>
 <div class="columns">
 <div class="column" style="width:58%;">
-<div id="9245399e" class="cell" data-execution_count="19">
+<div id="ae4bf8f6" class="cell" data-execution_count="16">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
-<p><img data-src="kapitel07.en_files/figure-revealjs/cell-20-output-1.svg"></p>
+<p><img data-src="kapitel07.en_files/figure-revealjs/cell-17-output-1.svg"></p>
 </figure>
 </div>
 </div>
@@ -1121,42 +1287,6 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <ul>
 <li>🌐 <a href="https://cs231n.github.io/neural-networks-3/">CS231n: “Babysitting the learning process”</a> – interpreting loss curves</li>
 <li>🌐 <a href="https://karpathy.github.io/2019/04/25/recipe/">Karpathy: “A Recipe for Training Neural Networks”</a> – a practical procedure</li>
-</ul>
-</div>
-</section>
-<section id="interactive-comparing-optimisers" class="slide level2">
-<h2>Interactive: comparing optimisers</h2>
-<div class="nn-widget" data-widget="optimierer">
-
-</div>
-<div class="vertiefung">
-<p>The widget runs gradient descent on a two-dimensional loss landscape – as if the network had only two weights. Dark regions have a small loss. Try the following:</p>
-<ol type="1">
-<li><strong>Narrow valley, SGD only:</strong> slowly increase the learning rate. From about 1, SGD bounces across the valley and finally diverges. With a small learning rate, on the other hand, SGD hardly makes progress along the valley – the steep and the flat direction would need different learning rates.</li>
-<li><strong>Momentum:</strong> builds up speed in the direction the gradients keep pointing to and damps the back-and-forth.</li>
-<li><strong>Adam:</strong> scales the step for each weight individually – flat directions get larger steps. That is why Adam often works “out of the box” with its default.</li>
-<li><strong>Two basins:</strong> click to set different starting points. Which basin is reached depends on the starting point and on the step size.</li>
-</ol>
-<p><strong>Learn more</strong></p>
-<ul>
-<li>🌐 <a href="https://distill.pub/2017/momentum/">Goh: “Why Momentum Really Works” (Distill)</a> – interactive article</li>
-</ul>
-</div>
-</section>
-<section id="interactive-learning-rate-and-optimiser-in-a-real-network" class="slide level2">
-<h2>Interactive: learning rate and optimiser in a real network</h2>
-<div class="nl-aufgabe">
-<p><strong>Task:</strong> Start training with <strong>SGD, learning rate 3</strong>. What happens? Find a learning rate with which the spiral is learned. Then compare with <strong>Adam</strong> (learning rate 0.01). <strong>↺</strong> starts again.</p>
-</div>
-<div class="nn-widget" data-widget="nnlab" data-dataset="spiral" data-layers="8,8" data-act="tanh" data-opt="sgd" data-lr="3" data-noise="0.05" data-batch="16">
-
-</div>
-<div class="vertiefung">
-<p>The spiral is hard for a small network – which makes the differences between optimisers particularly visible. With <strong>SGD and learning rate 3</strong> the weights jump so far that the loss fluctuates strongly or the network gets stuck in a bad state (all points get the same colour). With a <strong>too small</strong> learning rate (e.g.&nbsp;0.001) almost nothing happens for a long time – watch the epoch counter. In between there is a range in which SGD learns the spiral, but often only after many epochs.</p>
-<p><strong>Adam</strong> adapts the step size for each weight itself and usually reaches a good solution quickly within the standard range <span class="math inline">\(10^{-3}\)</span> to <span class="math inline">\(10^{-2}\)</span>. Also try the <strong>batch size</strong>: with batch size 1 every step is very noisy, with “all” there is only one step per epoch.</p>
-<p><strong>Learn more</strong></p>
-<ul>
-<li>🌐 <a href="https://cs231n.github.io/neural-networks-3/">CS231n: Parameter updates</a> – SGD, momentum, Adam compared</li>
 </ul>
 </div>
 </section>
@@ -1199,8 +1329,8 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 </tbody>
 </table>
 <p><span class="math inline">\(g = \partial J/\partial w\)</span> (from the current mini-batch). Typical: <span class="math inline">\(\beta = 0.9\)</span>; <span class="math inline">\(\beta_1 = 0.9\)</span>, <span class="math inline">\(\beta_2 = 0.999\)</span></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="" aria-label="1"></a>torch.optim.SGD(model.parameters(), lr<span class="op">=</span><span class="fl">0.1</span>, momentum<span class="op">=</span><span class="fl">0.9</span>)</span>
-<span id="cb7-2"><a href="" aria-label="2"></a>torch.optim.AdamW(model.parameters(), lr<span class="op">=</span><span class="fl">1e-3</span>, weight_decay<span class="op">=</span><span class="fl">0.01</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="" aria-label="1"></a>torch.optim.SGD(model.parameters(), lr<span class="op">=</span><span class="fl">0.1</span>, momentum<span class="op">=</span><span class="fl">0.9</span>)</span>
+<span id="cb8-2"><a href="" aria-label="2"></a>torch.optim.AdamW(model.parameters(), lr<span class="op">=</span><span class="fl">1e-3</span>, weight_decay<span class="op">=</span><span class="fl">0.01</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="quelle">
 <p><span class="citation" data-cites="kingma2015adam">Kingma and Ba (<a href="#/references" role="doc-biblioref" onclick="">2015</a>)</span>; <span class="citation" data-cites="loshchilov2019adamw">Loshchilov and Hutter (<a href="#/references" role="doc-biblioref" onclick="">2019</a>)</span></p>
 </div>
@@ -1210,8 +1340,47 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <p><strong>AdamW</strong> fixes a weakness of Adam: there, L2 regularisation acts unevenly because of the division by <span class="math inline">\(\sqrt{s}\)</span>. AdamW pulls the weights directly (decoupled) towards 0. If you want to use Adam with weight decay, use AdamW.</p>
 <p><strong>Learn more</strong></p>
 <ul>
-<li>📖 <a href="https://d2l.ai/chapter_optimization/index.html">Dive into Deep Learning, ch.&nbsp;12 “Optimization Algorithms”</a> – momentum, Adam and more with derivation and code</li>
+<li>📖 <a href="https://d2l.ai/chapter_optimization/index.html">Dive into Deep Learning, “Optimization Algorithms”</a> – momentum, Adam and more with derivation and code</li>
 <li>🌐 <a href="https://pytorch.org/docs/stable/optim.html">PyTorch documentation <code>torch.optim</code></a></li>
+</ul>
+</div>
+</section>
+<section id="interactive-comparing-optimisers" class="slide level2">
+<h2>Interactive: comparing optimisers</h2>
+<div class="nl-aufgabe">
+<p><strong>Task:</strong> In the “narrow valley”, increase the SGD learning rate until it diverges. Then compare momentum and Adam. In “two basins”, click to set different starting points.</p>
+</div>
+<div class="nn-widget" data-widget="optimierer">
+
+</div>
+<div class="vertiefung">
+<p>The widget runs gradient descent on a two-dimensional loss landscape – as if the network had only two weights. Dark regions have a small loss. Try the following:</p>
+<ol type="1">
+<li><strong>Narrow valley, SGD only:</strong> slowly increase the learning rate. From about 1, SGD bounces across the valley and finally diverges. With a small learning rate, on the other hand, SGD hardly makes progress along the valley – the steep and the flat direction would need different learning rates.</li>
+<li><strong>Momentum:</strong> builds up speed in the direction the gradients keep pointing to and damps the back-and-forth.</li>
+<li><strong>Adam:</strong> scales the step for each weight individually – flat directions get larger steps. That is why Adam often works “out of the box” with its default.</li>
+<li><strong>Two basins:</strong> click to set different starting points. Which basin is reached depends on the starting point and on the step size.</li>
+</ol>
+<p><strong>Learn more</strong></p>
+<ul>
+<li>🌐 <a href="https://distill.pub/2017/momentum/">Goh: “Why Momentum Really Works” (Distill)</a> – interactive article</li>
+</ul>
+</div>
+</section>
+<section id="interactive-learning-rate-and-optimiser-in-a-real-network" class="slide level2">
+<h2>Interactive: learning rate and optimiser in a real network</h2>
+<div class="nl-aufgabe">
+<p><strong>Task:</strong> Start training with <strong>SGD, learning rate 3</strong>. What happens? Find a learning rate with which the spiral is learned. Then compare with <strong>Adam</strong> (learning rate 0.01). <strong>↺</strong> starts again.</p>
+</div>
+<div class="nn-widget" data-widget="nnlab" data-dataset="spiral" data-layers="8,8" data-act="tanh" data-opt="sgd" data-lr="3" data-noise="0.05" data-batch="16">
+
+</div>
+<div class="vertiefung">
+<p>The spiral is hard for a small network – which makes the differences between optimisers particularly visible. With <strong>SGD and learning rate 3</strong> the weights jump so far that the loss fluctuates strongly or the network gets stuck in a bad state (all points get the same colour). With a <strong>too small</strong> learning rate (e.g.&nbsp;0.001) almost nothing happens for a long time – watch the epoch counter. In between there is a range in which SGD learns the spiral, but often only after many epochs.</p>
+<p><strong>Adam</strong> adapts the step size for each weight itself and usually reaches a good solution quickly within the standard range <span class="math inline">\(10^{-3}\)</span> to <span class="math inline">\(10^{-2}\)</span>. Also try the <strong>batch size</strong>: with batch size 1 every step is very noisy, with “all” there is only one step per epoch.</p>
+<p><strong>Learn more</strong></p>
+<ul>
+<li>🌐 <a href="https://cs231n.github.io/neural-networks-3/">CS231n: Parameter updates</a> – SGD, momentum, Adam compared</li>
 </ul>
 </div>
 </section>
@@ -1219,11 +1388,11 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <h2>Learning-rate schedules</h2>
 <div class="columns">
 <div class="column" style="width:56%;">
-<div id="8f099ff9" class="cell" data-execution_count="20">
+<div id="fece3ed9" class="cell" data-execution_count="17">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
-<p><img data-src="kapitel07.en_files/figure-revealjs/cell-21-output-1.svg"></p>
+<p><img data-src="kapitel07.en_files/figure-revealjs/cell-18-output-1.svg"></p>
 </figure>
 </div>
 </div>
@@ -1235,9 +1404,17 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <li>Simple alternative: reduce the learning rate when the validation loss stalls</li>
 </ul>
 </div></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="" aria-label="1"></a>scheduler <span class="op">=</span> torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max<span class="op">=</span>epochs)</span>
-<span id="cb8-2"><a href="" aria-label="2"></a><span class="co"># ...after every epoch: scheduler.step()</span></span>
-<span id="cb8-3"><a href="" aria-label="3"></a><span class="co"># alternatives: StepLR, OneCycleLR, ReduceLROnPlateau</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="" aria-label="1"></a>scheduler <span class="op">=</span> torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max<span class="op">=</span>epochs)</span>
+<span id="cb9-2"><a href="" aria-label="2"></a><span class="co"># ...after every epoch: scheduler.step()</span></span>
+<span id="cb9-3"><a href="" aria-label="3"></a><span class="co"># alternatives: StepLR, OneCycleLR, ReduceLROnPlateau</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="vertiefung">
+<p>A constant learning rate is a compromise: at the beginning it could be larger to make fast progress, at the end smaller to settle into the minimum instead of jumping around it. A <strong>schedule</strong> therefore changes the learning rate during training. With <strong>StepLR</strong> it is reduced by a factor (e.g.&nbsp;10) after fixed epochs; with the <strong>cosine schedule</strong> it decreases smoothly to almost 0. A short <strong>warmup</strong> – slowly increasing the learning rate during the first steps – prevents the randomly initialised weights from being thrown off by overly large steps right at the start; this is particularly important for Adam and transformers.</p>
+<p><code>ReduceLROnPlateau</code>, on the other hand, reacts to the validation loss: if it stagnates for a few epochs, the learning rate is reduced. A constant learning rate is enough for first experiments; for the final training a cosine schedule is usually worthwhile.</p>
+<p><strong>Learn more</strong></p>
+<ul>
+<li>🌐 <a href="https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate">PyTorch documentation: “How to adjust learning rate”</a> – all schedules with examples</li>
+</ul>
+</div>
 </section>
 <section id="sec-regularisierung" class="slide level2 unterkapitel">
 <h2>7.12 Regularisation</h2>
@@ -1246,7 +1423,7 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <section id="detecting-over--and-underfitting" class="slide level2">
 <h2>Detecting over- and underfitting</h2>
 
-<img data-src="kapitel07.en_files/figure-revealjs/cell-22-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><div class="columns">
+<img data-src="kapitel07.en_files/figure-revealjs/cell-19-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><div class="columns">
 <div class="column" style="width:33%;">
 <p>both curves high → <strong>model too simple</strong> or trained too briefly</p>
 </div><div class="column" style="width:33%;">
@@ -1276,21 +1453,21 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <li><strong>Smaller model</strong> or <strong>pretrained</strong> model (transfer learning → ch.&nbsp;8)</li>
 </ul>
 </div><div class="column" style="width:48%;">
-<div id="ef6be2cc" class="cell" data-execution_count="22">
+<div id="649f3d86" class="cell" data-execution_count="19">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
-<p><img data-src="kapitel07.en_files/figure-revealjs/cell-23-output-1.svg"></p>
+<p><img data-src="kapitel07.en_files/figure-revealjs/cell-20-output-1.svg"></p>
 </figure>
 </div>
 </div>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="" aria-label="1"></a>nn.Sequential(</span>
-<span id="cb9-2"><a href="" aria-label="2"></a>    nn.Linear(<span class="dv">784</span>, <span class="dv">128</span>), nn.ReLU(),</span>
-<span id="cb9-3"><a href="" aria-label="3"></a>    nn.Dropout(p<span class="op">=</span><span class="fl">0.2</span>),</span>
-<span id="cb9-4"><a href="" aria-label="4"></a>    nn.Linear(<span class="dv">128</span>, <span class="dv">10</span>))</span>
-<span id="cb9-5"><a href="" aria-label="5"></a>optim.AdamW(model.parameters(),</span>
-<span id="cb9-6"><a href="" aria-label="6"></a>            lr<span class="op">=</span><span class="fl">1e-3</span>, weight_decay<span class="op">=</span><span class="fl">0.01</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="" aria-label="1"></a>nn.Sequential(</span>
+<span id="cb10-2"><a href="" aria-label="2"></a>    nn.Linear(<span class="dv">784</span>, <span class="dv">128</span>), nn.ReLU(),</span>
+<span id="cb10-3"><a href="" aria-label="3"></a>    nn.Dropout(p<span class="op">=</span><span class="fl">0.2</span>),</span>
+<span id="cb10-4"><a href="" aria-label="4"></a>    nn.Linear(<span class="dv">128</span>, <span class="dv">10</span>))</span>
+<span id="cb10-5"><a href="" aria-label="5"></a>optim.AdamW(model.parameters(),</span>
+<span id="cb10-6"><a href="" aria-label="6"></a>            lr<span class="op">=</span><span class="fl">1e-3</span>, weight_decay<span class="op">=</span><span class="fl">0.01</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div></div>
 <div class="quelle">
 <p>Dropout: <span class="citation" data-cites="srivastava2014dropout">Srivastava et al. (<a href="#/references" role="doc-biblioref" onclick="">2014</a>)</span></p>
@@ -1301,7 +1478,7 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <p><strong>Data augmentation</strong> creates many variants of each training image, e.g.&nbsp;rotated, flipped or with different brightness. For images (such as plants in the field) this is often the most effective measure because it shows the network which changes do <strong>not</strong> matter for the label. If you have little data, a <strong>pretrained model</strong> (transfer learning, chapter 8) is usually a better start than a network from scratch.</p>
 <p><strong>Learn more</strong></p>
 <ul>
-<li>📖 <a href="https://d2l.ai/chapter_multilayer-perceptrons/dropout.html">Dive into Deep Learning, sections 3.7 “Weight Decay” and 5.6 “Dropout”</a></li>
+<li>📖 <a href="https://d2l.ai/chapter_multilayer-perceptrons/dropout.html">Dive into Deep Learning, “Dropout”</a></li>
 <li>📄 <a href="https://jmlr.org/papers/v15/srivastava14a.html">Srivastava et al.&nbsp;(2014): Dropout</a> – original paper, very readable</li>
 </ul>
 </div>
@@ -1355,6 +1532,199 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 </div></div>
 <div class="quelle">
 <p>After <span class="citation" data-cites="godbole2023playbook">Godbole et al. (<a href="#/references" role="doc-biblioref" onclick="">2023</a>)</span></p>
+</div>
+<div class="vertiefung">
+<p><strong>Parameters</strong> are the numbers that training adjusts by itself: weights and biases. <strong>Hyperparameters</strong> are all decisions that must be made beforehand and that training cannot learn by itself – how large the steps are, how the network is built, how strongly it is regularised. Good hyperparameters are found by trying and comparing, on <strong>validation data</strong>. If you used the test data for this, the final test accuracy would be too optimistic, because the model would have been indirectly adapted to the test data.</p>
+<p>Not all hyperparameters are equally important. The learning rate almost always has the largest influence; a badly chosen value can make training fail completely. Details such as <span class="math inline">\(\beta_1\)</span>, <span class="math inline">\(\beta_2\)</span> or <span class="math inline">\(\epsilon\)</span> in Adam, on the other hand, are almost always left at their defaults. The following slides go through the most important decisions one by one; the cheat sheet at the end summarises everything.</p>
+<p><strong>Learn more</strong></p>
+<ul>
+<li>🌐 <a href="https://github.com/google-research/tuning_playbook">Google: Deep Learning Tuning Playbook</a> – which hyperparameters to tune when</li>
+</ul>
+</div>
+</section>
+<section id="a-systematic-approach" class="slide level2">
+<h2>A systematic approach</h2>
+<ol type="1">
+<li><strong>Look at the data</strong>: distribution, labels, outliers – before any code</li>
+<li><strong>Simple baseline</strong> + complete training and validation pipeline</li>
+<li><strong>Overfit a single batch</strong>: does the loss go to 0? If not, there is a bug in the code</li>
+<li>Find the <strong>learning rate</strong> (range test or small log search, see next slide)</li>
+<li><strong>Scale up</strong> until overfitting appears – then <strong>regularise</strong></li>
+<li><strong>Random search</strong> (instead of a grid) over the remaining hyperparameters, e.g.&nbsp;with Optuna</li>
+<li>Always <strong>change one thing</strong> at a time, fix seeds, log everything</li>
+</ol>
+<div class="quelle">
+<p>After <span class="citation" data-cites="karpathy2019recipe">Karpathy (<a href="#/references" role="doc-biblioref" onclick="">2019</a>)</span>; random search: <span class="citation" data-cites="bergstra2012random">Bergstra and Bengio (<a href="#/references" role="doc-biblioref" onclick="">2012</a>)</span></p>
+</div>
+<div class="vertiefung">
+<p>Neural networks “fail silently”: a bug in the code usually does not produce an error message, only a somewhat worse result. That is why a step-by-step approach pays off. The most important test is step 3: if the network cannot even memorise a single small batch, something fundamental is wrong (labels mixed up, softmax applied twice, wrong learning rate, <code>zero_grad()</code> forgotten …).</p>
+<p>For the hyperparameter search, <strong>random search</strong> is more efficient than a grid: with a 3 × 3 grid you test only 3 different values of the important parameter, with 9 random trials you test 9. Tools such as <strong>Optuna</strong> automate this and stop bad trials early. But: for most projects a good starting point from the cheat sheet, a learning-rate search and early stopping are enough.</p>
+<p><strong>Learn more</strong></p>
+<ul>
+<li>🌐 <a href="https://karpathy.github.io/2019/04/25/recipe/">Karpathy: “A Recipe for Training Neural Networks”</a> – the procedure in detail, well worth reading</li>
+<li>🌐 <a href="https://github.com/google-research/tuning_playbook">Google: Deep Learning Tuning Playbook</a></li>
+<li>🌐 <a href="https://optuna.org/">Optuna</a> – open-source tool for hyperparameter search</li>
+</ul>
+</div>
+</section>
+<section id="which-learning-rate" class="slide level2">
+<h2>Which learning rate?</h2>
+<div class="columns">
+<div class="column" style="width:52%;">
+<p><strong>Learning-rate range test</strong></p>
+<ol type="1">
+<li>Increase the learning rate exponentially per batch from <span class="math inline">\(10^{-7}\)</span> to <span class="math inline">\(1\)</span></li>
+<li>Plot loss against learning rate (log)</li>
+<li>Choose: about <strong>one order of magnitude below</strong> the learning rate at which the loss rises again</li>
+</ol>
+<p><strong>Or: a small search</strong></p>
+<p><span class="math inline">\(\eta \in \{10^{-4},\ 3\cdot 10^{-4},\ 10^{-3},\ 3\cdot 10^{-3}\}\)</span> for a few epochs, take the best</p>
+</div><div class="column" style="width:48%;">
+<table class="table-striped caption-top">
+<thead>
+<tr class="header">
+<th>Situation</th>
+<th>typical learning rate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Adam/AdamW, small network</td>
+<td><span class="math inline">\(10^{-3}\)</span></td>
+</tr>
+<tr class="even">
+<td>AdamW, transformer</td>
+<td><span class="math inline">\(10^{-4}\)</span> – <span class="math inline">\(5\cdot 10^{-4}\)</span> + warmup</td>
+</tr>
+<tr class="odd">
+<td>Fine-tuning pretrained</td>
+<td><span class="math inline">\(10^{-5}\)</span> – <span class="math inline">\(5\cdot 10^{-5}\)</span></td>
+</tr>
+<tr class="even">
+<td>SGD + momentum, CNN</td>
+<td><span class="math inline">\(0.1\)</span> (batch 256), with schedule</td>
+</tr>
+</tbody>
+</table>
+<p>Always search on a <strong>log scale</strong>!</p>
+</div></div>
+<div class="quelle">
+<p><span class="citation" data-cites="smith2017clr">Smith (<a href="#/references" role="doc-biblioref" onclick="">2017</a>)</span>; <span class="citation" data-cites="godbole2023playbook">Godbole et al. (<a href="#/references" role="doc-biblioref" onclick="">2023</a>)</span></p>
+</div>
+<div class="vertiefung">
+<p>In the <strong>learning-rate range test</strong> you train the network briefly once and increase the learning rate exponentially from batch to batch, e.g.&nbsp;from <span class="math inline">\(10^{-7}\)</span> to 1. Plotting the loss against the learning rate (logarithmic axis) typically shows three regions: first almost nothing happens (too small), then the loss falls clearly, and finally it rises steeply (too large). A good learning rate lies in the falling region, about one order of magnitude below the rise. Some libraries offer a ready-made “LR finder” for this.</p>
+<p>Without a range test, a small search is often enough: four values about a factor of 3 apart, a few epochs each, then take the best. The logarithmic scale is important: the step from <span class="math inline">\(10^{-4}\)</span> to <span class="math inline">\(10^{-3}\)</span> is as large as the one from <span class="math inline">\(10^{-3}\)</span> to <span class="math inline">\(10^{-2}\)</span>.</p>
+<p><strong>Learn more</strong></p>
+<ul>
+<li>📄 <a href="https://arxiv.org/abs/1506.01186">Smith (2017): Cyclical Learning Rates for Training Neural Networks</a> – origin of the range test</li>
+<li>🌐 <a href="https://cs231n.github.io/neural-networks-3/">CS231n: Hyperparameter optimization</a></li>
+</ul>
+</div>
+</section>
+<section id="adam-or-sgd" class="slide level2">
+<h2>Adam or SGD?</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<h3 id="adam-adamw">Adam / AdamW</h3>
+<div class="haken">
+<ul>
+<li>✅ almost always works with default values</li>
+<li>✅ little tuning, fast convergence</li>
+<li>✅ standard for transformers, LLMs, RNNs, small projects</li>
+<li>⚠️ needs more memory (2 extra values per weight)</li>
+</ul>
+</div>
+</div><div class="column" style="width:50%;">
+<h3 id="sgd-momentum">SGD + momentum</h3>
+<div class="haken">
+<ul>
+<li>✅ sometimes generalises slightly better for image CNNs</li>
+<li>✅ simple, memory-efficient</li>
+<li>⚠️ learning rate and schedule must be tuned carefully</li>
+<li>⚠️ slower at the beginning</li>
+</ul>
+</div>
+</div></div>
+<div class="fragment">
+<p><strong>Recommendation:</strong> start with <strong>AdamW</strong> (<code>lr=1e-3</code>). Switch to SGD + momentum only if you are reproducing a known recipe (e.g.&nbsp;ResNet on ImageNet) or have enough compute for tuning.</p>
+</div>
+<div class="quelle">
+<p>Cf. <span class="citation" data-cites="wilson2017marginal">Wilson et al. (<a href="#/references" role="doc-biblioref" onclick="">2017</a>)</span>; <span class="citation" data-cites="godbole2023playbook">Godbole et al. (<a href="#/references" role="doc-biblioref" onclick="">2023</a>)</span></p>
+</div>
+<div class="vertiefung">
+<p>“Adam or SGD?” has been debated in research for years. Wilson et al.&nbsp;(2017) showed that adaptive methods such as Adam generalise slightly worse to new data than well-tuned SGD with momentum on some image classification tasks. It later turned out that part of this difference was due to the wrong combination of Adam and weight decay – AdamW reduces it considerably.</p>
+<p>In practice: the difference between the two is usually smaller than the effect of a badly chosen learning rate. AdamW is more forgiving, which makes it the best starting point. If, on the other hand, you reproduce a published architecture with its published training recipe, adopt the optimiser used there with all its settings – the hyperparameters are tuned to each other.</p>
+<p><strong>Learn more</strong></p>
+<ul>
+<li>📄 <a href="https://arxiv.org/abs/1705.08292">Wilson et al.&nbsp;(2017): The Marginal Value of Adaptive Gradient Methods</a></li>
+<li>📄 <a href="https://arxiv.org/abs/1711.05101">Loshchilov &amp; Hutter (2019): Decoupled Weight Decay Regularization (AdamW)</a></li>
+</ul>
+</div>
+</section>
+<section id="which-activation-function" class="slide level2">
+<h2>Which activation function?</h2>
+<table class="table-striped spick caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Where?</th>
+<th>Recommendation</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>hidden layers</td>
+<td><strong>ReLU</strong></td>
+<td>simple, fast, no vanishing gradients for <span class="math inline">\(z&gt;0\)</span></td>
+</tr>
+<tr class="even">
+<td>… in transformers / modern CNNs</td>
+<td>GELU, SiLU (Swish)</td>
+<td>smooth ReLU variants, slightly better in large models</td>
+</tr>
+<tr class="odd">
+<td>… with many dead neurons</td>
+<td>leaky ReLU</td>
+<td>small gradient also for <span class="math inline">\(z&lt;0\)</span></td>
+</tr>
+<tr class="even">
+<td>… in RNN/LSTM gates</td>
+<td>sigmoid, tanh</td>
+<td>values as a “valve” between 0 and 1</td>
+</tr>
+<tr class="odd">
+<td>output: regression</td>
+<td>none (linear)</td>
+<td>arbitrary numbers</td>
+</tr>
+<tr class="even">
+<td>output: binary / multi-label</td>
+<td>sigmoid</td>
+<td>probability per output</td>
+</tr>
+<tr class="odd">
+<td>output: one of <span class="math inline">\(K\)</span> classes</td>
+<td>softmax (contained in <code>CrossEntropyLoss</code>)</td>
+<td>probabilities, sum 1</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p>The activation of the <strong>hidden</strong> layers is rarely decisive – the one at the <strong>output</strong> follows directly from the task (cf.&nbsp;7.7).</p>
+</div>
+<div class="vertiefung">
+<p>For the <strong>hidden</strong> layers ReLU is the robust standard: simple, fast and without vanishing gradients for positive values. In large models such as transformers, smooth variants like GELU or SiLU have become common; the difference is usually small. Sigmoid and tanh appear in modern networks mainly where a value between 0 and 1 or −1 and 1 is needed, for example as a “valve” in LSTM cells (chapter 9).</p>
+<p>For the <strong>output</strong>, on the other hand, there is no choice: it follows from the task and must match the loss function (7.7) – no activation for regression, sigmoid for yes/no or several independent labels, softmax for exactly one of <span class="math inline">\(K\)</span> classes. In PyTorch, sigmoid or softmax is often already part of the loss function.</p>
+<p><strong>Learn more</strong></p>
+<ul>
+<li>📖 <a href="https://d2l.ai/chapter_multilayer-perceptrons/mlp.html">Dive into Deep Learning, “Multilayer Perceptrons”</a></li>
+<li>📖 <a href="https://udlbook.github.io/udlbook/">Prince: <em>Understanding Deep Learning</em>, ch.&nbsp;3</a> – activation functions compared</li>
+</ul>
 </div>
 </section>
 <section id="cheat-sheet-good-starting-values" class="slide level2">
@@ -1430,173 +1800,6 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 </ul>
 </div>
 </section>
-<section id="adam-or-sgd" class="slide level2">
-<h2>Adam or SGD?</h2>
-<div class="columns">
-<div class="column" style="width:50%;">
-<h3 id="adam-adamw">Adam / AdamW</h3>
-<div class="haken">
-<ul>
-<li>✅ almost always works with default values</li>
-<li>✅ little tuning, fast convergence</li>
-<li>✅ standard for transformers, LLMs, RNNs, small projects</li>
-<li>⚠️ needs more memory (2 extra values per weight)</li>
-</ul>
-</div>
-</div><div class="column" style="width:50%;">
-<h3 id="sgd-momentum">SGD + momentum</h3>
-<div class="haken">
-<ul>
-<li>✅ sometimes generalises slightly better for image CNNs</li>
-<li>✅ simple, memory-efficient</li>
-<li>⚠️ learning rate and schedule must be tuned carefully</li>
-<li>⚠️ slower at the beginning</li>
-</ul>
-</div>
-</div></div>
-<div class="fragment">
-<p><strong>Recommendation:</strong> start with <strong>AdamW</strong> (<code>lr=1e-3</code>). Switch to SGD + momentum only if you are reproducing a known recipe (e.g.&nbsp;ResNet on ImageNet) or have enough compute for tuning.</p>
-</div>
-<div class="quelle">
-<p>Cf. <span class="citation" data-cites="wilson2017marginal">Wilson et al. (<a href="#/references" role="doc-biblioref" onclick="">2017</a>)</span>; <span class="citation" data-cites="godbole2023playbook">Godbole et al. (<a href="#/references" role="doc-biblioref" onclick="">2023</a>)</span></p>
-</div>
-<div class="vertiefung">
-<p>“Adam or SGD?” has been debated in research for years. Wilson et al.&nbsp;(2017) showed that adaptive methods such as Adam generalise slightly worse to new data than well-tuned SGD with momentum on some image classification tasks. It later turned out that part of this difference was due to the wrong combination of Adam and weight decay – AdamW reduces it considerably.</p>
-<p>In practice: the difference between the two is usually smaller than the effect of a badly chosen learning rate. AdamW is more forgiving, which makes it the best starting point. If, on the other hand, you reproduce a published architecture with its published training recipe, adopt the optimiser used there with all its settings – the hyperparameters are tuned to each other.</p>
-<p><strong>Learn more</strong></p>
-<ul>
-<li>📄 <a href="https://arxiv.org/abs/1705.08292">Wilson et al.&nbsp;(2017): The Marginal Value of Adaptive Gradient Methods</a></li>
-<li>📄 <a href="https://arxiv.org/abs/1711.05101">Loshchilov &amp; Hutter (2019): Decoupled Weight Decay Regularization (AdamW)</a></li>
-</ul>
-</div>
-</section>
-<section id="which-learning-rate" class="slide level2">
-<h2>Which learning rate?</h2>
-<div class="columns">
-<div class="column" style="width:52%;">
-<p><strong>Learning-rate range test</strong></p>
-<ol type="1">
-<li>Increase the learning rate exponentially per batch from <span class="math inline">\(10^{-7}\)</span> to <span class="math inline">\(1\)</span></li>
-<li>Plot loss against learning rate (log)</li>
-<li>Choose: about <strong>one order of magnitude below</strong> the learning rate at which the loss rises again</li>
-</ol>
-<p><strong>Or: a small search</strong></p>
-<p><span class="math inline">\(\eta \in \{10^{-4},\ 3\cdot 10^{-4},\ 10^{-3},\ 3\cdot 10^{-3}\}\)</span> for a few epochs, take the best</p>
-</div><div class="column" style="width:48%;">
-<table class="table-striped caption-top">
-<thead>
-<tr class="header">
-<th>Situation</th>
-<th>typical learning rate</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Adam/AdamW, small network</td>
-<td><span class="math inline">\(10^{-3}\)</span></td>
-</tr>
-<tr class="even">
-<td>AdamW, transformer</td>
-<td><span class="math inline">\(10^{-4}\)</span> – <span class="math inline">\(5\cdot 10^{-4}\)</span> + warmup</td>
-</tr>
-<tr class="odd">
-<td>Fine-tuning pretrained</td>
-<td><span class="math inline">\(10^{-5}\)</span> – <span class="math inline">\(5\cdot 10^{-5}\)</span></td>
-</tr>
-<tr class="even">
-<td>SGD + momentum, CNN</td>
-<td><span class="math inline">\(0.1\)</span> (batch 256), with schedule</td>
-</tr>
-</tbody>
-</table>
-<p>Always search on a <strong>log scale</strong>!</p>
-</div></div>
-<div class="quelle">
-<p><span class="citation" data-cites="smith2017clr">Smith (<a href="#/references" role="doc-biblioref" onclick="">2017</a>)</span>; <span class="citation" data-cites="godbole2023playbook">Godbole et al. (<a href="#/references" role="doc-biblioref" onclick="">2023</a>)</span></p>
-</div>
-</section>
-<section id="which-activation-function" class="slide level2">
-<h2>Which activation function?</h2>
-<table class="table-striped spick caption-top">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Where?</th>
-<th>Recommendation</th>
-<th>Why</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>hidden layers</td>
-<td><strong>ReLU</strong></td>
-<td>simple, fast, no vanishing gradients for <span class="math inline">\(z&gt;0\)</span></td>
-</tr>
-<tr class="even">
-<td>… in transformers / modern CNNs</td>
-<td>GELU, SiLU (Swish)</td>
-<td>smooth ReLU variants, slightly better in large models</td>
-</tr>
-<tr class="odd">
-<td>… with many dead neurons</td>
-<td>leaky ReLU</td>
-<td>small gradient also for <span class="math inline">\(z&lt;0\)</span></td>
-</tr>
-<tr class="even">
-<td>… in RNN/LSTM gates</td>
-<td>sigmoid, tanh</td>
-<td>values as a “valve” between 0 and 1</td>
-</tr>
-<tr class="odd">
-<td>output: regression</td>
-<td>none (linear)</td>
-<td>arbitrary numbers</td>
-</tr>
-<tr class="even">
-<td>output: binary / multi-label</td>
-<td>sigmoid</td>
-<td>probability per output</td>
-</tr>
-<tr class="odd">
-<td>output: one of <span class="math inline">\(K\)</span> classes</td>
-<td>softmax (contained in <code>CrossEntropyLoss</code>)</td>
-<td>probabilities, sum 1</td>
-</tr>
-</tbody>
-</table>
-<div class="fragment">
-<p>The activation of the <strong>hidden</strong> layers is rarely decisive – the one at the <strong>output</strong> follows directly from the task (cf.&nbsp;7.7).</p>
-</div>
-</section>
-<section id="a-systematic-approach" class="slide level2">
-<h2>A systematic approach</h2>
-<ol type="1">
-<li><strong>Look at the data</strong>: distribution, labels, outliers – before any code</li>
-<li><strong>Simple baseline</strong> + complete training and validation pipeline</li>
-<li><strong>Overfit a single batch</strong>: does the loss go to 0? If not, there is a bug in the code</li>
-<li>Find the <strong>learning rate</strong> (range test or small log search)</li>
-<li><strong>Scale up</strong> until overfitting appears – then <strong>regularise</strong></li>
-<li><strong>Random search</strong> (instead of a grid) over the remaining hyperparameters, e.g.&nbsp;with Optuna</li>
-<li>Always <strong>change one thing</strong> at a time, fix seeds, log everything</li>
-</ol>
-<div class="quelle">
-<p>After <span class="citation" data-cites="karpathy2019recipe">Karpathy (<a href="#/references" role="doc-biblioref" onclick="">2019</a>)</span>; random search: <span class="citation" data-cites="bergstra2012random">Bergstra and Bengio (<a href="#/references" role="doc-biblioref" onclick="">2012</a>)</span></p>
-</div>
-<div class="vertiefung">
-<p>Neural networks “fail silently”: a bug in the code usually does not produce an error message, only a somewhat worse result. That is why a step-by-step approach pays off. The most important test is step 3: if the network cannot even memorise a single small batch, something fundamental is wrong (labels mixed up, softmax applied twice, wrong learning rate, <code>zero_grad()</code> forgotten …).</p>
-<p>For the hyperparameter search, <strong>random search</strong> is more efficient than a grid: with a 3 × 3 grid you test only 3 different values of the important parameter, with 9 random trials you test 9. Tools such as <strong>Optuna</strong> automate this and stop bad trials early. But: for most projects a good starting point from the cheat sheet, a learning-rate search and early stopping are enough.</p>
-<p><strong>Learn more</strong></p>
-<ul>
-<li>🌐 <a href="https://karpathy.github.io/2019/04/25/recipe/">Karpathy: “A Recipe for Training Neural Networks”</a> – the procedure in detail, well worth reading</li>
-<li>🌐 <a href="https://github.com/google-research/tuning_playbook">Google: Deep Learning Tuning Playbook</a></li>
-<li>🌐 <a href="https://optuna.org/">Optuna</a> – open-source tool for hyperparameter search</li>
-</ul>
-</div>
-</section>
 <section id="chapter-7-at-a-glance" class="slide level2">
 <h2>Chapter 7 at a glance</h2>
 <div class="columns">
@@ -1616,6 +1819,18 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 </ul>
 <p>This lecture is based on both sources.</p>
 </div></div>
+<div class="vertiefung">
+<p>Chapter 7 in one sentence: a neural network consists of layers of perceptrons (matrix multiplication plus non-linearity) and learns by minimising a loss function with gradient descent; the gradients are provided by backpropagation. Everything else – optimisers, learning rate, regularisation, hyperparameters – are tools to make this learning fast, stable and transferable to new data.</p>
+<p><strong>Self-check</strong> – can you …</p>
+<ol type="1">
+<li>compute a forward pass for a small network by hand?</li>
+<li>explain why a network without a non-linearity can only separate linearly?</li>
+<li>state the shape of the weight matrix of <code>nn.Linear(784, 16)</code>?</li>
+<li>explain the four steps of the training loop?</li>
+<li>recognise from a loss curve whether the learning rate is too large?</li>
+<li>name and justify two measures against overfitting?</li>
+</ol>
+</div>
 </section>
 <section id="references" class="slide level2 quellen scrollable smaller">
 <h2>References</h2>
