@@ -120,7 +120,7 @@
     div.csl-indent {
       margin-left: 2em;
     }  </style>
-  <link rel="stylesheet" href="kapitel07_files/libs/revealjs/dist/theme/quarto-f4f3577ee26c2c86565f470d3dcf57fb.css">
+  <link rel="stylesheet" href="kapitel07_files/libs/revealjs/dist/theme/quarto-b9d1a3bd91cff8f4624e967cc5216a3b.css">
   <link href="kapitel07_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="kapitel07_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="kapitel07_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -336,7 +336,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Hochschule Osnabrück
 <div class="columns">
 <div class="column" style="width:33%;">
 <p><strong>Sigmoid</strong> <span class="math inline">\(\;g(z)=\frac{1}{1+e^{-z}}\)</span></p>
-<div id="4f974968" class="cell" data-execution_count="4">
+<div id="c540562d" class="cell" data-execution_count="4">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -348,7 +348,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Hochschule Osnabrück
 <p><span class="chip"><code>torch.nn.Sigmoid()</code></span></p>
 </div><div class="column" style="width:33%;">
 <p><strong>Tanh</strong> <span class="math inline">\(\;g(z)=\tanh(z)\)</span></p>
-<div id="cf232863" class="cell" data-execution_count="5">
+<div id="e29b1669" class="cell" data-execution_count="5">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -360,7 +360,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Hochschule Osnabrück
 <p><span class="chip"><code>torch.nn.Tanh()</code></span></p>
 </div><div class="column" style="width:33%;">
 <p><strong>ReLU</strong> <span class="math inline">\(\;g(z)=\max(0,z)\)</span></p>
-<div id="e5e12164" class="cell" data-execution_count="6">
+<div id="6c75f971" class="cell" data-execution_count="6">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -433,7 +433,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Hochschule Osnabrück
 <h2>Ein Perceptron mit Zahlen</h2>
 <div class="columns">
 <div class="column" style="width:52%;">
-<div id="f15b90b7" class="cell" data-execution_count="7">
+<div id="c538eff2" class="cell" data-execution_count="7">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -459,7 +459,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Hochschule Osnabrück
 <h2>Die Entscheidungsgrenze</h2>
 <div class="columns">
 <div class="column" style="width:50%;">
-<div id="fd42bd74" class="cell" data-execution_count="8">
+<div id="1af3ef57" class="cell" data-execution_count="8">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -512,7 +512,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Hochschule Osnabrück
 <h2>Mehrere Ausgänge</h2>
 <div class="columns">
 <div class="column" style="width:55%;">
-<div id="18fc7a99" class="cell" data-execution_count="9">
+<div id="29a86f83" class="cell" data-execution_count="9">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -536,6 +536,24 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Hochschule Osnabrück
 <li>Alle Neuronen benachbarter Layer verbunden → <strong>Dense Network</strong></li>
 <li>Ab zwei Hidden Layers spricht man von einem <strong>Deep Neural Network</strong></li>
 </ul>
+</section>
+<section id="interaktiv-nn-lab-mini-warum-hidden-layer" class="slide level2">
+<h2>Interaktiv: NN Lab Mini – warum Hidden Layer?</h2>
+<div class="nl-aufgabe">
+<p><strong>Aufgabe:</strong> Ohne Hidden Layer trennt das Netz die Kreise nicht. Fügen Sie mit <strong>+</strong> einen Hidden Layer hinzu. Wie viele Neuronen braucht er mindestens? Fahren Sie über die Neuronen.</p>
+</div>
+<div class="nn-widget" data-widget="nnlab" data-dataset="circles" data-layers="" data-act="relu" data-opt="adam" data-lr="0.03" data-noise="0.05">
+
+</div>
+<div class="vertiefung">
+<p>Das <strong>NN Lab Mini</strong> trainiert ein echtes kleines Netz direkt im Browser – mit denselben Bausteinen wie PyTorch: <code>nn.Linear</code>, Aktivierungsfunktion, <code>nn.CrossEntropyLoss</code> und ein Optimierer. Links stellen Sie Daten und Netz ein, in der Mitte sehen Sie das Netz, rechts die <strong>Entscheidungsgrenze</strong> (Farbe = vorhergesagte Klasse, Sättigung = Sicherheit) und den Verlauf von Trainings- und Test-Loss. Gefüllte Punkte sind Trainingsdaten, Ringe Testdaten.</p>
+<p>Jedes Kästchen im Netz zeigt, wie stark ein Neuron an jeder Stelle des Eingaberaums aktiv ist. Fahren Sie mit der Maus darüber, um es groß zu sehen. Sie werden feststellen: Jedes ReLU-Neuron der ersten Schicht ist eine <strong>Gerade</strong> (ein Knick im Eingaberaum). Erst die Kombination mehrerer solcher Geraden ergibt eine geschlossene Form wie einen Kreis. Ohne Hidden Layer (oder mit der Aktivierung „keine (linear)“) bleibt die Grenze immer eine Gerade – genau wie beim einzelnen Perceptron. Die Linienfarbe zeigt das Vorzeichen eines Gewichts (blau positiv, orange negativ), die Dicke seinen Betrag.</p>
+<p>Mit <strong>{ } PyTorch-Code</strong> sehen Sie das PyTorch-Programm, das genau Ihren Einstellungen entspricht. Das vollständige <strong>NN Lab</strong> (mit eigenen Modelldateien, echten Datensätzen und PyTorch) gibt es zum Herunterladen im Kursmaterial.</p>
+<p><strong>Weiterlernen</strong></p>
+<ul>
+<li>🧪 <a href="https://playground.tensorflow.org">TensorFlow Playground</a> – das Vorbild dieses Widgets, mit weiteren Optionen</li>
+</ul>
+</div>
 </section>
 <section id="sec-matrix" class="slide level2 unterkapitel">
 <h2>7.5 Matrixschreibweise</h2>
@@ -609,7 +627,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Hochschule Osnabrück
 </ul>
 </div><div class="column" style="width:45%;">
 <div class="fig-h300">
-<div id="c0858051" class="cell" data-execution_count="11">
+<div id="11891123" class="cell" data-execution_count="11">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -691,7 +709,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Hochschule Osnabrück
 <h2>Was muss das Training lernen?</h2>
 <div class="columns">
 <div class="column" style="width:50%;">
-<div id="27807e3a" class="cell" data-execution_count="12">
+<div id="a27ef73f" class="cell" data-execution_count="12">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -772,7 +790,7 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <p>⚠️ <code>BCEWithLogitsLoss</code> und <code>CrossEntropyLoss</code> enthalten Sigmoid bzw. Softmax schon – das Netz gibt die <strong>Rohwerte</strong> (Logits) aus.</p>
 </div>
 </div><div class="column" style="width:36%;">
-<div id="f199ca86" class="cell" data-execution_count="14">
+<div id="619803bf" class="cell" data-execution_count="14">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -801,7 +819,7 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <h2>Optimierung: bergab gehen</h2>
 <div class="columns">
 <div class="column" style="width:52%;">
-<div id="c9e663aa" class="cell" data-execution_count="15">
+<div id="e71265a9" class="cell" data-execution_count="15">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -916,7 +934,7 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <section id="beispiel-vorwärts-rechnen" class="slide level2">
 <h2>Beispiel: Vorwärts rechnen</h2>
 <div class="fig-h300">
-<div id="cfc83de5" class="cell" data-execution_count="16">
+<div id="cb2cc1ac" class="cell" data-execution_count="16">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -954,7 +972,7 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <p><span class="math display">\[w_i \leftarrow w_i - \eta\,\frac{\partial E}{\partial w_i}
 \qquad\text{z. B.}\quad w_5 \leftarrow 0{,}5 - 0{,}1\cdot(-0{,}24) = 0{,}524\]</span></p>
 <div class="fig-h300">
-<div id="2a1555ad" class="cell" data-execution_count="17">
+<div id="89cee138" class="cell" data-execution_count="17">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1076,7 +1094,7 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <h2>Loss-Kurven lesen</h2>
 <div class="columns">
 <div class="column" style="width:58%;">
-<div id="23d25001" class="cell" data-execution_count="19">
+<div id="f6f1f8f0" class="cell" data-execution_count="19">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -1122,6 +1140,23 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <p><strong>Weiterlernen</strong></p>
 <ul>
 <li>🌐 <a href="https://distill.pub/2017/momentum/">Goh: „Why Momentum Really Works“ (Distill)</a> – interaktiver Artikel</li>
+</ul>
+</div>
+</section>
+<section id="interaktiv-lernrate-und-optimierer-im-echten-netz" class="slide level2">
+<h2>Interaktiv: Lernrate und Optimierer im echten Netz</h2>
+<div class="nl-aufgabe">
+<p><strong>Aufgabe:</strong> Starten Sie das Training mit <strong>SGD, Lernrate 3</strong>. Was passiert? Finden Sie eine Lernrate, mit der die Spirale gelernt wird. Vergleichen Sie danach mit <strong>Adam</strong> (Lernrate 0,01). Mit <strong>↺</strong> starten Sie neu.</p>
+</div>
+<div class="nn-widget" data-widget="nnlab" data-dataset="spiral" data-layers="8,8" data-act="tanh" data-opt="sgd" data-lr="3" data-noise="0.05" data-batch="16">
+
+</div>
+<div class="vertiefung">
+<p>Die Spirale ist für ein kleines Netz schwer – hier sieht man die Unterschiede zwischen den Optimierern besonders deutlich. Mit <strong>SGD und Lernrate 3</strong> springen die Gewichte so weit, dass der Loss stark schwankt oder das Netz in einem schlechten Zustand stecken bleibt (alle Punkte bekommen dieselbe Farbe). Mit <strong>zu kleiner</strong> Lernrate (z. B. 0,001) passiert lange fast nichts – beobachten Sie die Epochenzahl. Dazwischen gibt es einen Bereich, in dem SGD die Spirale lernt, aber oft erst nach vielen Epochen.</p>
+<p><strong>Adam</strong> passt die Schrittweite für jedes Gewicht selbst an und kommt meist mit dem Standardbereich <span class="math inline">\(10^{-3}\)</span> bis <span class="math inline">\(10^{-2}\)</span> schnell zu einer guten Lösung. Probieren Sie auch die <strong>Batchgröße</strong>: Mit Batchgröße 1 ist jeder Schritt sehr verrauscht, mit „alle“ gibt es nur einen Schritt pro Epoche.</p>
+<p><strong>Weiterlernen</strong></p>
+<ul>
+<li>🌐 <a href="https://cs231n.github.io/neural-networks-3/">CS231n: Parameter updates</a> – SGD, Momentum, Adam im Vergleich</li>
 </ul>
 </div>
 </section>
@@ -1184,7 +1219,7 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <h2>Lernraten-Schedules</h2>
 <div class="columns">
 <div class="column" style="width:56%;">
-<div id="a1d631d6" class="cell" data-execution_count="20">
+<div id="dd7e7344" class="cell" data-execution_count="20">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -1241,7 +1276,7 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <li><strong>Kleineres Modell</strong> oder <strong>vortrainiertes</strong> Modell (Transfer Learning → Kap. 8)</li>
 </ul>
 </div><div class="column" style="width:48%;">
-<div id="bd3a77ff" class="cell" data-execution_count="22">
+<div id="45fb7745" class="cell" data-execution_count="22">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -1268,6 +1303,23 @@ J(\mathbf{W}) = \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}\big(\underbrace{f(\mathbf{
 <ul>
 <li>📖 <a href="https://d2l.ai/chapter_multilayer-perceptrons/dropout.html">Dive into Deep Learning, Abschnitte 3.7 „Weight Decay“ und 5.6 „Dropout“</a></li>
 <li>📄 <a href="https://jmlr.org/papers/v15/srivastava14a.html">Srivastava et al.&nbsp;(2014): Dropout</a> – Originalartikel, gut lesbar</li>
+</ul>
+</div>
+</section>
+<section id="interaktiv-overfitting-beobachten" class="slide level2">
+<h2>Interaktiv: Overfitting beobachten</h2>
+<div class="nl-aufgabe">
+<p><strong>Aufgabe:</strong> Nur 20 % der verrauschten Daten sind Trainingsdaten, das Netz ist groß. Trainieren Sie einige hundert Epochen: Was machen Train- und Test-Loss? Versuchen Sie es danach mit <strong>Weight Decay 0,01</strong> oder einem kleineren Netz.</p>
+</div>
+<div class="nn-widget" data-widget="nnlab" data-dataset="moons" data-layers="8,8,8" data-act="relu" data-opt="adam" data-lr="0.03" data-noise="0.3" data-train="0.2" data-batch="8">
+
+</div>
+<div class="vertiefung">
+<p>Mit 60 verrauschten Trainingspunkten und fast 190 Parametern kann das Netz die Trainingsdaten fast <strong>auswendig</strong> lernen: Die Entscheidungsgrenze schlängelt sich um einzelne Punkte, der Trainings-Loss fällt weiter, der Test-Loss (rot) steigt nach einiger Zeit wieder – das ist <strong>Overfitting</strong> (vgl. 7.12).</p>
+<p>Drei Gegenmittel können Sie direkt ausprobieren: <strong>Weight Decay</strong> (0,01 oder 0,1) hält die Gewichte klein, die Grenze wird glatter. Ein <strong>kleineres Netz</strong> (weniger Neuronen oder Layer) hat weniger Möglichkeiten, Ausreißer nachzubilden. Und <strong>Early Stopping</strong> heißt: das Training an der Stelle beenden, an der der Test- bzw. Validierungs-Loss am niedrigsten war. Mehr Daten wären die beste Lösung – das entspricht hier einem größeren Trainingsanteil.</p>
+<p><strong>Weiterlernen</strong></p>
+<ul>
+<li>📖 <a href="https://neuralnetworksanddeeplearning.com/chap3.html">Nielsen, Kap. 3 „Overfitting and regularization“</a></li>
 </ul>
 </div>
 </section>
@@ -1837,6 +1889,7 @@ Wilson, Ashia C., Rebecca Roelofs, Mitchell Stern, Nathan Srebro, und Benjamin R
         ]
       });
     </script>
+    <script src="nnlab_mini.js"></script>
     <script src="widgets.js"></script>
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {

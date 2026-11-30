@@ -274,6 +274,27 @@ network((2, 3, 2), in_labels=['$x_1$', '$x_2$'], colors=['white'] * 3, edge_colo
 - All neurons of neighbouring layers connected → **dense network**
 - From two hidden layers on we speak of a **deep neural network**
 
+## Interactive: NN Lab Mini – why hidden layers?
+
+::: {.nl-aufgabe}
+**Task:** Without a hidden layer the network cannot separate the circles. Add a hidden layer with **+**. How many neurons does it need at least? Hover over the neurons.
+:::
+
+::: {.nn-widget data-widget="nnlab" data-dataset="circles" data-layers="" data-act="relu" data-opt="adam" data-lr="0.03" data-noise="0.05"}
+:::
+
+::: {.vertiefung}
+**NN Lab Mini** trains a real small network directly in the browser – with the same building blocks as PyTorch: `nn.Linear`, an activation function, `nn.CrossEntropyLoss` and an optimiser. On the left you set up data and network, in the middle you see the network, on the right the **decision boundary** (colour = predicted class, saturation = confidence) and the course of training and test loss. Filled dots are training data, rings are test data.
+
+Each small square in the network shows how strongly a neuron is active at each point of the input space. Hover over it to see it enlarged. You will notice: every ReLU neuron of the first layer is a **straight line** (a kink in the input space). Only the combination of several such lines yields a closed shape like a circle. Without a hidden layer (or with the activation "none (linear)") the boundary always remains a straight line – just like with a single perceptron. The line colour shows the sign of a weight (blue positive, orange negative), the thickness its magnitude.
+
+**{ } PyTorch code** shows the PyTorch program that corresponds exactly to your settings. The full **NN Lab** (with your own model files, real datasets and PyTorch) is available for download in the course material.
+
+**Learn more**
+
+- 🧪 [TensorFlow Playground](https://playground.tensorflow.org) – the model for this widget, with more options
+:::
+
 ## 7.5 Matrix notation {#sec-matrix .unterkapitel}
 
 ## A layer as matrix multiplication
@@ -823,6 +844,25 @@ The widget runs gradient descent on a two-dimensional loss landscape – as if t
 - 🌐 [Goh: "Why Momentum Really Works" (Distill)](https://distill.pub/2017/momentum/) – interactive article
 :::
 
+## Interactive: learning rate and optimiser in a real network
+
+::: {.nl-aufgabe}
+**Task:** Start training with **SGD, learning rate 3**. What happens? Find a learning rate with which the spiral is learned. Then compare with **Adam** (learning rate 0.01). **↺** starts again.
+:::
+
+::: {.nn-widget data-widget="nnlab" data-dataset="spiral" data-layers="8,8" data-act="tanh" data-opt="sgd" data-lr="3" data-noise="0.05" data-batch="16"}
+:::
+
+::: {.vertiefung}
+The spiral is hard for a small network – which makes the differences between optimisers particularly visible. With **SGD and learning rate 3** the weights jump so far that the loss fluctuates strongly or the network gets stuck in a bad state (all points get the same colour). With a **too small** learning rate (e.g. 0.001) almost nothing happens for a long time – watch the epoch counter. In between there is a range in which SGD learns the spiral, but often only after many epochs.
+
+**Adam** adapts the step size for each weight itself and usually reaches a good solution quickly within the standard range $10^{-3}$ to $10^{-2}$. Also try the **batch size**: with batch size 1 every step is very noisy, with "all" there is only one step per epoch.
+
+**Learn more**
+
+- 🌐 [CS231n: Parameter updates](https://cs231n.github.io/neural-networks-3/) – SGD, momentum, Adam compared
+:::
+
 ## SGD, momentum, Adam
 
 | | Update rule (simplified) | Idea |
@@ -956,6 +996,25 @@ Dropout: @srivastava2014dropout
 
 - 📖 [Dive into Deep Learning, sections 3.7 "Weight Decay" and 5.6 "Dropout"](https://d2l.ai/chapter_multilayer-perceptrons/dropout.html)
 - 📄 [Srivastava et al. (2014): Dropout](https://jmlr.org/papers/v15/srivastava14a.html) – original paper, very readable
+:::
+
+## Interactive: observing overfitting
+
+::: {.nl-aufgabe}
+**Task:** Only 20 % of the noisy data are training data, and the network is large. Train for a few hundred epochs: what do training and test loss do? Then try **weight decay 0.01** or a smaller network.
+:::
+
+::: {.nn-widget data-widget="nnlab" data-dataset="moons" data-layers="8,8,8" data-act="relu" data-opt="adam" data-lr="0.03" data-noise="0.3" data-train="0.2" data-batch="8"}
+:::
+
+::: {.vertiefung}
+With 60 noisy training points and almost 190 parameters, the network can almost **memorise** the training data: the decision boundary winds around individual points, the training loss keeps falling, and the test loss (red) rises again after a while – that is **overfitting** (cf. 7.12).
+
+You can try three remedies directly: **weight decay** (0.01 or 0.1) keeps the weights small and the boundary becomes smoother. A **smaller network** (fewer neurons or layers) has fewer ways to reproduce outliers. And **early stopping** means ending the training at the point where the test or validation loss was lowest. More data would be the best solution – here that corresponds to a larger training share.
+
+**Learn more**
+
+- 📖 [Nielsen, ch. 3 "Overfitting and regularization"](https://neuralnetworksanddeeplearning.com/chap3.html)
 :::
 
 ## 7.13 Choosing hyperparameters {#sec-hyperparameter .unterkapitel}

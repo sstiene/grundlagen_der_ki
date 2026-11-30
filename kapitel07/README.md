@@ -58,4 +58,4 @@ widgets.js enthält einen Pyodide-Editor für Blöcke `::: {.py-aufgabe}` (Start
 ## Kapitel 7 – Stand
 13 Unterkapitel (7.1–7.13), inkl. Verlustfunktion, Gradientenabstieg, Backpropagation (eigenes Rechenbeispiel),
 Trainingsschleife, Optimierer & Lernrate (Widget `optimierer`), Regularisierung, Hyperparameter-Leitfaden.
-Widgets: `aktivierung`, `perceptron`, `optimierer` (in widgets.js). Abbildungen: nnfig.py (alle Code, DE/EN).
+Widgets: `aktivierung`, `perceptron`, `optimierer` (in widgets.js), `nnlab` = NN Lab Mini (nnlab_mini.js; data-Attribute: dataset, layers, act, opt, lr, noise, batch, wd, train, speed). Abbildungen: nnfig.py (alle Code, DE/EN).

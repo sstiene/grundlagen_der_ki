@@ -1,7 +1,7 @@
 /* Interaktive Bausteine für die Vorlesungsfolien – reines JavaScript, läuft offline und auf GitHub Pages.
  * Verwendung im Markdown:   ::: {.nn-widget data-widget="aktivierung"}
  *                           :::
- * Verfügbare Widgets: aktivierung, perceptron, optimierer
+ * Verfügbare Widgets: aktivierung, perceptron, optimierer, nnlab (nnlab_mini.js)
  */
 (function () {
   const LANG = (document.documentElement.lang || 'de').slice(0, 2);
@@ -207,7 +207,8 @@
     run();
   }
 
-  const REG = { aktivierung, perceptron, optimierer };
+  const nnlab = r => window.NNLAB_MINI && window.NNLAB_MINI(r);
+  const REG = { aktivierung, perceptron, optimierer, nnlab };
   function mount() {
     document.querySelectorAll('.nn-widget[data-widget]').forEach(d => {
       if (d.dataset.mounted) return; d.dataset.mounted = '1';
@@ -382,9 +383,10 @@
       `# ${document.title}`,
       lz && `## ${DE ? 'Lernziele des Kapitels' : 'Chapter learning objectives'}\n${lz}`,
       uk && `## ${DE ? 'Aktuelles Unterkapitel' : 'Current section'}: ${uk}`,
-      `## ${DE ? 'Aktuelle Folie' : 'Current slide'} (${i + 1}/${all.length}): ${title(s)}\n${plain(s, '.vertiefung, aside.notes, .uk-inhalt, h2, .py-aufgabe')}`,
+      `## ${DE ? 'Aktuelle Folie' : 'Current slide'} (${i + 1}/${all.length}): ${title(s)}\n${plain(s, '.vertiefung, aside.notes, .uk-inhalt, h2, .py-aufgabe, .nn-widget')}`,
       s.hasAttribute('data-background-iframe') && (DE ? 'Die Folie zeigt eine interaktive Animation: ' : 'The slide shows an interactive animation: ') + title(s),
       v && `## ${DE ? 'Erklärtext und Quellen zur Folie' : 'Explanation and sources for the slide'}\n${plain(v)}`,
+      ...[...s.querySelectorAll('[data-ki-state]')].map(x => `## ${DE ? 'Interaktives Element auf der Folie – aktueller Zustand' : 'Interactive element on the slide – current state'}\n${x.dataset.kiState}`),
       ...[...s.querySelectorAll('.py-aufgabe')].map(b => {
         const ed = b.querySelector('textarea.py-ed'), o = b.querySelector('.py-out');
         return `## ${DE ? 'Python-Übung auf der Folie – aktueller Code der Studierenden' : 'Python exercise on the slide – student\'s current code'}\n\`\`\`python\n${ed ? ed.value : ''}\n\`\`\`` +

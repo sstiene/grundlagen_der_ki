@@ -141,3 +141,36 @@ $body-color: #111;
 .reveal section.quellen #refs { font-size: .62em; }
 .reveal .fig-h260 .cell-output-display img { max-height: 260px; }
 .reveal .fig-h300 .cell-output-display img { max-height: 300px; }
+/* NN Lab Mini */
+.nl { text-align: left; font-family: Arial, "Liberation Sans", sans-serif; color: #1d2330; }
+.nl-wrap { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; justify-content: center; }
+.nl-ctrl { width: 215px; font-size: 13px; background: #f4f5f7; border-radius: 10px; padding: 8px 10px; }
+.nl-ctrl hr { border: none; border-top: 1px solid #e2e5ea; margin: 6px 0; }
+.nl-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin: 3px 0; white-space: nowrap; }
+.nl-row.nl-sub { padding-left: 10px; color: #69707d; }
+.nl-row select { font-size: 12px; max-width: 118px; }
+.nl-pm { display: inline-flex; align-items: center; gap: 6px; }
+.nl-pm button { width: 22px; height: 20px; padding: 0; font-size: 13px; line-height: 1; border: 1px solid #c9d0da; background: #fff; border-radius: 5px; cursor: pointer; }
+.nl-btns { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
+.nl button { font-family: inherit; }
+.nl-btns button, .nl-small { font-size: 12px; border: 1px solid #c9d0da; background: #fff; border-radius: 7px; padding: 3px 8px; cursor: pointer; }
+.nl-btns .nl-play { background: #2a9d6f; border-color: #2a9d6f; color: #fff; font-weight: bold; }
+.nl-btns .nl-play.on { background: #c8333b; border-color: #c8333b; }
+.nl-mid, .nl-right { display: flex; flex-direction: column; gap: 4px; }
+.nl-net { background: #fff; border: 1px solid #e2e5ea; border-radius: 10px; }
+.nl-right canvas { border: 1px solid #e2e5ea; border-radius: 6px; }
+.nl-note { font-size: 11.5px; color: #69707d; max-width: 430px; }
+.nl-mid .nl-btns { justify-content: space-between; }
+.nl-stats { font-size: 12.5px; line-height: 1.5; }
+.nl-codebox { position: relative; margin-top: 8px; background: #fff; border: 1px solid #c9d0da; border-radius: 10px; padding: 8px 10px; max-width: 900px; margin-left: auto; margin-right: auto; }
+.nl-codebox[hidden] { display: none; }
+.nl-code { font: 12.5px/1.35 Consolas, "Liberation Mono", monospace; background: #1d2330; color: #e6e9ef; padding: 8px 10px; border-radius: 8px; white-space: pre; overflow: auto; margin: 4px 0; max-height: 330px; box-shadow: none; width: auto; }
+.nl-aufgabe { font-size: .62em; background: #eef6fb; border-left: 4px solid #00B0F0; padding: .3em .7em; margin: 0 0 .4em; border-radius: 0 6px 6px 0; }
+.reveal .nl-codebox { position: absolute; left: 50%; top: 40px; transform: translateX(-50%); width: 760px; z-index: 20; box-shadow: 0 8px 30px rgba(0,0,0,.25); }
+.reveal .nn-widget.nl { font-size: 16px; }
+.reveal .nl-ctrl { width: 240px; font-size: 14.5px; }
+.reveal .nl-row select { font-size: 13.5px; max-width: 130px; }
+.reveal .nl-note { font-size: 12.5px; max-width: 480px; }
+.reveal .nl-stats { font-size: 14px; }
+.reveal .nl pre.nl-code { background: #1d2330 !important; color: #e6e9ef !important; font-size: 13px; width: auto; box-shadow: none; }
+.reveal .nl-aufgabe { margin-bottom: .25em; }

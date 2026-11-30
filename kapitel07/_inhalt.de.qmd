@@ -274,6 +274,27 @@ network((2, 3, 2), in_labels=['$x_1$', '$x_2$'], colors=['white'] * 3, edge_colo
 - Alle Neuronen benachbarter Layer verbunden → **Dense Network**
 - Ab zwei Hidden Layers spricht man von einem **Deep Neural Network**
 
+## Interaktiv: NN Lab Mini – warum Hidden Layer?
+
+::: {.nl-aufgabe}
+**Aufgabe:** Ohne Hidden Layer trennt das Netz die Kreise nicht. Fügen Sie mit **+** einen Hidden Layer hinzu. Wie viele Neuronen braucht er mindestens? Fahren Sie über die Neuronen.
+:::
+
+::: {.nn-widget data-widget="nnlab" data-dataset="circles" data-layers="" data-act="relu" data-opt="adam" data-lr="0.03" data-noise="0.05"}
+:::
+
+::: {.vertiefung}
+Das **NN Lab Mini** trainiert ein echtes kleines Netz direkt im Browser – mit denselben Bausteinen wie PyTorch: `nn.Linear`, Aktivierungsfunktion, `nn.CrossEntropyLoss` und ein Optimierer. Links stellen Sie Daten und Netz ein, in der Mitte sehen Sie das Netz, rechts die **Entscheidungsgrenze** (Farbe = vorhergesagte Klasse, Sättigung = Sicherheit) und den Verlauf von Trainings- und Test-Loss. Gefüllte Punkte sind Trainingsdaten, Ringe Testdaten.
+
+Jedes Kästchen im Netz zeigt, wie stark ein Neuron an jeder Stelle des Eingaberaums aktiv ist. Fahren Sie mit der Maus darüber, um es groß zu sehen. Sie werden feststellen: Jedes ReLU-Neuron der ersten Schicht ist eine **Gerade** (ein Knick im Eingaberaum). Erst die Kombination mehrerer solcher Geraden ergibt eine geschlossene Form wie einen Kreis. Ohne Hidden Layer (oder mit der Aktivierung „keine (linear)“) bleibt die Grenze immer eine Gerade – genau wie beim einzelnen Perceptron. Die Linienfarbe zeigt das Vorzeichen eines Gewichts (blau positiv, orange negativ), die Dicke seinen Betrag.
+
+Mit **{ } PyTorch-Code** sehen Sie das PyTorch-Programm, das genau Ihren Einstellungen entspricht. Das vollständige **NN Lab** (mit eigenen Modelldateien, echten Datensätzen und PyTorch) gibt es zum Herunterladen im Kursmaterial.
+
+**Weiterlernen**
+
+- 🧪 [TensorFlow Playground](https://playground.tensorflow.org) – das Vorbild dieses Widgets, mit weiteren Optionen
+:::
+
 ## 7.5 Matrixschreibweise {#sec-matrix .unterkapitel}
 
 ## Ein Layer als Matrixmultiplikation
@@ -823,6 +844,25 @@ Das Widget führt Gradientenabstieg auf einer zweidimensionalen Verlustlandschaf
 - 🌐 [Goh: „Why Momentum Really Works“ (Distill)](https://distill.pub/2017/momentum/) – interaktiver Artikel
 :::
 
+## Interaktiv: Lernrate und Optimierer im echten Netz
+
+::: {.nl-aufgabe}
+**Aufgabe:** Starten Sie das Training mit **SGD, Lernrate 3**. Was passiert? Finden Sie eine Lernrate, mit der die Spirale gelernt wird. Vergleichen Sie danach mit **Adam** (Lernrate 0,01). Mit **↺** starten Sie neu.
+:::
+
+::: {.nn-widget data-widget="nnlab" data-dataset="spiral" data-layers="8,8" data-act="tanh" data-opt="sgd" data-lr="3" data-noise="0.05" data-batch="16"}
+:::
+
+::: {.vertiefung}
+Die Spirale ist für ein kleines Netz schwer – hier sieht man die Unterschiede zwischen den Optimierern besonders deutlich. Mit **SGD und Lernrate 3** springen die Gewichte so weit, dass der Loss stark schwankt oder das Netz in einem schlechten Zustand stecken bleibt (alle Punkte bekommen dieselbe Farbe). Mit **zu kleiner** Lernrate (z. B. 0,001) passiert lange fast nichts – beobachten Sie die Epochenzahl. Dazwischen gibt es einen Bereich, in dem SGD die Spirale lernt, aber oft erst nach vielen Epochen.
+
+**Adam** passt die Schrittweite für jedes Gewicht selbst an und kommt meist mit dem Standardbereich $10^{-3}$ bis $10^{-2}$ schnell zu einer guten Lösung. Probieren Sie auch die **Batchgröße**: Mit Batchgröße 1 ist jeder Schritt sehr verrauscht, mit „alle“ gibt es nur einen Schritt pro Epoche.
+
+**Weiterlernen**
+
+- 🌐 [CS231n: Parameter updates](https://cs231n.github.io/neural-networks-3/) – SGD, Momentum, Adam im Vergleich
+:::
+
 ## SGD, Momentum, Adam
 
 | | Update-Regel (vereinfacht) | Idee |
@@ -956,6 +996,25 @@ Dropout: @srivastava2014dropout
 
 - 📖 [Dive into Deep Learning, Abschnitte 3.7 „Weight Decay“ und 5.6 „Dropout“](https://d2l.ai/chapter_multilayer-perceptrons/dropout.html)
 - 📄 [Srivastava et al. (2014): Dropout](https://jmlr.org/papers/v15/srivastava14a.html) – Originalartikel, gut lesbar
+:::
+
+## Interaktiv: Overfitting beobachten
+
+::: {.nl-aufgabe}
+**Aufgabe:** Nur 20 % der verrauschten Daten sind Trainingsdaten, das Netz ist groß. Trainieren Sie einige hundert Epochen: Was machen Train- und Test-Loss? Versuchen Sie es danach mit **Weight Decay 0,01** oder einem kleineren Netz.
+:::
+
+::: {.nn-widget data-widget="nnlab" data-dataset="moons" data-layers="8,8,8" data-act="relu" data-opt="adam" data-lr="0.03" data-noise="0.3" data-train="0.2" data-batch="8"}
+:::
+
+::: {.vertiefung}
+Mit 60 verrauschten Trainingspunkten und fast 190 Parametern kann das Netz die Trainingsdaten fast **auswendig** lernen: Die Entscheidungsgrenze schlängelt sich um einzelne Punkte, der Trainings-Loss fällt weiter, der Test-Loss (rot) steigt nach einiger Zeit wieder – das ist **Overfitting** (vgl. 7.12).
+
+Drei Gegenmittel können Sie direkt ausprobieren: **Weight Decay** (0,01 oder 0,1) hält die Gewichte klein, die Grenze wird glatter. Ein **kleineres Netz** (weniger Neuronen oder Layer) hat weniger Möglichkeiten, Ausreißer nachzubilden. Und **Early Stopping** heißt: das Training an der Stelle beenden, an der der Test- bzw. Validierungs-Loss am niedrigsten war. Mehr Daten wären die beste Lösung – das entspricht hier einem größeren Trainingsanteil.
+
+**Weiterlernen**
+
+- 📖 [Nielsen, Kap. 3 „Overfitting and regularization“](https://neuralnetworksanddeeplearning.com/chap3.html)
 :::
 
 ## 7.13 Hyperparameter wählen {#sec-hyperparameter .unterkapitel}
