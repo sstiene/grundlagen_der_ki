@@ -28,6 +28,26 @@ quarto render
 
 Jedes Kapitel ist ein eigenes Quarto-Projekt. Inhalte stehen in `_inhalt*.de.qmd` / `_inhalt*.en.qmd`, Abbildungen werden mit Python erzeugt (`nnfig.py`, `evalfig.py`), interaktive Elemente liegen in `widgets.js`, `nnlab_mini.js` und `metriken.js`.
 
+### Downloads (PDF und PowerPoint)
+
+Die Übersichtsseite verlinkt je Kapitel PDF- und PowerPoint-Fassungen der Folien (`kapitelNN/downloads/`).
+Nach Änderungen an den Folien neu erzeugen:
+
+```bash
+pip install playwright python-pptx && playwright install chromium   # einmalig
+cd kapitel07 && quarto render && cd ..                              # Folien bauen
+python tools/downloads.py kapitel07                                 # PDF + PPTX (DE/EN)
+```
+
+Das PDF wird aus den HTML-Folien gedruckt. Die PowerPoint-Datei erzeugt Quarto aus denselben Quellen
+(`kapitelNN-pptx.qmd`, Vorlage `tools/hsos-vorlage.pptx`, Filter `tools/pptx.lua`): „📖 Mehr dazu“ und
+Quellen stehen in den Notizen, interaktive Elemente werden durch einen Link auf die Online-Folie ersetzt.
+Formeln sind echte PowerPoint-Formeln (in LibreOffice/Keynote nur als einfacher Text).
+
+## Mitarbeit mit KI-Agenten
+
+Hinweise für KI-Agenten, die an den Folien weiterarbeiten: [AGENTS.md](AGENTS.md).
+
 ## Lizenz
 
 [![CC BY 4.0](https://img.shields.io/badge/Lizenz-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/deed.de)

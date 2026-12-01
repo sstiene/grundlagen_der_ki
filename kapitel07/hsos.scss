@@ -250,3 +250,6 @@ $body-color: #111;
 .kurs-nav a:hover, .kurs-nav button:hover { background: #EAF8FE; opacity: 1; }
 .kurs-nav svg { width: 24px; height: 24px; }
 .reveal.iframe-folie ~ .kurs-nav { opacity: .7; }
+// PDF-Druck (?print-pdf): schwebende Knöpfe und Panels ausblenden
+html.reveal-print .ki-btn, html.reveal-print .vt-btn, html.reveal-print .kurs-nav, html.reveal-print .ki-panel,
+html.reveal-print .vt-panel, html.reveal-print .crumb { display: none !important; }

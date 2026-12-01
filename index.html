@@ -65,6 +65,12 @@
   .links a:hover { background: var(--blau); border-color: var(--blau); color: #fff; }
   .links a.haupt { background: var(--blau-d); border-color: var(--blau-d); color: #fff; }
   .links a.haupt:hover { background: var(--lila); border-color: var(--lila); }
+  .links .dl { align-items: center; }
+  .links .dl a { border-color: #d9d0f5; background: #f7f4ff; color: #4b34a8; }
+  .links .dl a:hover { background: var(--lila); border-color: var(--lila); color: #fff; }
+  .links .dl .andere { font-size: 12.5px; color: var(--grau); margin-left: 2px; }
+  .links .dl .andere a { border: 0; background: none; padding: 0; font-size: 12.5px; color: #4b34a8; text-decoration: underline; }
+  .links .dl .andere a:hover { background: none; color: var(--lila); }
 
   /* Coming soon */
   .kachel.bald { background: repeating-linear-gradient(135deg, #fbfcfd 0 14px, #f5f8fa 14px 28px); }
@@ -207,6 +213,12 @@ const KAP = [
 let LANG = (navigator.language || 'de').startsWith('de') ? 'de' : 'en';
 try { LANG = localStorage.getItem('uebersichtLang') || LANG; } catch (e) {}
 
+function dl(k, en, klein) {          // Downloads: kapitelNN/downloads/kapitelNN[.en].pdf|pptx
+  const f = `${k.dir}/downloads/kapitel${String(k.nr).padStart(2, '0')}${en ? '.en' : ''}`;
+  const t = en ? ['PDF slides', 'PowerPoint'] : ['PDF-Folien', 'PowerPoint'];
+  if (klein) return `<span class="andere">${en ? 'EN' : 'DE'}: <a href="${f}.pdf" download title="${t[0]}">PDF</a> · <a href="${f}.pptx" download title="${t[1]}">PPTX</a></span>`;
+  return `<a href="${f}.pdf" download title="${t[0]}">⬇ PDF</a><a href="${f}.pptx" download title="${t[1]}">⬇ PPTX</a>`;
+}
 function kachel(k) {
   const en = LANG === 'en', d = document.createElement('article');
   d.className = 'kachel ' + (k.fertig ? 'fertig' : 'bald');
@@ -220,6 +232,7 @@ function kachel(k) {
       <div class="links">
         <b>${en ? 'Slides' : 'Folien'}</b><div><a class="haupt" href="${en ? enx : de}">▶ ${en ? 'English' : 'Deutsch'}</a><a href="${en ? de : enx}">${en ? 'Deutsch' : 'English'}</a></div>
         <b>${en ? 'Study notes' : 'Lernskript'}</b><div><a href="${en ? sen : sde}">${en ? 'English' : 'Deutsch'}</a><a href="${en ? sde : sen}">${en ? 'Deutsch' : 'English'}</a></div>
+        <b>Download</b><div class="dl">${dl(k, en)}${dl(k, !en, true)}</div>
       </div>`;
   } else {
     html += `<div class="band">Coming soon</div><div class="bald-hinweis"><span class="puls"></span>${en ? 'In preparation' : 'In Vorbereitung'}</div>`;
