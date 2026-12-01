@@ -243,3 +243,10 @@ $body-color: #111;
 .reveal .fig-h220 .cell-output-display img { max-height: 220px; }
 .ki-set .ki-row { flex-wrap: wrap; }
 .ki-info b { font-weight: bold; }
+// 🏠 Kurs-Navigation unten links (neben Menü und Tafel)
+.kurs-nav { position: fixed; left: 136px; bottom: 6px; z-index: 30; display: flex; gap: 6px; }
+.kurs-nav a, .kurs-nav button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 7px;
+  background: transparent; color: #0090C8; cursor: pointer; opacity: .85; transition: background .15s, opacity .15s; }
+.kurs-nav a:hover, .kurs-nav button:hover { background: #EAF8FE; opacity: 1; }
+.kurs-nav svg { width: 24px; height: 24px; }
+.reveal.iframe-folie ~ .kurs-nav { opacity: .7; }

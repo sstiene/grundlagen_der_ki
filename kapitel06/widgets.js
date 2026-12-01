@@ -900,3 +900,34 @@ def _figs():
     Reveal.on('slidechanged', chk); chk();
   })();
 })();
+
+/* ----------------------------------------------------------------------------------------------
+ * 🏠 Navigation unten links: zurück zur Übersicht aller Kapitel und zur Kapitelübersicht (Lernziele).
+ *    Im Lernskript: kleine Leiste oben mit „Alle Kapitel“.
+ * ---------------------------------------------------------------------------------------------- */
+(function () {
+  const DE = (document.documentElement.lang || 'de').startsWith('de');
+  const HOME = window.KURS_HOME || '../index.html';
+  const T = DE ? { home: 'Alle Kapitel (Kursübersicht)', kap: 'Kapitelübersicht (Lernziele)', skript: '← Alle Kapitel' }
+               : { home: 'All chapters (course overview)', kap: 'Chapter overview (learning objectives)', skript: '← All chapters' };
+  const I_HOME = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>';
+  const I_KAP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>';
+  if (!document.querySelector('.reveal')) {               // Lernskript
+    const go = () => { if (document.querySelector('.kurs-nav-skript')) return;
+      const d = document.createElement('nav'); d.className = 'kurs-nav-skript';
+      d.innerHTML = `<a href="${HOME}">${T.skript}</a>`; const h = document.getElementById('title-block-header'); if (h) h.prepend(d); else document.body.prepend(d); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+    return;
+  }
+  function init() {
+    if (!window.Reveal || !Reveal.isReady()) return setTimeout(init, 100);
+    const ziel = () => document.getElementById('lernziele') || document.getElementById('learning-objectives') ||
+      Reveal.getSlides().find(s => /^(Lernziele|Learning objectives)/i.test((s.querySelector('h2') || {}).textContent || '')) || Reveal.getSlides()[0];
+    const nav = document.createElement('div'); nav.className = 'kurs-nav';
+    nav.innerHTML = `<a href="${HOME}" title="${T.home}" aria-label="${T.home}">${I_HOME}</a>` +
+                    `<button type="button" title="${T.kap}" aria-label="${T.kap}">${I_KAP}</button>`;
+    nav.querySelector('button').onclick = () => { const s = ziel(), i = Reveal.getIndices(s); Reveal.slide(i.h, i.v); };
+    document.body.append(nav);
+  }
+  init();
+})();
