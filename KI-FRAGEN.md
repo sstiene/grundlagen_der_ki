@@ -30,7 +30,7 @@ Im Panel auf **⚙ Verbindung einrichten** klicken, Anbieter wählen und der Anl
 |---|---|---|---|
 | **Ollama** (lokal) | kostenlos | Ollama + Modell, `OLLAMA_ORIGINS=*` | `http://localhost:11434/v1` |
 | **LM Studio** (lokal) | kostenlos | LM Studio, Server mit „Enable CORS“ | `http://localhost:1234/v1` |
-| **GWDG SAIA** | kostenlos (Hochschule) | API-Schlüssel über das KISSKI-Formular | `https://chat-ai.academiccloud.de/v1` |
+| **GWDG SAIA** | kostenlos (Hochschule) | API-Schlüssel nach [KISSKI-Anleitung](https://kisski.gwdg.de/services/infrastructure/software/apikeys/) | `https://chat-ai.academiccloud.de/v1` |
 | **Google Gemini** | kostenloser Tarif | API-Schlüssel aus Google AI Studio | `https://generativelanguage.googleapis.com/v1beta/openai` |
 | **Anthropic Claude** | Prepaid | API-Schlüssel aus der Claude Console | `https://api.anthropic.com/v1` |
 | **OpenAI** | Prepaid | API-Schlüssel von platform.openai.com | `https://api.openai.com/v1` |
@@ -48,8 +48,8 @@ Im Panel auf **⚙ Verbindung einrichten** klicken, Anbieter wählen und der Anl
 https://lmstudio.ai installieren, Modell herunterladen, unter *Developer* den Server starten und *Enable CORS* einschalten. Im Panel „LM Studio“ wählen, testen, speichern.
 
 ### GWDG SAIA (kostenlos für Hochschulen)
-1. https://kisski.gwdg.de/leistungen/2-02-llm-service/ → *Buchen* → mit Hochschul-Account anmelden.
-2. Formular ausfüllen (gleiche E-Mail wie im Academic-Cloud-Konto). Der Schlüssel kommt per E-Mail, das kann einige Tage dauern.
+1. Schlüssel beantragen nach der Anleitung der GWDG: https://kisski.gwdg.de/services/infrastructure/software/apikeys/ (English: https://kisski.gwdg.de/en/services/infrastructure/software/apikeys/) – mit Ihrem Hochschul-Account (Academic ID / Academic Cloud).
+2. Den Schlüssel nicht weitergeben. Die internen, offenen Modelle sind im Rahmen der Basis-Kontingente kostenlos.
 3. Im Panel „GWDG“ wählen, Schlüssel eintragen, testen. Modelle z. B. `meta-llama-3.1-8b-instruct` (schnell), `openai-gpt-oss-120b` (gründlich).
 
 Doku: https://docs.hpc.gwdg.de/services/ai-services/saia/index.html. Falls der Dienst keine Aufrufe direkt aus dem Browser zulässt, meldet der Test „Server nicht erreichbar“. Dann Weg A mit „GWDG Chat AI“ nutzen.
@@ -95,7 +95,7 @@ On every slide, the **“🤖 Ask AI”** button (or key **K**) opens an AI tuto
 **Route B – direct connection:** click **⚙ Set up connection** in the panel, choose a provider and follow the step-by-step guide shown there. Then **🔌 Test connection & load models**, choose a model and **Save**. The providers are the same as in the German table above:
 
 - Ollama or LM Studio: local and free.
-- GWDG SAIA: free API key via the KISSKI form.
+- GWDG SAIA: free API key, see the [KISSKI guide](https://kisski.gwdg.de/en/services/infrastructure/software/apikeys/).
 - Google Gemini: free-tier key from AI Studio.
 - Anthropic Claude and OpenAI: prepaid API keys.
 

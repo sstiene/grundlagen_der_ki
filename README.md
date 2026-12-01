@@ -19,6 +19,15 @@ Weitere Kapitel folgen.
 - **I** bzw. „📖 Mehr dazu“: Hintergrundtext und weiterführende Links zur Folie
 - **K** bzw. „🤖 KI fragen“: KI-Tutor mit Folienkontext – per Klick in ChatGPT, Claude, Gemini oder GWDG Chat AI oder direkt im Panel (Anleitung: [KI-FRAGEN.md](KI-FRAGEN.md))
 
+## Lernsession speichern
+
+Unten links in den Folien: **📝 Notizen** (Taste W) und **💾 Lernsession**. Gespeichert werden eigene Notizen je Folie,
+der Verlauf des KI-Tutors, die Einstellungen der interaktiven Elemente, abgehakte Selbstkontrollfragen und Zeichnungen
+(Tafel/Stift) – als **Datei auf dem eigenen Rechner** (JSON). „Laden“ (oder Datei auf die Folien ziehen) stellt alles wieder her,
+auch auf einem anderen Gerät; auf der Übersichtsseite öffnet „Lernsession laden“ automatisch das passende Kapitel.
+Optional merkt sich der Browser die Session (Schalter im Panel, standardmäßig aus – nicht an Pool-Rechnern).
+„Lernzettel“ exportiert Notizen, KI-Antworten und Selbstkontrolle als Markdown. Es werden keine Daten an einen Server übertragen.
+
 ## Selbst bauen
 
 ```bash

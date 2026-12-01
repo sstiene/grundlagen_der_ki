@@ -65,6 +65,10 @@
   .links a:hover { background: var(--blau); border-color: var(--blau); color: #fff; }
   .links a.haupt { background: var(--blau-d); border-color: var(--blau-d); color: #fff; }
   .links a.haupt:hover { background: var(--lila); border-color: var(--lila); }
+  .weiter { align-self: flex-start; font-size: 13.5px; font-weight: 700; color: #14724c; background: #e7f7ef; border-radius: 9px; padding: 5px 12px; text-decoration: none; }
+  .weiter:hover { background: #1f9d6b; color: #fff; }
+  .sess-laden { margin-top: 18px; font: 600 13px "Segoe UI", Arial, sans-serif; color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); border-radius: 18px; padding: 6px 14px; cursor: pointer; }
+  .sess-laden:hover { background: rgba(255,255,255,.25); }
   .links .dl { align-items: center; }
   .links .dl a { border-color: #d9d0f5; background: #f7f4ff; color: #4b34a8; }
   .links .dl a:hover { background: var(--lila); border-color: var(--lila); color: #fff; }
@@ -122,6 +126,7 @@
       <span data-de="🔓 Offen lizenziert (CC BY 4.0)" data-en="🔓 Openly licensed (CC BY 4.0)">🔓 Offen lizenziert (CC BY 4.0)</span>
     </div>
     <div class="fortschritt"><div class="bar"><i></i></div><small id="stand"></small></div>
+    <button type="button" class="sess-laden" data-de="📂 Lernsession laden" data-en="📂 Load learning session">📂 Lernsession laden</button>
   </div>
 </header>
 
@@ -220,6 +225,16 @@ function dl(k, en, klein) {          // Downloads: kapitelNN/downloads/kapitelNN
   if (klein) return `<span class="andere">${en ? 'EN' : 'DE'}: <a href="${f}.pdf" download title="${t[0]}">PDF</a> · <a href="${f}.pptx" download title="${t[1]}">PPTX</a></span>`;
   return `<a href="${f}.pdf" download title="${t[0]}">⬇ PDF</a><a href="${f}.pptx" download title="${t[1]}">⬇ PPTX</a>`;
 }
+function lernstand(k) {            // gespeicherte Lernsession (nur wenn im Browser-Zwischenspeicher aktiviert)
+  try {
+    const d = JSON.parse(localStorage.getItem('lernsession:' + k.dir) || 'null'); if (!d || !d.last) return '';
+    const en = LANG === 'en', nn = String(k.nr).padStart(2, '0');
+    const n = Object.values(d.notes || {}).filter(x => (x.text || '').trim()).length;
+    const url = `${k.dir}/kapitel${nn}${en ? '.en' : ''}.html` + (d.last.id ? '#/' + d.last.id : '');
+    return `<a class="weiter" href="${url}">▶ ${en ? 'Continue at slide' : 'Weiter bei Folie'} ${d.last.idx + 1}` +
+           (n ? ` · ${n} ${en ? 'note(s)' : 'Notiz(en)'}` : '') + '</a>';
+  } catch (e) { return ''; }
+}
 function kachel(k) {
   const en = LANG === 'en', d = document.createElement('article');
   d.className = 'kachel ' + (k.fertig ? 'fertig' : 'bald');
@@ -235,6 +250,8 @@ function kachel(k) {
         <b>${en ? 'Study notes' : 'Lernskript'}</b><div><a href="${en ? sen : sde}">${en ? 'English' : 'Deutsch'}</a><a href="${en ? sde : sen}">${en ? 'Deutsch' : 'English'}</a></div>
         <b>Download</b><div class="dl">${dl(k, en)}${dl(k, !en, true)}</div>
       </div>`;
+    const ls = lernstand(k);
+    if (ls) html += ls;
   } else {
     html += `<div class="band">Coming soon</div><div class="bald-hinweis"><span class="puls"></span>${en ? 'In preparation' : 'In Vorbereitung'}</div>`;
   }
@@ -254,6 +271,21 @@ function render() {
 }
 document.querySelectorAll('.sprache button').forEach(b => b.onclick = () => { LANG = b.dataset.l; try { localStorage.setItem('uebersichtLang', LANG); } catch (e) {} render(); });
 render();
+
+/* ---------- Lernsession-Datei laden: passendes Kapitel öffnen, dort wird sie übernommen ---------- */
+document.querySelector('.sess-laden').onclick = () => {
+  const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
+  i.onchange = async () => {
+    const f = i.files[0]; if (!f) return;
+    try {
+      const t = await f.text(), d = JSON.parse(t);
+      if (d.format !== 'grundlagen-ki-lernsession' || !/^kapitel\d+$/.test(d.chapter || '')) throw 0;
+      sessionStorage.setItem('lernsession:pending', t);
+      location.href = `${d.chapter}/${d.chapter}${LANG === 'en' ? '.en' : ''}.html`;
+    } catch (e) { alert(LANG === 'en' ? 'This file is not a learning session.' : 'Diese Datei ist keine Lernsession.'); }
+  };
+  i.click();
+};
 
 /* ---------- Hintergrund: langsam treibendes neuronales Netz ---------- */
 (function () {

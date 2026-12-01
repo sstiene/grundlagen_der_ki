@@ -509,15 +509,15 @@
       guide: DE ? `<p>Kostenloser KI-Dienst von GWDG/KISSKI für Hochschulangehörige; die offenen Modelle laufen in Göttingen, Anfragen werden laut GWDG nicht gespeichert.</p>
         <p><b>Ohne Einrichtung:</b> unten auf „GWDG Chat AI“ klicken und mit dem Hochschul-Account anmelden (Academic Cloud bzw. föderierter Login über Ihre Hochschule). Prompt einfügen – fertig.</p>
         <p><b>Direkt hier im Panel</b> (API-Schlüssel nötig):</p><ol>
-        <li>${A('https://kisski.gwdg.de/leistungen/2-02-llm-service/', 'KISSKI LLM-Service')} öffnen → <i>Buchen</i> → mit dem Hochschul-Account (SSO) anmelden.</li>
-        <li>Formular ausfüllen: dieselbe E-Mail-Adresse wie im Academic-Cloud-Konto, Zweck z. B. „Lernunterstützung Vorlesung Grundlagen der KI“. Der Schlüssel kommt per E-Mail (kann ein paar Tage dauern) – nicht weitergeben.</li>
+        <li>Anleitung der GWDG öffnen: ${A('https://kisski.gwdg.de/services/infrastructure/software/apikeys/', 'KISSKI: API-Schlüssel beantragen')} – dort ist Schritt für Schritt beschrieben, wie Sie mit Ihrem Hochschul-Account (Academic ID / Academic Cloud) einen Schlüssel buchen.</li>
+        <li>Den Schlüssel nicht weitergeben. Die internen, offenen Modelle sind im Rahmen der Basis-Kontingente kostenlos.</li>
         <li>Schlüssel hier eintragen, „Verbindung testen“. Gute Modelle: <code>meta-llama-3.1-8b-instruct</code> (schnell), <code>openai-gpt-oss-120b</code> (gründlich), <code>gemma-3-27b-it</code>.</li></ol>
         <p class="ki-hint">Meldet der Test „Server nicht erreichbar“, lässt der Dienst keine direkten Browser-Aufrufe zu – dann den Weg ohne Einrichtung nutzen. Doku: ${A('https://docs.hpc.gwdg.de/services/ai-services/saia/index.html', 'GWDG SAIA')}</p>`
       : `<p>Free AI service by GWDG/KISSKI for members of German universities; the open models run in Göttingen and, according to GWDG, requests are not stored.</p>
         <p><b>No setup:</b> click “GWDG Chat AI” below and log in with your university account (Academic Cloud or federated login via your university). Paste the prompt – done.</p>
         <p><b>Directly in this panel</b> (API key required):</p><ol>
-        <li>Open ${A('https://kisski.gwdg.de/en/leistungen/2-02-llm-service/', 'KISSKI LLM service')} → <i>Book</i> → log in with your university account (SSO).</li>
-        <li>Fill in the form: the same e-mail address as your Academic Cloud account, purpose e.g. “learning support for the lecture Foundations of AI”. The key arrives by e-mail (may take a few days) – do not share it.</li>
+        <li>Open the GWDG guide: ${A('https://kisski.gwdg.de/en/services/infrastructure/software/apikeys/', 'KISSKI: requesting an API key')} – it explains step by step how to book a key with your university account (Academic ID / Academic Cloud).</li>
+        <li>Do not share the key. The internal open models are free within the basic quotas.</li>
         <li>Enter the key here, “Test connection”. Good models: <code>meta-llama-3.1-8b-instruct</code> (fast), <code>openai-gpt-oss-120b</code> (thorough), <code>gemma-3-27b-it</code>.</li></ol>
         <p class="ki-hint">If the test reports “server cannot be reached”, the service does not allow direct browser calls – use the no-setup route instead. Docs: ${A('https://docs.hpc.gwdg.de/services/ai-services/saia/index.html', 'GWDG SAIA')}</p>` },
     gemini: { api: 'openai', ep: 'https://generativelanguage.googleapis.com/v1beta/openai', model: '', key: true, prefer: [/^gemini-[\d.]+-flash$/, /flash(?!.*(lite|preview|exp))/, /flash/],
@@ -756,6 +756,16 @@
     };
 
     $('.ki-reset').onclick = () => { history = []; log.innerHTML = ''; };
+    // Lernsession: gespeicherten Verlauf wieder anzeigen (Ereignis aus dem Session-Modul)
+    document.addEventListener('lernsession:ki-restore', ev => {
+      history = []; log.innerHTML = '';
+      (ev.detail || []).forEach(e => {
+        add('ki-q', `<small class="ki-from">${(e.title || '').replace(/</g, '&lt;')}</small><br>` + e.q.replace(/</g, '&lt;'));
+        const o = add('ki-a', md(e.a)); history.push({ role: 'user', content: e.q }, { role: 'assistant', content: e.a });
+        if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([o]).catch(() => {});
+      });
+      history = history.slice(-12);
+    });
     $('.ki-form').onsubmit = e => { e.preventDefault(); if (ta.value.trim()) ask(ta.value.trim()); };
     ta.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('.ki-form').requestSubmit(); } });
     p.addEventListener('keydown', e => e.stopPropagation());
@@ -784,6 +794,9 @@
         const text = await chat(c, msgs, t => { out.innerHTML = md(t); log.scrollTop = log.scrollHeight; });
         history.push({ role: 'user', content: q }, { role: 'assistant', content: text });
         if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([out]).catch(() => {});
+        const sl = Reveal.getCurrentSlide();
+        document.dispatchEvent(new CustomEvent('lernsession:ki', { detail: { idx: Reveal.getIndices(sl).h, id: sl.id,
+          title: (sl.querySelector('h2') && sl.querySelector('h2').textContent.trim()) || sl.getAttribute('data-menu-title') || '', q, a: text, t: new Date().toISOString() } }));
       } catch (e) {
         out.className = 'ki-err';
         out.innerHTML = explain(e, c) + `<br>${TX.e.fallback} <a href="#" class="ki-fix">${TX.e.fix}</a>`;
@@ -929,6 +942,313 @@ def _figs():
                     `<button type="button" title="${T.kap}" aria-label="${T.kap}">${I_KAP}</button>`;
     nav.querySelector('button').onclick = () => { const s = ziel(), i = Reveal.getIndices(s); Reveal.slide(i.h, i.v); };
     document.body.append(nav);
+  }
+  init();
+})();
+
+/* ----------------------------------------------------------------------------------------------
+ * 💾 Lernsession: Notizen je Folie (📝, Taste W), KI-Verlauf, Zustand der interaktiven Elemente,
+ *    abgehakte Selbstkontrollfragen und Freihandzeichnungen (Tafel/Stift) als Datei auf dem eigenen
+ *    Rechner speichern und wieder laden. Optional: Zwischenspeicher in diesem Browser (aus, bis man ihn
+ *    einschaltet). Lernzettel als Markdown exportieren. Es werden keine Daten an einen Server geschickt.
+ * ---------------------------------------------------------------------------------------------- */
+(function () {
+  if (!document.querySelector('.reveal')) return;
+  const DE = (document.documentElement.lang || 'de').startsWith('de');
+  const FORMAT = 'grundlagen-ki-lernsession', VERSION = 1;
+  const CHAPTER = (location.pathname.match(/(kapitel\d+)/) || [, 'kapitel'])[1];
+  const T = DE ? {
+    notes: 'Notizen', notesKey: '📝 Notizen (W)', session: '💾 Lernsession', notesFor: 'Notizen zu', ph: 'Eigene Notizen zu dieser Folie …',
+    allNotes: 'Notizen in diesem Kapitel', none: 'noch keine', save: '💾 Speichern', saveAs: 'Speichern unter …', load: '📂 Laden',
+    sheet: '📄 Lernzettel (Markdown)', auto: 'Auf diesem Gerät zwischenspeichern', wipe: '🗑 Zwischenspeicher löschen',
+    privacy: 'Ihre Daten bleiben bei Ihnen: Die Session ist eine Datei auf Ihrem Rechner. Nichts wird an die Hochschule oder an GitHub übertragen. ' +
+      'Den Zwischenspeicher im Browser nur auf dem eigenen Gerät einschalten – nicht an Pool-Rechnern.',
+    saved: t => `Gespeichert ${t} ✓`, loaded: t => `Session vom ${t} geladen ✓`, restored: t => `Zwischenspeicher vom ${t} wiederhergestellt`,
+    stats: s => `${s.n} Notiz(en) · ${s.k} KI-Frage(n) · ${s.w} interaktive(s) Element(e) · ${s.c} abgehakt · Zeichnungen: ${s.d ? 'ja' : 'nein'}`,
+    bad: 'Diese Datei ist keine Lernsession dieser Folien.', other: c => `Die Datei gehört zu ${c} – dorthin wechseln und laden?`, go: 'Wechseln',
+    dirty: 'ungespeicherte Änderungen', wiped: 'Zwischenspeicher gelöscht', drop: 'Session-Datei hier ablegen',
+    sheetTitle: 'Lernzettel', mine: 'Meine Notizen', ki: 'KI-Tutor', q: 'Frage', check: 'Selbstkontrolle', slide: 'Folie', created: 'erstellt am',
+    checkHint: 'Abhaken, was Sie schon können – wird in der Lernsession gespeichert.',
+  } : {
+    notes: 'Notes', notesKey: '📝 Notes (W)', session: '💾 Learning session', notesFor: 'Notes on', ph: 'Your own notes on this slide …',
+    allNotes: 'Notes in this chapter', none: 'none yet', save: '💾 Save', saveAs: 'Save as …', load: '📂 Load',
+    sheet: '📄 Study sheet (Markdown)', auto: 'Keep a copy in this browser', wipe: '🗑 Delete browser copy',
+    privacy: 'Your data stays with you: the session is a file on your computer. Nothing is sent to the university or GitHub. ' +
+      'Only switch on the browser copy on your own device – not on shared computers.',
+    saved: t => `Saved ${t} ✓`, loaded: t => `Session from ${t} loaded ✓`, restored: t => `Browser copy from ${t} restored`,
+    stats: s => `${s.n} note(s) · ${s.k} AI question(s) · ${s.w} interactive element(s) · ${s.c} checked · drawings: ${s.d ? 'yes' : 'no'}`,
+    bad: 'This file is not a learning session for these slides.', other: c => `The file belongs to ${c} – switch there and load it?`, go: 'Switch',
+    dirty: 'unsaved changes', wiped: 'Browser copy deleted', drop: 'Drop session file here',
+    sheetTitle: 'Study sheet', mine: 'My notes', ki: 'AI tutor', q: 'Question', check: 'Self-check', slide: 'Slide', created: 'created on',
+    checkHint: 'Tick what you can already do – saved in the learning session.',
+  };
+  const store = (() => { try { return window.localStorage; } catch (e) { return null; } })();
+  const KEY = 'lernsession:' + CHAPTER, AUTOKEY = 'lernsession:auto';
+  const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const when = iso => new Date(iso).toLocaleString(DE ? 'de-DE' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' });
+  const fresh = () => ({ format: FORMAT, version: VERSION, chapter: CHAPTER, lang: DE ? 'de' : 'en', created: new Date().toISOString(),
+    saved: null, last: null, visited: [], notes: {}, ki: [], widgets: {}, checks: {}, chalkboard: null });
+  let S = fresh(), dirty = false, fileHandle = null, autoTimer = null;
+
+  // ---------- Folien-Zuordnung: Index + ID + Titel (DE und EN haben dieselbe Folienfolge) ----------
+  const slides = () => Reveal.getSlides();
+  const titleOf = s => (s.querySelector('h2') && s.querySelector('h2').textContent.trim()) || s.getAttribute('data-menu-title') || '';
+  const ref = s => ({ idx: slides().indexOf(s), id: s.id, title: titleOf(s) });
+  function find(r) {
+    const all = slides();
+    if (r.id) { const s = all.find(x => x.id === r.id); if (s) return s; }
+    return all[r.idx] || null;
+  }
+
+  // ---------- Erfassen ----------
+  function collectWidgets() {
+    S.widgets = {};
+    slides().forEach(s => s.querySelectorAll('.nn-widget').forEach((w, wi) => {
+      const vals = [...w.querySelectorAll('input, select, textarea')].map(e => (e.type === 'checkbox' || e.type === 'radio') ? e.checked : e.value);
+      if (vals.length) S.widgets[`${slides().indexOf(s)}:${wi}`] = Object.assign(ref(s), { w: wi, vals });
+    }));
+  }
+  function collectChalkboard() {
+    try {
+      if (!window.RevealChalkboard || !RevealChalkboard.getData) return;
+      const d = JSON.parse(RevealChalkboard.getData());
+      S.chalkboard = d.some(b => b.data && b.data.length) ? d : null;
+    } catch (e) { }
+  }
+  function snapshot() { collectWidgets(); collectChalkboard(); S.saved = new Date().toISOString(); return JSON.stringify(S, null, 1); }
+  function touch() {
+    dirty = true; updateUi();
+    if (autoOn()) { clearTimeout(autoTimer); autoTimer = setTimeout(() => { try { store.setItem(KEY, snapshot()); } catch (e) { } }, 800); }
+  }
+  const autoOn = () => !!(store && store.getItem(AUTOKEY) === '1');
+
+  // ---------- Wiederherstellen ----------
+  function apply(data, msg) {
+    S = Object.assign(fresh(), data, { chapter: CHAPTER });
+    // Notizen der aktuellen Folienfolge zuordnen (über ID, sonst Index)
+    const notes = {}; Object.values(S.notes || {}).forEach(n => { const s = find(n); if (s) notes[slides().indexOf(s)] = Object.assign(n, ref(s)); });
+    S.notes = notes;
+    // Widgets
+    Object.values(S.widgets || {}).forEach(r => {
+      const s = find(r); if (!s) return;
+      const w = s.querySelectorAll('.nn-widget')[r.w]; if (!w) return;
+      const els = [...w.querySelectorAll('input, select, textarea')];
+      r.vals.forEach((v, i) => {
+        const e = els[i]; if (!e) return;
+        if (e.type === 'checkbox' || e.type === 'radio') { e.checked = !!v; if (e.type === 'radio' && !v) return; }
+        else e.value = v;
+        e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    });
+    // KI-Verlauf
+    document.dispatchEvent(new CustomEvent('lernsession:ki-restore', { detail: S.ki || [] }));
+    // Zeichnungen (Tafel/Stift) über die Nachrichten-Schnittstelle des Chalkboard-Plugins
+    if (S.chalkboard) {
+      try {
+        const m = new CustomEvent('received');
+        m.content = { sender: 'chalkboard-plugin', type: 'init', timestamp: 0, storage: S.chalkboard, mode: 0, board: 0 };
+        document.dispatchEvent(m);
+      } catch (e) { }
+    }
+    // zuletzt besuchte Folie
+    if (S.last && Reveal.getIndices().h === 0) { const s = find(S.last); if (s) { const i = Reveal.getIndices(s); Reveal.slide(i.h, i.v); } }
+    dirty = false; fillNotes(); enhanceChecks(); updateUi(msg);
+  }
+  function validate(d) { return d && d.format === FORMAT && typeof d.version === 'number'; }
+
+  // ---------- Datei speichern / laden ----------
+  const fname = () => `lernsession-${CHAPTER}-${new Date().toISOString().slice(0, 10)}.json`;
+  async function save(asNew) {
+    const json = snapshot();
+    try {
+      if (window.showSaveFilePicker && window.isSecureContext) {
+        if (!fileHandle || asNew) fileHandle = await showSaveFilePicker({ suggestedName: fname(),
+          types: [{ description: 'Lernsession (JSON)', accept: { 'application/json': ['.json'] } }] });
+        const w = await fileHandle.createWritable(); await w.write(json); await w.close();
+      } else download(json, fname(), 'application/json');
+    } catch (e) { if (e && e.name === 'AbortError') return; download(json, fname(), 'application/json'); }
+    dirty = false; if (autoOn()) try { store.setItem(KEY, json); } catch (e) { }
+    updateUi(T.saved(when(S.saved)));
+  }
+  function download(text, name, type) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name;
+    document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function loadText(text) {
+    let d; try { d = JSON.parse(text); } catch (e) { return updateUi(T.bad); }
+    if (!validate(d)) return updateUi(T.bad);
+    if (d.chapter && d.chapter !== CHAPTER) {
+      const target = `../${d.chapter}/${d.chapter}${DE ? '' : '.en'}.html`;
+      updateUi(`${T.other(d.chapter)} <button type="button" class="ls-go">${T.go}</button>`);
+      const b = panel.querySelector('.ls-go');
+      if (b) b.onclick = () => { try { sessionStorage.setItem('lernsession:pending', text); } catch (e) { } location.href = target; };
+      return;
+    }
+    apply(d, T.loaded(when(d.saved || d.created)));
+  }
+  function pickFile() {
+    const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
+    i.onchange = () => { const f = i.files[0]; if (f) f.text().then(loadText); };
+    i.click();
+  }
+
+  // ---------- Lernzettel ----------
+  function sheet() {
+    collectWidgets();
+    const all = slides(), by = {};
+    const put = (s, k, v) => { const i = all.indexOf(s); (by[i] = by[i] || { s, notes: '', ki: [] })[k] = k === 'ki' ? [...by[i].ki, v] : v; };
+    Object.values(S.notes).forEach(n => { const s = find(n); if (s && n.text.trim()) put(s, 'notes', n.text.trim()); });
+    (S.ki || []).forEach(e => { const s = find(e); if (s) put(s, 'ki', e); });
+    let md = `# ${T.sheetTitle} – ${document.title}\n\n*${T.created} ${when(new Date().toISOString())}*\n`;
+    Object.keys(by).map(Number).sort((a, b) => a - b).forEach(i => {
+      const e = by[i]; md += `\n## ${T.slide} ${i + 1}: ${titleOf(e.s)}\n`;
+      if (e.notes) md += `\n**${T.mine}**\n\n${e.notes}\n`;
+      e.ki.forEach(k => { md += `\n**${T.ki} – ${T.q}:** ${k.q}\n\n${k.a.trim()}\n`; });
+    });
+    const items = checkItems();
+    if (items.length) {
+      md += `\n## ${T.check}\n\n`;
+      items.forEach((li, j) => { md += `- [${(S.checks.self || [])[j] ? 'x' : ' '}] ${li.textContent.replace(/^\s*[☐☑✓]\s*/, '').trim()}\n`; });
+    }
+    download(md, `lernzettel-${CHAPTER}.md`, 'text/markdown');
+  }
+
+  // ---------- Selbstkontrolle abhaken (Liste in „Mehr dazu“ der letzten Folien) ----------
+  function checkSource() {
+    for (const s of slides()) {
+      const v = s.querySelector('.vertiefung');
+      if (v && /Zur Selbstkontrolle|Self-check/.test(v.textContent)) return v.querySelector('ol');
+    }
+    return null;
+  }
+  const checkItems = () => { const o = checkSource(); return o ? [...o.children] : []; };
+  function enhanceChecks() {
+    const body = document.querySelector('.vt-panel .vt-body');
+    if (!body || !/Zur Selbstkontrolle|Self-check/.test(body.textContent)) return;
+    const ol = body.querySelector('ol'); if (!ol) return;
+    ol.classList.add('ls-check');
+    if (!body.querySelector('.ls-checkhint')) { const h = document.createElement('div'); h.className = 'ls-checkhint'; h.textContent = T.checkHint; ol.after(h); }
+    [...ol.children].forEach((li, j) => {
+      li.classList.toggle('done', !!(S.checks.self || [])[j]);
+      li.onclick = () => { const a = S.checks.self = S.checks.self || []; a[j] = !a[j]; li.classList.toggle('done', !!a[j]); touch(); };
+    });
+  }
+
+  // ---------- Oberfläche ----------
+  let panel, notesPanel, btnNotes, btnSess;
+  function stats() {
+    return { n: Object.values(S.notes).filter(n => n.text.trim()).length, k: (S.ki || []).length,
+      w: Object.keys(S.widgets || {}).length, c: (S.checks.self || []).filter(Boolean).length, d: !!S.chalkboard };
+  }
+  function updateUi(msg) {
+    if (!panel) return;
+    if (msg !== undefined) panel.querySelector('.ls-msg').innerHTML = msg;
+    panel.querySelector('.ls-stats').textContent = T.stats(stats()) + (dirty ? ' · ' + T.dirty : '');
+    btnSess.classList.toggle('dirty', dirty);
+    const s = Reveal.getCurrentSlide(), n = S.notes[slides().indexOf(s)];
+    btnNotes.classList.toggle('has', !!(n && n.text.trim()));
+  }
+  function fillNotes() {
+    if (!notesPanel) return;
+    const s = Reveal.getCurrentSlide(), i = slides().indexOf(s), n = S.notes[i];
+    notesPanel.querySelector('h3').textContent = `${T.notesFor}: ${titleOf(s) || (i + 1)}`;
+    notesPanel.querySelector('textarea').value = n ? n.text : '';
+    const list = notesPanel.querySelector('.ln-list'); list.innerHTML = '';
+    const entries = Object.entries(S.notes).filter(([, v]) => v.text.trim()).sort((a, b) => a[0] - b[0]);
+    if (!entries.length) list.innerHTML = `<i>${T.none}</i>`;
+    entries.forEach(([k, v]) => {
+      const a = document.createElement('a'); a.href = '#'; a.textContent = `${+k + 1}: ${v.title || ''}`;
+      a.onclick = e => { e.preventDefault(); const t = find(v); if (t) { const ix = Reveal.getIndices(t); Reveal.slide(ix.h, ix.v); } };
+      list.append(a);
+    });
+  }
+  function init() {
+    const nav = document.querySelector('.kurs-nav');
+    if (!window.Reveal || !Reveal.isReady() || !nav) return setTimeout(init, 150);
+    btnNotes = document.createElement('button'); btnNotes.type = 'button'; btnNotes.className = 'ls-notes-btn'; btnNotes.title = T.notesKey; btnNotes.setAttribute('aria-label', T.notesKey);
+    btnNotes.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4"/><path d="M8 11h8M8 15h8M8 19h5"/></svg>';
+    btnSess = document.createElement('button'); btnSess.type = 'button'; btnSess.className = 'ls-sess-btn'; btnSess.title = T.session; btnSess.setAttribute('aria-label', T.session);
+    btnSess.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3"/><rect x="8" y="13" width="8" height="6" rx="1"/></svg>';
+    nav.append(btnNotes, btnSess);
+
+    // Notizen-Panel
+    notesPanel = document.createElement('aside'); notesPanel.className = 'ln-panel';
+    notesPanel.innerHTML = `<button class="vt-x">✕</button><h3></h3><textarea placeholder="${T.ph}"></textarea>
+      <div class="ln-all"><b>${T.allNotes}</b><div class="ln-list"></div></div>`;
+    document.body.append(notesPanel);
+    const ta = notesPanel.querySelector('textarea');
+    ta.addEventListener('input', () => {
+      const s = Reveal.getCurrentSlide(), i = slides().indexOf(s);
+      S.notes[i] = Object.assign(ref(s), { text: ta.value }); touch();
+    });
+    ta.addEventListener('change', fillNotes);
+    notesPanel.addEventListener('keydown', e => e.stopPropagation());
+    const closeNotes = () => { notesPanel.classList.remove('open'); ta.blur(); };
+    const toggleNotes = () => { if (notesPanel.classList.contains('open')) return closeNotes(); notesPanel.classList.add('open'); fillNotes(); ta.focus(); };
+    btnNotes.onclick = toggleNotes; notesPanel.querySelector('.vt-x').onclick = closeNotes;
+    ta.addEventListener('keydown', e => { if (e.key === 'Escape') closeNotes(); });
+    Reveal.addKeyBinding({ keyCode: 87, key: 'W', description: T.notesKey }, toggleNotes);
+
+    // Session-Panel
+    panel = document.createElement('div'); panel.className = 'ls-panel';
+    panel.innerHTML = `<button class="vt-x">✕</button><h3>${T.session}</h3>
+      <div class="ls-row"><button type="button" class="ls-save ls-main">${T.save}</button><button type="button" class="ls-saveas">${T.saveAs}</button>
+        <button type="button" class="ls-load">${T.load}</button></div>
+      <div class="ls-row"><button type="button" class="ls-sheet">${T.sheet}</button></div>
+      <div class="ls-stats"></div><div class="ls-msg"></div>
+      <label class="ls-auto"><input type="checkbox"> ${T.auto}</label>
+      <button type="button" class="ls-wipe">${T.wipe}</button>
+      <p class="ls-privacy">${T.privacy}</p>`;
+    document.body.append(panel);
+    panel.addEventListener('keydown', e => e.stopPropagation());
+    btnSess.onclick = () => { panel.classList.toggle('open'); collectWidgets(); collectChalkboard(); updateUi(); };
+    panel.querySelector('.vt-x').onclick = () => { panel.classList.remove('open'); if (document.activeElement) document.activeElement.blur(); };
+    panel.querySelector('.ls-save').onclick = () => save(false);
+    panel.querySelector('.ls-saveas').onclick = () => save(true);
+    panel.querySelector('.ls-load').onclick = pickFile;
+    panel.querySelector('.ls-sheet').onclick = sheet;
+    const auto = panel.querySelector('.ls-auto input'); auto.checked = autoOn();
+    auto.onchange = () => { if (!store) return; store.setItem(AUTOKEY, auto.checked ? '1' : '0'); if (auto.checked) try { store.setItem(KEY, snapshot()); } catch (e) { } };
+    panel.querySelector('.ls-wipe').onclick = () => {
+      if (store) Object.keys(store).filter(k => k.startsWith('lernsession:') && k !== AUTOKEY).forEach(k => store.removeItem(k));
+      if (store) store.setItem(AUTOKEY, '0'); auto.checked = false; updateUi(T.wiped);
+    };
+
+    // Änderungen an Widgets, Zeichnungen, Folienwechsel erfassen
+    document.addEventListener('input', e => { if (e.target.closest && e.target.closest('.nn-widget')) touch(); }, true);
+    document.addEventListener('change', e => { if (e.target.closest && e.target.closest('.nn-widget')) touch(); }, true);
+    document.addEventListener('lernsession:ki', e => { S.ki.push(e.detail); touch(); });
+    document.addEventListener('pointerup', e => {
+      if (e.target.tagName === 'CANVAS' && !e.target.closest('.nn-widget')) setTimeout(touch, 1200);   // Tafel/Stift
+    }, true);
+    Reveal.on('slidechanged', () => {
+      const s = Reveal.getCurrentSlide(); S.last = ref(s);
+      if (s.id && !S.visited.includes(s.id)) S.visited.push(s.id);
+      if (notesPanel.classList.contains('open')) fillNotes(); updateUi();
+      if (autoOn()) touch();
+    });
+    // Selbstkontrolle im „Mehr dazu“-Panel abhakbar machen
+    const vb = document.querySelector('.vt-panel .vt-body');
+    if (vb) new MutationObserver(() => enhanceChecks()).observe(vb, { childList: true });
+    // Datei per Drag & Drop laden
+    document.addEventListener('dragover', e => { if ([...(e.dataTransfer.items || [])].some(i => i.kind === 'file')) { e.preventDefault(); document.body.classList.add('ls-drop'); } });
+    document.addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('ls-drop'); });
+    document.addEventListener('drop', e => {
+      document.body.classList.remove('ls-drop');
+      const f = [...(e.dataTransfer.files || [])].find(f => /\.json$/i.test(f.name)); if (!f) return;
+      e.preventDefault(); panel.classList.add('open'); f.text().then(loadText);
+    });
+    // Warnung beim Verlassen mit ungespeicherten Änderungen (nicht nötig, wenn der Zwischenspeicher an ist)
+    window.addEventListener('beforeunload', e => { if (dirty && !autoOn()) { e.preventDefault(); e.returnValue = ''; } });
+
+    // Start: übergebene Session (Kapitelwechsel / Übersichtsseite) oder Zwischenspeicher
+    let pending = null; try { pending = sessionStorage.getItem('lernsession:pending'); sessionStorage.removeItem('lernsession:pending'); } catch (e) { }
+    const s0 = Reveal.getCurrentSlide(); S.last = ref(s0);
+    if (pending) { loadText(pending); panel.classList.add('open'); }
+    else if (autoOn() && store.getItem(KEY)) {
+      try { const d = JSON.parse(store.getItem(KEY)); if (validate(d)) apply(d, T.restored(when(d.saved || d.created))); } catch (e) { }
+    }
+    updateUi();
   }
   init();
 })();

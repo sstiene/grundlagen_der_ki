@@ -125,6 +125,13 @@ loss_example(L, figsize=(10, 3.1))
   eigener Server); Einstellungen und Schlüssel nur im localStorage (`kiCfg`). Anleitung: KI-FRAGEN.md.
 - **Navigation unten links**: 🏠 Kursübersicht (`../index.html`), ▦ Kapitelübersicht (Lernziele-Folie);
   im Lernskript „← Alle Kapitel“.
+- **💾 Lernsession / 📝 Notizen** (Fußleiste unten links, Notizen auch Taste **W**): Notizen je Folie, KI-Verlauf, Zustand der
+  Widgets (alle `input`/`select` im Widget, generisch), abgehakte Selbstkontrollfragen (Liste „Zur Selbstkontrolle“/„Self-check“
+  in „Mehr dazu“) und Zeichnungen des Tafel-Plugins werden als JSON-Datei gespeichert/geladen (Format `grundlagen-ki-lernsession`,
+  Version 1). Optional Zwischenspeicher im Browser (`localStorage`, Schlüssel `lernsession:kapitelNN`, standardmäßig aus).
+  Lernzettel-Export als Markdown. Folien werden über ID, sonst Index zugeordnet – beim Einfügen/Löschen von Folien
+  verschieben sich ggf. Zeichnungen (Tafel-Plugin speichert nach Folienindex). Neue Widgets brauchen dafür nichts extra,
+  solange ihr Zustand in Formularelementen steckt. Selbstkontroll-Listen immer mit „**Zur Selbstkontrolle**“ einleiten.
 - Pyodide-Python-Editor (`::: {.py-aufgabe}`) ist vorbereitet, derzeit ohne Folie.
 - Beim PDF-Druck (`html.reveal-print`) werden Knöpfe und Panels per CSS ausgeblendet.
 
