@@ -100,7 +100,29 @@ $body-color: #111;
 .ki-form textarea { width: 100%; box-sizing: border-box; font: 15px Arial, sans-serif; border: 1px solid #ccc; border-radius: 8px; padding: 6px 8px; resize: vertical; }
 .ki-row { display: flex; gap: 6px; margin-top: 6px; } .ki-row button { font: 13px Arial, sans-serif; border: 1px solid #ccc; background: #fff; border-radius: 8px; padding: 4px 10px; cursor: pointer; }
 .ki-row .ki-send { background: #6A4FC8; color: #fff; border-color: #6A4FC8; } .ki-row .ki-gear { margin-left: auto; }
-.ki-set { display: grid; gap: 6px; font-size: .85em; } .ki-set input { width: 100%; box-sizing: border-box; font: 14px monospace; padding: 3px 6px; }
+.ki-chat { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.ki-panel.setting .ki-chat { display: none; }
+.ki-ctx a { color: #3d2a8a; }
+.ki-web { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .8em; color: #555; border-top: 1px dashed #ddd; padding-top: 6px; }
+.ki-web span { width: 100%; }
+.ki-web button { font: 13px Arial, sans-serif; border: 1px solid #b9c7e6; background: #f3f7ff; border-radius: 8px; padding: 3px 10px; cursor: pointer; }
+.ki-web button:hover { background: #e2ecff; } .ki-web .ki-copy { background: #fff; border-color: #ccc; }
+.ki-set { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; font-size: .85em; padding-right: 6px; }
+.ki-set h4 { margin: 0; color: #3d2a8a; font-size: 1.1em; }
+.ki-set label { display: grid; gap: 2px; font-weight: bold; color: #444; }
+.ki-set input, .ki-set select { width: 100%; box-sizing: border-box; font: 14px monospace; padding: 4px 6px; border: 1px solid #ccc; border-radius: 6px; font-weight: normal; }
+.ki-set select { font-family: Arial, sans-serif; }
+.ki-guide { background: #faf8ff; border: 1px solid #e3dcf7; border-radius: 8px; padding: 6px 12px; line-height: 1.45; }
+.ki-guide p { margin: .4em 0; } .ki-guide ol { list-style: decimal; padding-left: 1.4em; margin: .3em 0; } .ki-guide li { margin: .3em 0; }
+.ki-guide code, .ki-set code { background: #eef2f8; padding: 0 .25em; border-radius: 3px; font-size: .95em; }
+.ki-guide a { color: #3d2a8a; } .ki-guide b { font-weight: bold; } .ki-guide i { font-style: italic; }
+.ki-hint { color: #666; font-size: .92em; }
+.ki-keynote { font-size: .9em; color: #666; margin: 0; }
+.ki-ok { color: #1a7f37; font-weight: bold; }
+.ki-mlist { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.ki-mlist button { font: 12px monospace; border: 1px solid #ccc; background: #fff; border-radius: 6px; padding: 1px 6px; cursor: pointer; }
+.ki-back { align-self: flex-start; font: 13px Arial, sans-serif; border: 1px solid #ccc; background: #fff; border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+.ki-keyrow[hidden] { display: none; }
 .ki-note { font-size: .75em; color: #888; }
 
 .ki-set[hidden] { display: none; }
@@ -187,3 +209,37 @@ $body-color: #111;
 .act-info .act-pt { margin-top: 6px; }
 .act-info .act-pt code { background: #1d2330; color: #e6e9ef; padding: 1px 6px; border-radius: 5px; font-size: 13px; }
 .reveal .nn-widget[data-widget="aktivierung"] { font-size: 16px; }
+
+// Schwellwert-Widget (Kapitel 6)
+.sw { text-align: left; font-family: Arial, "Liberation Sans", sans-serif; color: #1d2330; font-size: 14px; }
+.sw-wrap { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
+.sw-left, .sw-right { display: flex; flex-direction: column; gap: 6px; }
+.sw canvas { border: 1px solid #e2e5ea; border-radius: 6px; background: #fff; }
+.sw-ctrl { display: flex; gap: 14px; flex-wrap: wrap; background: #f4f5f7; border-radius: 8px; padding: 5px 9px; }
+.sw-sl { display: flex; flex-direction: column; font-size: 12.5px; min-width: 165px; }
+.sw-sl input { width: 165px; }
+.sw-sl b { font-size: 13px; }
+.sw-row { display: flex; gap: 12px; align-items: flex-start; }
+.sw-cm table { border-collapse: separate; border-spacing: 3px; font-size: 12.5px; margin: 0; }
+.sw-cm th { font-weight: bold; padding: 1px 4px; text-align: center; border: none; background: none; }
+.sw-cm td { width: 74px; height: 46px; text-align: center; border-radius: 6px; padding: 2px; vertical-align: middle; }
+.sw-cm td b { display: block; font-size: 19px; }
+.sw-cm td small { font-size: 11px; color: #333; }
+.sw-n { font-size: 11px; color: #69707d; margin-top: 2px; }
+.sw-met div { display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 1.55; }
+.sw-met span:first-child { width: 125px; }
+.sw-bar { display: inline-block; width: 90px; height: 9px; background: #eef0f3; border-radius: 4px; overflow: hidden; }
+.sw-bar i { display: block; height: 100%; }
+.sw-sum { font-size: 13px; background: #fff8e6; border-left: 4px solid #f0b400; padding: 4px 8px; border-radius: 0 6px 6px 0; max-width: 560px; }
+
+.reveal .sw-cm table { font-size: 12px !important; margin: 0 !important; border: none !important; width: auto !important; }
+.reveal .sw-cm th, .reveal .sw-cm td { padding: 2px 4px !important; border-bottom: none !important; font-size: 12px !important; line-height: 1.2 !important; }
+.reveal .sw-cm td { width: 68px; height: 38px; }
+.reveal .sw-cm td b { font-size: 17px !important; }
+.reveal .sw-cm td small { font-size: 10px !important; }
+.reveal .sw-sum { font-size: 12.5px; }
+
+.reveal .fig-h200 .cell-output-display img { max-height: 200px; }
+.reveal .fig-h220 .cell-output-display img { max-height: 220px; }
+.ki-set .ki-row { flex-wrap: wrap; }
+.ki-info b { font-weight: bold; }

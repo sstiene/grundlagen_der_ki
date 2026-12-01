@@ -56,18 +56,23 @@ def perceptron(weights=('$w_1$', '$w_2$', '$w_m$'), inputs=('$x_1$', '$x_2$', '$
     for y, lab, w in zip(ys, inputs, weights):
         _node(ax, (0.6, y), C_IN, lab)
         _arrow(ax, (0.6, y), s)
-        ax.text(1.75, y * 0.62 + 0.18, w, fontsize=17)
+        # Gewicht neben (nicht auf) den Pfeil: Punkt bei 40 % der Strecke, senkrecht nach oben versetzt
+        p0, p1 = np.array([0.6, y]), np.array(s, float)
+        d = (p1 - p0) / np.linalg.norm(p1 - p0); n = np.array([-d[1], d[0]])
+        if n[1] < 0: n = -n
+        p = p0 + 0.42 * (p1 - p0) + 0.44 * n
+        ax.text(*p, w, fontsize=17, ha='center', va='center', bbox=dict(fc='white', ec='none', pad=0.5), zorder=5)
     if bias:
         _node(ax, (3.2, 2.1), C_BIAS, '1', fs=15)
         _arrow(ax, (3.2, 2.1), s, color=C_BIAS)
-        ax.text(3.35, 1.05, bias, fontsize=17)
+        ax.text(3.45, 1.05, bias, fontsize=17, bbox=dict(fc='white', ec='none', pad=0.5), zorder=5)
     _node(ax, s, C_SUM, r'$\Sigma$', fs=17)
     _node(ax, a, C_ACT, r'$\int$', fs=17)
     _node(ax, o, C_OUT, y_hat)
     _arrow(ax, s, a, color='#E0A800'); _arrow(ax, a, o, color=C_ACT)
     if labels:
-        for x, lab in ((0.6, t['inp']), (1.95, t['w']), (3.2, t['s']), (4.8, t['nl']), (6.4, t['out'])):
-            ax.text(x, -2.45, lab, ha='center', fontsize=13)
+        for x, lab in ((0.6, t['inp']), (1.85, t['w']), (3.2, t['s']), (4.8, t['nl']), (6.4, t['out'])):
+            ax.text(x, -2.45, lab, ha='center', fontsize=12)
     ax.set_xlim(0, 7); ax.set_ylim(-2.7, 2.6); ax.set_aspect('equal'); ax.axis('off')
     return fig
 

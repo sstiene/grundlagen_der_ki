@@ -26,21 +26,15 @@ Eingebunden als Vollbild-Folie mit einer Zeile:
 In den Folien steuern Tastatur und Klicker immer die Folien; die Animation bedient man mit der Maus (▶ Start, ⏭, ↺).
 Allein geöffnet funktionieren Leertaste/→ in der Animation wie gewohnt.
 
-## 🤖 KI fragen (Demo mit lokalem offenen Modell)
-Knopf „🤖 KI fragen“ bzw. Taste `K`: Chat-Panel, das automatisch den Kontext mitschickt
-(Kapitel, Lernziele, Unterkapitel, Text und Formeln der aktuellen Folie, Erklärtext mit Links, Nachbarfolien).
-Spricht jede OpenAI-kompatible Schnittstelle an – Einstellung über ⚙ im Panel (wird im Browser gespeichert).
+## 🤖 KI fragen
+Knopf „🤖 KI fragen“ bzw. Taste `K`: Chat-Panel, das automatisch den Folienkontext mitschickt
+(Kapitel, Lernziele, Unterkapitel, Text und Formeln der Folie, Erklärtext mit Links, Widget-Zustand, Nachbarfolien).
 
-**Mit Ollama (Windows):**
-1. Einmalig: `setx OLLAMA_ORIGINS "*"` in einer Eingabeaufforderung, dann Ollama beenden (Tray-Symbol) und neu starten
-   (nötig, weil die Folien als Datei geöffnet werden und Ollama sonst die Anfrage blockiert).
-2. Modell laden, z. B. `ollama pull gpt-oss:20b` (≈ 14 GB, braucht ≥ 16 GB RAM) – kleiner: ein 4–8B-Modell aus der Qwen- oder Gemma-Familie.
-3. Folien öffnen → 🤖 → ⚙: Server `http://localhost:11434/v1`, Modell wie bei `ollama list` angezeigt.
+- **Ohne Einrichtung:** Buttons ChatGPT / Claude / Gemini / GWDG Chat AI kopieren den Prompt und öffnen den Web-Chat.
+- **Direkt im Panel:** ⚙ → Anbieter wählen (Ollama, LM Studio, GWDG SAIA, Gemini, Claude, OpenAI, eigener Server), Anleitung im Panel.
+  Einstellungen und API-Schlüssel liegen nur im Browser (localStorage `kiCfg`).
 
-**Mit LM Studio:** Modell laden → Developer/Server starten, „Enable CORS“ einschalten →
-⚙: Server `http://localhost:1234/v1`, Modellname wie in LM Studio angezeigt.
-
-Ohne Server: „📋 Prompt kopieren“ kopiert Frage + Folienkontext für ein beliebiges KI-Werkzeug.
+Ausführliche Anleitung für Studierende: [../KI-FRAGEN.md](../KI-FRAGEN.md). Code: Abschnitt „KI fragen“ in `widgets.js` (in allen Kapiteln identisch).
 
 ## Neu bauen
 Voraussetzung: Quarto (https://quarto.org) und Python mit matplotlib, numpy, jupyter.

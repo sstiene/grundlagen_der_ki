@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-11-30T12:11:01.448170</dc:date>
+    <dc:date>2026-12-01T07:16:21.938597</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -185,11 +185,11 @@ L 159.381818 118.497955
 L 184.745455 105.192355 
 L 210.109091 91.886755 
 L 235.472727 78.581155 
-" clip-path="url(#pef9ff33170)" style="fill: none; stroke: #00b0f0; stroke-width: 2; stroke-linecap: square"/>
+" clip-path="url(#pe18cea4804)" style="fill: none; stroke: #00b0f0; stroke-width: 2; stroke-linecap: square"/>
    </g>
    <g id="line2d_2">
     <defs>
-     <path id="me6396c3921" d="M 0 3 
+     <path id="m18dc921a7b" d="M 0 3 
 C 0.795609 3 1.55874 2.683901 2.12132 2.12132 
 C 2.683901 1.55874 3 0.795609 3 0 
 C 3 -0.795609 2.683901 -1.55874 2.12132 -2.12132 
@@ -201,8 +201,8 @@ C -1.55874 2.683901 -0.795609 3 0 3
 z
 " style="stroke: #d62728"/>
     </defs>
-    <g clip-path="url(#pef9ff33170)">
-     <use xlink:href="#me6396c3921" x="121.336364" y="138.456355" style="fill: #d62728; stroke: #d62728"/>
+    <g clip-path="url(#pe18cea4804)">
+     <use xlink:href="#m18dc921a7b" x="121.336364" y="138.456355" style="fill: #d62728; stroke: #d62728"/>
     </g>
    </g>
    <g id="patch_3">
@@ -681,11 +681,11 @@ L 433.309091 78.581155
 L 458.672727 65.275555 
 L 484.036364 51.969955 
 L 509.4 38.664355 
-" clip-path="url(#pfb2ef9f267)" style="fill: none; stroke: #00b0f0; stroke-width: 2; stroke-linecap: square"/>
+" clip-path="url(#p84d416a69f)" style="fill: none; stroke: #00b0f0; stroke-width: 2; stroke-linecap: square"/>
    </g>
    <g id="line2d_4">
-    <g clip-path="url(#pfb2ef9f267)">
-     <use xlink:href="#me6396c3921" x="395.263636" y="98.539555" style="fill: #d62728; stroke: #d62728"/>
+    <g clip-path="url(#p84d416a69f)">
+     <use xlink:href="#m18dc921a7b" x="395.263636" y="98.539555" style="fill: #d62728; stroke: #d62728"/>
     </g>
    </g>
    <g id="patch_6">
@@ -756,10 +756,10 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="pef9ff33170">
+  <clipPath id="pe18cea4804">
    <rect x="7.2" y="38.664355" width="228.272727" height="199.584"/>
   </clipPath>
-  <clipPath id="pfb2ef9f267">
+  <clipPath id="p84d416a69f">
    <rect x="281.127273" y="38.664355" width="228.272727" height="199.584"/>
   </clipPath>
  </defs>

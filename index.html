@@ -1,10 +1,272 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><title>Grundlagen der KI</title>
-<style>body{font-family:Arial,sans-serif;max-width:760px;margin:3em auto;line-height:1.6}a{color:#0070C0}</style></head>
-<body><h1>Grundlagen der Künstlichen Intelligenz</h1>
-<p>Prof. Dr. Stefan Stiene · Hochschule Osnabrück</p>
-<h2>Kapitel 7 – Neuronale Netze</h2>
-<ul><li>Folien: <a href="kapitel07/kapitel07.html">Deutsch</a> · <a href="kapitel07/kapitel07.en.html">English</a></li>
-<li>Lernskript: <a href="kapitel07/kapitel07-skript.html">Deutsch</a> · <a href="kapitel07/kapitel07.en-skript.html">English</a></li></ul>
-<hr><p style="font-size:.85em;color:#555">© 2026 Prof. Dr. Stefan Stiene · Texte und eigene Abbildungen: <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a> · Ausnahmen siehe <a href="https://github.com/sstiene/grundlagen_der_ki/blob/main/LICENSE">LICENSE</a></p>
-</body></html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grundlagen der Künstlichen Intelligenz · HS Osnabrück</title>
+<meta name="description" content="Vorlesung Grundlagen der Künstlichen Intelligenz – interaktive Folien und Lernskripte (DE/EN), Prof. Dr. Stefan Stiene, Hochschule Osnabrück. CC BY 4.0.">
+<style>
+  :root {
+    --blau: #00B0F0; --blau-d: #0079A8; --lila: #6A4FC8;
+    --ink: #13202b; --grau: #5b6874; --hell: #f4f8fb; --karte: #ffffff; --rand: #dfe8ef;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 "Segoe UI", Arial, "Liberation Sans", sans-serif; color: var(--ink); background: var(--hell); }
+  a { color: var(--blau-d); }
+
+  /* ---------- Kopf ---------- */
+  header { position: relative; overflow: hidden; color: #fff;
+    background: radial-gradient(1200px 500px at 85% -10%, rgba(106,79,200,.85), transparent 60%),
+                linear-gradient(120deg, #062c44 0%, #0a4f73 45%, #0a6f9c 100%); }
+  #netz { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .55; }
+  .kopf { position: relative; max-width: 1180px; margin: 0 auto; padding: 28px 28px 64px; }
+  .leiste { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .logo { background: #fff; border-radius: 10px; padding: 6px 10px; display: inline-flex; }
+  .logo img { height: 34px; display: block; }
+  .sprache { display: inline-flex; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); border-radius: 20px; padding: 3px; }
+  .sprache button { font: 600 13px "Segoe UI", Arial, sans-serif; color: #fff; background: none; border: 0; border-radius: 16px; padding: 5px 12px; cursor: pointer; }
+  .sprache button[aria-pressed="true"] { background: #fff; color: #0a4f73; }
+  .kicker { margin: 56px 0 10px; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: #9fe3ff; font-weight: 700; }
+  h1 { margin: 0; font-size: clamp(34px, 5.4vw, 62px); line-height: 1.08; font-weight: 800; letter-spacing: -.01em; max-width: 14em; }
+  h1 span { background: linear-gradient(90deg, #7fdcff, #c6b6ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .unter { margin: 18px 0 0; font-size: clamp(16px, 1.6vw, 19px); max-width: 44em; color: #d9eef8; }
+  .fakten { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .fakten span { font-size: 14px; background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.22); border-radius: 20px; padding: 6px 14px; backdrop-filter: blur(4px); }
+  .fortschritt { margin-top: 30px; max-width: 520px; }
+  .fortschritt .bar { height: 8px; border-radius: 6px; background: rgba(255,255,255,.18); overflow: hidden; }
+  .fortschritt .bar i { display: block; height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, var(--blau), #b9a8ff); transition: width 1.2s ease .3s; }
+  .fortschritt small { display: block; margin-top: 6px; color: #cfe9f6; font-size: 13px; }
+
+  /* ---------- Kacheln ---------- */
+  main { max-width: 1180px; margin: -34px auto 0; padding: 0 28px 40px; position: relative; }
+  .gitter { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 20px; }
+  .kachel { position: relative; overflow: hidden; background: var(--karte); border: 1px solid var(--rand); border-radius: 16px; padding: 22px 22px 20px;
+    display: flex; flex-direction: column; gap: 12px; min-height: 250px;
+    box-shadow: 0 1px 2px rgba(16,40,60,.05), 0 8px 24px rgba(16,40,60,.06);
+    transition: opacity .45s ease, transform .3s ease, box-shadow .25s ease, border-color .25s ease;
+    opacity: 0; transform: translateY(14px); }
+  .kachel.da { opacity: 1; transform: none; }
+  .kachel.fertig::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; background: linear-gradient(90deg, var(--blau), var(--lila)); }
+  .kachel.fertig:hover { transform: translateY(-4px); border-color: #b5dff2; box-shadow: 0 2px 4px rgba(16,40,60,.06), 0 18px 40px rgba(0,112,160,.16); }
+  .kopfzeile { display: flex; align-items: center; gap: 14px; }
+  .nr { flex: none; width: 54px; height: 54px; border-radius: 14px; display: grid; place-items: center; color: #fff;
+    background: linear-gradient(135deg, var(--blau), var(--lila)); box-shadow: 0 6px 14px rgba(106,79,200,.25); }
+  .nr svg { width: 30px; height: 30px; }
+  .kachel h2 { margin: 0; font-size: 20px; line-height: 1.25; }
+  .kachel .num { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--grau); }
+  .themen { margin: 0; color: var(--grau); font-size: 14.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips span { font-size: 12px; font-weight: 600; color: #3b2a85; background: #f0ecff; border-radius: 12px; padding: 2px 9px; }
+  .chips span.b { color: #035d82; background: #e3f6fd; }
+  .links { margin-top: auto; display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; font-size: 14px; }
+  .links b { color: var(--grau); font-weight: 600; }
+  .links div { display: flex; gap: 6px; flex-wrap: wrap; }
+  .links a { text-decoration: none; font-weight: 600; font-size: 13.5px; border-radius: 9px; padding: 5px 12px; border: 1px solid #bfe5f6; background: #f2fbfe; color: var(--blau-d); transition: background .15s, color .15s; }
+  .links a:hover { background: var(--blau); border-color: var(--blau); color: #fff; }
+  .links a.haupt { background: var(--blau-d); border-color: var(--blau-d); color: #fff; }
+  .links a.haupt:hover { background: var(--lila); border-color: var(--lila); }
+
+  /* Coming soon */
+  .kachel.bald { background: repeating-linear-gradient(135deg, #fbfcfd 0 14px, #f5f8fa 14px 28px); }
+  .kachel.bald .nr { background: linear-gradient(135deg, #b8c6d1, #9fb0bd); box-shadow: none; }
+  .kachel.bald h2 { color: #4a5864; }
+  .kachel.bald .themen { color: #8592a0; }
+  .band { position: absolute; top: 24px; right: -44px; transform: rotate(45deg); width: 180px; text-align: center; padding: 5px 0;
+    font: 800 11px "Segoe UI", Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #fff;
+    background: linear-gradient(90deg, #ff9f43, #ff6b6b); box-shadow: 0 3px 10px rgba(255,107,107,.35); }
+  .kachel.bald .kopfzeile { padding-right: 46px; }
+  .bald-hinweis { margin-top: auto; display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: #8a97a4; }
+  .puls { width: 9px; height: 9px; border-radius: 50%; background: #ff8c55; box-shadow: 0 0 0 0 rgba(255,140,85,.6); animation: puls 2s infinite; }
+  @keyframes puls { 70% { box-shadow: 0 0 0 9px rgba(255,140,85,0); } 100% { box-shadow: 0 0 0 0 rgba(255,140,85,0); } }
+
+  /* ---------- Bedienung ---------- */
+  .abschnitt { margin-top: 46px; }
+  .abschnitt > h3 { margin: 0 0 14px; font-size: 22px; }
+  .tipps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .tipp { background: #fff; border: 1px solid var(--rand); border-radius: 14px; padding: 16px 18px; font-size: 14.5px; color: var(--grau); }
+  .tipp strong { display: block; color: var(--ink); font-size: 15.5px; margin-bottom: 4px; }
+  kbd { display: inline-block; min-width: 1.7em; text-align: center; font: 700 12.5px ui-monospace, Consolas, monospace; color: var(--ink);
+    background: #fff; border: 1px solid #c9d4dc; border-bottom-width: 3px; border-radius: 6px; padding: 1px 6px; margin-right: 2px; }
+
+  footer { border-top: 1px solid var(--rand); background: #fff; }
+  footer .innen { max-width: 1180px; margin: 0 auto; padding: 22px 28px; display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; font-size: 13.5px; color: var(--grau); }
+
+  @media (prefers-reduced-motion: reduce) { .kachel, .fortschritt .bar i { transition: none; } .puls { animation: none; } }
+  @media (max-width: 560px) { .kopf { padding: 20px 18px 56px; } main { padding: 0 16px 30px; } .gitter { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <canvas id="netz" aria-hidden="true"></canvas>
+  <div class="kopf">
+    <div class="leiste">
+      <a class="logo" href="https://www.hs-osnabrueck.de" target="_blank" rel="noopener"><img src="kapitel07/bilder/hs-logo.png" alt="Hochschule Osnabrück"></a>
+      <div class="sprache" role="group" aria-label="Sprache / Language">
+        <button type="button" data-l="de" aria-pressed="true">DE</button><button type="button" data-l="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <p class="kicker" data-de="Vorlesung · Bachelor" data-en="Lecture · Bachelor">Vorlesung · Bachelor</p>
+    <h1 data-de="Grundlagen der <span>Künstlichen Intelligenz</span>" data-en="Foundations of <span>Artificial Intelligence</span>">Grundlagen der <span>Künstlichen Intelligenz</span></h1>
+    <p class="unter" data-de="Interaktive Folien und Lernskripte – von den ersten Modellen bis zu Sprachmodellen und Agenten, mit Beispielen aus der Landwirtschaft. Prof. Dr. Stefan Stiene, Hochschule Osnabrück."
+       data-en="Interactive slides and study notes – from first models to language models and agents, with examples from agriculture. Prof. Dr. Stefan Stiene, Osnabrück University of Applied Sciences.">Interaktive Folien und Lernskripte – von den ersten Modellen bis zu Sprachmodellen und Agenten, mit Beispielen aus der Landwirtschaft. Prof. Dr. Stefan Stiene, Hochschule Osnabrück.</p>
+    <div class="fakten">
+      <span data-de="🌐 Deutsch &amp; English" data-en="🌐 German &amp; English">🌐 Deutsch &amp; English</span>
+      <span data-de="🧪 Interaktive Widgets" data-en="🧪 Interactive widgets">🧪 Interaktive Widgets</span>
+      <span data-de="🤖 KI-Tutor auf jeder Folie" data-en="🤖 AI tutor on every slide">🤖 KI-Tutor auf jeder Folie</span>
+      <span data-de="🔓 Offen lizenziert (CC BY 4.0)" data-en="🔓 Openly licensed (CC BY 4.0)">🔓 Offen lizenziert (CC BY 4.0)</span>
+    </div>
+    <div class="fortschritt"><div class="bar"><i></i></div><small id="stand"></small></div>
+  </div>
+</header>
+
+<main>
+  <div class="gitter" id="gitter"></div>
+
+  <section class="abschnitt">
+    <h3 data-de="So arbeiten Sie mit den Folien" data-en="How to use the slides">So arbeiten Sie mit den Folien</h3>
+    <div class="tipps">
+      <div class="tipp"><strong data-de="Navigieren" data-en="Navigate">Navigieren</strong>
+        <span data-de="<kbd>→</kbd> <kbd>Leertaste</kbd> weiter · <kbd>F</kbd> Vollbild · <kbd>O</kbd> Übersicht · <kbd>M</kbd> Menü"
+              data-en="<kbd>→</kbd> <kbd>Space</kbd> next · <kbd>F</kbd> full screen · <kbd>O</kbd> overview · <kbd>M</kbd> menu"><kbd>→</kbd> <kbd>Leertaste</kbd> weiter · <kbd>F</kbd> Vollbild · <kbd>O</kbd> Übersicht · <kbd>M</kbd> Menü</span></div>
+      <div class="tipp"><strong data-de="📖 Mehr dazu" data-en="📖 More">📖 Mehr dazu</strong>
+        <span data-de="<kbd>I</kbd> öffnet zu jeder Folie einen Erklärtext mit geprüften Quellen zum Weiterlesen."
+              data-en="<kbd>I</kbd> opens an explanation with checked sources for further reading on every slide."><kbd>I</kbd> öffnet zu jeder Folie einen Erklärtext mit geprüften Quellen zum Weiterlesen.</span></div>
+      <div class="tipp"><strong data-de="🤖 KI fragen" data-en="🤖 Ask AI">🤖 KI fragen</strong>
+        <span data-de="<kbd>K</kbd> öffnet einen KI-Tutor, der die aktuelle Folie kennt – mit ChatGPT, Claude, Gemini, GWDG oder lokal. <a href='https://github.com/sstiene/grundlagen_der_ki/blob/main/KI-FRAGEN.md'>Anleitung</a>"
+              data-en="<kbd>K</kbd> opens an AI tutor that knows the current slide – with ChatGPT, Claude, Gemini, GWDG or locally. <a href='https://github.com/sstiene/grundlagen_der_ki/blob/main/KI-FRAGEN.md'>Guide</a>"><kbd>K</kbd> öffnet einen KI-Tutor, der die aktuelle Folie kennt – mit ChatGPT, Claude, Gemini, GWDG oder lokal. <a href="https://github.com/sstiene/grundlagen_der_ki/blob/main/KI-FRAGEN.md">Anleitung</a></span></div>
+      <div class="tipp"><strong data-de="📄 Lernskript" data-en="📄 Study notes">📄 Lernskript</strong>
+        <span data-de="Alle Folien mit Erklärtexten als eine lange Seite – zum Nachlesen, Durchsuchen (<kbd>Strg</kbd>+<kbd>F</kbd>) und Drucken."
+              data-en="All slides with explanations on one long page – for reading, searching (<kbd>Ctrl</kbd>+<kbd>F</kbd>) and printing.">Alle Folien mit Erklärtexten als eine lange Seite – zum Nachlesen, Durchsuchen (<kbd>Strg</kbd>+<kbd>F</kbd>) und Drucken.</span></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="innen">
+  <span data-de="© 2026 Prof. Dr. Stefan Stiene, Hochschule Osnabrück · Texte und eigene Abbildungen: <a href='https://creativecommons.org/licenses/by/4.0/deed.de'>CC BY 4.0</a> · Ausnahmen (u. a. HS-Logo) siehe <a href='https://github.com/sstiene/grundlagen_der_ki/blob/main/LICENSE'>LICENSE</a>"
+        data-en="© 2026 Prof. Dr. Stefan Stiene, Osnabrück University of Applied Sciences · Text and own figures: <a href='https://creativecommons.org/licenses/by/4.0/'>CC BY 4.0</a> · Exceptions (incl. university logo) see <a href='https://github.com/sstiene/grundlagen_der_ki/blob/main/LICENSE'>LICENSE</a>">© 2026 Prof. Dr. Stefan Stiene, Hochschule Osnabrück · Texte und eigene Abbildungen: <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a> · Ausnahmen (u. a. HS-Logo) siehe <a href="https://github.com/sstiene/grundlagen_der_ki/blob/main/LICENSE">LICENSE</a></span>
+  <a href="https://github.com/sstiene/grundlagen_der_ki" data-de="Quellcode auf GitHub" data-en="Source on GitHub">Quellcode auf GitHub</a>
+</div></footer>
+
+<script>
+/* ---------- Kapitel: zum Freischalten eines Kapitels "fertig: true", "dir" und "chips" setzen ---------- */
+const ICON = {
+  idee:   '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  modell: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h4a3 3 0 0 1 3 3V14"/>',
+  daten:  '<ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6M5 11.5v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/>',
+  cluster:'<circle cx="6" cy="7" r="2"/><circle cx="9.5" cy="10" r="1.6"/><circle cx="5.5" cy="12" r="1.4"/><circle cx="16" cy="15" r="2"/><circle cx="18.5" cy="11.5" r="1.6"/><circle cx="14.5" cy="18.5" r="1.4"/>',
+  ziel:   '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.3"/>',
+  waage:  '<path d="M12 4v16M6 20h12M4 8h16M7 8l-3 6h6zM17 8l-3 6h6z"/>',
+  netz:   '<circle cx="5" cy="7" r="1.8"/><circle cx="5" cy="17" r="1.8"/><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/><circle cx="19" cy="12" r="1.8"/><path d="M6.7 7.5l3.6-2M6.7 7.9l3.6 3.4M6.7 16.1l3.6-3.4M6.7 16.5l3.6 2M13.7 5.8l3.8 5.2M13.8 12h3.4M13.7 18.2l3.8-5.2"/>',
+  cnn:    '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/><rect x="9" y="9" width="6" height="6" fill="currentColor" opacity=".35"/>',
+  seq:    '<rect x="3" y="9" width="4" height="6" rx="1"/><rect x="10" y="9" width="4" height="6" rx="1"/><rect x="17" y="9" width="4" height="6" rx="1"/><path d="M5 9c0-4 7-4 7 0M12 9c0-4 7-4 7 0M5 15c0 4 14 4 14 0"/>',
+  llm:    '<path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+  ops:    '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+  welt:   '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>'
+};
+const KAP = [
+  { nr: 1,  icon: 'idee',   de: 'Was ist KI?', en: 'What is AI?',
+    tde: 'Begriffe, Geschichte und Teilgebiete der KI, schwache und starke KI, Chancen in der Landwirtschaft.',
+    ten: 'Terms, history and subfields of AI, narrow vs. general AI, opportunities in agriculture.' },
+  { nr: 2,  icon: 'modell', de: 'Modellbildung & Maschinelles Lernen', en: 'Modelling & machine learning',
+    tde: 'Vom Problem zum Modell, Lernparadigmen, Merkmale, Hypothesen und Generalisierung.',
+    ten: 'From problem to model, learning paradigms, features, hypotheses and generalisation.' },
+  { nr: 3,  icon: 'daten',  de: 'Daten & Training', en: 'Data & training',
+    tde: 'Datenerhebung und -aufbereitung, Annotation, Datenqualität und der Trainingsprozess.',
+    ten: 'Data collection and preparation, annotation, data quality and the training process.' },
+  { nr: 4,  icon: 'cluster',de: 'Unüberwachtes Lernen', en: 'Unsupervised learning',
+    tde: 'Clustering, Dimensionsreduktion und Anomalieerkennung – Strukturen in Daten ohne Labels finden.',
+    ten: 'Clustering, dimensionality reduction and anomaly detection – finding structure without labels.' },
+  { nr: 5,  icon: 'ziel',   de: 'Überwachtes Lernen', en: 'Supervised learning',
+    tde: 'Regression und Klassifikation, lineare Modelle, Entscheidungsbäume, k-NN und Ensembles.',
+    ten: 'Regression and classification, linear models, decision trees, k-NN and ensembles.' },
+  { nr: 6,  icon: 'waage',  de: 'Modellbewertung', en: 'Model evaluation', dir: 'kapitel06', fertig: true,
+    tde: 'Saubere Evaluation, Wahrheitsmatrix, Precision/Recall/F1/MCC, ROC & PR, Kalibrierung, Regressions- und Detektionsmetriken.',
+    ten: 'Sound evaluation, confusion matrix, precision/recall/F1/MCC, ROC & PR, calibration, regression and detection metrics.',
+    chips: [['10', 'Unterkapitel', 'sections'], ['Widget:', 'Schwellwert live', 'live threshold']] },
+  { nr: 7,  icon: 'netz',   de: 'Neuronale Netze', en: 'Neural networks', dir: 'kapitel07', fertig: true,
+    tde: 'Perceptron, Aktivierungen, Matrixschreibweise, Backpropagation, Training in PyTorch, Optimierer, Regularisierung, Hyperparameter.',
+    ten: 'Perceptron, activations, matrix notation, backpropagation, training in PyTorch, optimisers, regularisation, hyperparameters.',
+    chips: [['13', 'Unterkapitel', 'sections'], ['Widget:', 'NN Lab Mini', 'NN Lab Mini']] },
+  { nr: 8,  icon: 'cnn',    de: 'Convolutional Neural Networks', en: 'Convolutional neural networks',
+    tde: 'Faltung, Pooling, CNN-Architekturen, Transfer Learning und Bildverarbeitung auf dem Feld.',
+    ten: 'Convolution, pooling, CNN architectures, transfer learning and image processing in the field.' },
+  { nr: 9,  icon: 'seq',    de: 'Sequenzen & Transformer', en: 'Sequences & transformers',
+    tde: 'Zeitreihen, rekurrente Netze, Attention und die Transformer-Architektur.',
+    ten: 'Time series, recurrent networks, attention and the transformer architecture.' },
+  { nr: 10, icon: 'llm',    de: 'LLMs, RAG & Agenten', en: 'LLMs, RAG & agents',
+    tde: 'Große Sprachmodelle, Prompting, Retrieval-Augmented Generation und KI-Agenten.',
+    ten: 'Large language models, prompting, retrieval-augmented generation and AI agents.' },
+  { nr: 11, icon: 'ops',    de: 'MLOps', en: 'MLOps',
+    tde: 'Vom Notebook in den Betrieb: Versionierung, Deployment, Monitoring und Modellpflege.',
+    ten: 'From notebook to production: versioning, deployment, monitoring and model maintenance.' },
+  { nr: 12, icon: 'welt',   de: 'KI & Gesellschaft', en: 'AI & society',
+    tde: 'Ethik, Recht (EU AI Act), Nachhaltigkeit und Verantwortung beim Einsatz von KI.',
+    ten: 'Ethics, law (EU AI Act), sustainability and responsibility when deploying AI.' },
+];
+
+let LANG = (navigator.language || 'de').startsWith('de') ? 'de' : 'en';
+try { LANG = localStorage.getItem('uebersichtLang') || LANG; } catch (e) {}
+
+function kachel(k) {
+  const en = LANG === 'en', d = document.createElement('article');
+  d.className = 'kachel ' + (k.fertig ? 'fertig' : 'bald');
+  const nn = String(k.nr).padStart(2, '0');
+  const svg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[k.icon]}</svg>`;
+  let html = `<div class="kopfzeile"><div class="nr">${svg}</div><div><div class="num">${en ? 'Chapter' : 'Kapitel'} ${k.nr}</div><h2>${en ? k.en : k.de}</h2></div></div>
+    <p class="themen">${en ? k.ten : k.tde}</p>`;
+  if (k.fertig) {
+    const b = `${k.dir}/kapitel${nn}`, de = b + '.html', enx = b + '.en.html', sde = b + '-skript.html', sen = b + '.en-skript.html';
+    html += `<div class="chips">${(k.chips || []).map((c, i) => `<span class="${i ? '' : 'b'}">${c[0]} ${en ? c[2] : c[1]}</span>`).join('')}<span class="b">DE · EN</span></div>
+      <div class="links">
+        <b>${en ? 'Slides' : 'Folien'}</b><div><a class="haupt" href="${en ? enx : de}">▶ ${en ? 'English' : 'Deutsch'}</a><a href="${en ? de : enx}">${en ? 'Deutsch' : 'English'}</a></div>
+        <b>${en ? 'Study notes' : 'Lernskript'}</b><div><a href="${en ? sen : sde}">${en ? 'English' : 'Deutsch'}</a><a href="${en ? sde : sen}">${en ? 'Deutsch' : 'English'}</a></div>
+      </div>`;
+  } else {
+    html += `<div class="band">Coming soon</div><div class="bald-hinweis"><span class="puls"></span>${en ? 'In preparation' : 'In Vorbereitung'}</div>`;
+  }
+  d.innerHTML = html;
+  return d;
+}
+function render() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-de]').forEach(e => { e.innerHTML = e.dataset[LANG]; });
+  document.querySelectorAll('.sprache button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === LANG));
+  const g = document.getElementById('gitter'); g.innerHTML = '';
+  const tiles = KAP.map(kachel); tiles.forEach(t => g.append(t));
+  tiles.forEach((t, i) => setTimeout(() => t.classList.add('da'), 60 + i * 55));
+  const n = KAP.filter(k => k.fertig).length;
+  document.getElementById('stand').textContent = LANG === 'en' ? `${n} of ${KAP.length} chapters available – more coming soon` : `${n} von ${KAP.length} Kapiteln verfügbar – weitere folgen`;
+  requestAnimationFrame(() => { document.querySelector('.fortschritt .bar i').style.width = (100 * n / KAP.length) + '%'; });
+}
+document.querySelectorAll('.sprache button').forEach(b => b.onclick = () => { LANG = b.dataset.l; try { localStorage.setItem('uebersichtLang', LANG); } catch (e) {} render(); });
+render();
+
+/* ---------- Hintergrund: langsam treibendes neuronales Netz ---------- */
+(function () {
+  const c = document.getElementById('netz'), x = c.getContext('2d');
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W, H, P = [];
+  function size() {
+    const r = c.getBoundingClientRect(), s = window.devicePixelRatio || 1;
+    W = r.width; H = r.height; c.width = W * s; c.height = H * s; x.setTransform(s, 0, 0, s, 0, 0);
+    const n = Math.round(Math.min(90, W * H / 11000));
+    P = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25, r: 1.2 + Math.random() * 1.8 }));
+  }
+  function frame() {
+    x.clearRect(0, 0, W, H);
+    for (let i = 0; i < P.length; i++) {
+      const a = P[i];
+      if (!still) { a.x += a.vx; a.y += a.vy; if (a.x < 0 || a.x > W) a.vx *= -1; if (a.y < 0 || a.y > H) a.vy *= -1; }
+      for (let j = i + 1; j < P.length; j++) {
+        const b = P[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < 130) { x.strokeStyle = `rgba(160,225,255,${(1 - d / 130) * .45})`; x.lineWidth = 1; x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.stroke(); }
+      }
+      x.fillStyle = 'rgba(210,240,255,.9)'; x.beginPath(); x.arc(a.x, a.y, a.r, 0, 7); x.fill();
+    }
+    if (!still) requestAnimationFrame(frame);
+  }
+  size(); frame(); addEventListener('resize', () => { size(); if (still) frame(); });
+})();
+</script>
+</body>
+</html>

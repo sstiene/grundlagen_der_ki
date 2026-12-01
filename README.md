@@ -7,6 +7,7 @@ Folien (reveal.js) und Lernskript werden mit [Quarto](https://quarto.org) aus Ma
 
 | Kapitel | Folien | Lernskript |
 |---|---|---|
+| 6 Modellbewertung | [Deutsch](kapitel06/kapitel06.html) · [English](kapitel06/kapitel06.en.html) | [Deutsch](kapitel06/kapitel06-skript.html) · [English](kapitel06/kapitel06.en-skript.html) |
 | 7 Neuronale Netze | [Deutsch](kapitel07/kapitel07.html) · [English](kapitel07/kapitel07.en.html) | [Deutsch](kapitel07/kapitel07-skript.html) · [English](kapitel07/kapitel07.en-skript.html) |
 
 Weitere Kapitel folgen.
@@ -15,17 +16,17 @@ Weitere Kapitel folgen.
 
 - Pfeiltasten / Leertaste: weiter · **F**: Vollbild · **S**: Sprecheransicht · **O** / Esc: Übersicht · **M** bzw. ☰: Menü
 - **I** bzw. „📖 Mehr dazu“: Hintergrundtext und weiterführende Links zur Folie
-- **K** bzw. „🤖 KI fragen“: Fragen zur Folie an ein lokales Sprachmodell (siehe `kapitel07/README.md`)
+- **K** bzw. „🤖 KI fragen“: KI-Tutor mit Folienkontext – per Klick in ChatGPT, Claude, Gemini oder GWDG Chat AI oder direkt im Panel (Anleitung: [KI-FRAGEN.md](KI-FRAGEN.md))
 
 ## Selbst bauen
 
 ```bash
 pip install quarto-cli jupyter matplotlib numpy
-cd kapitel07
+cd kapitel07        # bzw. kapitel06
 quarto render
 ```
 
-Inhalte stehen in `kapitel07/_inhalt.de.qmd` und `kapitel07/_inhalt.en.qmd`, Abbildungen werden mit `nnfig.py` erzeugt, interaktive Elemente liegen in `widgets.js`.
+Jedes Kapitel ist ein eigenes Quarto-Projekt. Inhalte stehen in `_inhalt*.de.qmd` / `_inhalt*.en.qmd`, Abbildungen werden mit Python erzeugt (`nnfig.py`, `evalfig.py`), interaktive Elemente liegen in `widgets.js`, `nnlab_mini.js` und `metriken.js`.
 
 ## Lizenz
 

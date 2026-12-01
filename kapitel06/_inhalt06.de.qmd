@@ -1,0 +1,993 @@
+```{python}
+from evalfig import *
+L = 'de'
+```
+
+## Lernziele
+
+::: {.lernziele .zweispaltig}
+In diesem Kapitel lernen Sie:
+
+- [<span class="nr">6.1</span>Was ist ein gutes Modell?](#sec-gut)
+- [<span class="nr">6.2</span>Saubere Evaluation](#sec-evaluation)
+- [<span class="nr">6.3</span>Die Wahrheitsmatrix](#sec-matrix)
+- [<span class="nr">6.4</span>Metriken für Klassifikation](#sec-metriken)
+- [<span class="nr">6.5</span>Schwellwert, ROC und Precision-Recall](#sec-roc)
+- [<span class="nr">6.6</span>Mehrere Klassen](#sec-mehrklassen)
+- [<span class="nr">6.7</span>Wahrscheinlichkeiten bewerten](#sec-kalibrierung)
+- [<span class="nr">6.8</span>Metriken für Regression](#sec-regression)
+- [<span class="nr">6.9</span>Objekterkennung](#sec-detektion)
+- [<span class="nr">6.10</span>Vom Test ins Feld](#sec-praxis)
+:::
+
+## 6.1 Was ist ein gutes Modell? {#sec-gut .unterkapitel}
+
+Bewertung ist mehr als eine Zahl
+
+## Mehr als eine Zahl
+
+| Kriterium | Frage | Beispiele für Maße |
+|---|---|---|
+| **Vorhersagegüte** | Wie oft und wie stark liegt das Modell falsch? | Accuracy, Recall, F1, RMSE … (dieses Kapitel) |
+| **Robustheit** | Funktioniert es auch bei anderen Daten, Feldern, Kameras? | Güte auf getrennten Testfeldern, unter Störungen |
+| **Effizienz** | Ist es schnell und klein genug für die Hardware? | Inferenzzeit, Speicher, Energie |
+| **Lerneffizienz** | Wie viele gelabelte Daten braucht es? | Güte in Abhängigkeit von der Datenmenge |
+| **Nachvollziehbarkeit** | Versteht man, warum es so entscheidet? | Erklärbarkeit, Fehleranalyse |
+
+: {.striped}
+
+::: {.fragment}
+Dieses Kapitel konzentriert sich auf die **Vorhersagegüte** – und darauf, wann eine Zahl wirklich etwas aussagt.
+:::
+
+::: {.vertiefung}
+Ein Modell ist nie „an sich“ gut, sondern gut **für eine Aufgabe unter bestimmten Bedingungen**. Ein Unkrautklassifikator mit 99 % Genauigkeit nützt nichts, wenn er auf der Landmaschine 2 Sekunden pro Bild braucht, und ein sehr schnelles Modell nützt nichts, wenn es auf jedem neuen Feld versagt. In der Praxis wägt man deshalb mehrere Kriterien gegeneinander ab: Vorhersagegüte, Robustheit gegenüber veränderten Bedingungen, Rechenaufwand, Datenbedarf und Nachvollziehbarkeit.
+
+Für die Vorhersagegüte gibt es Dutzende Metriken. Jede beantwortet eine etwas andere Frage, und jede kann in bestimmten Situationen in die Irre führen. Ziel dieses Kapitels ist, für jede wichtige Metrik zu wissen: **Wie wird sie berechnet? Wann verwendet man sie? Was sagt sie aus – und was nicht?**
+
+**Weiterlernen**
+
+- 🌐 [Google Machine Learning Crash Course: Classification](https://developers.google.com/machine-learning/crash-course/classification) – kurze, interaktive Einführung in die Metriken dieses Kapitels
+:::
+
+## Laufendes Beispiel: Spot Spraying
+
+:::: {.columns}
+::: {.column width="55%"}
+Eine Kamera am Spritzgestänge klassifiziert Bildausschnitte:
+
+- **positiv**: Unkraut → Düse öffnet
+- **negativ**: Kulturpflanze oder Boden → Düse bleibt zu
+
+::: {.fragment}
+Zwei Fehlerarten mit **unterschiedlichen Kosten**:
+
+- **Unkraut übersehen** (FN): Ertragsverlust, Unkraut samt aus
+- **Unnötig gespritzt** (FP): Herbizid verschwendet, Umweltbelastung
+:::
+:::
+::: {.column width="45%"}
+::: {.fragment}
+Typisch: **wenig Unkraut**, z. B. nur 10 % der Bildausschnitte
+
+→ unausgewogene Klassen
+
+→ welche Metrik passt, hängt davon ab, welcher Fehler schlimmer ist
+:::
+:::
+::::
+
+::: {.vertiefung}
+Beim **Spot Spraying** (teilflächenspezifische Applikation) wird Herbizid nur dort ausgebracht, wo tatsächlich Unkraut steht. Kameras am Spritzgestänge nehmen den Boden vor den Düsen auf, ein Modell entscheidet für jeden Bildausschnitt, ob gespritzt wird. Dieses Beispiel begleitet uns durch das ganze Kapitel, weil es zwei typische Eigenschaften realer Anwendungen hat.
+
+Erstens sind die Klassen **unausgewogen**: Auf den meisten Bildausschnitten ist kein Unkraut. Zweitens sind die beiden Fehlerarten **unterschiedlich teuer**. Wird Unkraut übersehen, konkurriert es mit der Kultur um Wasser, Licht und Nährstoffe und kann sich aussamen. Wird unnötig gespritzt, kostet das Herbizid und belastet die Umwelt – und genau das sollte Spot Spraying ja vermeiden. Welche Fehlerart schwerer wiegt, ist keine Frage der Statistik, sondern der Anwendung; die Metrik muss diese Abwägung widerspiegeln.
+
+**Weiterlernen**
+
+- 🌐 [Google ML Crash Course: „Accuracy, recall, precision, and related metrics“](https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall) – wie die Kosten der Fehler die Wahl der Metrik bestimmen
+:::
+
+## Baselines: Womit vergleichen?
+
+- **Mehrheitsklasse**: immer „kein Unkraut“ → bei 10 % Unkraut schon **90 % Accuracy**
+- **Zufall**: Münzwurf mit dem Anteil der Klassen
+- **Einfache Regel**: z. B. Grünanteil im Bild über einem Schwellwert (Excess-Green-Index)
+- **Bisheriges Verfahren** oder **menschliche Experten**
+
+::: {.fragment}
+Eine Metrik ist erst im **Vergleich** aussagekräftig: „93,5 % Accuracy“ ist schwach, wenn „immer nein“ schon 90 % schafft.
+:::
+
+::: {.vertiefung}
+Eine einzelne Zahl wie „93,5 % Accuracy“ sagt allein wenig. Erst der Vergleich mit einer **Baseline** zeigt, ob das Modell wirklich etwas gelernt hat. Die einfachste Baseline sagt immer die häufigste Klasse voraus. Bei 10 % Unkraut erreicht sie 90 % Accuracy, ohne ein einziges Bild anzusehen – das Modell aus unserem Beispiel ist also nur 3,5 Prozentpunkte besser als „gar nichts tun“.
+
+Gute Baselines sind außerdem einfache, gut verstandene Verfahren: Für die Unkrauterkennung etwa ein Schwellwert auf einem Vegetationsindex wie dem Excess-Green-Index ($2G - R - B$), der grüne Pflanzen vom Boden trennt. Wenn ein tiefes Netz eine solche Regel nicht deutlich schlägt, lohnt sich sein Aufwand nicht. In scikit-learn erzeugt `DummyClassifier` bzw. `DummyRegressor` die einfachsten Baselines mit einer Zeile.
+
+**Weiterlernen**
+
+- 🌐 [scikit-learn: „Metrics and scoring“](https://scikit-learn.org/stable/modules/model_evaluation.html) – enthält auch die Dummy-Baselines
+:::
+
+## 6.2 Saubere Evaluation {#sec-evaluation .unterkapitel}
+
+Die beste Metrik nützt nichts, wenn falsch gemessen wird
+
+## Training, Validierung, Test
+
+```{python}
+#| fig-align: center
+split_fig(L, figsize=(10, 1.9))
+```
+
+- **Training**: Gewichte lernen
+- **Validierung**: Modell, Hyperparameter und Schwellwert **auswählen**
+- **Test**: einmal ganz am Ende die Güte **berichten** – danach nichts mehr ändern
+- Bei unausgewogenen Klassen **stratifiziert** aufteilen: in jedem Teil gleicher Anteil Unkraut
+
+::: {.vertiefung}
+Ein Modell muss auf Daten bewertet werden, die es beim Lernen **nicht** gesehen hat – sonst misst man nur, wie gut es auswendig gelernt hat (Kapitel 7.12). Deshalb teilt man die Daten in drei Teile. Mit den Trainingsdaten werden die Gewichte gelernt. Mit den Validierungsdaten trifft man alle Entscheidungen: welches Modell, welche Hyperparameter, welcher Schwellwert, wann das Training stoppt. Die Testdaten werden erst ganz am Ende ein einziges Mal verwendet, um die Güte zu berichten.
+
+Warum nicht einfach die Testdaten zum Auswählen nehmen? Weil man dann das Modell indirekt an die Testdaten anpasst: Wer zehn Varianten ausprobiert und die beste auf den Testdaten auswählt, berichtet eine zu optimistische Zahl. Bei seltenen Klassen sollte jeder Teil denselben Anteil enthalten (**stratifizierte** Aufteilung), sonst landen im Test zufällig vielleicht kaum Unkräuter. Übliche Aufteilungen sind 60–80 % Training und der Rest zu gleichen Teilen Validierung und Test; bei sehr großen Datensätzen genügen kleinere Anteile für Validierung und Test.
+
+**Weiterlernen**
+
+- ▶ [StatQuest: „Machine Learning Fundamentals: Cross Validation“](https://www.youtube.com/watch?v=fSytzGwwBVw) – warum man nicht auf den Trainingsdaten testet
+:::
+
+## k-fache Kreuzvalidierung
+
+```{python}
+#| fig-align: center
+kfold_fig(L, figsize=(8.4, 3.0))
+```
+
+- Daten in $k$ Teile (Folds), jeder Teil ist einmal Validierung
+- Ergebnis: **Mittelwert ± Streuung** – zeigt auch, wie stabil das Modell ist
+- Sinnvoll bei **wenigen Daten**; Aufwand: $k$-mal trainieren
+
+::: {.vertiefung}
+Bei wenigen Daten ist eine einzelne Aufteilung riskant: Mit etwas Pech landen zufällig besonders leichte oder schwere Beispiele in der Validierung, und das Ergebnis schwankt stark. Bei der **k-fachen Kreuzvalidierung** teilt man die Daten in $k$ gleich große Teile (typisch $k = 5$ oder $10$). Man trainiert $k$-mal, jedes Mal ist ein anderer Teil die Validierung und die übrigen sind Training. Am Ende mittelt man die $k$ Ergebnisse.
+
+Die **Streuung** über die Folds ist dabei genauso wichtig wie der Mittelwert: „F1 = 0,80 ± 0,02“ ist eine viel verlässlichere Aussage als „F1 = 0,80 ± 0,15“. Für neuronale Netze mit langer Trainingszeit ist Kreuzvalidierung oft zu teuer; dort nimmt man meist eine feste Validierungsmenge. Wichtig: Auch bei Kreuzvalidierung braucht man für den endgültigen Bericht eine **separate Testmenge**, wenn mit der Kreuzvalidierung Hyperparameter ausgewählt wurden.
+
+**Weiterlernen**
+
+- 🌐 [scikit-learn: „Cross-validation: evaluating estimator performance“](https://scikit-learn.org/stable/modules/cross_validation.html) – auch gruppierte und zeitliche Varianten
+- ▶ [StatQuest: „Cross Validation“](https://www.youtube.com/watch?v=fSytzGwwBVw)
+:::
+
+## Data Leakage: wenn der Test unbemerkt mogelt
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+leakage_fig(L, figsize=(9, 2.7))
+```
+:::
+
+- Bilder vom **selben Feld, Tag oder derselben Pflanze** sind sich sehr ähnlich → nach Feld/Datum **gruppiert** aufteilen
+- **Vorverarbeitung** (z. B. Standardisierung) nur auf den Trainingsdaten anpassen
+- Bei Zeitreihen: nur mit der **Vergangenheit** trainieren, mit der Zukunft testen
+
+::: {.quelle}
+Vgl. @kapoor2023leakage
+:::
+
+::: {.vertiefung}
+**Data Leakage** bedeutet, dass Information aus den Testdaten – oder aus der Zukunft – unbemerkt ins Training gelangt. Das Modell wirkt dann im Test hervorragend und versagt im Einsatz. Ein typischer Fall in der Landwirtschaft: Von jedem Feld gibt es hunderte Bilder, die sich in Licht, Boden und Sorte stark ähneln. Teilt man die Bilder **zufällig** auf, sieht das Modell im Training schon fast identische Bilder der Testfelder und lernt vielleicht „Feld B hat diesen braunen Boden“ statt „so sieht Unkraut aus“. Die ehrliche Frage lautet aber: Funktioniert das Modell auf einem **neuen** Feld? Dafür muss ganz nach Feldern (oder Betrieben, Tagen, Jahren) **gruppiert** aufgeteilt werden.
+
+Weitere häufige Quellen: Mittelwert und Standardabweichung für die Standardisierung werden auf allen Daten berechnet statt nur auf den Trainingsdaten; ein Merkmal enthält indirekt das Label (etwa „wurde gespritzt“ als Eingabe für „ist Unkraut“); bei Zeitreihen wird mit späteren Daten trainiert als getestet. Kapoor und Narayanan fanden in einer Übersicht Leakage-Fehler in Hunderten veröffentlichter Studien aus vielen Fachgebieten.
+
+**Weiterlernen**
+
+- 📄 [Kapoor & Narayanan (2023): Leakage and the reproducibility crisis in machine-learning-based science](https://doi.org/10.1016/j.patter.2023.100804) – Arten von Leakage mit Beispielen
+- 🌐 [scikit-learn: Cross-validation](https://scikit-learn.org/stable/modules/cross_validation.html) – `GroupKFold` und `TimeSeriesSplit`
+:::
+
+## Wie sicher ist die Zahl?
+
+Eine Metrik auf $n$ Testbeispielen ist selbst eine **Schätzung** mit Unsicherheit.
+
+Näherung für ein 95-%-Konfidenzintervall einer Accuracy $p$:
+
+$$
+p \pm 1{,}96\,\sqrt{\frac{p\,(1-p)}{n}}
+$$
+
+| Testbeispiele $n$ | Accuracy 90 % liegt etwa in … |
+|---|---|
+| 100 | 84 % … 96 %  (± 5,9 Prozentpunkte) |
+| 1000 | 88 % … 92 %  (± 1,9 Prozentpunkte) |
+
+: {.striped}
+
+::: {.fragment}
+Modell A 91 %, Modell B 89 % auf 200 Bildern? → Unterschied liegt **innerhalb** der Unsicherheit (± 4 Prozentpunkte).
+:::
+
+::: {.vertiefung}
+Testdaten sind eine Stichprobe. Mit anderen 100 Testbildern hätte man eine etwas andere Accuracy gemessen. Die Formel auf der Folie ist die Normalverteilungsnäherung für einen Anteil und gibt grob an, in welchem Bereich der „wahre“ Wert mit 95 % Wahrscheinlichkeit liegt. Bei 100 Testbildern und 90 % Accuracy sind das etwa ± 6 Prozentpunkte – ein Unterschied von 2 Prozentpunkten zwischen zwei Modellen ist dann bedeutungslos.
+
+Daraus folgen zwei praktische Regeln: Berichten Sie Metriken mit Unsicherheit (Konfidenzintervall oder Streuung über Kreuzvalidierungs-Folds), und achten Sie auf genug Testbeispiele, **besonders von der seltenen Klasse**: Recall für Unkraut auf nur 20 Unkrautbildern ist sehr unsicher. Für den direkten Vergleich zweier Modelle auf denselben Testdaten gibt es genauere Verfahren, etwa den McNemar-Test oder Bootstrapping.
+
+**Weiterlernen**
+
+- 🌐 [scikit-learn: „Metrics and scoring“](https://scikit-learn.org/stable/modules/model_evaluation.html)
+:::
+
+## 6.3 Die Wahrheitsmatrix {#sec-matrix .unterkapitel}
+
+Ausgangspunkt fast aller Klassifikationsmetriken
+
+## Die Wahrheitsmatrix (Confusion Matrix)
+
+:::: {.columns}
+::: {.column width="55%"}
+```{python}
+confusion_fig(L, figsize=(6.2, 4.4))
+```
+:::
+::: {.column width="45%"}
+Für zwei Klassen gibt es vier Fälle:
+
+- **TP**: Unkraut erkannt ✓
+- **TN**: kein Unkraut, nicht gespritzt ✓
+- **FP**: unnötig gespritzt ✗ (Fehler 1. Art)
+- **FN**: Unkraut übersehen ✗ (Fehler 2. Art)
+
+::: {.fragment}
+⚠️ Die Anordnung ist nicht einheitlich – in scikit-learn: **Zeilen = Wahrheit**, Spalten = Vorhersage, negative Klasse zuerst.
+:::
+:::
+::::
+
+::: {.vertiefung}
+Die **Wahrheitsmatrix** (Konfusionsmatrix, Confusion Matrix) zählt, wie oft jede Kombination aus wahrer Klasse und vorhergesagter Klasse vorkommt. Bei zwei Klassen gibt es vier Felder. „Positiv“ ist dabei die Klasse, die man finden will – hier Unkraut –, nicht etwas „Gutes“. **Richtig positiv** (TP) heißt: Es ist Unkraut, und das Modell sagt Unkraut. **Falsch positiv** (FP): Es ist kein Unkraut, das Modell sagt aber Unkraut. **Falsch negativ** (FN): Es ist Unkraut, das Modell übersieht es. **Richtig negativ** (TN): kein Unkraut, und das Modell sagt das auch.
+
+In der Statistik heißen FP auch Fehler 1. Art und FN Fehler 2. Art. Achten Sie beim Lesen fremder Abbildungen auf die Orientierung: Manche Bücher setzen die Wahrheit in die Spalten, und `sklearn.metrics.confusion_matrix` ordnet die Klassen aufsteigend, sodass bei Labels 0/1 die negative Klasse oben links steht. Alle Metriken der nächsten Folien sind Verhältnisse aus diesen vier Zahlen.
+
+**Weiterlernen**
+
+- ▶ [StatQuest: „Machine Learning Fundamentals: The Confusion Matrix“](https://www.youtube.com/watch?v=Kdsp6soqA7o) – Video, ca. 7 min
+:::
+
+## Beispiel: 1000 Bildausschnitte
+
+:::: {.columns}
+::: {.column width="55%"}
+```{python}
+confusion_fig(L, 80, 20, 45, 855, figsize=(6.2, 4.4))
+```
+:::
+::: {.column width="45%"}
+- 100 Ausschnitte mit Unkraut, 900 ohne (10 %)
+- Das Modell spritzt $80 + 45 = 125$-mal
+- davon 80-mal zu Recht, **45-mal unnötig**
+- **20 Unkräuter** bleiben stehen
+
+::: {.fragment}
+Mit diesen Zahlen rechnen wir alle Metriken in 6.4.
+:::
+:::
+::::
+
+::: {.vertiefung}
+Diese Zahlen begleiten uns durch die nächsten Folien. Lesen Sie die Matrix zeilenweise: In der ersten Zeile stehen alle 100 Ausschnitte, auf denen wirklich Unkraut ist – 80 davon erkennt das Modell, 20 übersieht es. In der zweiten Zeile stehen die 900 Ausschnitte ohne Unkraut – bei 45 davon spritzt das Modell trotzdem, bei 855 zu Recht nicht. Spaltenweise gelesen: Das Modell entscheidet sich 125-mal für „Unkraut“, und 80 dieser Entscheidungen sind richtig.
+
+Schon an diesen vier Zahlen sieht man, dass eine einzelne Kennzahl nicht reicht: Das Modell macht insgesamt nur 65 Fehler bei 1000 Ausschnitten, aber jedes fünfte Unkraut bleibt stehen, und mehr als jeder dritte Sprühstoß ist unnötig.
+
+**Weiterlernen**
+
+- 🌐 [Google ML Crash Course: Classification](https://developers.google.com/machine-learning/crash-course/classification) – mit Übungen zu TP, FP, FN, TN
+:::
+
+## 6.4 Metriken für Klassifikation {#sec-metriken .unterkapitel}
+
+Berechnung, Einsatz und Aussagekraft
+
+## Accuracy und das Accuracy-Paradox
+
+:::: {.columns}
+::: {.column width="50%"}
+$$\text{Accuracy} = \frac{TP + TN}{TP + TN + FP + FN}$$
+
+Beispiel: $\dfrac{80 + 855}{1000} = 0{,}935$
+
+- **Aussage**: Anteil aller richtigen Entscheidungen
+- **Wann**: Klassen etwa **gleich häufig** und Fehler **gleich teuer**
+:::
+::: {.column width="50%"}
+```{python}
+paradox_fig(L, figsize=(5.6, 3.2))
+```
+
+::: {.fragment}
+**Paradox**: „immer kein Unkraut“ erreicht 0,90 – und findet **kein einziges** Unkraut.
+:::
+:::
+::::
+
+::: {.vertiefung}
+Die **Accuracy** (Genauigkeit, Trefferquote) ist der Anteil richtiger Vorhersagen an allen Vorhersagen. Sie ist leicht zu verstehen und für ausgewogene Klassen mit gleich teuren Fehlern eine gute erste Wahl, etwa wenn man Fotos von Äpfeln und Birnen sortiert.
+
+Bei **unausgewogenen** Klassen führt sie aber in die Irre: Die Mehrheitsklasse dominiert die Zahl. Ein Modell, das niemals Unkraut meldet, erreicht bei 10 % Unkraut eine Accuracy von 0,90, obwohl es für die Aufgabe völlig nutzlos ist. Unser Modell ist mit 0,935 nur wenig besser – obwohl es 80 % der Unkräuter findet. Dieses **Accuracy-Paradox** ist der wichtigste Grund, warum man bei seltenen Klassen auf Precision, Recall und verwandte Metriken schaut. Je seltener die positive Klasse, desto weniger sagt die Accuracy aus.
+
+**Weiterlernen**
+
+- 🌐 [Google ML Crash Course: „Accuracy, recall, precision, and related metrics“](https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall)
+:::
+
+## Precision und Recall
+
+:::: {.columns}
+::: {.column width="50%"}
+**Precision** (Genauigkeit der positiven Vorhersagen)
+
+$$\text{Precision} = \frac{TP}{TP + FP} = \frac{80}{125} = 0{,}64$$
+
+„Wenn gespritzt wird, ist in 64 % der Fälle wirklich Unkraut da.“
+
+**Wichtig, wenn FP teuer sind**: unnötige Behandlung, Fehlalarme, Spam-Filter
+:::
+::: {.column width="50%"}
+**Recall** (Sensitivität, Trefferquote)
+
+$$\text{Recall} = \frac{TP}{TP + FN} = \frac{80}{100} = 0{,}80$$
+
+„80 % aller Unkräuter werden erwischt.“
+
+**Wichtig, wenn FN teuer sind**: Krankheit übersehen, Unkraut übersehen, Sicherheit
+:::
+::::
+
+::: {.fragment}
+Beide ignorieren die TN → sinnvoll bei **seltener positiver Klasse**. Aber: Man kann eine immer auf Kosten der anderen verbessern (6.5).
+:::
+
+::: {.vertiefung}
+**Precision** schaut auf die Spalte „Vorhersage Unkraut“: Von allen Sprühstößen, wie viele waren berechtigt? **Recall** schaut auf die Zeile „wirklich Unkraut“: Von allen Unkräutern, wie viele wurden gefunden? Eine Eselsbrücke: Precision fragt „Wie sehr kann ich einem Alarm trauen?“, Recall fragt „Wie viel entgeht mir?“.
+
+Beide Kennzahlen ignorieren die richtig negativen Fälle (TN). Genau das macht sie bei seltenen positiven Klassen aussagekräftig: Die 855 einfachen „kein Unkraut“-Fälle blähen sie nicht auf. Allein ist aber jede der beiden leicht zu manipulieren: Ein Modell, das überall spritzt, hat Recall 1,0 (bei Precision 0,1); ein Modell, das nur beim eindeutigsten Unkraut spritzt, hat vielleicht Precision 1,0 bei winzigem Recall. Man muss deshalb immer **beide** angeben – oder eine Kombination wie F1 (übernächste Folie). Recall ist identisch mit der **Sensitivität** in der Medizin und der **Richtig-Positiv-Rate** (TPR) in der ROC-Kurve.
+
+**Weiterlernen**
+
+- ▶ [StatQuest: „Sensitivity and Specificity“](https://www.youtube.com/watch?v=vP06aMoz4v8)
+- 🌐 [Google ML Crash Course: „Accuracy, recall, precision, and related metrics“](https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall)
+:::
+
+## Spezifität und Falsch-Positiv-Rate
+
+:::: {.columns}
+::: {.column width="50%"}
+**Spezifität** (Richtig-Negativ-Rate)
+
+$$\text{Spezifität} = \frac{TN}{TN + FP} = \frac{855}{900} = 0{,}95$$
+
+„95 % der unkrautfreien Stellen bleiben unbehandelt.“
+:::
+::: {.column width="50%"}
+**Falsch-Positiv-Rate** (FPR)
+
+$$\text{FPR} = \frac{FP}{FP + TN} = 1 - \text{Spezifität} = 0{,}05$$
+
+„5 % der unkrautfreien Stellen werden besprüht.“
+:::
+::::
+
+::: {.fragment}
+| Begriff | Formel | Synonyme |
+|---|---|---|
+| Recall | $TP/(TP+FN)$ | Sensitivität, Richtig-Positiv-Rate (TPR), Trefferquote |
+| Spezifität | $TN/(TN+FP)$ | Richtig-Negativ-Rate (TNR) |
+| Precision | $TP/(TP+FP)$ | positiver Vorhersagewert (PPV) |
+
+: {.striped}
+:::
+
+::: {.vertiefung}
+Die **Spezifität** ist das Gegenstück zum Recall für die negative Klasse: Von allen Stellen ohne Unkraut, wie viele erkennt das Modell richtig als unkrautfrei? Sensitivität (= Recall) und Spezifität sind das klassische Paar in der Medizin, weil beide sich auf die **wahre** Klasse beziehen und deshalb nicht davon abhängen, wie häufig eine Krankheit ist.
+
+Achtung bei der Interpretation: Eine Spezifität von 0,95 klingt hervorragend, aber bei 900 unkrautfreien Stellen sind 5 % immerhin 45 unnötige Sprühstöße – mehr als halb so viele wie berechtigte. Bei seltenen positiven Klassen kann also eine hohe Spezifität mit einer niedrigen Precision einhergehen. Die **Falsch-Positiv-Rate** $1 - \text{Spezifität}$ ist die x-Achse der ROC-Kurve (6.5). Die vielen Synonyme stammen aus verschiedenen Fachgebieten (Medizin, Informationsabruf, Statistik) – die Tabelle hilft beim Lesen von Fachliteratur.
+
+**Weiterlernen**
+
+- ▶ [StatQuest: „Sensitivity and Specificity“](https://www.youtube.com/watch?v=vP06aMoz4v8)
+:::
+
+## F1-Score und F$_\beta$
+
+$$
+F_1 = 2\cdot\frac{\text{Precision}\cdot\text{Recall}}{\text{Precision}+\text{Recall}} = 2\cdot\frac{0{,}64\cdot 0{,}80}{0{,}64+0{,}80} = 0{,}71
+$$
+
+- **Harmonisches Mittel**: wird nur groß, wenn **beide** groß sind (Precision 1,0 und Recall 0,1 → F1 = 0,18)
+- **Wann**: eine Zahl für die seltene positive Klasse, wenn FP und FN etwa gleich wichtig sind
+
+::: {.fragment}
+$$
+F_\beta = (1+\beta^2)\cdot\frac{\text{Precision}\cdot\text{Recall}}{\beta^2\cdot\text{Precision}+\text{Recall}}
+\qquad F_2 = 0{,}76 \qquad F_{0{,}5} = 0{,}67
+$$
+
+$\beta > 1$: Recall zählt mehr (Unkraut übersehen ist schlimm) · $\beta < 1$: Precision zählt mehr
+:::
+
+::: {.vertiefung}
+Der **F1-Score** fasst Precision und Recall in einer Zahl zusammen. Er verwendet das **harmonische** Mittel statt des arithmetischen: Bei Precision 1,0 und Recall 0,1 wäre das arithmetische Mittel 0,55, das harmonische aber nur 0,18. Ein Modell kann also nicht durch eine extreme Einstellung „schummeln“ – nur wenn beide Werte hoch sind, ist F1 hoch.
+
+Der F1-Score gewichtet beide Fehlerarten gleich. Sind sie unterschiedlich teuer, verwendet man den **F$_\beta$-Score**: $\beta$ gibt an, wie viel wichtiger der Recall ist als die Precision. Für unser Beispiel, in dem übersehenes Unkraut schwerer wiegt, wäre $F_2$ passend (0,76); wenn unnötiges Spritzen vermieden werden soll, $F_{0,5}$ (0,67). Grenzen: F1 ignoriert die richtig negativen Fälle vollständig und hängt davon ab, welche Klasse man „positiv“ nennt. Bei vertauschten Klassen kommt ein anderer Wert heraus.
+
+**Weiterlernen**
+
+- 🌐 [scikit-learn: „Precision, recall and F-measures“](https://scikit-learn.org/stable/modules/model_evaluation.html) – `f1_score`, `fbeta_score`
+:::
+
+## Balanced Accuracy und MCC
+
+:::: {.columns}
+::: {.column width="45%"}
+**Balanced Accuracy**
+
+$$\frac{\text{Recall} + \text{Spezifität}}{2}$$
+
+Beispiel: $(0{,}80 + 0{,}95)/2 = 0{,}875$
+
+- Mittel der Trefferquoten **beider** Klassen
+- Mehrheitsklasse-Baseline: **0,5**
+:::
+::: {.column width="55%"}
+**Matthews-Korrelationskoeffizient (MCC)**
+
+$$\frac{TP\cdot TN - FP\cdot FN}{\sqrt{(TP{+}FP)(TP{+}FN)(TN{+}FP)(TN{+}FN)}}$$
+
+Beispiel: $\dfrac{80\cdot 855 - 45\cdot 20}{\sqrt{125\cdot 100\cdot 900\cdot 875}} = 0{,}68$
+
+- Wertebereich $-1$ … $1$, Raten ≈ 0; nur hoch, wenn **alle vier** Felder gut sind
+:::
+::::
+
+::: {.fragment}
+**Wann**: eine **robuste Einzelzahl** bei unausgewogenen Klassen, z. B. zum Vergleich vieler Modelle.
+:::
+
+::: {.quelle}
+MCC: @chicco2020mcc
+:::
+
+::: {.vertiefung}
+Die **Balanced Accuracy** ist der Mittelwert aus Recall (Trefferquote der positiven Klasse) und Spezifität (Trefferquote der negativen Klasse). Jede Klasse zählt damit gleich viel, egal wie häufig sie ist. Die „immer nein“-Baseline erreicht nur 0,5 statt 0,90 – das Paradox der normalen Accuracy verschwindet.
+
+Der **Matthews-Korrelationskoeffizient** (MCC) ist die Korrelation zwischen wahren und vorhergesagten Labels. Er liegt zwischen −1 (immer falsch) und +1 (perfekt); 0 entspricht Raten. Weil alle vier Felder der Wahrheitsmatrix in die Formel eingehen, wird er nur hoch, wenn das Modell **beide** Klassen gut vorhersagt, und er ändert sich nicht, wenn man positive und negative Klasse vertauscht. Chicco und Jurman empfehlen ihn deshalb als Standardzahl für binäre Klassifikation. Nachteil: Er ist weniger anschaulich als Precision und Recall – für die Kommunikation mit Anwendern sind „80 % der Unkräuter gefunden, 64 % der Sprühstöße berechtigt“ oft verständlicher.
+
+**Weiterlernen**
+
+- 📄 [Chicco & Jurman (2020): The advantages of the Matthews correlation coefficient (MCC) over F1 score and accuracy](https://doi.org/10.1186/s12864-019-6413-7) – mit vielen Beispielen
+:::
+
+## Übersicht: alle Kennzahlen für das Beispiel
+
+| Metrik | Formel | Wert | Frage, die sie beantwortet |
+|---|---|---|---|
+| Accuracy | $(TP+TN)/n$ | 0,935 | Wie oft richtig insgesamt? |
+| Precision | $TP/(TP+FP)$ | 0,64 | Wie zuverlässig ist ein „Unkraut“? |
+| Recall | $TP/(TP+FN)$ | 0,80 | Wie viel Unkraut wird gefunden? |
+| Spezifität | $TN/(TN+FP)$ | 0,95 | Wie viel Unkrautfreies bleibt unbehandelt? |
+| F1 | harmon. Mittel P, R | 0,71 | Kompromiss aus P und R |
+| Balanced Accuracy | $(R + \text{Spez.})/2$ | 0,875 | Mittlere Trefferquote beider Klassen |
+| MCC | Korrelation | 0,68 | Wie gut insgesamt, fair bei Ungleichgewicht? |
+
+: {.striped .spick}
+
+::: {.fragment}
+Dasselbe Modell – Werte zwischen **0,64 und 0,935**. Die Wahl der Metrik **ist** eine fachliche Entscheidung.
+:::
+
+::: {.vertiefung}
+Diese Tabelle zeigt den Kern des Kapitels: Für **dasselbe** Modell und **dieselben** Testdaten liegen die Kennzahlen zwischen 0,64 und 0,935. Wer nur „93,5 % Accuracy“ berichtet, vermittelt ein viel besseres Bild als jemand, der „64 % Precision“ berichtet – beide sagen die Wahrheit. Deshalb gehört zu jeder berichteten Metrik die Begründung, warum genau diese gewählt wurde, und idealerweise die vollständige Wahrheitsmatrix.
+
+Ein sinnvoller Bericht für das Spot-Spraying-Beispiel wäre etwa: Wahrheitsmatrix, Recall (Anteil gefundener Unkräuter) und Precision (Anteil berechtigter Sprühstöße) – denn diese beiden Zahlen lassen sich direkt in Ertragsrisiko und Herbizidverbrauch übersetzen – plus MCC als robuste Einzelzahl für den Vergleich mit anderen Modellen. In scikit-learn liefert `classification_report` die meisten Werte auf einmal.
+
+**Weiterlernen**
+
+- 🌐 [scikit-learn: „Metrics and scoring“](https://scikit-learn.org/stable/modules/model_evaluation.html) – alle Metriken mit Formeln und Code
+:::
+
+## 6.5 Schwellwert, ROC und Precision-Recall {#sec-roc .unterkapitel}
+
+Bewertung über alle Schwellwerte
+
+## Vom Score zur Entscheidung: der Schwellwert
+
+```{python}
+#| fig-align: center
+dist_fig(L, figsize=(9, 3.0))
+```
+
+- Das Modell liefert einen **Score** bzw. eine Wahrscheinlichkeit, erst der **Schwellwert** macht daraus „ja/nein“
+- Schwellwert **runter** → mehr TP und mehr FP: Recall ↑, Precision meist ↓
+- Schwellwert **rauf** → weniger FP, aber mehr FN: Precision meist ↑, Recall ↓
+- 0,5 ist nur eine **Voreinstellung**, kein Naturgesetz
+
+::: {.vertiefung}
+Die meisten Klassifikatoren – logistische Regression, neuronale Netze mit Sigmoid oder Softmax – geben keine harte Entscheidung aus, sondern einen **Score**, oft eine Wahrscheinlichkeit für „Unkraut“. Die Abbildung zeigt, wie die Scores für Bilder ohne Unkraut (blau) und mit Unkraut (grün) verteilt sein könnten. Sie überlappen; kein Schwellwert trennt sie perfekt.
+
+Der **Schwellwert** legt fest, ab welchem Score gespritzt wird. Alles rechts davon gilt als positiv. Verschiebt man ihn nach links, werden mehr Unkräuter gefunden (FN → TP), aber auch mehr unkrautfreie Stellen besprüht (TN → FP). Verschiebt man ihn nach rechts, passiert das Umgekehrte. Precision und Recall stehen deshalb in einem **Zielkonflikt**. Alle Metriken aus 6.4 gelten nur für **einen** Schwellwert. Die nächsten Folien zeigen, wie man ein Modell über alle Schwellwerte bewertet – und wie man einen guten Schwellwert auswählt.
+
+**Weiterlernen**
+
+- 🌐 [Google ML Crash Course: Classification](https://developers.google.com/machine-learning/crash-course/classification) – Abschnitt „Thresholds and the confusion matrix“ mit interaktiver Übung
+:::
+
+## Interaktiv: Schwellwert und Metriken
+
+::: {.nl-aufgabe}
+**Aufgabe:** Senken Sie den Schwellwert, bis der Recall mindestens 0,95 ist. Wie viele unnötige Sprühstöße kostet das? Setzen Sie dann den Schwellwert auf 0,99: Was passiert mit Accuracy und Recall?
+:::
+
+::: {.nn-widget data-widget="schwellwert" data-d="2.2" data-prev="0.1" data-t="0.5"}
+:::
+
+::: {.vertiefung}
+Das Widget simuliert ein Modell, dessen Scores für die beiden Klassen normalverteilt sind. Oben stellen Sie drei Dinge ein: den **Schwellwert**, den **Anteil Unkraut** in den Daten und die **Trennschärfe** des Modells (wie weit die beiden Verteilungen auseinanderliegen – ein besseres Modell trennt schärfer). Darunter sehen Sie die Verteilungen mit eingefärbten Bereichen für TP, FP, FN und TN, die Wahrheitsmatrix für 1000 Bildausschnitte, alle Metriken aus 6.4 sowie rechts die ROC- und die Precision-Recall-Kurve mit dem aktuellen Arbeitspunkt als schwarzem Punkt.
+
+Beobachten Sie: Ein sehr hoher Schwellwert erzeugt fast nur noch „kein Unkraut“ – die Accuracy nähert sich 0,90, während Recall, F1 und MCC gegen 0 fallen (das Accuracy-Paradox). Ändern Sie dagegen nur den Schwellwert, bewegt sich der Punkt auf den Kurven, die Kurven selbst bleiben gleich: Sie beschreiben das **Modell**, der Punkt die **Einstellung**. Erst eine höhere Trennschärfe verschiebt die Kurven.
+
+**Weiterlernen**
+
+- 🌐 [Google ML Crash Course: „ROC and AUC“](https://developers.google.com/machine-learning/crash-course/classification/roc-and-auc) – ein ähnliches interaktives Beispiel
+:::
+
+## ROC-Kurve und AUC
+
+:::: {.columns}
+::: {.column width="48%"}
+```{python}
+roc_fig(L, figsize=(4.8, 4.4))
+```
+:::
+::: {.column width="52%"}
+- **ROC**: Recall (TPR) gegen Falsch-Positiv-Rate für **alle** Schwellwerte
+- Diagonale = Raten · Ecke oben links = perfekt
+- **AUC** (Fläche darunter): Wahrscheinlichkeit, dass ein zufälliges Unkrautbild einen **höheren Score** bekommt als ein zufälliges Bild ohne Unkraut
+- 0,5 = Raten · 1,0 = perfekte Rangfolge
+
+::: {.fragment}
+⚠️ AUC bewertet die **Rangfolge**, nicht einen konkreten Schwellwert, und wirkt bei **seltenen Positiven** oft zu optimistisch.
+:::
+:::
+::::
+
+::: {.quelle}
+@fawcett2006roc
+:::
+
+::: {.vertiefung}
+Die **ROC-Kurve** (Receiver Operating Characteristic, ursprünglich aus der Radartechnik) entsteht, wenn man den Schwellwert von „alles positiv“ bis „alles negativ“ durchfährt und für jeden Schwellwert den Punkt (Falsch-Positiv-Rate, Recall) einträgt. Ein Modell, das rät, liegt auf der Diagonalen; ein perfektes Modell erreicht die linke obere Ecke (alle Unkräuter gefunden, keine Fehlalarme). Je weiter die Kurve nach links oben gewölbt ist, desto besser trennt das Modell.
+
+Die **AUC** (Area Under the Curve) fasst die Kurve in einer Zahl zusammen. Sie hat eine anschauliche Bedeutung: Zieht man zufällig ein Bild mit und eines ohne Unkraut, ist die AUC die Wahrscheinlichkeit, dass das Modell dem Unkrautbild den höheren Score gibt. Vorteile: unabhängig vom Schwellwert und vom Klassenverhältnis, gut zum Vergleich von Modellen. Nachteile: Sie sagt nichts darüber, wie gut der **tatsächlich gewählte** Schwellwert ist, und bei seltenen positiven Klassen kann eine hohe AUC mit vielen Fehlalarmen einhergehen, weil eine kleine Falsch-Positiv-Rate bei vielen Negativen immer noch viele FP bedeutet.
+
+**Weiterlernen**
+
+- ▶ [StatQuest: „ROC and AUC, Clearly Explained!“](https://www.youtube.com/watch?v=4jRBRDbJemM) – Video, ca. 16 min
+- 🌐 [Google ML Crash Course: „ROC and AUC“](https://developers.google.com/machine-learning/crash-course/classification/roc-and-auc)
+- 📄 [Fawcett (2006): An introduction to ROC analysis](https://doi.org/10.1016/j.patrec.2005.10.010) – der Standardartikel
+:::
+
+## Precision-Recall-Kurve und Average Precision
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+roc_vs_pr_fig(L, figsize=(9.6, 3.3))
+```
+:::
+
+- **PR-Kurve**: Precision gegen Recall für alle Schwellwerte · Baseline = **Anteil der Positiven** (gepunktet)
+- **Average Precision (AP)**: Fläche unter der PR-Kurve
+- Gleiche ROC, aber bei 5 % Unkraut **viel schlechtere Precision** → bei seltenen Positiven ist die PR-Kurve aussagekräftiger
+
+::: {.quelle}
+@saito2015pr
+:::
+
+::: {.vertiefung}
+Die **Precision-Recall-Kurve** trägt für jeden Schwellwert Precision gegen Recall auf. Im Gegensatz zur ROC-Kurve hängt sie direkt vom **Anteil der positiven Klasse** ab: Ein ratendes Modell hat eine Precision in Höhe dieses Anteils (gepunktete Linie), nicht 0,5. Die **Average Precision** (AP) ist – vereinfacht – die Fläche unter der PR-Kurve.
+
+Die Abbildung zeigt dasselbe Modell (gleiche Score-Verteilungen) einmal bei 50 % und einmal bei 5 % Unkraut. Die ROC-Kurve ist in beiden Fällen identisch, weil Recall und Falsch-Positiv-Rate sich jeweils nur auf eine Klasse beziehen. Die PR-Kurve zeigt dagegen, was in der Praxis passiert: Bei 5 % Unkraut ist ein großer Teil der Sprühstöße unnötig, die AP fällt deutlich. Saito und Rehmsmeier zeigten, dass ROC-Kurven bei unausgewogenen Daten deshalb ein zu optimistisches Bild vermitteln können. Faustregel: Bei seltener positiver Klasse, die man finden will, PR-Kurve und AP berichten; bei ausgewogenen Klassen ist ROC/AUC gut geeignet.
+
+**Weiterlernen**
+
+- 📄 [Saito & Rehmsmeier (2015): The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets](https://doi.org/10.1371/journal.pone.0118432)
+- 🌐 [scikit-learn: „Metrics and scoring“](https://scikit-learn.org/stable/modules/model_evaluation.html) – `precision_recall_curve`, `average_precision_score`
+:::
+
+## Interaktiv: seltene Unkräuter
+
+::: {.nl-aufgabe}
+**Aufgabe:** Nur 2 % der Ausschnitte enthalten Unkraut. Vergleichen Sie ROC-AUC und Average Precision. Erhöhen Sie dann den Anteil auf 50 %: Welche der beiden Zahlen ändert sich, welche nicht – und warum?
+:::
+
+::: {.nn-widget data-widget="schwellwert" data-d="2.5" data-prev="0.02" data-t="0.5"}
+:::
+
+::: {.vertiefung}
+Mit 2 % Unkraut sind unter 1000 Ausschnitten nur 20 positive. Die ROC-AUC liegt trotzdem bei etwa 0,96 und sieht hervorragend aus. Die Average Precision ist dagegen deutlich niedriger, und die Precision beim Standardschwellwert 0,5 zeigt, dass ein großer Teil der Sprühstöße unnötig ist. Wenn Sie den Anteil erhöhen, bleibt die ROC-Kurve unverändert, während PR-Kurve und AP deutlich besser werden.
+
+Die Lehre daraus: Die ROC-AUC beschreibt, wie gut das Modell die beiden Klassen **trennt**; sie sagt wenig darüber, wie viele Fehlalarme man in der Praxis pro Treffer bekommt. Wenn die positive Klasse selten ist und Fehlalarme etwas kosten, gehören Precision, Recall und AP in den Bericht.
+
+**Weiterlernen**
+
+- 📄 [Saito & Rehmsmeier (2015)](https://doi.org/10.1371/journal.pone.0118432) – Simulationen mit genau diesem Effekt
+:::
+
+## Den Schwellwert wählen
+
+1. **Anforderung festlegen**: z. B. „mindestens 95 % der Unkräuter treffen“ → **größter** Schwellwert, der Recall ≥ 0,95 noch erfüllt (bestmögliche Precision)
+2. **Kosten abwägen**: Gesamtkosten $c_{FN}\cdot FN + c_{FP}\cdot FP$ minimieren. Bei kalibrierten Wahrscheinlichkeiten optimal:
+$$t^* = \frac{c_{FP}}{c_{FP} + c_{FN}} \qquad\text{z. B. Unkraut übersehen 5× teurer} \Rightarrow t^* = \tfrac{1}{6} \approx 0{,}17$$
+3. **Ohne Vorgaben**: Punkt mit maximalem F1 oder maximalem Youden-Index $J = \text{Recall} - \text{FPR}$
+
+::: {.fragment}
+⚠️ Schwellwert immer auf den **Validierungsdaten** wählen – nie auf den Testdaten.
+
+```python
+from sklearn.metrics import precision_recall_curve
+prec, rec, thr = precision_recall_curve(y_val, p_val)
+t = thr[(rec[:-1] >= 0.95)].max()      # größter Schwellwert mit Recall ≥ 0,95
+```
+:::
+
+::: {.vertiefung}
+Der Schwellwert ist eine **Entscheidung**, die man bewusst treffen sollte. Die sauberste Grundlage ist eine fachliche Anforderung: „Höchstens 5 % der Unkräuter dürfen stehen bleiben.“ Dann sucht man auf den Validierungsdaten den Schwellwert, der diese Anforderung gerade noch erfüllt; ein höherer Schwellwert würde Unkraut übersehen, ein niedrigerer unnötig spritzen. Der Codeausschnitt zeigt das mit scikit-learn.
+
+Kann man die Kosten der Fehler beziffern, lässt sich der beste Schwellwert sogar berechnen: Sprühen lohnt sich, sobald die erwarteten Kosten des Nicht-Sprühens ($p\cdot c_{FN}$) die des Sprühens ($(1-p)\cdot c_{FP}$) übersteigen. Daraus folgt $t^* = c_{FP}/(c_{FP} + c_{FN})$. Ist übersehenes Unkraut fünfmal so teuer wie ein unnötiger Sprühstoß, sollte man schon ab einer Wahrscheinlichkeit von etwa 17 % spritzen – nicht erst ab 50 %. Diese Rechnung setzt allerdings **kalibrierte** Wahrscheinlichkeiten voraus (6.7). Ohne fachliche Vorgaben sind der Punkt mit maximalem F1 oder der Youden-Index übliche Notlösungen.
+
+**Weiterlernen**
+
+- 🌐 [scikit-learn: „Tuning the decision threshold for class prediction“](https://scikit-learn.org/stable/modules/classification_threshold.html) – `TunedThresholdClassifierCV`
+:::
+
+## 6.6 Mehrere Klassen {#sec-mehrklassen .unterkapitel}
+
+Wenn es mehr als „ja/nein“ gibt
+
+## Wahrheitsmatrix mit mehreren Klassen
+
+:::: {.columns}
+::: {.column width="50%"}
+```{python}
+multiclass_fig(L, figsize=(5.4, 4.4))
+```
+:::
+::: {.column width="50%"}
+- Diagonale: richtig · Rest: Verwechslungen
+- **Recall je Klasse**: Diagonale / **Zeilensumme**
+- **Precision je Klasse**: Diagonale / **Spaltensumme**
+
+| Klasse | Precision | Recall |
+|---|---|---|
+| Mais | 0,97 | 0,98 |
+| Gras-Unkraut | 0,72 | 0,63 |
+| Breitblatt-Unkraut | 0,40 | 0,50 |
+
+: {.striped}
+
+Accuracy: $940/1000 = 0{,}94$
+:::
+::::
+
+::: {.vertiefung}
+Bei $K$ Klassen hat die Wahrheitsmatrix $K\times K$ Felder. Auf der Diagonalen stehen die richtigen Vorhersagen, abseits davon sieht man **welche** Klassen verwechselt werden – oft die wertvollste Information für die Verbesserung eines Modells. Im Beispiel werden Gras-Unkräuter häufig für Mais gehalten (20-mal), was plausibel ist, weil beide schmale Blätter haben.
+
+Precision und Recall berechnet man für jede Klasse einzeln, indem man sie als „positiv“ und alle anderen als „negativ“ betrachtet (One-vs-Rest). Die Accuracy von 0,94 sieht gut aus, wird aber fast nur vom häufigen Mais bestimmt. Das seltene Breitblatt-Unkraut wird nur zur Hälfte gefunden, und nur 40 % der Breitblatt-Vorhersagen stimmen. Ohne den Blick auf die einzelnen Klassen bliebe das verborgen.
+
+**Weiterlernen**
+
+- ▶ [StatQuest: „The Confusion Matrix“](https://www.youtube.com/watch?v=Kdsp6soqA7o) – mit Beispiel für mehrere Klassen
+:::
+
+## Mitteln: Macro, Micro, Weighted
+
+| Mittelung | Berechnung | Beispiel F1 | Bedeutung |
+|---|---|---|---|
+| **Macro** | Mittel über Klassen, jede Klasse zählt gleich | 0,70 | seltene Klassen zählen voll |
+| **Weighted** | Mittel, gewichtet mit Klassengröße | 0,94 | dominiert von häufigen Klassen |
+| **Micro** | TP, FP, FN über alle Klassen summieren | 0,94 | = Accuracy (bei einem Label pro Bild) |
+
+: {.striped}
+
+::: {.fragment}
+- Sind **alle Klassen wichtig**, auch die seltenen → **Macro-F1** (+ Werte je Klasse)
+- **Top-k-Accuracy**: richtige Klasse unter den $k$ wahrscheinlichsten (bei sehr vielen Klassen)
+
+```python
+from sklearn.metrics import classification_report
+print(classification_report(y_true, y_pred))     # P, R, F1 je Klasse + macro/weighted
+```
+:::
+
+::: {.vertiefung}
+Um mehrere Klassen in **einer** Zahl zusammenzufassen, muss man mitteln – und die Art der Mittelung verändert das Ergebnis erheblich. Beim **Macro**-Mittel bekommt jede Klasse dasselbe Gewicht: Das schlechte Ergebnis für das seltene Breitblatt-Unkraut zieht den Macro-F1 auf 0,70 herunter. Beim **Weighted**-Mittel zählt jede Klasse proportional zu ihrer Häufigkeit; dann dominiert der Mais, und es kommen 0,94 heraus. Beim **Micro**-Mittel summiert man TP, FP und FN über alle Klassen; bei genau einem Label pro Beispiel ergibt das genau die Accuracy.
+
+Welche Mittelung richtig ist, hängt wieder von der Frage ab: Sollen seltene Klassen genauso zählen wie häufige? Bei Unkrautarten, Krankheiten oder Schädlingen meist ja – dann ist Macro-F1 aussagekräftiger. Berichten Sie aber immer auch die Werte **je Klasse**; `classification_report` liefert sie mit einer Zeile.
+
+**Weiterlernen**
+
+- 🌐 [scikit-learn: „Multiclass and multilabel classification“ in „Metrics and scoring“](https://scikit-learn.org/stable/modules/model_evaluation.html)
+:::
+
+## 6.7 Wahrscheinlichkeiten bewerten {#sec-kalibrierung .unterkapitel}
+
+Stimmen die Prozentangaben des Modells?
+
+## Log-Loss und Brier-Score
+
+:::: {.columns}
+::: {.column width="55%"}
+**Log-Loss** (Cross-Entropy, vgl. 7.7)
+
+$$\text{LogLoss} = -\frac{1}{n}\sum_{i=1}^{n} \log p_i^{\text{(richtige Klasse)}}$$
+
+**Brier-Score** (binär)
+
+$$\text{Brier} = \frac{1}{n}\sum_{i=1}^{n} \big(p_i - y_i\big)^2$$
+
+Beide: **kleiner ist besser**, bewerten die Wahrscheinlichkeit selbst – nicht nur die Entscheidung
+:::
+::: {.column width="45%"}
+| $p$ für richtige Klasse | Log-Loss | Brier |
+|---|---|---|
+| 0,9 | 0,11 | 0,01 |
+| 0,6 | 0,51 | 0,16 |
+| 0,1 | **2,30** | 0,81 |
+
+: {.striped}
+
+Sicher **und** falsch wird vom Log-Loss stark bestraft.
+:::
+::::
+
+::: {.vertiefung}
+Accuracy, Precision und Recall bewerten nur die Entscheidung nach dem Schwellwert. Ob das Modell sich mit 51 % oder 99 % sicher war, spielt dort keine Rolle. Werden die Wahrscheinlichkeiten aber weiterverwendet – etwa um Kosten abzuwägen (6.5) oder einem Landwirt eine Unsicherheit anzuzeigen –, muss man auch sie bewerten.
+
+Der **Log-Loss** ist dieselbe Cross-Entropy, mit der neuronale Netze trainiert werden (Kapitel 7.7): Er bestraft vor allem Vorhersagen, die sich sicher **und** falsch sind, sehr stark ($-\log 0{,}1 = 2{,}3$). Der **Brier-Score** ist der mittlere quadratische Fehler der Wahrscheinlichkeit; er ist beschränkt (höchstens 1) und dadurch weniger empfindlich gegenüber einzelnen extremen Fehlern. Beide sind „strikt geeignete“ Bewertungsregeln: Das Modell erzielt den besten Wert, wenn es seine wahren Wahrscheinlichkeiten angibt.
+
+**Weiterlernen**
+
+- 🌐 [scikit-learn: „Metrics and scoring“](https://scikit-learn.org/stable/modules/model_evaluation.html) – `log_loss`, `brier_score_loss`
+:::
+
+## Kalibrierung
+
+:::: {.columns}
+::: {.column width="48%"}
+```{python}
+calibration_fig(L, figsize=(4.6, 4.3))
+```
+:::
+::: {.column width="52%"}
+- **Kalibriert**: von allen Fällen mit „80 % Unkraut“ sind wirklich etwa 80 % Unkraut
+- **Kalibrierungsdiagramm**: vorhergesagte Wahrscheinlichkeit gegen beobachteten Anteil
+- Moderne tiefe Netze sind oft **überkonfident**
+- Abhilfe: nachträglich kalibrieren (z. B. Temperature Scaling, Platt Scaling) – auf Validierungsdaten
+
+::: {.quelle}
+@guo2017calibration
+:::
+:::
+::::
+
+::: {.vertiefung}
+Ein Modell ist **kalibriert**, wenn seine Wahrscheinlichkeiten zur Häufigkeit passen: Von allen Bildausschnitten, denen es 80 % Unkraut-Wahrscheinlichkeit gibt, sollten tatsächlich etwa 80 % Unkraut zeigen. Im **Kalibrierungsdiagramm** sortiert man die Vorhersagen in Gruppen (z. B. 0–10 %, 10–20 % …) und trägt für jede Gruppe den tatsächlichen Anteil Positiver auf. Ein perfekt kalibriertes Modell liegt auf der Diagonalen. Die rote Kurve zeigt ein **überkonfidentes** Modell: Wenn es 95 % sagt, stimmt es nur in etwa drei von vier Fällen.
+
+Guo et al. zeigten, dass moderne tiefe Netze häufig überkonfident sind, obwohl ihre Accuracy hoch ist. Eine hohe Accuracy garantiert also keine verlässlichen Wahrscheinlichkeiten. Mit einfachen Verfahren wie **Temperature Scaling** (alle Logits durch eine auf den Validierungsdaten gelernte Zahl teilen) lässt sich das oft weitgehend beheben, ohne die Accuracy zu verändern.
+
+**Weiterlernen**
+
+- 📄 [Guo et al. (2017): On Calibration of Modern Neural Networks](https://arxiv.org/abs/1706.04599)
+- 🌐 [scikit-learn: „Probability calibration“](https://scikit-learn.org/stable/modules/calibration.html) – `CalibratedClassifierCV`, Kalibrierungsdiagramme
+:::
+
+## 6.8 Metriken für Regression {#sec-regression .unterkapitel}
+
+Wenn das Modell Zahlen vorhersagt
+
+## Fehlermaße für Regression
+
+Beispiel: Ertrag von 8 Schlägen vorhersagen (in t/ha), Fehler $e_i = \hat y_i - y_i$
+
+| Maß | Formel | Einheit | Wert | Eigenschaft |
+|---|---|---|---|---|
+| **MAE** | $\frac1n\sum \lvert e_i\rvert$ | t/ha | 0,43 | anschaulich: „im Mittel 0,43 t/ha daneben“ |
+| **MSE** | $\frac1n\sum e_i^2$ | (t/ha)² | 0,19 | Verlustfunktion beim Training |
+| **RMSE** | $\sqrt{\text{MSE}}$ | t/ha | 0,43 | bestraft **große** Fehler stärker |
+| **MAPE** | $\frac{100\,\%}{n}\sum \lvert e_i / y_i\rvert$ | % | 4,8 % | relativ; ⚠️ unbrauchbar bei $y_i \approx 0$ |
+| **R²** | $1 - \frac{\sum e_i^2}{\sum (y_i - \bar y)^2}$ | – | 0,85 | Vergleich mit „immer den Mittelwert vorhersagen“ |
+
+: {.striped .spick}
+
+::: {.vertiefung}
+Bei der Regression sagt das Modell eine Zahl voraus, etwa den Ertrag eines Schlags, die Bodenfeuchte oder das Gewicht eines Tieres. Alle Fehlermaße beruhen auf den Abweichungen $e_i$ zwischen Vorhersage und Wahrheit. Der **MAE** (mittlerer absoluter Fehler) ist am anschaulichsten, weil er die Einheit der Zielgröße hat. Der **MSE** (mittlerer quadratischer Fehler) ist die typische Verlustfunktion beim Training (Kapitel 7.7), hat aber eine quadrierte Einheit; deshalb berichtet man meist die Wurzel daraus, den **RMSE**.
+
+Der **MAPE** gibt den Fehler in Prozent an und ist gut verständlich, versagt aber, wenn wahre Werte nahe 0 liegen (Division durch fast 0), und bestraft Über- und Unterschätzung unterschiedlich. Das **Bestimmtheitsmaß R²** vergleicht den Fehler mit einer naiven Baseline, die immer den Mittelwert vorhersagt: 1 ist perfekt, 0 heißt „nicht besser als der Mittelwert“, und negative Werte sind möglich, wenn das Modell sogar schlechter ist. R² ist dimensionslos und daher praktisch für den Vergleich verschiedener Aufgaben, hängt aber stark von der Streuung der Testdaten ab.
+
+**Weiterlernen**
+
+- 🌐 [scikit-learn: „Regression metrics“ in „Metrics and scoring“](https://scikit-learn.org/stable/modules/model_evaluation.html)
+- 📄 [Hyndman & Koehler (2006): Another look at measures of forecast accuracy](https://doi.org/10.1016/j.ijforecast.2006.03.001) – Schwächen von MAPE und Alternativen
+:::
+
+## Ausreißer und Aussagekraft
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+regression_fig(L, figsize=(9.4, 3.4))
+```
+:::
+
+- **Ein** grober Fehler: MAE ×1,8, aber RMSE ×2,6 – und R² fällt unter 0
+- **RMSE ≫ MAE** → einzelne große Fehler; **RMSE ≈ MAE** → Fehler gleichmäßig verteilt
+- Immer auch die **Residuen ansehen** (Streudiagramm), nicht nur eine Zahl
+
+::: {.vertiefung}
+Beide Diagramme zeigen dieselben acht Schläge. Rechts liegt eine einzige Vorhersage um 3 t/ha daneben. Der MAE steigt von 0,43 auf 0,75, der RMSE aber von 0,43 auf 1,14, weil der große Fehler quadriert wird. R² fällt sogar unter 0: Mit diesem einen Ausreißer wäre „immer den Durchschnittsertrag vorhersagen“ besser.
+
+Welches Maß richtig ist, hängt davon ab, wie schlimm große Fehler sind. Wenn eine große Fehlplanung (z. B. zu wenig Lagerraum) überproportional teuer ist, passt der RMSE. Wenn alle Abweichungen gleich zählen oder einzelne Messfehler in den Daten erwartet werden, ist der MAE robuster. Das Verhältnis beider ist selbst eine nützliche Diagnose. Und wie bei der Wahrheitsmatrix gilt: Eine Abbildung der Vorhersagen gegen die Wahrheit zeigt mehr als jede einzelne Zahl, etwa systematische Über- oder Unterschätzung bei hohen Erträgen.
+
+**Weiterlernen**
+
+- 📄 [Hyndman & Koehler (2006)](https://doi.org/10.1016/j.ijforecast.2006.03.001)
+:::
+
+## 6.9 Objekterkennung {#sec-detektion .unterkapitel}
+
+Wenn das Modell auch zeigen muss, **wo** etwas ist
+
+## IoU: Wann ist eine Box ein Treffer?
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+iou_fig(L, figsize=(9, 2.4))
+```
+:::
+
+$$
+\text{IoU} = \frac{\text{Fläche}(\text{Vorhersage} \cap \text{Label})}{\text{Fläche}(\text{Vorhersage} \cup \text{Label})}
+$$
+
+- Vorhersage mit IoU ≥ Schwelle (oft 0,5) zu einem Label → **TP**; sonst **FP**; nicht gefundenes Label → **FN**
+- Danach gelten **Precision und Recall** wie in 6.4 (TN gibt es hier nicht)
+
+::: {.vertiefung}
+Bei der **Objekterkennung** gibt das Modell nicht nur eine Klasse aus, sondern auch einen Rahmen (Bounding Box) um jedes gefundene Objekt, z. B. um jede Unkrautpflanze. Um zu entscheiden, ob eine vorhergesagte Box richtig ist, misst man ihre Überlappung mit der gelabelten Box: **Intersection over Union** (IoU), die Schnittfläche geteilt durch die Vereinigungsfläche. Sie liegt zwischen 0 (keine Überlappung) und 1 (deckungsgleich).
+
+Liegt die IoU über einer Schwelle – üblich ist 0,5 –, zählt die Vorhersage als richtig positiv. Jede weitere Box auf dasselbe Objekt zählt als falsch positiv, und jedes nicht gefundene Objekt als falsch negativ. Richtig negative gibt es nicht, denn die Zahl der „leeren“ Bildbereiche ist unbegrenzt. Deshalb verwendet man in der Objekterkennung Precision und Recall statt Accuracy. Für das Spot Spraying ist zu überlegen, ob eine exakte Box überhaupt nötig ist: Wenn die Düse 10 × 10 cm abdeckt, kann eine niedrigere IoU-Schwelle fachlich sinnvoller sein.
+
+**Weiterlernen**
+
+- 📄 [Padilla et al. (2020): A Survey on Performance Metrics for Object-Detection Algorithms](https://github.com/rafaelpadilla/Object-Detection-Metrics) – mit Code und anschaulichen Beispielen
+:::
+
+## mAP und Segmentierung
+
+- **AP je Klasse**: Detektionen nach Konfidenz sortieren → PR-Kurve → Fläche (wie 6.5)
+- **mAP**: Mittelwert der AP über alle Klassen
+  - **mAP@0,5**: IoU-Schwelle 0,5 (PASCAL VOC)
+  - **mAP@[0,5:0,95]**: Mittel über IoU-Schwellen 0,5 … 0,95 (COCO) – belohnt genaue Boxen
+- **Segmentierung** (Klasse pro Pixel): IoU bzw. **Dice** $= \frac{2\,|A\cap B|}{|A|+|B|}$ je Klasse, gemittelt → **mIoU**
+
+::: {.fragment}
+⚠️ mAP-Werte sind nur vergleichbar, wenn **IoU-Schwelle und Datensatz** gleich sind.
+:::
+
+::: {.quelle}
+@everingham2010voc; @padilla2020detection
+:::
+
+::: {.vertiefung}
+Für die Objekterkennung fasst man die Güte meist in der **mean Average Precision** (mAP) zusammen. Für jede Klasse sortiert man alle Detektionen nach der Konfidenz des Modells, geht die Liste von oben nach unten durch und berechnet nach jeder Detektion Precision und Recall. Das ergibt eine PR-Kurve wie in 6.5; die Fläche darunter ist die AP dieser Klasse, und der Mittelwert über alle Klassen ist die mAP.
+
+Wichtig ist, welche IoU-Schwelle verwendet wurde. Der PASCAL-VOC-Wettbewerb nutzte 0,5; der COCO-Datensatz mittelt über zehn Schwellen von 0,5 bis 0,95 und belohnt dadurch exakt sitzende Boxen. Werte beider Varianten sind nicht vergleichbar. Bei der **semantischen Segmentierung**, bei der jedes Pixel eine Klasse bekommt (z. B. Pflanze, Unkraut, Boden), berechnet man IoU oder den eng verwandten **Dice-Koeffizienten** pro Klasse und mittelt zur mIoU.
+
+**Weiterlernen**
+
+- 📄 [Padilla et al. (2020): Object-Detection-Metrics](https://github.com/rafaelpadilla/Object-Detection-Metrics)
+- 📄 [Everingham et al. (2010): The PASCAL Visual Object Classes (VOC) Challenge](https://doi.org/10.1007/s11263-009-0275-4)
+:::
+
+## 6.10 Vom Test ins Feld {#sec-praxis .unterkapitel}
+
+Warum gute Testwerte nicht alles sind
+
+## Gute Testmetrik ≠ gutes Feldergebnis
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+drift_fig(L, figsize=(8.0, 2.5))
+```
+:::
+
+- **Domain Gap**: anderes Feld, andere Kamera, andere Jahreszeit als in den Trainingsdaten
+- **Data Drift**: Eingabedaten ändern sich (neue Sorte, Trockenheit, verschmutzte Linse)
+- **Concept Drift**: der Zusammenhang ändert sich (neue Unkrautart, neue Bekämpfungsschwelle)
+- → im Einsatz **überwachen**: Stichproben labeln, Metriken laufend berechnen, nachtrainieren
+
+::: {.quelle}
+Vgl. @gama2014drift
+:::
+
+::: {.vertiefung}
+Eine Testmetrik gilt nur für Daten, die den Testdaten ähneln. Im Einsatz ändern sich die Bedingungen: Das Modell wurde im Mai auf Feldern in Niedersachsen trainiert und soll im Juni in Bayern bei Gegenlicht funktionieren. Unterschiede zwischen Trainings- und Einsatzumgebung nennt man **Domain Gap**. Ändern sich die Eingabedaten im Lauf der Zeit, spricht man von **Data Drift**; ändert sich der Zusammenhang zwischen Eingaben und Label selbst – etwa weil eine neue, ähnlich aussehende Unkrautart auftaucht –, von **Concept Drift**.
+
+Die Abbildung zeigt ein typisches Muster: Vor der Auslieferung stimmen die Testwerte, nach einigen Monaten sinkt der Recall unbemerkt, bis nachtrainiert wird. Gegenmittel sind Testdaten aus **möglichst vielen** Feldern, Jahren und Kameras (gruppierte Aufteilung, 6.2), Tests unter gezielten Störungen und vor allem **Monitoring** im Einsatz: regelmäßig Stichproben labeln, Metriken neu berechnen und die Verteilung der Eingaben beobachten. Das Thema vertieft Kapitel 11 (MLOps).
+
+**Weiterlernen**
+
+- 📄 [Gama et al. (2014): A survey on concept drift adaptation](https://doi.org/10.1145/2523813)
+:::
+
+## Spickzettel: Welche Metrik wofür?
+
+| Situation | Metrik | Achtung |
+|---|---|---|
+| Klassen ausgewogen, Fehler gleich teuer | Accuracy | irreführend bei Ungleichgewicht |
+| seltene positive Klasse | Precision, Recall, F1, AP | hängen vom Anteil der Positiven ab |
+| Fehler unterschiedlich teuer | Recall bei Mindest-Precision (o. umgekehrt), F$_\beta$, Kosten | Schwellwert auf Validierung wählen |
+| robuste Einzelzahl bei Ungleichgewicht | MCC, Balanced Accuracy | weniger anschaulich |
+| Trennfähigkeit über alle Schwellwerte | ROC-AUC | zu optimistisch bei seltenen Positiven |
+| Wahrscheinlichkeiten werden genutzt | Log-Loss, Brier, Kalibrierungsdiagramm | Accuracy sagt darüber nichts |
+| mehrere Klassen | Macro-F1 + Werte je Klasse, Wahrheitsmatrix | Micro-F1 = Accuracy |
+| Regression | MAE (anschaulich), RMSE (große Fehler), R² | MAPE bei Werten nahe 0 |
+| Objekterkennung / Segmentierung | mAP@0,5 bzw. @[0,5:0,95], mIoU | IoU-Schwelle angeben |
+| **immer** | Baseline, Unsicherheit, Test auf neuen Feldern | Data Leakage |
+
+: {.striped .spick}
+
+::: {.vertiefung}
+Die Tabelle fasst das Kapitel als Entscheidungshilfe zusammen. Die erste Frage ist immer: **Welche Fehler sind in meiner Anwendung wie teuer, und wie häufig ist die gesuchte Klasse?** Daraus ergibt sich die Metrik fast von selbst. Die letzte Zeile gilt unabhängig von der Aufgabe: Jede Metrik braucht eine Baseline zum Vergleich, eine Angabe der Unsicherheit und eine Testmenge, die die spätere Einsatzsituation ehrlich abbildet.
+
+Für Berichte und Abschlussarbeiten hat sich bewährt: eine Hauptmetrik, die zur Fragestellung passt und deren Wahl begründet wird; die vollständige Wahrheitsmatrix bzw. Werte je Klasse; die Ergebnisse einer einfachen Baseline; und eine Beschreibung, wie die Daten aufgeteilt wurden.
+
+**Weiterlernen**
+
+- 🌐 [scikit-learn: „Which scoring function should I use?“ in „Metrics and scoring“](https://scikit-learn.org/stable/modules/model_evaluation.html)
+:::
+
+## Kapitel 6 auf einen Blick
+
+:::: {.columns}
+::: {.column width="55%"}
+- **Sauber messen**: Training / Validierung / Test, gruppiert gegen Leakage, mit Unsicherheit
+- **Wahrheitsmatrix** zuerst – alle Klassifikationsmetriken sind Verhältnisse daraus
+- **Metrik nach Fehlerkosten** wählen: Precision vs. Recall, F$_\beta$, MCC
+- **Schwellwert** bewusst wählen; ROC/PR bewerten das Modell über alle Schwellwerte
+- Regression: MAE, RMSE, R² · Detektion: IoU, mAP
+- Im Feld **überwachen**: Drift
+:::
+::: {.column width="45%"}
+**Gute Quellen zum Weiterlernen**
+
+- 🌐 [Google ML Crash Course: Classification](https://developers.google.com/machine-learning/crash-course/classification) – interaktiv
+- ▶ [StatQuest: ROC and AUC](https://www.youtube.com/watch?v=4jRBRDbJemM)
+- 🌐 [scikit-learn: Metrics and scoring](https://scikit-learn.org/stable/modules/model_evaluation.html)
+:::
+::::
+
+::: {.vertiefung}
+**Zur Selbstkontrolle** – können Sie …
+
+1. aus einer Wahrheitsmatrix Accuracy, Precision, Recall, Spezifität und F1 berechnen?
+2. erklären, warum ein Modell mit 90 % Accuracy nutzlos sein kann?
+3. begründen, wann Recall wichtiger ist als Precision – und ein Beispiel aus Ihrem Fachgebiet nennen?
+4. beschreiben, was eine ROC-AUC von 0,9 bedeutet und wann eine PR-Kurve aussagekräftiger ist?
+5. erklären, warum Bilder desselben Feldes nicht gleichzeitig in Training und Test liegen sollten?
+6. MAE und RMSE berechnen und erklären, warum der RMSE bei Ausreißern stärker steigt?
+:::
+
+## Quellen {.quellen .scrollable}
+
+::: {#refs}
+:::

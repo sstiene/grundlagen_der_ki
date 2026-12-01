@@ -1,0 +1,993 @@
+```{python}
+from evalfig import *
+L = 'en'
+```
+
+## Learning objectives
+
+::: {.lernziele .zweispaltig}
+In this chapter you will learn:
+
+- [<span class="nr">6.1</span>What is a good model?](#sec-gut)
+- [<span class="nr">6.2</span>Sound evaluation](#sec-evaluation)
+- [<span class="nr">6.3</span>The confusion matrix](#sec-matrix)
+- [<span class="nr">6.4</span>Metrics for classification](#sec-metriken)
+- [<span class="nr">6.5</span>Threshold, ROC and precision-recall](#sec-roc)
+- [<span class="nr">6.6</span>Multiple classes](#sec-mehrklassen)
+- [<span class="nr">6.7</span>Evaluating probabilities](#sec-kalibrierung)
+- [<span class="nr">6.8</span>Metrics for regression](#sec-regression)
+- [<span class="nr">6.9</span>Object detection](#sec-detektion)
+- [<span class="nr">6.10</span>From the test set to the field](#sec-praxis)
+:::
+
+## 6.1 What is a good model? {#sec-gut .unterkapitel}
+
+Evaluation is more than one number
+
+## More than one number
+
+| Criterion | Question | Example measures |
+|---|---|---|
+| **Predictive quality** | How often and how badly is the model wrong? | accuracy, recall, F1, RMSE … (this chapter) |
+| **Robustness** | Does it also work on other data, fields, cameras? | quality on separate test fields, under disturbances |
+| **Efficiency** | Is it fast and small enough for the hardware? | inference time, memory, energy |
+| **Learning efficiency** | How much labelled data does it need? | quality as a function of data size |
+| **Transparency** | Do we understand why it decides as it does? | explainability, error analysis |
+
+: {.striped}
+
+::: {.fragment}
+This chapter focuses on **predictive quality** – and on when a number really means something.
+:::
+
+::: {.vertiefung}
+A model is never good "in itself", but good **for a task under certain conditions**. A weed classifier with 99 % accuracy is useless if it needs 2 seconds per image on the machine, and a very fast model is useless if it fails on every new field. In practice one therefore weighs several criteria against each other: predictive quality, robustness to changed conditions, computational cost, data requirements and transparency.
+
+There are dozens of metrics for predictive quality. Each answers a slightly different question, and each can be misleading in certain situations. The aim of this chapter is to know for every important metric: **How is it computed? When is it used? What does it tell us – and what not?**
+
+**Learn more**
+
+- 🌐 [Google Machine Learning Crash Course: Classification](https://developers.google.com/machine-learning/crash-course/classification) – short, interactive introduction to the metrics in this chapter
+:::
+
+## Running example: spot spraying
+
+:::: {.columns}
+::: {.column width="55%"}
+A camera on the sprayer boom classifies image patches:
+
+- **positive**: weed → nozzle opens
+- **negative**: crop or soil → nozzle stays closed
+
+::: {.fragment}
+Two kinds of error with **different costs**:
+
+- **Weed missed** (FN): yield loss, weed spreads seeds
+- **Sprayed unnecessarily** (FP): herbicide wasted, environmental burden
+:::
+:::
+::: {.column width="45%"}
+::: {.fragment}
+Typical: **few weeds**, e.g. only 10 % of the image patches
+
+→ imbalanced classes
+
+→ which metric fits depends on which error is worse
+:::
+:::
+::::
+
+::: {.vertiefung}
+In **spot spraying** (site-specific application) herbicide is only applied where weeds actually grow. Cameras on the sprayer boom record the ground in front of the nozzles, and a model decides for each image patch whether to spray. This example accompanies us through the whole chapter because it has two typical properties of real applications.
+
+First, the classes are **imbalanced**: most image patches contain no weed. Second, the two kinds of error have **different costs**. If a weed is missed, it competes with the crop for water, light and nutrients and can spread its seeds. If the model sprays unnecessarily, the herbicide costs money and burdens the environment – exactly what spot spraying is meant to avoid. Which error weighs more is not a question of statistics but of the application; the metric must reflect this trade-off.
+
+**Learn more**
+
+- 🌐 [Google ML Crash Course: "Accuracy, recall, precision, and related metrics"](https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall) – how the cost of errors determines the choice of metric
+:::
+
+## Baselines: compared to what?
+
+- **Majority class**: always "no weed" → with 10 % weeds already **90 % accuracy**
+- **Chance**: coin toss with the class proportions
+- **Simple rule**: e.g. share of green in the image above a threshold (excess green index)
+- **Existing method** or **human experts**
+
+::: {.fragment}
+A metric only becomes meaningful in **comparison**: "93.5 % accuracy" is weak if "always no" already achieves 90 %.
+:::
+
+::: {.vertiefung}
+A single number such as "93.5 % accuracy" says little on its own. Only the comparison with a **baseline** shows whether the model has really learned something. The simplest baseline always predicts the most frequent class. With 10 % weeds it reaches 90 % accuracy without looking at a single image – so the model in our example is only 3.5 percentage points better than "doing nothing".
+
+Good baselines are also simple, well-understood methods: for weed detection, for example, a threshold on a vegetation index such as the excess green index ($2G - R - B$), which separates green plants from soil. If a deep network does not clearly beat such a rule, it is not worth the effort. In scikit-learn, `DummyClassifier` and `DummyRegressor` create the simplest baselines in one line.
+
+**Learn more**
+
+- 🌐 [scikit-learn: "Metrics and scoring"](https://scikit-learn.org/stable/modules/model_evaluation.html) – also covers the dummy baselines
+:::
+
+## 6.2 Sound evaluation {#sec-evaluation .unterkapitel}
+
+The best metric is useless if it is measured wrongly
+
+## Training, validation, test
+
+```{python}
+#| fig-align: center
+split_fig(L, figsize=(10, 1.9))
+```
+
+- **Training**: learn the weights
+- **Validation**: **select** model, hyperparameters and threshold
+- **Test**: **report** the quality once at the very end – change nothing afterwards
+- With imbalanced classes split **stratified**: same share of weeds in every part
+
+::: {.vertiefung}
+A model must be evaluated on data it has **not** seen during learning – otherwise one only measures how well it has memorised (chapter 7.12). The data are therefore split into three parts. The training data are used to learn the weights. The validation data are used for all decisions: which model, which hyperparameters, which threshold, when to stop training. The test data are used only once at the very end to report the quality.
+
+Why not simply use the test data for selection? Because one would then indirectly adapt the model to the test data: whoever tries ten variants and picks the best on the test data reports a number that is too optimistic. With rare classes every part should contain the same share (**stratified** split), otherwise the test set may by chance contain hardly any weeds. Common splits are 60–80 % training and the rest in equal parts for validation and test; with very large datasets, smaller shares for validation and test are sufficient.
+
+**Learn more**
+
+- ▶ [StatQuest: "Machine Learning Fundamentals: Cross Validation"](https://www.youtube.com/watch?v=fSytzGwwBVw) – why one does not test on the training data
+:::
+
+## k-fold cross-validation
+
+```{python}
+#| fig-align: center
+kfold_fig(L, figsize=(8.4, 3.0))
+```
+
+- Data in $k$ parts (folds), each part is the validation set once
+- Result: **mean ± spread** – also shows how stable the model is
+- Useful with **little data**; cost: train $k$ times
+
+::: {.vertiefung}
+With little data a single split is risky: by bad luck, particularly easy or hard examples end up in the validation set and the result fluctuates strongly. In **k-fold cross-validation** the data are split into $k$ equal parts (typically $k = 5$ or $10$). One trains $k$ times, each time a different part is the validation set and the remaining parts are training data. Finally the $k$ results are averaged.
+
+The **spread** across the folds is as important as the mean: "F1 = 0.80 ± 0.02" is a much more reliable statement than "F1 = 0.80 ± 0.15". For neural networks with long training times cross-validation is often too expensive; there one usually uses a fixed validation set. Important: even with cross-validation one needs a **separate test set** for the final report if the cross-validation was used to select hyperparameters.
+
+**Learn more**
+
+- 🌐 [scikit-learn: "Cross-validation: evaluating estimator performance"](https://scikit-learn.org/stable/modules/cross_validation.html) – also grouped and time-based variants
+- ▶ [StatQuest: "Cross Validation"](https://www.youtube.com/watch?v=fSytzGwwBVw)
+:::
+
+## Data leakage: when the test cheats unnoticed
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+leakage_fig(L, figsize=(9, 2.7))
+```
+:::
+
+- Images from the **same field, day or plant** are very similar → split **grouped** by field/date
+- Fit **preprocessing** (e.g. standardisation) on the training data only
+- Time series: train only on the **past**, test on the future
+
+::: {.quelle}
+Cf. @kapoor2023leakage
+:::
+
+::: {.vertiefung}
+**Data leakage** means that information from the test data – or from the future – slips into training unnoticed. The model then looks excellent in the test and fails in use. A typical case in agriculture: there are hundreds of images from each field that are very similar in light, soil and variety. If the images are split **randomly**, the model already sees almost identical images of the test fields during training and may learn "field B has this brown soil" instead of "this is what weeds look like". The honest question, however, is: does the model work on a **new** field? For that, the data must be split **grouped** by entire fields (or farms, days, years).
+
+Other common sources: mean and standard deviation for standardisation are computed on all data instead of only the training data; a feature indirectly contains the label (e.g. "was sprayed" as input for "is weed"); in time series, training uses later data than testing. In a review, Kapoor and Narayanan found leakage errors in hundreds of published studies across many fields.
+
+**Learn more**
+
+- 📄 [Kapoor & Narayanan (2023): Leakage and the reproducibility crisis in machine-learning-based science](https://doi.org/10.1016/j.patter.2023.100804) – types of leakage with examples
+- 🌐 [scikit-learn: Cross-validation](https://scikit-learn.org/stable/modules/cross_validation.html) – `GroupKFold` and `TimeSeriesSplit`
+:::
+
+## How certain is the number?
+
+A metric on $n$ test examples is itself an **estimate** with uncertainty.
+
+Approximation of a 95 % confidence interval for an accuracy $p$:
+
+$$
+p \pm 1.96\,\sqrt{\frac{p\,(1-p)}{n}}
+$$
+
+| Test examples $n$ | Accuracy 90 % lies roughly in … |
+|---|---|
+| 100 | 84 % … 96 %  (± 5.9 percentage points) |
+| 1000 | 88 % … 92 %  (± 1.9 percentage points) |
+
+: {.striped}
+
+::: {.fragment}
+Model A 91 %, model B 89 % on 200 images? → the difference lies **within** the uncertainty (± 4 percentage points).
+:::
+
+::: {.vertiefung}
+Test data are a sample. With another 100 test images one would have measured a slightly different accuracy. The formula on the slide is the normal approximation for a proportion and roughly states the range in which the "true" value lies with 95 % probability. With 100 test images and 90 % accuracy that is about ± 6 percentage points – a difference of 2 percentage points between two models is then meaningless.
+
+Two practical rules follow: report metrics with their uncertainty (confidence interval or spread across cross-validation folds), and make sure there are enough test examples, **especially of the rare class**: recall for weeds measured on only 20 weed images is very uncertain. For directly comparing two models on the same test data there are more precise methods, such as McNemar's test or bootstrapping.
+
+**Learn more**
+
+- 🌐 [scikit-learn: "Metrics and scoring"](https://scikit-learn.org/stable/modules/model_evaluation.html)
+:::
+
+## 6.3 The confusion matrix {#sec-matrix .unterkapitel}
+
+Starting point of almost all classification metrics
+
+## The confusion matrix
+
+:::: {.columns}
+::: {.column width="55%"}
+```{python}
+confusion_fig(L, figsize=(6.2, 4.4))
+```
+:::
+::: {.column width="45%"}
+For two classes there are four cases:
+
+- **TP**: weed detected ✓
+- **TN**: no weed, not sprayed ✓
+- **FP**: sprayed unnecessarily ✗ (type I error)
+- **FN**: weed missed ✗ (type II error)
+
+::: {.fragment}
+⚠️ The layout is not standardised – in scikit-learn: **rows = truth**, columns = prediction, negative class first.
+:::
+:::
+::::
+
+::: {.vertiefung}
+The **confusion matrix** counts how often each combination of true class and predicted class occurs. With two classes there are four cells. "Positive" is the class one wants to find – here weeds – not something "good". **True positive** (TP): it is a weed and the model says weed. **False positive** (FP): it is not a weed, but the model says weed. **False negative** (FN): it is a weed and the model misses it. **True negative** (TN): no weed, and the model says so.
+
+In statistics, FP are also called type I errors and FN type II errors. Pay attention to the orientation when reading other figures: some books put the truth in the columns, and `sklearn.metrics.confusion_matrix` orders the classes in ascending order, so with labels 0/1 the negative class is at the top left. All metrics on the next slides are ratios of these four numbers.
+
+**Learn more**
+
+- ▶ [StatQuest: "Machine Learning Fundamentals: The Confusion Matrix"](https://www.youtube.com/watch?v=Kdsp6soqA7o) – video, approx. 7 min
+:::
+
+## Example: 1000 image patches
+
+:::: {.columns}
+::: {.column width="55%"}
+```{python}
+confusion_fig(L, 80, 20, 45, 855, figsize=(6.2, 4.4))
+```
+:::
+::: {.column width="45%"}
+- 100 patches with weeds, 900 without (10 %)
+- The model sprays $80 + 45 = 125$ times
+- 80 times rightly, **45 times unnecessarily**
+- **20 weeds** remain standing
+
+::: {.fragment}
+With these numbers we compute all metrics in 6.4.
+:::
+:::
+::::
+
+::: {.vertiefung}
+These numbers accompany us through the next slides. Read the matrix row by row: the first row contains all 100 patches that really show weeds – the model detects 80 of them and misses 20. The second row contains the 900 patches without weeds – for 45 of them the model sprays anyway, for 855 it rightly does not. Read by columns: the model decides "weed" 125 times, and 80 of these decisions are correct.
+
+These four numbers already show that a single figure is not enough: the model makes only 65 errors in 1000 patches, but every fifth weed remains standing and more than every third spray is unnecessary.
+
+**Learn more**
+
+- 🌐 [Google ML Crash Course: Classification](https://developers.google.com/machine-learning/crash-course/classification) – with exercises on TP, FP, FN, TN
+:::
+
+## 6.4 Metrics for classification {#sec-metriken .unterkapitel}
+
+Computation, use and meaning
+
+## Accuracy and the accuracy paradox
+
+:::: {.columns}
+::: {.column width="50%"}
+$$\text{Accuracy} = \frac{TP + TN}{TP + TN + FP + FN}$$
+
+Example: $\dfrac{80 + 855}{1000} = 0.935$
+
+- **Meaning**: share of all correct decisions
+- **When**: classes roughly **equally frequent** and errors **equally costly**
+:::
+::: {.column width="50%"}
+```{python}
+paradox_fig(L, figsize=(5.6, 3.2))
+```
+
+::: {.fragment}
+**Paradox**: "always no weed" reaches 0.90 – and finds **not a single** weed.
+:::
+:::
+::::
+
+::: {.vertiefung}
+**Accuracy** is the share of correct predictions among all predictions. It is easy to understand and a good first choice for balanced classes with equally costly errors, for instance when sorting photos of apples and pears.
+
+With **imbalanced** classes, however, it is misleading: the majority class dominates the number. A model that never reports a weed reaches an accuracy of 0.90 with 10 % weeds, even though it is completely useless for the task. Our model, at 0.935, is only slightly better – although it finds 80 % of the weeds. This **accuracy paradox** is the main reason to look at precision, recall and related metrics for rare classes. The rarer the positive class, the less accuracy tells you.
+
+**Learn more**
+
+- 🌐 [Google ML Crash Course: "Accuracy, recall, precision, and related metrics"](https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall)
+:::
+
+## Precision and recall
+
+:::: {.columns}
+::: {.column width="50%"}
+**Precision** (accuracy of positive predictions)
+
+$$\text{Precision} = \frac{TP}{TP + FP} = \frac{80}{125} = 0.64$$
+
+"When the model sprays, there really is a weed in 64 % of cases."
+
+**Important when FP are costly**: unnecessary treatment, false alarms, spam filters
+:::
+::: {.column width="50%"}
+**Recall** (sensitivity, hit rate)
+
+$$\text{Recall} = \frac{TP}{TP + FN} = \frac{80}{100} = 0.80$$
+
+"80 % of all weeds are caught."
+
+**Important when FN are costly**: missed disease, missed weeds, safety
+:::
+::::
+
+::: {.fragment}
+Both ignore TN → useful with a **rare positive class**. But: one can always improve one at the expense of the other (6.5).
+:::
+
+::: {.vertiefung}
+**Precision** looks at the column "predicted weed": of all sprays, how many were justified? **Recall** looks at the row "really weed": of all weeds, how many were found? A mnemonic: precision asks "How much can I trust an alarm?", recall asks "How much do I miss?".
+
+Both ignore the true negatives (TN). That is exactly what makes them informative for rare positive classes: the 855 easy "no weed" cases do not inflate them. On its own, however, each can easily be gamed: a model that sprays everywhere has recall 1.0 (with precision 0.1); a model that only sprays on the most obvious weed may have precision 1.0 with tiny recall. One must therefore always report **both** – or a combination such as F1 (next-but-one slide). Recall is identical to **sensitivity** in medicine and to the **true positive rate** (TPR) of the ROC curve.
+
+**Learn more**
+
+- ▶ [StatQuest: "Sensitivity and Specificity"](https://www.youtube.com/watch?v=vP06aMoz4v8)
+- 🌐 [Google ML Crash Course: "Accuracy, recall, precision, and related metrics"](https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall)
+:::
+
+## Specificity and false positive rate
+
+:::: {.columns}
+::: {.column width="50%"}
+**Specificity** (true negative rate)
+
+$$\text{Specificity} = \frac{TN}{TN + FP} = \frac{855}{900} = 0.95$$
+
+"95 % of the weed-free spots remain untreated."
+:::
+::: {.column width="50%"}
+**False positive rate** (FPR)
+
+$$\text{FPR} = \frac{FP}{FP + TN} = 1 - \text{Specificity} = 0.05$$
+
+"5 % of the weed-free spots are sprayed."
+:::
+::::
+
+::: {.fragment}
+| Term | Formula | Synonyms |
+|---|---|---|
+| Recall | $TP/(TP+FN)$ | sensitivity, true positive rate (TPR), hit rate |
+| Specificity | $TN/(TN+FP)$ | true negative rate (TNR) |
+| Precision | $TP/(TP+FP)$ | positive predictive value (PPV) |
+
+: {.striped}
+:::
+
+::: {.vertiefung}
+**Specificity** is the counterpart of recall for the negative class: of all spots without weeds, how many does the model correctly recognise as weed-free? Sensitivity (= recall) and specificity are the classic pair in medicine because both refer to the **true** class and therefore do not depend on how common a disease is.
+
+Beware of the interpretation: a specificity of 0.95 sounds excellent, but with 900 weed-free spots, 5 % still means 45 unnecessary sprays – more than half as many as the justified ones. With rare positive classes, high specificity can therefore go along with low precision. The **false positive rate** $1 - \text{specificity}$ is the x-axis of the ROC curve (6.5). The many synonyms come from different fields (medicine, information retrieval, statistics) – the table helps when reading the literature.
+
+**Learn more**
+
+- ▶ [StatQuest: "Sensitivity and Specificity"](https://www.youtube.com/watch?v=vP06aMoz4v8)
+:::
+
+## F1 score and F$_\beta$
+
+$$
+F_1 = 2\cdot\frac{\text{Precision}\cdot\text{Recall}}{\text{Precision}+\text{Recall}} = 2\cdot\frac{0.64\cdot 0.80}{0.64+0.80} = 0.71
+$$
+
+- **Harmonic mean**: only large if **both** are large (precision 1.0 and recall 0.1 → F1 = 0.18)
+- **When**: one number for the rare positive class if FP and FN are about equally important
+
+::: {.fragment}
+$$
+F_\beta = (1+\beta^2)\cdot\frac{\text{Precision}\cdot\text{Recall}}{\beta^2\cdot\text{Precision}+\text{Recall}}
+\qquad F_2 = 0.76 \qquad F_{0.5} = 0.67
+$$
+
+$\beta > 1$: recall counts more (missing weeds is bad) · $\beta < 1$: precision counts more
+:::
+
+::: {.vertiefung}
+The **F1 score** combines precision and recall into one number. It uses the **harmonic** instead of the arithmetic mean: with precision 1.0 and recall 0.1 the arithmetic mean would be 0.55, the harmonic mean only 0.18. A model therefore cannot "cheat" with an extreme setting – F1 is only high if both values are high.
+
+The F1 score weights both kinds of error equally. If they have different costs, one uses the **F$_\beta$ score**: $\beta$ states how much more important recall is than precision. For our example, where a missed weed weighs more, $F_2$ would be suitable (0.76); if unnecessary spraying should be avoided, $F_{0.5}$ (0.67). Limitations: F1 ignores the true negatives completely and depends on which class is called "positive" – swapping the classes gives a different value.
+
+**Learn more**
+
+- 🌐 [scikit-learn: "Precision, recall and F-measures"](https://scikit-learn.org/stable/modules/model_evaluation.html) – `f1_score`, `fbeta_score`
+:::
+
+## Balanced accuracy and MCC
+
+:::: {.columns}
+::: {.column width="45%"}
+**Balanced accuracy**
+
+$$\frac{\text{Recall} + \text{Specificity}}{2}$$
+
+Example: $(0.80 + 0.95)/2 = 0.875$
+
+- Mean hit rate of **both** classes
+- Majority-class baseline: **0.5**
+:::
+::: {.column width="55%"}
+**Matthews correlation coefficient (MCC)**
+
+$$\frac{TP\cdot TN - FP\cdot FN}{\sqrt{(TP{+}FP)(TP{+}FN)(TN{+}FP)(TN{+}FN)}}$$
+
+Example: $\dfrac{80\cdot 855 - 45\cdot 20}{\sqrt{125\cdot 100\cdot 900\cdot 875}} = 0.68$
+
+- Range $-1$ … $1$, guessing ≈ 0; only high if **all four** cells are good
+:::
+::::
+
+::: {.fragment}
+**When**: a **robust single number** for imbalanced classes, e.g. to compare many models.
+:::
+
+::: {.quelle}
+MCC: @chicco2020mcc
+:::
+
+::: {.vertiefung}
+**Balanced accuracy** is the mean of recall (hit rate of the positive class) and specificity (hit rate of the negative class). Each class thus counts equally, regardless of how frequent it is. The "always no" baseline only reaches 0.5 instead of 0.90 – the paradox of ordinary accuracy disappears.
+
+The **Matthews correlation coefficient** (MCC) is the correlation between true and predicted labels. It lies between −1 (always wrong) and +1 (perfect); 0 corresponds to guessing. Because all four cells of the confusion matrix enter the formula, it only becomes high if the model predicts **both** classes well, and it does not change when positive and negative class are swapped. Chicco and Jurman therefore recommend it as the standard number for binary classification. Drawback: it is less intuitive than precision and recall – for communicating with users, "80 % of weeds found, 64 % of sprays justified" is often easier to understand.
+
+**Learn more**
+
+- 📄 [Chicco & Jurman (2020): The advantages of the Matthews correlation coefficient (MCC) over F1 score and accuracy](https://doi.org/10.1186/s12864-019-6413-7) – with many examples
+:::
+
+## Overview: all metrics for the example
+
+| Metric | Formula | Value | Question it answers |
+|---|---|---|---|
+| Accuracy | $(TP+TN)/n$ | 0.935 | How often right overall? |
+| Precision | $TP/(TP+FP)$ | 0.64 | How reliable is a "weed"? |
+| Recall | $TP/(TP+FN)$ | 0.80 | How many weeds are found? |
+| Specificity | $TN/(TN+FP)$ | 0.95 | How much weed-free area stays untreated? |
+| F1 | harmonic mean of P, R | 0.71 | Compromise between P and R |
+| Balanced accuracy | $(R + \text{spec.})/2$ | 0.875 | Mean hit rate of both classes |
+| MCC | correlation | 0.68 | How good overall, fair under imbalance? |
+
+: {.striped .spick}
+
+::: {.fragment}
+Same model – values between **0.64 and 0.935**. Choosing the metric **is** a domain decision.
+:::
+
+::: {.vertiefung}
+This table shows the core of the chapter: for the **same** model and the **same** test data the metrics range from 0.64 to 0.935. Whoever reports only "93.5 % accuracy" conveys a much better picture than someone who reports "64 % precision" – both tell the truth. That is why every reported metric needs a justification of why exactly this one was chosen, and ideally the full confusion matrix.
+
+A sensible report for the spot-spraying example would be: the confusion matrix, recall (share of weeds found) and precision (share of justified sprays) – because these two numbers translate directly into yield risk and herbicide use – plus MCC as a robust single number for comparison with other models. In scikit-learn, `classification_report` delivers most values at once.
+
+**Learn more**
+
+- 🌐 [scikit-learn: "Metrics and scoring"](https://scikit-learn.org/stable/modules/model_evaluation.html) – all metrics with formulas and code
+:::
+
+## 6.5 Threshold, ROC and precision-recall {#sec-roc .unterkapitel}
+
+Evaluation across all thresholds
+
+## From score to decision: the threshold
+
+```{python}
+#| fig-align: center
+dist_fig(L, figsize=(9, 3.0))
+```
+
+- The model outputs a **score** or probability; only the **threshold** turns it into "yes/no"
+- Threshold **down** → more TP and more FP: recall ↑, precision usually ↓
+- Threshold **up** → fewer FP but more FN: precision usually ↑, recall ↓
+- 0.5 is just a **default**, not a law of nature
+
+::: {.vertiefung}
+Most classifiers – logistic regression, neural networks with sigmoid or softmax – do not output a hard decision but a **score**, often a probability of "weed". The figure shows how the scores for images without weeds (blue) and with weeds (green) might be distributed. They overlap; no threshold separates them perfectly.
+
+The **threshold** determines from which score on the model sprays. Everything to the right of it counts as positive. Shifting it to the left finds more weeds (FN → TP) but also sprays more weed-free spots (TN → FP). Shifting it to the right does the opposite. Precision and recall are therefore in a **trade-off**. All metrics from 6.4 apply to **one** threshold only. The next slides show how to evaluate a model across all thresholds – and how to choose a good threshold.
+
+**Learn more**
+
+- 🌐 [Google ML Crash Course: Classification](https://developers.google.com/machine-learning/crash-course/classification) – section "Thresholds and the confusion matrix" with an interactive exercise
+:::
+
+## Interactive: threshold and metrics
+
+::: {.nl-aufgabe}
+**Task:** Lower the threshold until recall is at least 0.95. How many unnecessary sprays does that cost? Then set the threshold to 0.99: what happens to accuracy and recall?
+:::
+
+::: {.nn-widget data-widget="schwellwert" data-d="2.2" data-prev="0.1" data-t="0.5"}
+:::
+
+::: {.vertiefung}
+The widget simulates a model whose scores are normally distributed for both classes. At the top you set three things: the **threshold**, the **share of weeds** in the data and the **separability** of the model (how far apart the two distributions are – a better model separates more sharply). Below you see the distributions with coloured areas for TP, FP, FN and TN, the confusion matrix for 1000 image patches, all metrics from 6.4 and, on the right, the ROC and precision-recall curves with the current operating point as a black dot.
+
+Observe: a very high threshold produces almost only "no weed" – accuracy approaches 0.90 while recall, F1 and MCC drop towards 0 (the accuracy paradox). If you only change the threshold, the dot moves along the curves but the curves themselves stay the same: they describe the **model**, the dot the **setting**. Only a higher separability shifts the curves.
+
+**Learn more**
+
+- 🌐 [Google ML Crash Course: "ROC and AUC"](https://developers.google.com/machine-learning/crash-course/classification/roc-and-auc) – a similar interactive example
+:::
+
+## ROC curve and AUC
+
+:::: {.columns}
+::: {.column width="48%"}
+```{python}
+roc_fig(L, figsize=(4.8, 4.4))
+```
+:::
+::: {.column width="52%"}
+- **ROC**: recall (TPR) against false positive rate for **all** thresholds
+- Diagonal = guessing · top left corner = perfect
+- **AUC** (area under it): probability that a random weed image gets a **higher score** than a random image without weed
+- 0.5 = guessing · 1.0 = perfect ranking
+
+::: {.fragment}
+⚠️ AUC evaluates the **ranking**, not a specific threshold, and often looks too optimistic with **rare positives**.
+:::
+:::
+::::
+
+::: {.quelle}
+@fawcett2006roc
+:::
+
+::: {.vertiefung}
+The **ROC curve** (receiver operating characteristic, originally from radar engineering) is obtained by sweeping the threshold from "everything positive" to "everything negative" and plotting the point (false positive rate, recall) for each threshold. A guessing model lies on the diagonal; a perfect model reaches the top left corner (all weeds found, no false alarms). The more the curve bulges towards the top left, the better the model separates.
+
+The **AUC** (area under the curve) summarises the curve in one number. It has an intuitive meaning: if one randomly draws one image with and one without weeds, the AUC is the probability that the model gives the weed image the higher score. Advantages: independent of the threshold and of the class ratio, good for comparing models. Drawbacks: it says nothing about how good the **actually chosen** threshold is, and with rare positive classes a high AUC can go along with many false alarms, because a small false positive rate on many negatives still means many FP.
+
+**Learn more**
+
+- ▶ [StatQuest: "ROC and AUC, Clearly Explained!"](https://www.youtube.com/watch?v=4jRBRDbJemM) – video, approx. 16 min
+- 🌐 [Google ML Crash Course: "ROC and AUC"](https://developers.google.com/machine-learning/crash-course/classification/roc-and-auc)
+- 📄 [Fawcett (2006): An introduction to ROC analysis](https://doi.org/10.1016/j.patrec.2005.10.010) – the standard article
+:::
+
+## Precision-recall curve and average precision
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+roc_vs_pr_fig(L, figsize=(9.6, 3.3))
+```
+:::
+
+- **PR curve**: precision against recall for all thresholds · baseline = **share of positives** (dotted)
+- **Average precision (AP)**: area under the PR curve
+- Same ROC, but with 5 % weeds **much worse precision** → with rare positives the PR curve is more informative
+
+::: {.quelle}
+@saito2015pr
+:::
+
+::: {.vertiefung}
+The **precision-recall curve** plots precision against recall for every threshold. Unlike the ROC curve, it depends directly on the **share of the positive class**: a guessing model has a precision equal to this share (dotted line), not 0.5. The **average precision** (AP) is – simplified – the area under the PR curve.
+
+The figure shows the same model (same score distributions) once with 50 % and once with 5 % weeds. The ROC curve is identical in both cases because recall and false positive rate each refer to one class only. The PR curve, however, shows what happens in practice: with 5 % weeds a large share of sprays is unnecessary, and AP drops markedly. Saito and Rehmsmeier showed that ROC curves can therefore convey an overly optimistic picture on imbalanced data. Rule of thumb: for a rare positive class that one wants to find, report the PR curve and AP; for balanced classes ROC/AUC is well suited.
+
+**Learn more**
+
+- 📄 [Saito & Rehmsmeier (2015): The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets](https://doi.org/10.1371/journal.pone.0118432)
+- 🌐 [scikit-learn: "Metrics and scoring"](https://scikit-learn.org/stable/modules/model_evaluation.html) – `precision_recall_curve`, `average_precision_score`
+:::
+
+## Interactive: rare weeds
+
+::: {.nl-aufgabe}
+**Task:** Only 2 % of the patches contain weeds. Compare ROC-AUC and average precision. Then raise the share to 50 %: which of the two numbers changes, which does not – and why?
+:::
+
+::: {.nn-widget data-widget="schwellwert" data-d="2.5" data-prev="0.02" data-t="0.5"}
+:::
+
+::: {.vertiefung}
+With 2 % weeds there are only 20 positives among 1000 patches. The ROC-AUC is nevertheless about 0.96 and looks excellent. The average precision is clearly lower, and the precision at the default threshold of 0.5 shows that a large share of the sprays is unnecessary. When you raise the share, the ROC curve stays unchanged while the PR curve and AP improve markedly.
+
+The lesson: ROC-AUC describes how well the model **separates** the two classes; it says little about how many false alarms per hit one gets in practice. When the positive class is rare and false alarms cost something, precision, recall and AP belong in the report.
+
+**Learn more**
+
+- 📄 [Saito & Rehmsmeier (2015)](https://doi.org/10.1371/journal.pone.0118432) – simulations showing exactly this effect
+:::
+
+## Choosing the threshold
+
+1. **Set a requirement**: e.g. "hit at least 95 % of the weeds" → the **largest** threshold that still achieves recall ≥ 0.95 (best possible precision)
+2. **Weigh costs**: minimise total cost $c_{FN}\cdot FN + c_{FP}\cdot FP$. With calibrated probabilities the optimum is
+$$t^* = \frac{c_{FP}}{c_{FP} + c_{FN}} \qquad\text{e.g. missing a weed 5× as costly} \Rightarrow t^* = \tfrac{1}{6} \approx 0.17$$
+3. **Without requirements**: point with maximum F1 or maximum Youden index $J = \text{recall} - \text{FPR}$
+
+::: {.fragment}
+⚠️ Always choose the threshold on the **validation data** – never on the test data.
+
+```python
+from sklearn.metrics import precision_recall_curve
+prec, rec, thr = precision_recall_curve(y_val, p_val)
+t = thr[(rec[:-1] >= 0.95)].max()      # largest threshold with recall ≥ 0.95
+```
+:::
+
+::: {.vertiefung}
+The threshold is a **decision** that should be made deliberately. The cleanest basis is a domain requirement: "at most 5 % of the weeds may remain." One then searches the validation data for the threshold that just meets this requirement; a higher threshold would miss weeds, a lower one would spray unnecessarily. The code snippet shows this with scikit-learn.
+
+If the costs of the errors can be quantified, the best threshold can even be calculated: spraying pays off as soon as the expected cost of not spraying ($p\cdot c_{FN}$) exceeds that of spraying ($(1-p)\cdot c_{FP}$). This gives $t^* = c_{FP}/(c_{FP} + c_{FN})$. If a missed weed is five times as costly as an unnecessary spray, one should spray from a probability of about 17 % – not only from 50 %. This calculation, however, requires **calibrated** probabilities (6.7). Without domain requirements, the point of maximum F1 or the Youden index are common fallbacks.
+
+**Learn more**
+
+- 🌐 [scikit-learn: "Tuning the decision threshold for class prediction"](https://scikit-learn.org/stable/modules/classification_threshold.html) – `TunedThresholdClassifierCV`
+:::
+
+## 6.6 Multiple classes {#sec-mehrklassen .unterkapitel}
+
+When there is more than "yes/no"
+
+## Confusion matrix with several classes
+
+:::: {.columns}
+::: {.column width="50%"}
+```{python}
+multiclass_fig(L, figsize=(5.4, 4.4))
+```
+:::
+::: {.column width="50%"}
+- Diagonal: correct · rest: confusions
+- **Recall per class**: diagonal / **row sum**
+- **Precision per class**: diagonal / **column sum**
+
+| Class | Precision | Recall |
+|---|---|---|
+| maize | 0.97 | 0.98 |
+| grass weed | 0.72 | 0.63 |
+| broadleaf weed | 0.40 | 0.50 |
+
+: {.striped}
+
+Accuracy: $940/1000 = 0.94$
+:::
+::::
+
+::: {.vertiefung}
+With $K$ classes the confusion matrix has $K\times K$ cells. The diagonal contains the correct predictions; off the diagonal one sees **which** classes are confused – often the most valuable information for improving a model. In the example, grass weeds are frequently mistaken for maize (20 times), which is plausible because both have narrow leaves.
+
+Precision and recall are computed for each class separately by treating it as "positive" and all others as "negative" (one-vs-rest). The accuracy of 0.94 looks good but is determined almost entirely by the frequent maize class. The rare broadleaf weed is found only half of the time, and only 40 % of the broadleaf predictions are correct. Without looking at the individual classes this would stay hidden.
+
+**Learn more**
+
+- ▶ [StatQuest: "The Confusion Matrix"](https://www.youtube.com/watch?v=Kdsp6soqA7o) – with an example for several classes
+:::
+
+## Averaging: macro, micro, weighted
+
+| Averaging | Computation | Example F1 | Meaning |
+|---|---|---|---|
+| **Macro** | mean over classes, each class counts equally | 0.70 | rare classes count fully |
+| **Weighted** | mean, weighted by class size | 0.94 | dominated by frequent classes |
+| **Micro** | sum TP, FP, FN over all classes | 0.94 | = accuracy (with one label per image) |
+
+: {.striped}
+
+::: {.fragment}
+- If **all classes matter**, including rare ones → **macro F1** (+ values per class)
+- **Top-k accuracy**: correct class among the $k$ most likely (with very many classes)
+
+```python
+from sklearn.metrics import classification_report
+print(classification_report(y_true, y_pred))     # P, R, F1 per class + macro/weighted
+```
+:::
+
+::: {.vertiefung}
+To summarise several classes in **one** number one has to average – and the type of averaging changes the result considerably. With the **macro** average each class gets the same weight: the poor result for the rare broadleaf weed pulls macro F1 down to 0.70. With the **weighted** average each class counts in proportion to its frequency; maize then dominates and the result is 0.94. With the **micro** average one sums TP, FP and FN over all classes; with exactly one label per example this equals the accuracy.
+
+Which averaging is right again depends on the question: should rare classes count as much as frequent ones? For weed species, diseases or pests usually yes – then macro F1 is more informative. But always also report the values **per class**; `classification_report` delivers them in one line.
+
+**Learn more**
+
+- 🌐 [scikit-learn: "Multiclass and multilabel classification" in "Metrics and scoring"](https://scikit-learn.org/stable/modules/model_evaluation.html)
+:::
+
+## 6.7 Evaluating probabilities {#sec-kalibrierung .unterkapitel}
+
+Are the model's percentages right?
+
+## Log loss and Brier score
+
+:::: {.columns}
+::: {.column width="55%"}
+**Log loss** (cross-entropy, cf. 7.7)
+
+$$\text{LogLoss} = -\frac{1}{n}\sum_{i=1}^{n} \log p_i^{\text{(correct class)}}$$
+
+**Brier score** (binary)
+
+$$\text{Brier} = \frac{1}{n}\sum_{i=1}^{n} \big(p_i - y_i\big)^2$$
+
+Both: **smaller is better**, evaluate the probability itself – not only the decision
+:::
+::: {.column width="45%"}
+| $p$ for correct class | Log loss | Brier |
+|---|---|---|
+| 0.9 | 0.11 | 0.01 |
+| 0.6 | 0.51 | 0.16 |
+| 0.1 | **2.30** | 0.81 |
+
+: {.striped}
+
+Confident **and** wrong is punished heavily by log loss.
+:::
+::::
+
+::: {.vertiefung}
+Accuracy, precision and recall only evaluate the decision after the threshold. Whether the model was 51 % or 99 % sure plays no role there. If the probabilities are used further, however – for instance to weigh costs (6.5) or to show a farmer an uncertainty – they must be evaluated as well.
+
+The **log loss** is the same cross-entropy that neural networks are trained with (chapter 7.7): it punishes predictions that are confident **and** wrong very heavily ($-\log 0.1 = 2.3$). The **Brier score** is the mean squared error of the probability; it is bounded (at most 1) and therefore less sensitive to single extreme errors. Both are "strictly proper" scoring rules: the model achieves the best value when it reports its true probabilities.
+
+**Learn more**
+
+- 🌐 [scikit-learn: "Metrics and scoring"](https://scikit-learn.org/stable/modules/model_evaluation.html) – `log_loss`, `brier_score_loss`
+:::
+
+## Calibration
+
+:::: {.columns}
+::: {.column width="48%"}
+```{python}
+calibration_fig(L, figsize=(4.6, 4.3))
+```
+:::
+::: {.column width="52%"}
+- **Calibrated**: of all cases with "80 % weed", about 80 % really are weeds
+- **Calibration plot**: predicted probability against observed share
+- Modern deep networks are often **overconfident**
+- Remedy: calibrate afterwards (e.g. temperature scaling, Platt scaling) – on validation data
+
+::: {.quelle}
+@guo2017calibration
+:::
+:::
+::::
+
+::: {.vertiefung}
+A model is **calibrated** if its probabilities match the frequencies: of all image patches given an 80 % weed probability, about 80 % should actually show weeds. In the **calibration plot** the predictions are sorted into groups (e.g. 0–10 %, 10–20 % …) and for each group the actual share of positives is plotted. A perfectly calibrated model lies on the diagonal. The red curve shows an **overconfident** model: when it says 95 %, it is right only in about three out of four cases.
+
+Guo et al. showed that modern deep networks are often overconfident even though their accuracy is high. High accuracy therefore does not guarantee reliable probabilities. Simple methods such as **temperature scaling** (dividing all logits by a number learned on the validation data) can often largely fix this without changing the accuracy.
+
+**Learn more**
+
+- 📄 [Guo et al. (2017): On Calibration of Modern Neural Networks](https://arxiv.org/abs/1706.04599)
+- 🌐 [scikit-learn: "Probability calibration"](https://scikit-learn.org/stable/modules/calibration.html) – `CalibratedClassifierCV`, calibration plots
+:::
+
+## 6.8 Metrics for regression {#sec-regression .unterkapitel}
+
+When the model predicts numbers
+
+## Error measures for regression
+
+Example: predicting the yield of 8 fields (in t/ha), errors $e_i = \hat y_i - y_i$
+
+| Measure | Formula | Unit | Value | Property |
+|---|---|---|---|---|
+| **MAE** | $\frac1n\sum \lvert e_i\rvert$ | t/ha | 0.43 | intuitive: "off by 0.43 t/ha on average" |
+| **MSE** | $\frac1n\sum e_i^2$ | (t/ha)² | 0.19 | loss function in training |
+| **RMSE** | $\sqrt{\text{MSE}}$ | t/ha | 0.43 | punishes **large** errors more |
+| **MAPE** | $\frac{100\,\%}{n}\sum \lvert e_i / y_i\rvert$ | % | 4.8 % | relative; ⚠️ useless for $y_i \approx 0$ |
+| **R²** | $1 - \frac{\sum e_i^2}{\sum (y_i - \bar y)^2}$ | – | 0.85 | comparison with "always predict the mean" |
+
+: {.striped .spick}
+
+::: {.vertiefung}
+In regression the model predicts a number, such as the yield of a field, soil moisture or the weight of an animal. All error measures are based on the deviations $e_i$ between prediction and truth. The **MAE** (mean absolute error) is the most intuitive because it has the unit of the target. The **MSE** (mean squared error) is the typical loss function in training (chapter 7.7) but has a squared unit; that is why one usually reports its square root, the **RMSE**.
+
+The **MAPE** states the error in per cent and is easy to understand, but fails when true values are close to 0 (division by almost 0) and treats over- and underestimation differently. The **coefficient of determination R²** compares the error with a naive baseline that always predicts the mean: 1 is perfect, 0 means "no better than the mean", and negative values are possible if the model is even worse. R² is dimensionless and therefore handy for comparing different tasks, but it depends strongly on the spread of the test data.
+
+**Learn more**
+
+- 🌐 [scikit-learn: "Regression metrics" in "Metrics and scoring"](https://scikit-learn.org/stable/modules/model_evaluation.html)
+- 📄 [Hyndman & Koehler (2006): Another look at measures of forecast accuracy](https://doi.org/10.1016/j.ijforecast.2006.03.001) – weaknesses of MAPE and alternatives
+:::
+
+## Outliers and meaning
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+regression_fig(L, figsize=(9.4, 3.4))
+```
+:::
+
+- **One** gross error: MAE ×1.8, but RMSE ×2.6 – and R² drops below 0
+- **RMSE ≫ MAE** → a few large errors; **RMSE ≈ MAE** → errors evenly spread
+- Always **look at the residuals** (scatter plot), not just one number
+
+::: {.vertiefung}
+Both plots show the same eight fields. On the right, a single prediction is off by 3 t/ha. The MAE rises from 0.43 to 0.75, but the RMSE from 0.43 to 1.14, because the large error is squared. R² even drops below 0: with this one outlier, "always predict the average yield" would be better.
+
+Which measure is right depends on how bad large errors are. If a large planning error (e.g. too little storage space) is disproportionately expensive, RMSE fits. If all deviations count equally or single measurement errors are expected in the data, MAE is more robust. The ratio of the two is itself a useful diagnostic. And as with the confusion matrix: a plot of predictions against truth shows more than any single number, for example systematic over- or underestimation at high yields.
+
+**Learn more**
+
+- 📄 [Hyndman & Koehler (2006)](https://doi.org/10.1016/j.ijforecast.2006.03.001)
+:::
+
+## 6.9 Object detection {#sec-detektion .unterkapitel}
+
+When the model must also show **where** something is
+
+## IoU: when is a box a hit?
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+iou_fig(L, figsize=(9, 2.4))
+```
+:::
+
+$$
+\text{IoU} = \frac{\text{area}(\text{prediction} \cap \text{label})}{\text{area}(\text{prediction} \cup \text{label})}
+$$
+
+- Prediction with IoU ≥ threshold (often 0.5) to a label → **TP**; otherwise **FP**; label not found → **FN**
+- Then **precision and recall** apply as in 6.4 (there are no TN here)
+
+::: {.vertiefung}
+In **object detection** the model outputs not only a class but also a frame (bounding box) around each object found, e.g. around each weed plant. To decide whether a predicted box is correct, one measures its overlap with the labelled box: **intersection over union** (IoU), the intersection area divided by the union area. It lies between 0 (no overlap) and 1 (identical).
+
+If the IoU exceeds a threshold – 0.5 is common – the prediction counts as a true positive. Every further box on the same object counts as a false positive, and every object not found as a false negative. There are no true negatives, because the number of "empty" image regions is unlimited. That is why object detection uses precision and recall rather than accuracy. For spot spraying one should consider whether an exact box is needed at all: if the nozzle covers 10 × 10 cm, a lower IoU threshold may make more sense in practice.
+
+**Learn more**
+
+- 📄 [Padilla et al. (2020): A Survey on Performance Metrics for Object-Detection Algorithms](https://github.com/rafaelpadilla/Object-Detection-Metrics) – with code and illustrative examples
+:::
+
+## mAP and segmentation
+
+- **AP per class**: sort detections by confidence → PR curve → area (as in 6.5)
+- **mAP**: mean of AP over all classes
+  - **mAP@0.5**: IoU threshold 0.5 (PASCAL VOC)
+  - **mAP@[0.5:0.95]**: mean over IoU thresholds 0.5 … 0.95 (COCO) – rewards precise boxes
+- **Segmentation** (class per pixel): IoU or **Dice** $= \frac{2\,|A\cap B|}{|A|+|B|}$ per class, averaged → **mIoU**
+
+::: {.fragment}
+⚠️ mAP values are only comparable if **IoU threshold and dataset** are the same.
+:::
+
+::: {.quelle}
+@everingham2010voc; @padilla2020detection
+:::
+
+::: {.vertiefung}
+For object detection, quality is usually summarised in the **mean average precision** (mAP). For each class all detections are sorted by the model's confidence; going down the list, precision and recall are computed after each detection. This gives a PR curve as in 6.5; the area under it is the AP of this class, and the mean over all classes is the mAP.
+
+It matters which IoU threshold was used. The PASCAL VOC challenge used 0.5; the COCO dataset averages over ten thresholds from 0.5 to 0.95 and thus rewards precisely placed boxes. Values of the two variants are not comparable. In **semantic segmentation**, where every pixel gets a class (e.g. crop, weed, soil), one computes IoU or the closely related **Dice coefficient** per class and averages to the mIoU.
+
+**Learn more**
+
+- 📄 [Padilla et al. (2020): Object-Detection-Metrics](https://github.com/rafaelpadilla/Object-Detection-Metrics)
+- 📄 [Everingham et al. (2010): The PASCAL Visual Object Classes (VOC) Challenge](https://doi.org/10.1007/s11263-009-0275-4)
+:::
+
+## 6.10 From the test set to the field {#sec-praxis .unterkapitel}
+
+Why good test scores are not everything
+
+## Good test metric ≠ good field result
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+drift_fig(L, figsize=(8.0, 2.5))
+```
+:::
+
+- **Domain gap**: different field, camera or season than in the training data
+- **Data drift**: input data change (new variety, drought, dirty lens)
+- **Concept drift**: the relationship changes (new weed species, new action threshold)
+- → **monitor** in use: label samples, compute metrics continuously, retrain
+
+::: {.quelle}
+Cf. @gama2014drift
+:::
+
+::: {.vertiefung}
+A test metric only holds for data similar to the test data. In use, conditions change: the model was trained in May on fields in Lower Saxony and is supposed to work in June in Bavaria against the light. Differences between the training and the deployment environment are called a **domain gap**. If the input data change over time one speaks of **data drift**; if the relationship between inputs and label itself changes – for instance because a new, similar-looking weed species appears – of **concept drift**.
+
+The figure shows a typical pattern: before release the test scores are fine; after some months recall drops unnoticed until the model is retrained. Remedies are test data from **as many** fields, years and cameras as possible (grouped split, 6.2), tests under targeted disturbances and above all **monitoring** in use: regularly label samples, recompute metrics and observe the distribution of the inputs. Chapter 11 (MLOps) goes deeper into this topic.
+
+**Learn more**
+
+- 📄 [Gama et al. (2014): A survey on concept drift adaptation](https://doi.org/10.1145/2523813)
+:::
+
+## Cheat sheet: which metric for what?
+
+| Situation | Metric | Caution |
+|---|---|---|
+| balanced classes, equal error costs | accuracy | misleading under imbalance |
+| rare positive class | precision, recall, F1, AP | depend on the share of positives |
+| errors with different costs | recall at minimum precision (or vice versa), F$_\beta$, costs | choose threshold on validation |
+| robust single number under imbalance | MCC, balanced accuracy | less intuitive |
+| separability across all thresholds | ROC-AUC | too optimistic with rare positives |
+| probabilities are used | log loss, Brier, calibration plot | accuracy says nothing about this |
+| several classes | macro F1 + values per class, confusion matrix | micro F1 = accuracy |
+| regression | MAE (intuitive), RMSE (large errors), R² | MAPE for values near 0 |
+| object detection / segmentation | mAP@0.5 or @[0.5:0.95], mIoU | state the IoU threshold |
+| **always** | baseline, uncertainty, test on new fields | data leakage |
+
+: {.striped .spick}
+
+::: {.vertiefung}
+The table summarises the chapter as a decision aid. The first question is always: **Which errors are how costly in my application, and how common is the class I am looking for?** The metric then follows almost automatically. The last row applies regardless of the task: every metric needs a baseline for comparison, a statement of uncertainty and a test set that honestly reflects the later deployment situation.
+
+For reports and theses the following has proven useful: one main metric that fits the question and whose choice is justified; the full confusion matrix or values per class; the results of a simple baseline; and a description of how the data were split.
+
+**Learn more**
+
+- 🌐 [scikit-learn: "Which scoring function should I use?" in "Metrics and scoring"](https://scikit-learn.org/stable/modules/model_evaluation.html)
+:::
+
+## Chapter 6 at a glance
+
+:::: {.columns}
+::: {.column width="55%"}
+- **Measure soundly**: training / validation / test, grouped against leakage, with uncertainty
+- **Confusion matrix** first – all classification metrics are ratios of it
+- **Choose the metric by error costs**: precision vs. recall, F$_\beta$, MCC
+- Choose the **threshold** deliberately; ROC/PR evaluate the model across all thresholds
+- Regression: MAE, RMSE, R² · detection: IoU, mAP
+- **Monitor** in the field: drift
+:::
+::: {.column width="45%"}
+**Good sources for further learning**
+
+- 🌐 [Google ML Crash Course: Classification](https://developers.google.com/machine-learning/crash-course/classification) – interactive
+- ▶ [StatQuest: ROC and AUC](https://www.youtube.com/watch?v=4jRBRDbJemM)
+- 🌐 [scikit-learn: Metrics and scoring](https://scikit-learn.org/stable/modules/model_evaluation.html)
+:::
+::::
+
+::: {.vertiefung}
+**Self-check** – can you …
+
+1. compute accuracy, precision, recall, specificity and F1 from a confusion matrix?
+2. explain why a model with 90 % accuracy can be useless?
+3. justify when recall is more important than precision – and name an example from your field?
+4. describe what a ROC-AUC of 0.9 means and when a PR curve is more informative?
+5. explain why images from the same field should not be in both training and test data?
+6. compute MAE and RMSE and explain why RMSE rises more with outliers?
+:::
+
+## References {.quellen .scrollable}
+
+::: {#refs}
+:::

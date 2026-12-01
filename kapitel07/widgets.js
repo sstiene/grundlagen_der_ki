@@ -1,7 +1,7 @@
 /* Interaktive Bausteine für die Vorlesungsfolien – reines JavaScript, läuft offline und auf GitHub Pages.
  * Verwendung im Markdown:   ::: {.nn-widget data-widget="aktivierung"}
  *                           :::
- * Verfügbare Widgets: aktivierung, perceptron, optimierer, nnlab (nnlab_mini.js)
+ * Verfügbare Widgets: aktivierung, perceptron, optimierer, nnlab (nnlab_mini.js), schwellwert (metriken.js)
  */
 (function () {
   const LANG = (document.documentElement.lang || 'de').slice(0, 2);
@@ -277,7 +277,8 @@
   }
 
   const nnlab = r => window.NNLAB_MINI && window.NNLAB_MINI(r);
-  const REG = { aktivierung, perceptron, optimierer, nnlab };
+  const schwellwert = r => window.SCHWELLWERT && window.SCHWELLWERT(r);
+  const REG = { aktivierung, perceptron, optimierer, nnlab, schwellwert };
   function mount() {
     document.querySelectorAll('.nn-widget[data-widget]').forEach(d => {
       if (d.dataset.mounted) return; d.dataset.mounted = '1';
@@ -393,39 +394,188 @@
 })();
 
 /* ----------------------------------------------------------------------------------------------
- * 🤖 KI fragen – Tutor-Chat mit Folienkontext über eine OpenAI-kompatible Schnittstelle
- * (z. B. Ollama lokal: http://localhost:11434/v1, LM Studio: http://localhost:1234/v1,
- *  oder ein Hochschul-Server). Einstellungen über ⚙ im Panel, gespeichert im Browser.
+ * 🤖 KI fragen – Tutor-Chat mit Folienkontext.
+ *  Weg A (ohne Einrichtung): Prompt mit Folienkontext kopieren und ChatGPT / Claude / Gemini /
+ *        GWDG Chat AI im Browser öffnen (funktioniert mit jedem kostenlosen Konto oder Abo).
+ *  Weg B (direkt im Panel): Ollama, LM Studio, GWDG SAIA, Google Gemini, Anthropic Claude, OpenAI
+ *        oder ein anderer OpenAI-kompatibler Server. Einstellungen und API-Schlüssel werden nur im
+ *        Browser (localStorage) gespeichert. Anleitung je Anbieter unter ⚙ im Panel.
  * ---------------------------------------------------------------------------------------------- */
 (function () {
   if (!document.querySelector('.reveal')) return;
   const DE = (document.documentElement.lang || 'de').startsWith('de');
+  const A = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t || u.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a>`;
   const TX = DE ? {
     btn: '🤖 KI fragen', title: 'KI-Tutor', ctx: 'Kontext', ph: 'Frage zu dieser Folie …', send: 'Fragen', reset: 'Neues Gespräch',
-    copy: '📋 Prompt kopieren', copied: 'Kopiert – in ein KI-Werkzeug Ihrer Wahl einfügen.', settings: 'Einstellungen',
-    endpoint: 'Server (OpenAI-kompatibel)', model: 'Modell', save: 'Speichern', note: 'KI kann Fehler machen – prüfen Sie Antworten mit der Folie und den verlinkten Quellen.',
+    copied: 'Prompt mit Folienkontext kopiert ✓ – im neuen Tab mit <b>Strg+V</b> (Mac: <b>⌘+V</b>) einfügen und absenden.',
+    copiedOnly: 'Prompt mit Folienkontext kopiert ✓ – in ein KI-Werkzeug Ihrer Wahl einfügen.',
+    web: 'Ohne Einrichtung – Prompt kopieren & öffnen in:', webOnly: '📋 nur kopieren',
+    settings: 'Verbindung einrichten', conn: 'Direktverbindung', none: 'nicht eingerichtet',
+    prov: 'Anbieter', endpoint: 'Server-Adresse (Basis-URL)', key: 'API-Schlüssel', model: 'Modell',
+    test: '🔌 Verbindung testen & Modelle laden', save: 'Speichern', delKey: 'Schlüssel löschen', back: '← Zurück zum Chat',
+    testing: 'Teste Verbindung …', ok: n => `✓ Verbindung steht – ${n} Modell(e) gefunden. Modell auswählen und speichern.`,
+    okNoList: '✓ Verbindung steht (Modellliste nicht verfügbar – Modellnamen bitte von Hand eintragen).',
+    saved: 'Gespeichert ✓', full: 'Ausführliche Anleitung mit Fehlerhilfe', modelPh: '→ „Verbindung testen“ füllt die Liste',
+    keyNote: '🔒 Der Schlüssel wird nur in diesem Browser gespeichert und direkt an den gewählten Anbieter geschickt – nie an die Hochschule oder GitHub. ' +
+             'Nicht auf gemeinsam genutzten Rechnern speichern; bei kostenpflichtigen Anbietern ein Ausgabelimit setzen.',
+    note: 'KI kann Fehler machen – prüfen Sie Antworten mit der Folie und den verlinkten Quellen.',
+    first: 'Noch keine Direktverbindung eingerichtet. <b>Am schnellsten:</b> unten auf <b>ChatGPT</b>, <b>Claude</b>, <b>Gemini</b> oder <b>GWDG Chat AI</b> klicken – der Prompt mit Folienkontext wird kopiert, Sie fügen ihn dort ein. ' +
+           '<b>Direkt hier im Panel</b> antworten lassen: über ⚙ einen Anbieter einrichten (z. B. kostenlos mit Ollama oder GWDG).',
     quick: ['Erklär mir diese Folie einfacher.', 'Gib mir ein Beispiel aus der Landwirtschaft.', 'Stell mir drei Kontrollfragen zu dieser Folie (ohne Lösungen).', 'Wie hängt das mit dem Rest des Kapitels zusammen?'],
-    err: (e) => `Keine Verbindung zum KI-Server (${e}).<br>Für die Demo lokal: <b>Ollama</b> mit <code>OLLAMA_ORIGINS=*</code> starten oder in <b>LM Studio</b> den Server mit CORS aktivieren – oder den Prompt kopieren.`,
+    question: 'Meine Frage: ',
+    e: {
+      net: 'Der Server ist nicht erreichbar oder lässt keine Aufrufe aus dem Browser zu (CORS).',
+      netLocal: 'Läuft der lokale Server? Ist der Browser-Zugriff erlaubt (Ollama: <code>OLLAMA_ORIGINS=*</code>, LM Studio: „Enable CORS“)? Hat der Browser nach Zugriff auf das lokale Netzwerk gefragt → erlauben.',
+      key: 'Schlüssel ungültig oder fehlt (HTTP {s}).', model: 'Adresse oder Modellname stimmt nicht (HTTP {s}). „Verbindung testen“ zeigt die verfügbaren Modelle.',
+      rate: 'Zu viele Anfragen oder Guthaben/Kontingent aufgebraucht (HTTP 429). Kurz warten bzw. Guthaben prüfen.',
+      other: 'Fehler vom Server (HTTP {s}).', fallback: 'Alternative ohne Einrichtung: die Buttons unten (Prompt kopieren & ChatGPT/Claude/Gemini/GWDG öffnen).', fix: 'Verbindung prüfen ⚙'
+    },
     sys: 'Du bist ein geduldiger KI-Tutor für die Vorlesung „Grundlagen der Künstlichen Intelligenz“ (Prof. Dr. Stefan Stiene, Hochschule Osnabrück, Studiengang mit Agrar-Bezug). ' +
          'Beantworte Fragen auf Grundlage der aktuellen Folie und des Kapitelkontexts unten. Erkläre anschaulich und schrittweise, auf Bachelor-Niveau, auf Deutsch. ' +
          'Verweise auf Folien bzw. die verlinkten Quellen, wenn es passt. Bei Übungs- oder Prüfungsaufgaben gib gestufte Hinweise statt fertiger Lösungen. ' +
          'Wenn eine Frage nichts mit dem Kursinhalt zu tun hat, sag das freundlich. Erfinde keine Quellen. Formeln in LaTeX zwischen $…$.'
   } : {
     btn: '🤖 Ask AI', title: 'AI tutor', ctx: 'Context', ph: 'Question about this slide …', send: 'Ask', reset: 'New conversation',
-    copy: '📋 Copy prompt', copied: 'Copied – paste it into an AI tool of your choice.', settings: 'Settings',
-    endpoint: 'Server (OpenAI-compatible)', model: 'Model', save: 'Save', note: 'AI can make mistakes – check answers against the slide and the linked sources.',
+    copied: 'Prompt with slide context copied ✓ – paste it in the new tab with <b>Ctrl+V</b> (Mac: <b>⌘+V</b>) and send.',
+    copiedOnly: 'Prompt with slide context copied ✓ – paste it into an AI tool of your choice.',
+    web: 'No setup – copy prompt & open in:', webOnly: '📋 copy only',
+    settings: 'Set up connection', conn: 'Direct connection', none: 'not set up',
+    prov: 'Provider', endpoint: 'Server address (base URL)', key: 'API key', model: 'Model',
+    test: '🔌 Test connection & load models', save: 'Save', delKey: 'Delete key', back: '← Back to chat',
+    testing: 'Testing connection …', ok: n => `✓ Connected – ${n} model(s) found. Choose a model and save.`,
+    okNoList: '✓ Connected (no model list available – please enter the model name manually).',
+    saved: 'Saved ✓', full: 'Full guide with troubleshooting', modelPh: '→ “Test connection” fills the list',
+    keyNote: '🔒 The key is stored only in this browser and sent directly to the selected provider – never to the university or GitHub. ' +
+             'Do not store it on shared computers; set a spending limit with paid providers.',
+    note: 'AI can make mistakes – check answers against the slide and the linked sources.',
+    first: 'No direct connection set up yet. <b>Quickest:</b> click <b>ChatGPT</b>, <b>Claude</b>, <b>Gemini</b> or <b>GWDG Chat AI</b> below – the prompt with slide context is copied and you paste it there. ' +
+           '<b>To get answers right here in the panel</b>, set up a provider via ⚙ (e.g. free with Ollama or GWDG).',
     quick: ['Explain this slide in simpler terms.', 'Give me an example from agriculture.', 'Ask me three check questions about this slide (no solutions).', 'How does this relate to the rest of the chapter?'],
-    err: (e) => `No connection to the AI server (${e}).<br>For a local demo: start <b>Ollama</b> with <code>OLLAMA_ORIGINS=*</code> or enable the server with CORS in <b>LM Studio</b> – or copy the prompt.`,
+    question: 'My question: ',
+    e: {
+      net: 'The server cannot be reached or does not allow calls from the browser (CORS).',
+      netLocal: 'Is the local server running? Is browser access allowed (Ollama: <code>OLLAMA_ORIGINS=*</code>, LM Studio: “Enable CORS”)? If the browser asked for access to the local network → allow it.',
+      key: 'Key invalid or missing (HTTP {s}).', model: 'Address or model name is wrong (HTTP {s}). “Test connection” lists the available models.',
+      rate: 'Too many requests or credit/quota used up (HTTP 429). Wait a moment or check your credit.',
+      other: 'Server error (HTTP {s}).', fallback: 'Alternative without setup: the buttons below (copy prompt & open ChatGPT/Claude/Gemini/GWDG).', fix: 'Check connection ⚙'
+    },
     sys: 'You are a patient AI tutor for the lecture "Foundations of Artificial Intelligence" (Prof. Dr. Stefan Stiene, Osnabrück University of Applied Sciences, programme with an agricultural focus). ' +
          'Answer based on the current slide and the chapter context below. Explain step by step at bachelor level, in English. ' +
          'Refer to slides or the linked sources where helpful. For exercises or exam questions give graded hints instead of full solutions. ' +
          'If a question is unrelated to the course, say so kindly. Never invent sources. Write formulas in LaTeX between $…$.'
   };
-  const store = (() => { try { return window.localStorage; } catch (e) { return null; } })();
-  const cfg = {
-    endpoint: (store && store.getItem('kiEndpoint')) || 'http://localhost:11434/v1',
-    model: (store && store.getItem('kiModel')) || 'gpt-oss:20b',
+
+  /* ---------- Anbieter: Voreinstellungen + Schritt-für-Schritt-Anleitung (DE/EN) ---------- */
+  const WEB = [['ChatGPT', 'https://chatgpt.com/'], ['Claude', 'https://claude.ai/new'], ['Gemini', 'https://gemini.google.com/app'], ['GWDG Chat AI', 'https://chat-ai.academiccloud.de/']];
+  const SKIP = /embed|tts|audio|realtime|image|imagen|veo|whisper|dall|transcrib|moderation|search|live|aqa|computer|learnlm|guard|vision-only/i;
+  const PROV = {
+    ollama: { api: 'openai', ep: 'http://localhost:11434/v1', model: 'gpt-oss:20b', key: false, local: true, temp: true,
+      name: DE ? 'Ollama – lokal auf dem eigenen Rechner (kostenlos)' : 'Ollama – local on your own computer (free)',
+      guide: DE ? `<p>Das Modell läuft auf Ihrem Laptop: kostenlos, offline, keine Daten verlassen den Rechner. Braucht etwas Arbeitsspeicher.</p><ol>
+        <li>Ollama installieren: ${A('https://ollama.com/download')} (Windows, macOS, Linux).</li>
+        <li>Ein Modell laden – im Terminal bzw. in der Eingabeaufforderung:<br><code>ollama pull gpt-oss:20b</code> (sehr gut, ab ca. 16 GB RAM)<br>
+            schwächere Laptops: <code>ollama pull qwen3:4b</code> oder <code>ollama pull llama3.2:3b</code></li>
+        <li>Zugriff aus dem Browser erlauben. Dazu Ollama zuerst beenden (Symbol in der Taskleiste/Menüleiste → <i>Quit</i>), dann:<br>
+            <b>Windows:</b> Startmenü → „Umgebungsvariablen für dieses Konto bearbeiten“ → Neu: Name <code>OLLAMA_ORIGINS</code>, Wert <code>*</code> → Ollama neu starten.<br>
+            <b>macOS:</b> im Terminal <code>launchctl setenv OLLAMA_ORIGINS "*"</code> → Ollama neu starten.<br>
+            <b>Linux:</b> <code>OLLAMA_ORIGINS=* ollama serve</code> (oder per <code>systemctl edit ollama</code>: <code>Environment="OLLAMA_ORIGINS=*"</code>).</li>
+        <li>Hier auf „Verbindung testen“ klicken, Modell wählen, speichern. Fragt der Browser, ob die Seite auf Geräte im lokalen Netzwerk zugreifen darf → <i>Zulassen</i>.</li></ol>
+        <p class="ki-hint">Klappt es nicht? Läuft Ollama (<code>http://localhost:11434</code> im Browser zeigt „Ollama is running“)? Safari blockiert solche Aufrufe teils – dann Chrome, Edge oder Firefox nutzen.</p>`
+      : `<p>The model runs on your laptop: free, offline, no data leaves your computer. Needs some RAM.</p><ol>
+        <li>Install Ollama: ${A('https://ollama.com/download')} (Windows, macOS, Linux).</li>
+        <li>Download a model – in a terminal / command prompt:<br><code>ollama pull gpt-oss:20b</code> (very good, needs about 16 GB RAM)<br>
+            smaller laptops: <code>ollama pull qwen3:4b</code> or <code>ollama pull llama3.2:3b</code></li>
+        <li>Allow access from the browser. First quit Ollama (tray / menu bar icon → <i>Quit</i>), then:<br>
+            <b>Windows:</b> Start menu → “Edit environment variables for your account” → New: name <code>OLLAMA_ORIGINS</code>, value <code>*</code> → restart Ollama.<br>
+            <b>macOS:</b> in a terminal <code>launchctl setenv OLLAMA_ORIGINS "*"</code> → restart Ollama.<br>
+            <b>Linux:</b> <code>OLLAMA_ORIGINS=* ollama serve</code> (or via <code>systemctl edit ollama</code>: <code>Environment="OLLAMA_ORIGINS=*"</code>).</li>
+        <li>Click “Test connection” here, choose a model, save. If the browser asks whether the page may access devices on your local network → <i>Allow</i>.</li></ol>
+        <p class="ki-hint">Not working? Is Ollama running (<code>http://localhost:11434</code> in the browser shows “Ollama is running”)? Safari sometimes blocks such calls – use Chrome, Edge or Firefox.</p>` },
+    lmstudio: { api: 'openai', ep: 'http://localhost:1234/v1', model: '', key: false, local: true, temp: true,
+      name: DE ? 'LM Studio – lokal mit grafischer Oberfläche (kostenlos)' : 'LM Studio – local with a graphical interface (free)',
+      guide: DE ? `<p>Wie Ollama, aber komplett per Maus bedienbar.</p><ol>
+        <li>LM Studio installieren: ${A('https://lmstudio.ai')}.</li>
+        <li>Über die Suche (Lupe) ein Modell herunterladen, z. B. „qwen3 4b“ (kleine Laptops) oder „gpt-oss 20b“.</li>
+        <li>Links auf <i>Developer</i> → Server starten (Status <i>Running</i>, Port 1234) und in den Server-Einstellungen <i>Enable CORS</i> einschalten. Modell laden.</li>
+        <li>Hier „Verbindung testen“, Modell wählen, speichern.</li></ol>`
+      : `<p>Like Ollama, but fully point-and-click.</p><ol>
+        <li>Install LM Studio: ${A('https://lmstudio.ai')}.</li>
+        <li>Use the search (magnifier) to download a model, e.g. “qwen3 4b” (small laptops) or “gpt-oss 20b”.</li>
+        <li>Click <i>Developer</i> on the left → start the server (status <i>Running</i>, port 1234) and switch on <i>Enable CORS</i> in the server settings. Load the model.</li>
+        <li>Click “Test connection” here, choose a model, save.</li></ol>` },
+    gwdg: { api: 'openai', ep: 'https://chat-ai.academiccloud.de/v1', model: 'meta-llama-3.1-8b-instruct', key: true, temp: true,
+      name: DE ? 'GWDG Chat AI / SAIA – für Hochschulen (kostenlos)' : 'GWDG Chat AI / SAIA – for universities (free)',
+      guide: DE ? `<p>Kostenloser KI-Dienst von GWDG/KISSKI für Hochschulangehörige; die offenen Modelle laufen in Göttingen, Anfragen werden laut GWDG nicht gespeichert.</p>
+        <p><b>Ohne Einrichtung:</b> unten auf „GWDG Chat AI“ klicken und mit dem Hochschul-Account anmelden (Academic Cloud bzw. föderierter Login über Ihre Hochschule). Prompt einfügen – fertig.</p>
+        <p><b>Direkt hier im Panel</b> (API-Schlüssel nötig):</p><ol>
+        <li>${A('https://kisski.gwdg.de/leistungen/2-02-llm-service/', 'KISSKI LLM-Service')} öffnen → <i>Buchen</i> → mit dem Hochschul-Account (SSO) anmelden.</li>
+        <li>Formular ausfüllen: dieselbe E-Mail-Adresse wie im Academic-Cloud-Konto, Zweck z. B. „Lernunterstützung Vorlesung Grundlagen der KI“. Der Schlüssel kommt per E-Mail (kann ein paar Tage dauern) – nicht weitergeben.</li>
+        <li>Schlüssel hier eintragen, „Verbindung testen“. Gute Modelle: <code>meta-llama-3.1-8b-instruct</code> (schnell), <code>openai-gpt-oss-120b</code> (gründlich), <code>gemma-3-27b-it</code>.</li></ol>
+        <p class="ki-hint">Meldet der Test „Server nicht erreichbar“, lässt der Dienst keine direkten Browser-Aufrufe zu – dann den Weg ohne Einrichtung nutzen. Doku: ${A('https://docs.hpc.gwdg.de/services/ai-services/saia/index.html', 'GWDG SAIA')}</p>`
+      : `<p>Free AI service by GWDG/KISSKI for members of German universities; the open models run in Göttingen and, according to GWDG, requests are not stored.</p>
+        <p><b>No setup:</b> click “GWDG Chat AI” below and log in with your university account (Academic Cloud or federated login via your university). Paste the prompt – done.</p>
+        <p><b>Directly in this panel</b> (API key required):</p><ol>
+        <li>Open ${A('https://kisski.gwdg.de/en/leistungen/2-02-llm-service/', 'KISSKI LLM service')} → <i>Book</i> → log in with your university account (SSO).</li>
+        <li>Fill in the form: the same e-mail address as your Academic Cloud account, purpose e.g. “learning support for the lecture Foundations of AI”. The key arrives by e-mail (may take a few days) – do not share it.</li>
+        <li>Enter the key here, “Test connection”. Good models: <code>meta-llama-3.1-8b-instruct</code> (fast), <code>openai-gpt-oss-120b</code> (thorough), <code>gemma-3-27b-it</code>.</li></ol>
+        <p class="ki-hint">If the test reports “server cannot be reached”, the service does not allow direct browser calls – use the no-setup route instead. Docs: ${A('https://docs.hpc.gwdg.de/services/ai-services/saia/index.html', 'GWDG SAIA')}</p>` },
+    gemini: { api: 'openai', ep: 'https://generativelanguage.googleapis.com/v1beta/openai', model: '', key: true, prefer: [/^gemini-[\d.]+-flash$/, /flash(?!.*(lite|preview|exp))/, /flash/],
+      name: DE ? 'Google Gemini – API-Schlüssel (kostenloser Tarif)' : 'Google Gemini – API key (free tier)',
+      guide: DE ? `<p>Ein <b>Gemini-Abo</b> (Google AI Pro) enthält keinen API-Schlüssel – damit einfach unten auf „Gemini“ klicken (Prompt kopieren &amp; öffnen). Für die Direktverbindung:</p><ol>
+        <li>${A('https://aistudio.google.com/apikey', 'Google AI Studio → API Keys')} öffnen und mit einem Google-Konto anmelden.</li>
+        <li><i>API-Schlüssel erstellen</i> (Create API key). Der kostenlose Tarif reicht für den Kurs (mit Anfragelimits, keine Kreditkarte nötig).</li>
+        <li>Schlüssel hier eintragen, „Verbindung testen“ und ein <i>flash</i>-Modell wählen, speichern.</li></ol>
+        <p class="ki-hint">Im kostenlosen Tarif darf Google Eingaben zur Verbesserung seiner Produkte verwenden – keine persönlichen Daten eingeben. Modellnamen ändern sich häufig; „Verbindung testen“ zeigt die aktuellen. ${A('https://ai.google.dev/gemini-api/docs/openai', 'Doku')}</p>`
+      : `<p>A <b>Gemini subscription</b> (Google AI Pro) does not include an API key – just click “Gemini” below (copy prompt &amp; open). For the direct connection:</p><ol>
+        <li>Open ${A('https://aistudio.google.com/apikey', 'Google AI Studio → API Keys')} and sign in with a Google account.</li>
+        <li><i>Create API key</i>. The free tier is enough for this course (rate-limited, no credit card needed).</li>
+        <li>Enter the key here, “Test connection”, choose a <i>flash</i> model, save.</li></ol>
+        <p class="ki-hint">On the free tier Google may use your inputs to improve its products – do not enter personal data. Model names change often; “Test connection” shows the current ones. ${A('https://ai.google.dev/gemini-api/docs/openai', 'Docs')}</p>` },
+    claude: { api: 'anthropic', ep: 'https://api.anthropic.com/v1', model: '', key: true, prefer: [/haiku/, /sonnet/],
+      name: DE ? 'Anthropic Claude – API-Schlüssel (kostenpflichtig)' : 'Anthropic Claude – API key (paid)',
+      guide: DE ? `<p>Ein <b>Claude-Abo</b> (Free, Pro, Max) enthält keinen API-Zugang – damit einfach unten auf „Claude“ klicken (Prompt kopieren &amp; claude.ai öffnen). Für die Direktverbindung:</p><ol>
+        <li>${A('https://console.anthropic.com/', 'Claude Console')} öffnen und ein Konto anlegen.</li>
+        <li>Unter <i>Billing</i> Guthaben aufladen (Prepaid, ab 5 USD) und unter <i>Limits</i> ein monatliches Ausgabelimit setzen.</li>
+        <li><i>API Keys</i> → <i>Create Key</i> → Schlüssel kopieren (wird nur einmal angezeigt).</li>
+        <li>Hier eintragen, „Verbindung testen“, Modell wählen: <i>Haiku</i> = schnell und günstig, <i>Sonnet</i> = gründlicher. Speichern.</li></ol>
+        <p class="ki-hint">Das Panel sendet automatisch den für Browser-Aufrufe nötigen Header <code>anthropic-dangerous-direct-browser-access</code>. Eine Frage kostet je nach Modell meist deutlich unter einem Cent.</p>`
+      : `<p>A <b>Claude subscription</b> (Free, Pro, Max) does not include API access – just click “Claude” below (copy prompt &amp; open claude.ai). For the direct connection:</p><ol>
+        <li>Open the ${A('https://console.anthropic.com/', 'Claude Console')} and create an account.</li>
+        <li>Under <i>Billing</i> add prepaid credit (from 5 USD) and set a monthly spend limit under <i>Limits</i>.</li>
+        <li><i>API Keys</i> → <i>Create Key</i> → copy the key (shown only once).</li>
+        <li>Enter it here, “Test connection”, choose a model: <i>Haiku</i> = fast and cheap, <i>Sonnet</i> = more thorough. Save.</li></ol>
+        <p class="ki-hint">The panel automatically sends the header <code>anthropic-dangerous-direct-browser-access</code> required for browser calls. A question usually costs well under one cent, depending on the model.</p>` },
+    openai: { api: 'openai', ep: 'https://api.openai.com/v1', model: '', key: true, prefer: [/^gpt-[\d.]+-mini$/, /^gpt-[\d.o]+-mini/, /^gpt-/],
+      name: DE ? 'OpenAI (ChatGPT-Modelle) – API-Schlüssel (kostenpflichtig)' : 'OpenAI (ChatGPT models) – API key (paid)',
+      guide: DE ? `<p><b>ChatGPT Free/Plus</b> enthält keinen API-Zugang – damit einfach unten auf „ChatGPT“ klicken (Prompt kopieren &amp; chatgpt.com öffnen). Für die Direktverbindung:</p><ol>
+        <li>${A('https://platform.openai.com/', 'OpenAI Platform')} öffnen und anmelden.</li>
+        <li>Unter <i>Settings → Billing</i> Guthaben aufladen (Prepaid) und unter <i>Limits</i> ein Ausgabelimit setzen.</li>
+        <li><i>API keys</i> → <i>Create new secret key</i> → Schlüssel kopieren.</li>
+        <li>Hier eintragen, „Verbindung testen“, ein <i>mini</i>-Modell wählen (günstig, reicht für Erklärungen), speichern.</li></ol>
+        <p class="ki-hint">Lehnt der Server Aufrufe direkt aus dem Browser ab („Server nicht erreichbar“), den Weg ohne Einrichtung nutzen.</p>`
+      : `<p><b>ChatGPT Free/Plus</b> does not include API access – just click “ChatGPT” below (copy prompt &amp; open chatgpt.com). For the direct connection:</p><ol>
+        <li>Open the ${A('https://platform.openai.com/', 'OpenAI Platform')} and sign in.</li>
+        <li>Under <i>Settings → Billing</i> add prepaid credit and set a spending limit under <i>Limits</i>.</li>
+        <li><i>API keys</i> → <i>Create new secret key</i> → copy the key.</li>
+        <li>Enter it here, “Test connection”, choose a <i>mini</i> model (cheap, good enough for explanations), save.</li></ol>
+        <p class="ki-hint">If the server rejects calls made directly from the browser (“server cannot be reached”), use the no-setup route.</p>` },
+    custom: { api: 'openai', ep: '', model: '', key: true, temp: true,
+      name: DE ? 'Anderer OpenAI-kompatibler Server' : 'Other OpenAI-compatible server',
+      guide: DE ? `<p>Für jeden Dienst mit OpenAI-kompatibler Schnittstelle (z. B. ein Hochschulserver, Open WebUI, vLLM, OpenRouter): Basis-URL bis einschließlich <code>/v1</code> eintragen, ggf. API-Schlüssel, dann „Verbindung testen“.</p>`
+      : `<p>For any service with an OpenAI-compatible API (e.g. a university server, Open WebUI, vLLM, OpenRouter): enter the base URL including <code>/v1</code>, an API key if needed, then “Test connection”.</p>` },
   };
+
+  /* ---------- Einstellungen (nur im Browser) ---------- */
+  const store = (() => { try { return window.localStorage; } catch (e) { return null; } })();
+  let saved = {}; try { saved = JSON.parse((store && store.getItem('kiCfg')) || '{}'); } catch (e) {}
+  if (!saved.provider && store && store.getItem('kiEndpoint')) {        // alte Einstellungen übernehmen
+    saved = { provider: 'custom', per: { custom: { ep: store.getItem('kiEndpoint'), model: store.getItem('kiModel') || '', key: '' } } };
+    if (/11434/.test(saved.per.custom.ep)) { saved.provider = 'ollama'; saved.per = { ollama: saved.per.custom }; }
+  }
+  saved.per = saved.per || {};
+  const conf = p => Object.assign({ ep: PROV[p].ep, model: PROV[p].model, key: '' }, saved.per[p] || {});
+  const cfg = () => Object.assign({ provider: saved.provider || 'ollama' }, conf(saved.provider || 'ollama'));
+  const persist = () => { if (store) store.setItem('kiCfg', JSON.stringify(saved)); };
   let history = [], busy = false;
 
   function plain(el, drop) {       // Text mit Formeln als LaTeX ($…$) und Links als „Text (URL)“
@@ -476,41 +626,151 @@
     h = h.replace(/\$\$([\s\S]+?)\$\$/g, '\\[$1\\]').replace(/\$([^$\n]+?)\$/g, '\\($1\\)');   // MathJax-Standardbegrenzer
     return h.split(/\n{2,}/).map(p => /^\s*<(ul|ol|pre|h4)/.test(p) ? p : `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
   }
+
+  /* ---------- Anbieter-Schnittstellen ---------- */
+  class HttpError extends Error { constructor(s, body) { super('HTTP ' + s); this.status = s; this.body = body; } }
+  function headers(c) {
+    const P = PROV[c.provider], h = { 'Content-Type': 'application/json' };
+    if (P.api === 'anthropic') Object.assign(h, { 'x-api-key': c.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' });
+    else if (c.key) h.Authorization = 'Bearer ' + c.key;
+    return h;
+  }
+  async function listModels(c) {
+    let r = await fetch(c.ep + '/models', { headers: headers(c) });
+    if (r.status === 405) r = await fetch(c.ep + '/models', { method: 'POST', headers: headers(c), body: '{}' });
+    if (!r.ok) throw new HttpError(r.status, (await r.text().catch(() => '')).slice(0, 300));
+    const j = await r.json();
+    return (j.data || j.models || []).map(m => String(m.id || m.name || '').replace(/^models\//, '')).filter(Boolean);
+  }
+  function pick(list, P) {
+    const ok = list.filter(m => !SKIP.test(m));
+    for (const re of P.prefer || []) { const m = ok.find(x => re.test(x)); if (m) return m; }
+    return ok[0] || list[0] || '';
+  }
+  async function chat(c, msgs, onText) {
+    const P = PROV[c.provider], anth = P.api === 'anthropic';
+    const body = anth ? { model: c.model, max_tokens: 2048, system: msgs[0].content, messages: msgs.slice(1), stream: true }
+                      : Object.assign({ model: c.model, messages: msgs, stream: true }, P.temp ? { temperature: 0.3 } : {});
+    const r = await fetch(c.ep + (anth ? '/messages' : '/chat/completions'), { method: 'POST', headers: headers(c), body: JSON.stringify(body) });
+    if (!r.ok) throw new HttpError(r.status, (await r.text().catch(() => '')).slice(0, 300));
+    let text = '';
+    if (!/event-stream/.test(r.headers.get('content-type') || '') && /json/.test(r.headers.get('content-type') || '')) {   // Server ignoriert stream
+      const j = await r.json(); text = anth ? (j.content || []).map(b => b.text || '').join('') : j.choices[0].message.content; onText(text); return text;
+    }
+    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
+    for (;;) {
+      const { done, value } = await rd.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      const lines = buf.split('\n'); buf = lines.pop();
+      for (const l of lines) {
+        const m = l.match(/^data:\s*(.*)$/); if (!m || m[1] === '[DONE]') continue;
+        try {
+          const j = JSON.parse(m[1]);
+          const d = anth ? (j.type === 'content_block_delta' && j.delta && j.delta.text) : (j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content);
+          if (anth && j.type === 'error') throw new HttpError(529, JSON.stringify(j.error));
+          if (d) { text += d; onText(text); }
+        } catch (e) { if (e instanceof HttpError) throw e; }
+      }
+    }
+    return text;
+  }
+  function explain(e, c) {
+    const P = PROV[c.provider], s = e.status, E = TX.e;
+    let m;
+    if (!s) m = E.net + (P.local ? ' ' + E.netLocal : '');
+    else if (s === 401 || s === 403) m = E.key.replace('{s}', s);
+    else if (s === 404 || s === 400) m = E.model.replace('{s}', s);
+    else if (s === 429) m = E.rate;
+    else m = E.other.replace('{s}', s);
+    if (e.body) m += `<br><small><code>${e.body.replace(/</g, '&lt;')}</code></small>`;
+    return m;
+  }
+
   function init() {
     if (!window.Reveal || !Reveal.isReady()) return setTimeout(init, 100);
     const btn = document.createElement('button'); btn.className = 'ki-btn'; btn.textContent = TX.btn; btn.dataset.icon = '🤖'; btn.title = TX.btn;
     const p = document.createElement('aside'); p.className = 'ki-panel';
     p.innerHTML = `<button class="vt-x">✕</button><h3>${TX.title}</h3>
-      <div class="ki-ctx"></div><div class="ki-quick"></div><div class="ki-log"></div>
-      <form class="ki-form"><textarea rows="2" placeholder="${TX.ph}"></textarea>
-        <div class="ki-row"><button type="submit" class="ki-send">${TX.send}</button><button type="button" class="ki-copy">${TX.copy}</button>
-        <button type="button" class="ki-reset">${TX.reset}</button><button type="button" class="ki-gear" title="${TX.settings}">⚙</button></div></form>
-      <div class="ki-set" hidden><label>${TX.endpoint}<input class="ki-ep"></label><label>${TX.model}<input class="ki-model"></label>
-        <button type="button" class="ki-save">${TX.save}</button></div>
+      <div class="ki-ctx"></div>
+      <div class="ki-chat"><div class="ki-quick"></div><div class="ki-log"></div>
+        <form class="ki-form"><textarea rows="2" placeholder="${TX.ph}"></textarea>
+          <div class="ki-row"><button type="submit" class="ki-send">${TX.send}</button>
+          <button type="button" class="ki-reset">${TX.reset}</button><button type="button" class="ki-gear" title="${TX.settings}">⚙ ${TX.settings}</button></div></form></div>
+      <div class="ki-set" hidden><h4>⚙ ${TX.settings}</h4>
+        <label>${TX.prov}<select class="ki-prov">${Object.keys(PROV).map(k => `<option value="${k}">${PROV[k].name}</option>`).join('')}</select></label>
+        <div class="ki-guide"></div>
+        <label>${TX.endpoint}<input class="ki-ep" spellcheck="false"></label>
+        <label class="ki-keyrow">${TX.key}<input class="ki-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-… / AIza… / …"></label>
+        <label>${TX.model}<input class="ki-model" list="ki-models" spellcheck="false" placeholder="${TX.modelPh}"><datalist id="ki-models"></datalist></label>
+        <div class="ki-row"><button type="button" class="ki-test">${TX.test}</button><button type="button" class="ki-save ki-send">${TX.save}</button>
+          <button type="button" class="ki-delkey">${TX.delKey}</button></div>
+        <div class="ki-status"></div>
+        <p class="ki-keynote">${TX.keyNote}</p>
+        <p class="ki-keynote">📄 ${A('https://github.com/sstiene/grundlagen_der_ki/blob/main/KI-FRAGEN.md', TX.full)}</p>
+        <button type="button" class="ki-back">${TX.back}</button></div>
+      <div class="ki-web"><span>${TX.web}</span></div>
       <div class="ki-note">${TX.note}</div>`;
     document.body.append(btn, p);
     const $ = s => p.querySelector(s), log = $('.ki-log'), ta = $('textarea');
     TX.quick.forEach(q => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = () => ask(q); $('.ki-quick').append(b); });
-    $('.ki-ep').value = cfg.endpoint; $('.ki-model').value = cfg.model;
-    $('.ki-gear').onclick = () => { $('.ki-set').hidden = !$('.ki-set').hidden; };
-    $('.ki-save').onclick = () => { cfg.endpoint = $('.ki-ep').value.trim().replace(/\/$/, ''); cfg.model = $('.ki-model').value.trim();
-      if (store) { store.setItem('kiEndpoint', cfg.endpoint); store.setItem('kiModel', cfg.model); } $('.ki-set').hidden = true; showCtx(); };
-    $('.ki-reset').onclick = () => { history = []; log.innerHTML = ''; };
-    $('.ki-copy').onclick = async () => {
-      const txt = TX.sys + '\n\n' + context() + '\n\n' + (DE ? 'Meine Frage: ' : 'My question: ') + (ta.value.trim() || '…');
-      try { await navigator.clipboard.writeText(txt); } catch (e) { const t = document.createElement('textarea'); t.value = txt; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); }
-      add('ki-info', TX.copied);
+
+    /* Weg A: Prompt kopieren und Web-Chat öffnen */
+    const prompt = () => TX.sys + '\n\n' + context() + '\n\n' + TX.question + (ta.value.trim() || '');
+    async function copy(txt) {
+      const t = document.createElement('textarea'); t.value = txt; t.style.cssText = 'position:fixed;left:-9999px'; p.append(t); t.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} t.remove();
+      if (!ok) { try { await navigator.clipboard.writeText(txt); } catch (e) {} }
+    }
+    [...WEB, [TX.webOnly, '']].forEach(([n, u]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = n; if (!u) b.className = 'ki-copy';
+      b.onclick = async () => { await copy(prompt()); if (u) window.open(u, '_blank', 'noopener'); add('ki-info', u ? TX.copied : TX.copiedOnly); };
+      $('.ki-web').append(b);
+    });
+
+    /* Weg B: Einstellungen */
+    const sel = $('.ki-prov');
+    function fill(prov) {
+      const c = conf(prov), P = PROV[prov];
+      sel.value = prov; $('.ki-ep').value = c.ep; $('.ki-model').value = c.model; $('.ki-key').value = c.key;
+      $('.ki-keyrow').hidden = !P.key; $('.ki-guide').innerHTML = P.guide; $('#ki-models').innerHTML = ''; $('.ki-status').innerHTML = '';
+    }
+    const form = () => ({ provider: sel.value, ep: $('.ki-ep').value.trim().replace(/\/+$/, ''), model: $('.ki-model').value.trim(), key: $('.ki-key').value.trim() });
+    sel.onchange = () => fill(sel.value);
+    const openSet = on => { p.classList.toggle('setting', on); $('.ki-set').hidden = !on; if (on) fill(cfg().provider); else showCtx(); };
+    $('.ki-gear').onclick = () => openSet(true); $('.ki-back').onclick = () => openSet(false);
+    $('.ki-save').onclick = () => {
+      const f = form(); saved.provider = f.provider; saved.per[f.provider] = { ep: f.ep, model: f.model, key: f.key }; persist();
+      $('.ki-status').innerHTML = `<span class="ki-ok">${TX.saved}</span>`; showCtx();
     };
+    $('.ki-delkey').onclick = () => { $('.ki-key').value = ''; if (saved.per[sel.value]) { saved.per[sel.value].key = ''; persist(); } $('.ki-status').innerHTML = `<span class="ki-ok">${TX.saved}</span>`; };
+    $('.ki-test').onclick = async () => {
+      const f = form(), st = $('.ki-status'); st.textContent = TX.testing;
+      try {
+        const list = await listModels(f);
+        $('#ki-models').innerHTML = list.map(m => `<option value="${m}">`).join('');
+        if (list.length && (!f.model || !list.includes(f.model))) $('.ki-model').value = pick(list, PROV[f.provider]);
+        st.innerHTML = `<span class="ki-ok">${list.length ? TX.ok(list.length) : TX.okNoList}</span>` + (list.length ? `<div class="ki-mlist">${list.slice(0, 40).map(m => `<button type="button">${m}</button>`).join('')}</div>` : '');
+        st.querySelectorAll('.ki-mlist button').forEach(b => b.onclick = () => { $('.ki-model').value = b.textContent; });
+      } catch (e) { st.innerHTML = `<div class="ki-err">${explain(e, f)}</div>`; }
+    };
+
+    $('.ki-reset').onclick = () => { history = []; log.innerHTML = ''; };
     $('.ki-form').onsubmit = e => { e.preventDefault(); if (ta.value.trim()) ask(ta.value.trim()); };
     ta.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('.ki-form').requestSubmit(); } });
     p.addEventListener('keydown', e => e.stopPropagation());
-    const toggle = () => { p.classList.toggle('open'); if (p.classList.contains('open')) { showCtx(); ta.focus(); } };
+    let greeted = false;
+    const toggle = () => {
+      p.classList.toggle('open');
+      if (p.classList.contains('open')) { showCtx(); if (!saved.provider && !greeted) { greeted = true; add('ki-info', TX.first); } if (!p.classList.contains('setting')) ta.focus(); }
+    };
     btn.onclick = toggle; $('.vt-x').onclick = () => p.classList.remove('open');
     Reveal.addKeyBinding({ keyCode: 75, key: 'K', description: TX.btn }, toggle);
     Reveal.on('slidechanged', () => { if (p.classList.contains('open')) showCtx(); });
     function showCtx() {
-      const s = Reveal.getCurrentSlide(); const t = (s.querySelector('h2') && s.querySelector('h2').textContent.trim()) || s.getAttribute('data-menu-title') || '–';
-      $('.ki-ctx').innerHTML = `<b>${TX.ctx}:</b> ${t} · <span title="${cfg.endpoint}">${cfg.model}</span>`;
+      const s = Reveal.getCurrentSlide(), c = cfg(); const t = (s.querySelector('h2') && s.querySelector('h2').textContent.trim()) || s.getAttribute('data-menu-title') || '–';
+      const who = saved.provider ? `${PROV[c.provider].name.split(' – ')[0]} · ${c.model || '?'}` : TX.none;
+      $('.ki-ctx').innerHTML = `<b>${TX.ctx}:</b> ${t}<br><b>${TX.conn}:</b> <a href="#" class="ki-who" title="${c.ep}">${who}</a>`;
+      $('.ki-who').onclick = e => { e.preventDefault(); openSet(true); };
     }
     function add(cls, html) { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; log.append(d); log.scrollTop = log.scrollHeight; return d; }
     async function ask(q) {
@@ -518,24 +778,16 @@
       add('ki-q', q.replace(/</g, '&lt;'));
       const out = add('ki-a', '<span class="ki-dots">…</span>');
       const msgs = [{ role: 'system', content: TX.sys + '\n\n' + context() }, ...history, { role: 'user', content: q }];
-      let text = '';
+      const c = cfg();
       try {
-        const r = await fetch(cfg.endpoint + '/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model: cfg.model, messages: msgs, stream: true, temperature: 0.3 }) });
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
-        for (;;) {
-          const { done, value } = await rd.read(); if (done) break;
-          buf += dec.decode(value, { stream: true });
-          const lines = buf.split('\n'); buf = lines.pop();
-          for (const l of lines) {
-            const m = l.match(/^data:\s*(.*)$/); if (!m || m[1] === '[DONE]') continue;
-            try { const d = JSON.parse(m[1]).choices[0].delta; if (d && d.content) { text += d.content; out.innerHTML = md(text); log.scrollTop = log.scrollHeight; } } catch (e) {}
-          }
-        }
+        const text = await chat(c, msgs, t => { out.innerHTML = md(t); log.scrollTop = log.scrollHeight; });
         history.push({ role: 'user', content: q }, { role: 'assistant', content: text });
         if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([out]).catch(() => {});
-      } catch (e) { out.className = 'ki-err'; out.innerHTML = TX.err(e.message); }
+      } catch (e) {
+        out.className = 'ki-err';
+        out.innerHTML = explain(e, c) + `<br>${TX.e.fallback} <a href="#" class="ki-fix">${TX.e.fix}</a>`;
+        out.querySelector('.ki-fix').onclick = ev => { ev.preventDefault(); openSet(true); };
+      }
       busy = false;
     }
   }
