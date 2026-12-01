@@ -1,0 +1,37 @@
+name: "💡 Suggestion or idea"
+description: "Missing topic, better example, additional link, idea for an exercise …"
+title: "[Suggestion] "
+labels: ['slide-feedback', 'enhancement']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Thank you for your feedback!** Chapter, slide and link are filled in automatically when you use the ✏️ button in the slides or study notes.
+        ⚠️ Issues are **public** – please do not enter personal data. You may write in German or English.
+  - type: input
+    id: chapter
+    attributes:
+      label: Chapter
+      placeholder: "e.g. kapitel10 (de, slides)"
+    validations:
+      required: true
+  - type: input
+    id: slide
+    attributes:
+      label: Slide / section
+      placeholder: "e.g. Slide 25/62 · Interactive: RAG lab"
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      placeholder: "https://sstiene.github.io/grundlagen_der_ki/…"
+  - type: textarea
+    id: description
+    attributes:
+      label: "What would you suggest?"
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: "Where exactly / proposed wording (optional)"

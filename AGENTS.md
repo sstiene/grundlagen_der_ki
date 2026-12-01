@@ -1,191 +1,202 @@
-# AGENTS.md – Hinweise für KI-Agenten
+# AGENTS.md – instructions for AI agents
 
-Diese Datei richtet sich an KI-Agenten (Claude, Codex, Copilot, Cursor …), die an den Folien der Vorlesung
-**„Grundlagen der Künstlichen Intelligenz“** (Prof. Dr. Stefan Stiene, Hochschule Osnabrück) weiterarbeiten.
-Lies sie vollständig, bevor du etwas änderst. Bei Widersprüchen gilt die Anweisung des Menschen im Chat.
+This file is for AI agents (Claude, Codex, Copilot, Cursor …) that continue working on the slides of the lecture
+**“Grundlagen der Künstlichen Intelligenz”** (Foundations of Artificial Intelligence; Prof. Dr. Stefan Stiene,
+Hochschule Osnabrück). Read it completely before changing anything. If it conflicts with what the human says in the chat,
+the human wins.
 
-## 1. Worum es geht
+## 1. What this is about
 
-- Interaktive Vorlesungsfolien (reveal.js) und Lernskripte, erzeugt mit **Quarto** aus Markdown, jeweils **Deutsch und Englisch**.
-- Veröffentlicht über GitHub Pages: https://sstiene.github.io/grundlagen_der_ki/ – alles, was im Repo liegt, ist öffentlich.
-- Zielgruppe: Bachelor-Studierende mit Agrar-Bezug (Agrarsystemtechnologien u. a.). Beispiele bevorzugt aus der Landwirtschaft
-  (Spot Spraying, Unkrauterkennung, Ertrag, Bodensensoren, Feldroboter).
-- Lizenz: **CC BY 4.0** für Texte und eigene Abbildungen. Ausgenommen: Inhalte Dritter, Bibliotheken, **HS-Logo**.
+- Interactive lecture slides (reveal.js) and study notes (“Lernskript”), generated with **Quarto** from Markdown, each in **German and English**.
+- Published via GitHub Pages: https://sstiene.github.io/grundlagen_der_ki/ – everything in the repository is public.
+- Audience: bachelor students with an agricultural background (Agrarsystemtechnologien and others). Prefer examples from
+  agriculture (spot spraying, weed detection, yield, soil sensors, field robots).
+- License: **CC BY 4.0** for texts and own figures. Excluded: third-party content, libraries, the **university logo**.
+- Language: everything GitHub-facing (README, AGENTS.md, issue templates, labels, commit messages) is **English**.
+  The course content itself is German and English; file names and CSS classes from the German original
+  (`_inhalt`, `vertiefung`, `lernziele` …) stay as they are.
 
-## 2. Aufbau des Repositorys
+## 2. Repository layout
 
 ```
-index.html            Übersichtsseite mit Kapitelkacheln (Array KAP im Skript)
-README.md, LICENSE, KI-FRAGEN.md (Anleitung KI-Tutor für Studierende), AGENTS.md
-tools/                Download-Erzeugung (PDF/PPTX): downloads.py, pptx.lua, pptx_fix.py, make_vorlage.py, hsos-vorlage.pptx
-kapitelNN/            je Kapitel ein eigenständiges Quarto-Projekt
-  _quarto.yml         render-Liste (nur die 4 Wrapper unten)
-  kapitelNN.qmd / kapitelNN.en.qmd                 Folien-Wrapper (YAML + include)
-  kapitelNN-skript.qmd / kapitelNN.en-skript.qmd   Lernskript-Wrapper (embed-resources)
-  kapitelNN-pptx.qmd / kapitelNN.en-pptx.qmd       PowerPoint-Wrapper (nur für tools/downloads.py)
-  _inhalt[NN].de.qmd / _inhalt[NN].en.qmd          DER INHALT – hier wird gearbeitet
-  *fig.py             Python-Code für alle Abbildungen (nnfig.py, evalfig.py, optfig.py …), Sprache über L = 'de'/'en'
-  widgets.js, widgets.html, nnlab_mini.js, metriken.js, optimierung.js   interaktive Elemente
-  hsos.scss, skript.css   Layout Folien / Lernskript
-  literatur.bib        Quellen (Zitation mit @schluessel)
-  libs/mathjax/        lokales MathJax (nicht durch CDN ersetzen)
-  bilder/hs-logo.png   Logo (nicht unter CC BY)
-  downloads/           erzeugte PDF/PPTX – nicht von Hand bearbeiten
-  *.html, *_files/     gerenderte Ausgabe – wird mit committet (GitHub Pages baut nicht selbst)
+index.html            overview page with chapter tiles (array KAP in the script)
+README.md, LICENSE, AI-TUTOR.md (student guide for the AI tutor), AGENTS.md, CLAUDE.md
+.github/ISSUE_TEMPLATE/  issue forms for student feedback (see section 10)
+tools/                download generation (PDF/PPTX): downloads.py, pptx.lua, pptx_fix.py, make_vorlage.py, hsos-vorlage.pptx
+entwuerfe/            drafts for chapters not built yet (not rendered)
+kapitelNN/            one self-contained Quarto project per chapter
+  _quarto.yml         render list (only the 4 wrappers below)
+  kapitelNN.qmd / kapitelNN.en.qmd                 slide wrappers (YAML + include)
+  kapitelNN-skript.qmd / kapitelNN.en-skript.qmd   study-notes wrappers (embed-resources)
+  kapitelNN-pptx.qmd / kapitelNN.en-pptx.qmd       PowerPoint wrappers (only for tools/downloads.py)
+  _inhalt[NN].de.qmd / _inhalt[NN].en.qmd          THE CONTENT – work here
+  *fig.py             Python code for all figures (nnfig.py, evalfig.py, optfig.py, llmfig.py …), language via L = 'de'/'en'
+  widgets.js, widgets.html, nnlab_mini.js, metriken.js, optimierung.js, deployment.js, llm.js   interactive elements
+  hsos.scss, skript.css   layout of slides / study notes
+  literatur.bib        references (cite with @key)
+  libs/mathjax/        local MathJax (do not replace with a CDN)
+  bilder/hs-logo.png   logo (not under CC BY)
+  downloads/           generated PDF/PPTX – do not edit by hand
+  *.html, *_files/     rendered output – committed as well (GitHub Pages does not build)
 ```
 
-**Gemeinsame Dateien sind in jedem Kapitelordner kopiert** (widgets.js, hsos.scss, skript.css, nnlab_mini.js,
-libs/mathjax, bilder). Änderst du eine davon, übernimm die Änderung **identisch in alle Kapitelordner**
-(`diff kapitel06/widgets.js kapitel07/widgets.js` muss leer sein). Nur `widgets.html` unterscheidet sich je Kapitel
-(lädt die Skripte, die das Kapitel braucht).
+**Shared files are copied into every chapter folder** (widgets.js, hsos.scss, skript.css, nnlab_mini.js,
+libs/mathjax, bilder). If you change one of them, apply the change **identically to all chapter folders**
+(`diff kapitel06/widgets.js kapitel07/widgets.js` must be empty). Only `widgets.html` differs per chapter
+(it loads the scripts the chapter needs). The study notes embed CSS and JS, so after changing a shared file
+re-render **all** chapters.
 
-## 3. Goldene Regeln
+## 3. Golden rules
 
-1. **Deutsch und Englisch immer gemeinsam ändern.** `_inhalt*.de.qmd` und `_inhalt*.en.qmd` haben dieselbe Folienfolge,
-   dieselben Folien-IDs (`{#sec-…}`), dieselben Widgets und Abbildungsaufrufe. Keine Folie nur in einer Sprache.
-2. **Nur die `_inhalt*`-Dateien, `*fig.py` und gemeinsame Dateien bearbeiten** – nie die gerenderten HTML-Dateien.
-3. **Keine fremden Bilder.** Abbildungen werden als Python-Code erzeugt (matplotlib, Ausgabe SVG). Keine Screenshots,
-   Filmstills, Pressefotos, Memes oder Bilder mit unklaren Rechten. Externe Inhalte nur verlinken.
-4. **Quellen prüfen.** Jeder Link muss erreichbar sein und das Behauptete belegen. Keine erfundenen Quellen, DOIs oder Zitate.
-   Literatur in `literatur.bib` eintragen und mit `@schluessel` zitieren.
-5. **Nach jeder Änderung rendern und prüfen** (siehe 7). Folien dürfen nicht überlaufen (1280 × 720).
-6. **Nichts löschen, was der Mensch nicht freigegeben hat**; größere Umbauten vorher vorschlagen.
-7. **Keine Geheimnisse ins Repo** (API-Schlüssel, Zugangsdaten). Das Repo ist öffentlich.
+1. **Always change German and English together.** `_inhalt*.de.qmd` and `_inhalt*.en.qmd` have the same slide order,
+   the same slide IDs (`{#sec-…}`), the same widgets and figure calls. No slide in only one language.
+2. **Only edit the `_inhalt*` files, `*fig.py` and shared files** – never the rendered HTML files.
+3. **No third-party images.** Figures are generated as Python code (matplotlib, SVG output). No screenshots,
+   film stills, press photos, memes or images with unclear rights. Only link to external content.
+4. **Check sources.** Every link must be reachable and support the claim. No invented sources, DOIs or quotes.
+   Add references to `literatur.bib` and cite them with `@key`.
+5. **Render and check after every change** (see 7). Slides must not overflow (1280 × 720).
+6. **Do not delete anything the human has not approved**; propose larger restructurings first.
+7. **No secrets in the repository** (API keys, credentials). The repository is public.
 
-## 4. Inhaltliche Konventionen (Markdown in `_inhalt*.qmd`)
+## 4. Content conventions (Markdown in `_inhalt*.qmd`)
 
-**Kapitelaufbau**
-- Erste Folie `## Lernziele` (EN `## Learning objectives`) mit `::: {.lernziele .zweispaltig}` und Links auf die Unterkapitel:
+**Chapter structure**
+- First slide `## Lernziele` (EN `## Learning objectives`) with `::: {.lernziele .zweispaltig}` and links to the sections:
   `- [<span class="nr">7.1</span>Das Perceptron](#sec-perceptron)`.
-- Unterkapitel-Trennfolie: `## 7.1 Das Perceptron {#sec-perceptron .unterkapitel}` + eine kurze Zeile Untertitel.
-  Die Inhaltsliste der Unterkapitelfolie und die Positionsanzeige oben links („7.1 · 2/5“) erzeugt widgets.js automatisch.
-- Am Ende: Zusammenfassung („Kapitel N auf einen Blick“), ggf. Spickzettel (`.spick`-Tabelle), `## Quellen`.
-- Navigation ist linear (keine vertikalen Folien).
+- Section divider slide: `## 7.1 Das Perceptron {#sec-perceptron .unterkapitel}` + one short subtitle line.
+  The table of contents on the divider slide and the position indicator at the top left (“7.1 · 2/5”) are generated by widgets.js.
+- At the end: summary (“Kapitel N auf einen Blick” / “Chapter N at a glance”), optionally a cheat sheet (`.spick` table), `## Quellen` / `## References`.
+- Navigation is linear (no vertical slides).
 
-**Jede Inhaltsfolie hat „📖 Mehr dazu“** – ein `::: {.vertiefung}`-Block am Ende der Folie (Taste **I**):
+**Every content slide has “📖 Mehr dazu” / “📖 Learn more”** – a `::: {.vertiefung}` block at the end of the slide (key **I**):
 ```markdown
 ::: {.vertiefung}
-Zwei bis drei Absätze Fließtext, der die Folie für das Selbststudium erklärt (Bachelor-Niveau, anschaulich,
-Agrar-Beispiel wo passend, Formeln in $…$).
+Two or three paragraphs of running text that explain the slide for self-study (bachelor level, vivid,
+agricultural example where it fits, formulas in $…$).
 
 **Weiterlernen**
 
-- ▶ [Titel](https://…) – Video, Länge, wofür gut
-- 📖 [Titel](https://…) – Buch/Artikel, frei zugänglich?
-- 🌐 [Titel](https://…) – Webseite/Doku/Tutorial
+- ▶ [Title](https://…) – video, length, what it is good for
+- 📖 [Title](https://…) – book/article, freely accessible?
+- 🌐 [Title](https://…) – website/docs/tutorial
 :::
 ```
-Englisch: `**Further learning**`. Der Text erscheint im Lernskript als Fließtext, im Folienmodus als Seitenpanel,
-in PowerPoint in den Notizen und wird dem KI-Tutor als Kontext mitgegeben – er muss also für sich verständlich sein.
+English: `**Further learning**`. The text appears as running text in the study notes, as a side panel on the slides,
+in the speaker notes in PowerPoint, and is passed to the AI tutor as context – so it must make sense on its own.
 
-**Weitere Bausteine**
-| Element | Syntax | Zweck |
+**Further building blocks**
+| Element | Syntax | Purpose |
 |---|---|---|
-| Sprechernotiz | `::: {.notes}` | nur Sprecheransicht (Taste S), im Lernskript ausgeblendet |
-| Aufgabe | `::: {.nl-aufgabe}` mit `**Aufgabe:** …` | Arbeitsauftrag auf interaktiven Folien |
-| Quellenzeile | `::: {.quelle}` | kleine Zeile unten links, z. B. „nach @amini2024“ |
-| Höhenbegrenzung Abbildung | `::: {.fig-h200}` … `fig-h300` | verhindert Überlauf |
-| Häkchenliste | `::: {.haken}` | Checklisten |
-| Dichte Tabelle | `: {.striped .spick}` | Spickzettel |
-| Schrittweise | `::: {.fragment}` | Einblenden (im PDF zusammengefasst) |
-| Spalten | `:::: {.columns}` / `::: {.column width="50%"}` | Text neben Abbildung |
+| Speaker note | `::: {.notes}` | speaker view only (key S), hidden in the study notes |
+| Task | `::: {.nl-aufgabe}` with `**Aufgabe:** …` / `**Task:** …` | instructions on interactive slides |
+| Source line | `::: {.quelle}` | small line at the bottom left, e.g. “nach @amini2024” |
+| Figure height limit | `::: {.fig-h200}` … `fig-h300` | prevents overflow |
+| Check list | `::: {.haken}` | checklists |
+| Dense table | `: {.striped .spick}` | cheat sheet |
+| Step by step | `::: {.fragment}` | reveal step by step (merged in the PDF) |
+| Columns | `:::: {.columns}` / `::: {.column width="50%"}` | text next to figure |
 
-**Abbildungen**
+**Figures**
 ~~~markdown
 ```{python}
 #| fig-align: center
 loss_example(L, figsize=(10, 3.1))
 ```
 ~~~
-- Funktion in `*fig.py` anlegen, beide Sprachen über `L` unterstützen, keine Titel im Bild, wenn die Folie schon einen hat.
-- Achsenbeschriftungen lesbar (≥ 11 pt bei der gewählten figsize), Farben konsistent mit vorhandenen Abbildungen.
+- Add the function to `*fig.py`, support both languages via `L`, no title inside the figure if the slide already has one.
+- Axis labels legible (≥ 11 pt at the chosen figsize), colours consistent with existing figures.
 
-**Stil**
-- Deutsch: Sie-Form, kurze Sätze, Fachbegriffe beim ersten Auftreten erklären (engl. Begriff in Klammern, wenn üblich).
-- Folien knapp (Stichpunkte, Formeln, Abbildung); Erklärungen gehören in „Mehr dazu“.
-- Dezimalkomma im Deutschen (`0{,}5` in LaTeX), Dezimalpunkt im Englischen.
-- Laufende Beispiele beibehalten (Kap. 6: Spot Spraying mit 1000 Ausschnitten, 10 % Unkraut, TP 80 / FN 20 / FP 45 / TN 855).
+**Style**
+- German: formal “Sie”, short sentences, explain technical terms on first use (English term in brackets where common).
+- Slides concise (bullet points, formulas, figure); explanations belong in “Mehr dazu”.
+- Decimal comma in German (`0{,}5` in LaTeX), decimal point in English.
+- Keep running examples (ch. 6: spot spraying with 1000 image tiles, 10 % weeds, TP 80 / FN 20 / FP 45 / TN 855).
+- Self-check lists in “Mehr dazu” always start with “**Zur Selbstkontrolle**” / “**Self-check**”.
 
-## 5. Interaktive Elemente
+## 5. Interactive elements
 
-- Einbinden mit `::: {.nn-widget data-widget="NAME" …}` + `:::`. Registrierte Widgets (`REG` in widgets.js):
-  `aktivierung`, `perceptron`, `optimierer`, `nnlab` (NN Lab Mini, nnlab_mini.js; data-Attribute dataset, layers, act, opt,
-  lr, noise, batch, wd, train, speed), `schwellwert` (metriken.js, Kap. 6), `quantisierung` (optimierung.js, Kap. 11;
-  data-bits, data-outlier, data-tensor, data-scheme, data-clip), `mlops` (deployment.js, Kap. 11: MLOps-Datenfluss mit
-  Szenarien; data-szenario = frei | neu | drift | lineage, data-ansicht = fn | os | aws | az), `sampling`, `rag`, `agent`
-  (llm.js, Kap. 10: Temperatur/Top-p; RAG-Labor mit data-frage, data-methode = vec | bm25 | hyb, data-k; ReAct-Agent mit
+- Embed with `::: {.nn-widget data-widget="NAME" …}` + `:::`. Registered widgets (`REG` in widgets.js):
+  `aktivierung`, `perceptron`, `optimierer`, `nnlab` (NN Lab Mini, nnlab_mini.js; data attributes dataset, layers, act, opt,
+  lr, noise, batch, wd, train, speed), `schwellwert` (metriken.js, ch. 6), `quantisierung` (optimierung.js, ch. 11;
+  data-bits, data-outlier, data-tensor, data-scheme, data-clip), `mlops` (deployment.js, ch. 11: MLOps data flow with
+  scenarios; data-szenario = frei | neu | drift | lineage, data-ansicht = fn | os | aws | az), `sampling`, `rag`, `agent`
+  (llm.js, ch. 10: temperature/top-p; RAG lab with data-frage, data-methode = vec | bm25 | hyb, data-k; ReAct agent with
   data-szenario = normal | fehler | inject, data-schutz = 1 | 0).
-- Widget-CSS gehört in `hsos.scss` (Folien) **und** ohne `.reveal`-Präfix in `skript.css` (Lernskript).
-- Lernsession: Widget-Zustand wird über die `input`/`select`/`textarea`-Elemente im Widget gesichert und mit
-  `input`/`change`-Events wiederhergestellt – Zustand also in Formularelementen halten (ggf. `type=hidden`).
-- `entwuerfe/`: vorbereitete Inhalte für noch nicht gebaute Kapitel (z. B. `kapitel09-multimodal/` für Kapitel 9) –
-  nicht Teil von `quarto render`, beim Aufbau des Kapitels einbinden.
-- Neues Widget: reines Vanilla-JS ohne externe Bibliotheken/CDN, zweisprachig über `document.documentElement.lang`,
-  in `REG` registrieren, Zustand als Text in `data-ki-state` ablegen (geht an den KI-Tutor), Tastatureingaben mit
-  `stopPropagation()` von reveal.js abschirmen. Muss offline und auf GitHub Pages (statisch) funktionieren.
-- Eigenständige Animationen als HTML in `widgets/`, eingebunden als Hintergrund-iframe (siehe DataLoader-Animation 7.10).
-- Eine interaktive Folie hat immer eine `.nl-aufgabe`.
+- Widget CSS goes into `hsos.scss` (slides) **and**, without the `.reveal` prefix, into `skript.css` (study notes).
+- Learning session: widget state is saved via the `input`/`select`/`textarea` elements inside the widget and restored
+  with `input`/`change` events – so keep state in form elements (`type=hidden` if necessary).
+- `entwuerfe/`: prepared content for chapters not built yet (e.g. `kapitel09-multimodal/` for chapter 9) –
+  not part of `quarto render`; include it when the chapter is built.
+- New widget: plain vanilla JS without external libraries/CDN, bilingual via `document.documentElement.lang`,
+  register in `REG`, put the state as text into `data-ki-state` (goes to the AI tutor), shield keyboard input from
+  reveal.js with `stopPropagation()`. Must work offline and on GitHub Pages (static).
+- Standalone animations as HTML in `widgets/`, embedded as background iframe (see DataLoader animation 7.10).
+- An interactive slide always has an `.nl-aufgabe`.
 
-## 6. Feste Funktionen in widgets.js (nicht entfernen)
+## 6. Fixed features in widgets.js (do not remove)
 
-- **📖 Mehr dazu** (Taste I), **🤖 KI fragen** (Taste K): Tutor-Panel mit Folienkontext. Weg A: Prompt kopieren und
-  ChatGPT/Claude/Gemini/GWDG Chat AI öffnen. Weg B: Direktverbindung (Ollama, LM Studio, GWDG SAIA, Gemini, Claude, OpenAI,
-  eigener Server); Einstellungen und Schlüssel nur im localStorage (`kiCfg`). Anleitung: KI-FRAGEN.md.
-- **Navigation unten links**: 🏠 Kursübersicht (`../index.html`), ▦ Kapitelübersicht (Lernziele-Folie);
-  im Lernskript „← Alle Kapitel“.
-- **💾 Lernsession / 📝 Notizen** (Fußleiste unten links, Notizen auch Taste **W**): Notizen je Folie, KI-Verlauf, Zustand der
-  Widgets (alle `input`/`select` im Widget, generisch), abgehakte Selbstkontrollfragen (Liste „Zur Selbstkontrolle“/„Self-check“
-  in „Mehr dazu“) und Zeichnungen des Tafel-Plugins werden als JSON-Datei gespeichert/geladen (Format `grundlagen-ki-lernsession`,
-  Version 1). Optional Zwischenspeicher im Browser (`localStorage`, Schlüssel `lernsession:kapitelNN`, standardmäßig aus).
-  Lernzettel-Export als Markdown. Folien werden über ID, sonst Index zugeordnet – beim Einfügen/Löschen von Folien
-  verschieben sich ggf. Zeichnungen (Tafel-Plugin speichert nach Folienindex). Neue Widgets brauchen dafür nichts extra,
-  solange ihr Zustand in Formularelementen steckt. Selbstkontroll-Listen immer mit „**Zur Selbstkontrolle**“ einleiten.
-- Pyodide-Python-Editor (`::: {.py-aufgabe}`) ist vorbereitet, derzeit ohne Folie.
-- Beim PDF-Druck (`html.reveal-print`) werden Knöpfe und Panels per CSS ausgeblendet.
+- **📖 Mehr dazu** (key I), **🤖 KI fragen / Ask AI** (key K): tutor panel with slide context. Route A: copy the prompt and
+  open ChatGPT/Claude/Gemini/GWDG Chat AI. Route B: direct connection (Ollama, LM Studio, GWDG SAIA, Gemini, Claude, OpenAI,
+  own server); settings and keys only in localStorage (`kiCfg`). Guide: AI-TUTOR.md.
+- **Navigation bottom left**: 🏠 course overview (`../index.html`), ▦ chapter overview (learning objectives slide);
+  in the study notes “← All chapters”.
+- **💾 Learning session / 📝 Notes** (footer bottom left, notes also key **W**): notes per slide, AI history, widget state
+  (all `input`/`select` in the widget, generic), ticked self-check questions (list “Zur Selbstkontrolle”/“Self-check”
+  in “Mehr dazu”) and drawings of the chalkboard plugin are saved/loaded as a JSON file (format `grundlagen-ki-lernsession`,
+  version 1). Optional browser copy (`localStorage`, key `lernsession:kapitelNN`, off by default).
+  Study sheet export as Markdown. Slides are matched by ID, otherwise by index – inserting/deleting slides may shift
+  drawings (the chalkboard plugin stores by slide index). New widgets need nothing extra as long as their state is in form elements.
+- **✏️ Feedback** (footer on the slides, bottom right in the study notes): opens a pre-filled GitHub issue, see section 10.
+- Pyodide Python editor (`::: {.py-aufgabe}`) is prepared, currently without a slide.
+- When printing to PDF (`html.reveal-print`), buttons and panels are hidden via CSS.
 
-## 7. Bauen und prüfen
+## 7. Building and checking
 
 ```bash
 cd kapitel07
-quarto render                       # Folien + Lernskript, DE + EN
-quarto preview kapitel07.qmd        # Live-Vorschau
-cd .. && python tools/downloads.py kapitel07   # PDF + PPTX (DE/EN) nach kapitel07/downloads/
+quarto render                       # slides + study notes, DE + EN
+quarto preview kapitel07.qmd        # live preview
+cd .. && python tools/downloads.py kapitel07   # PDF + PPTX (DE/EN) into kapitel07/downloads/
 ```
-Voraussetzungen: Quarto ≥ 1.5, Python mit matplotlib, numpy, jupyter; für Downloads zusätzlich
+Requirements: Quarto ≥ 1.5, Python with matplotlib, numpy, jupyter; for downloads additionally
 `pip install playwright python-pptx && playwright install chromium`.
 
-Vor der Übergabe prüfen:
-- Render ohne Fehler und Warnungen zu fehlenden Referenzen/Zitaten.
-- Jede neue/geänderte Folie im Browser ansehen (1280 × 720): kein Überlauf, Abbildung nicht abgeschnitten, Beschriftungen nicht
-  über Abbildungen. Am besten automatisch mit Playwright Screenshots aller Folien erzeugen und durchsehen.
-- Keine JavaScript-Fehler in der Konsole (die bekannte Meldung „Cannot read properties of undefined (reading 'Config')“
-  aus dem reveal-Math-Plugin ist harmlos).
-- DE und EN haben gleich viele Folien.
-- Links in „Mehr dazu“ erreichbar.
-- Downloads neu erzeugt, wenn sich Folien geändert haben; Titelfolie enthält den Hinweis mit Link zur Online-Fassung.
+Check before handing over:
+- Render without errors and without warnings about missing references/citations.
+- Look at every new/changed slide in the browser (1280 × 720): no overflow, figure not cut off, labels not
+  on top of figures. Ideally generate screenshots of all slides automatically with Playwright and review them.
+- No JavaScript errors in the console (the known message “Cannot read properties of undefined (reading 'Config')”
+  from the reveal math plugin is harmless).
+- DE and EN have the same number of slides.
+- Links in “Mehr dazu” are reachable.
+- Downloads regenerated if slides changed; the title slide contains the note with a link to the online version.
 
-## 8. Neues Kapitel anlegen
+## 8. Adding a new chapter
 
-1. Vorhandenes Kapitel als Vorlage kopieren (`kapitel06/` → `kapitelNN/`), Dateien umbenennen, Titel/Links in allen
-   Wrappern, `_quarto.yml` und Footer anpassen.
-2. Inhalt in `_inhaltNN.de.qmd` / `.en.qmd`, Abbildungen in einem eigenen `*fig.py`.
-3. Rendern, prüfen, `python tools/downloads.py kapitelNN`.
-4. In `index.html` im Array `KAP` beim Kapitel `fertig: true`, `dir: 'kapitelNN'` und `chips` setzen;
-   README-Tabelle ergänzen.
+1. Copy an existing chapter as a template (`kapitel06/` → `kapitelNN/`), rename files, adjust titles/links in all
+   wrappers, `_quarto.yml` and footer.
+2. Content in `_inhaltNN.de.qmd` / `.en.qmd`, figures in a separate `*fig.py`.
+3. Render, check, `python tools/downloads.py kapitelNN`.
+4. In `index.html`, set `fertig: true`, `dir: 'kapitelNN'` and `chips` for the chapter in the array `KAP`;
+   add it to the README table.
 
-## 9. Arbeitsweise mit dem Autor
+## 9. Working with the author
 
-- Stefan committet und pusht selbst (GitHub Desktop). Agenten ändern Dateien in der Arbeitskopie und erklären kurz, was sich
-  geändert hat und was er committen muss – nicht selbst pushen, außer er bittet ausdrücklich darum.
-- Rückfragen knapp halten; inhaltliche Entscheidungen (Folien streichen, Übungen, Schwerpunkte) trifft der Autor.
-- Commit-Nachrichten auf Deutsch, kurz und beschreibend („Kapitel 6: ROC-Folie ergänzt“).
+- Stefan commits and pushes himself (GitHub Desktop). Agents change files in the working copy and briefly explain what
+  changed and what he needs to commit – do not push yourself unless he explicitly asks for it.
+- Keep questions short; content decisions (removing slides, exercises, focus) are made by the author.
+- Commit messages in English, short and descriptive (“Chapter 6: add ROC slide”).
 
-## Hinweise von Studierenden (GitHub Issues)
+## 10. Student feedback (GitHub Issues)
 
-- Studierende melden Fehler, Ergänzungen und Fragen über den Knopf ✏️ in den Folien (Fußleiste) bzw. im Lernskript (unten rechts).
-  Daraus entsteht ein Issue mit den Vorlagen in `.github/ISSUE_TEMPLATE/` (`fehler.yml`, `ergaenzung.yml`, `frage.yml`);
-  Labels: `folienhinweis` + `fehler` | `ergaenzung` | `frage`. Felder `kapitel`, `folie` (Nummer/Gesamt · Titel), `link`, `beschreibung`, `vorschlag`.
-- Beim Bearbeiten eines Issues: die Folie über `kapitel`/`folie` in `_inhaltNN.de.qmd` **und** `_inhaltNN.en.qmd` finden, Aussage
-  prüfen (Quellen!), beide Sprachen korrigieren, rendern und prüfen, Downloads neu bauen. Commit-Nachricht mit `fixes #<nr>`.
-- Foliennummern verschieben sich, wenn Folien hinzukommen – im Zweifel über den Folientitel oder den Link (Folien-ID) suchen.
-- Der Knopf-Code steht am Ende von `widgets.js` (Konstante `REPO`).
+- Students report errors, suggestions and questions via the ✏️ button on the slides (footer) or in the study notes
+  (bottom right). This opens an issue form from `.github/ISSUE_TEMPLATE/` (`bug.yml`, `suggestion.yml`, `question.yml`).
+- Labels: `slide-feedback` plus GitHub's default `bug` | `enhancement` | `question`.
+- Issue title: `[Error|Suggestion|Question] Ch. NN · slide N: <slide title>` (slide title in the language of the deck).
+- Form fields (IDs, pre-filled via URL parameters): `chapter` (e.g. `kapitel10 (de, slides)`), `slide`
+  (`Slide N/total · title` or `Section · title`), `link`, `description`, `suggestion`. Students may write in German or English.
+- When working on an issue: find the slide via `chapter`/`slide` in `_inhaltNN.de.qmd` **and** `_inhaltNN.en.qmd`, verify
+  the claim (sources!), fix both languages, render and check, rebuild the downloads. Commit message with `fixes #<nr>`.
+- Slide numbers shift when slides are added – if in doubt, search by slide title or by the link (slide ID).
+- The button code is at the end of `widgets.js` (constant `REPO`); template names and field IDs there must match the forms.

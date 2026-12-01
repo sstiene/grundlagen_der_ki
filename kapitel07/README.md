@@ -1,55 +1,55 @@
-# Quarto-Pilot: Kapitel 7.1–7.6 (Neuronale Netze)
+# Chapter 7: Neural networks
 
-Ansehen (offline, per Doppelklick):
-- Folien: `kapitel07.html` (Deutsch), `kapitel07.en.html` (English)
-- Lernskript zum Selbststudium: `kapitel07-skript.html`, `kapitel07.en-skript.html` – dieselben Inhalte als lesbare Seite mit Inhaltsverzeichnis und allen Erklärtexten
+View (offline, by double-click):
+- Slides: `kapitel07.html` (German), `kapitel07.en.html` (English)
+- Study notes for self-study: `kapitel07-skript.html`, `kapitel07.en-skript.html` – the same content as a readable page with table of contents and all explanations
 
-Tasten wie bei reveal.js: ← → Unterkapitel, ↓ ↑ Folien darin, `S` Referentenansicht, `Esc` Übersicht,
-`M` bzw. ☰ unten links: Folienmenü, Stift/Tafel-Symbol unten links: auf Folien zeichnen (Chalkboard).
+Keys as in reveal.js: ← → slides, `S` speaker view, `Esc` overview,
+`M` or ☰ bottom left: slide menu, pen/chalkboard icon bottom left: draw on the slides (chalkboard).
 
-## Quellen bearbeiten
-- `_inhalt.de.qmd` / `_inhalt.en.qmd` – **der eigentliche Inhalt** (eine Datei je Sprache); daraus entstehen Folien UND Lernskript
-- `kapitel07.qmd`, `kapitel07-skript.qmd` (+ `.en`) – nur Einstellungen für Folien bzw. Skript
-- Erklärtext pro Folie: `::: {.vertiefung}` … `:::` unter die Folie schreiben (Fließtext + Liste „Weiterlernen“ mit Links).
-  In den Folien ist er ausgeblendet und erscheint über „📖 Mehr dazu“ bzw. Taste `I`; im Lernskript steht er direkt unter der Folie.
-- `nnfig.py` – Abbildungen als Python-Code (Perceptron, Netze, Aktivierungsfunktionen …), Beschriftung je Sprache
-- `widgets.js` – interaktive Bausteine; im Markdown einbinden mit
-  `::: {.nn-widget data-widget="perceptron"}` … `:::` (verfügbar: `aktivierung`, `perceptron`)
-- `literatur.bib` – Quellen; zitieren mit `@amini2024mit`, Literaturliste entsteht automatisch
-- `hsos.scss` – Design (HS-Look, Unterkapitel-Folien, Hinweis „nach unten blättern“)
+## Editing the sources
+- `_inhalt.de.qmd` / `_inhalt.en.qmd` – **the actual content** (one file per language); both slides AND study notes are built from it
+- `kapitel07.qmd`, `kapitel07-skript.qmd` (+ `.en`) – settings for slides and study notes only
+- Explanation per slide: put `::: {.vertiefung}` … `:::` below the slide (text + list “Weiterlernen”/“Further learning” with links).
+  On the slides it is hidden and appears via “📖 Learn more” or key `I`; in the study notes it is shown directly below the slide.
+- `nnfig.py` – figures as Python code (perceptron, networks, activation functions …), labels per language
+- `widgets.js` – interactive elements; embed in Markdown with
+  `::: {.nn-widget data-widget="perceptron"}` … `:::` (chapter 7: `aktivierung`, `perceptron`, `optimierer`, `nnlab`)
+- `literatur.bib` – references; cite with `@amini2024mit`, the bibliography is generated automatically
+- `hsos.scss` – design (HS look, section slides)
 
-## Eigenständige Animationen einbetten (Beispiel 7.6)
-`widgets/dataloader_animation.html` ist dieselbe Animation wie in NN_Visualisierung – zusätzlich versteht sie
-`?lang=de|en` und leitet im Folienmodus den Präsentations-Klicker (Bild auf/ab) an die Folien weiter.
-Eingebunden als Vollbild-Folie mit einer Zeile:
+## Embedding standalone animations (example 7.10)
+`widgets/dataloader_animation.html` is the same animation as in NN_Visualisierung – it additionally understands
+`?lang=de|en` and, in slide mode, forwards the presentation clicker (page up/down) to the slides.
+Embedded as a full-screen slide with one line:
 `## {background-iframe="widgets/dataloader_animation.html?lang=de" background-interactive="true"}`
-In den Folien steuern Tastatur und Klicker immer die Folien; die Animation bedient man mit der Maus (▶ Start, ⏭, ↺).
-Allein geöffnet funktionieren Leertaste/→ in der Animation wie gewohnt.
+On the slides, keyboard and clicker always control the slides; the animation is operated with the mouse (▶ Start, ⏭, ↺).
+Opened on its own, space/→ work inside the animation as usual.
 
-## 🤖 KI fragen
-Knopf „🤖 KI fragen“ bzw. Taste `K`: Chat-Panel, das automatisch den Folienkontext mitschickt
-(Kapitel, Lernziele, Unterkapitel, Text und Formeln der Folie, Erklärtext mit Links, Widget-Zustand, Nachbarfolien).
+## 🤖 Ask AI
+Button “🤖 Ask AI” or key `K`: chat panel that automatically sends the slide context
+(chapter, learning objectives, section, slide text and formulas, explanation with links, widget state, neighbouring slides).
 
-- **Ohne Einrichtung:** Buttons ChatGPT / Claude / Gemini / GWDG Chat AI kopieren den Prompt und öffnen den Web-Chat.
-- **Direkt im Panel:** ⚙ → Anbieter wählen (Ollama, LM Studio, GWDG SAIA, Gemini, Claude, OpenAI, eigener Server), Anleitung im Panel.
-  Einstellungen und API-Schlüssel liegen nur im Browser (localStorage `kiCfg`).
+- **No setup:** the buttons ChatGPT / Claude / Gemini / GWDG Chat AI copy the prompt and open the web chat.
+- **Directly in the panel:** ⚙ → choose a provider (Ollama, LM Studio, GWDG SAIA, Gemini, Claude, OpenAI, own server), guide in the panel.
+  Settings and API keys are stored only in the browser (localStorage `kiCfg`).
 
-Ausführliche Anleitung für Studierende: [../KI-FRAGEN.md](../KI-FRAGEN.md). Code: Abschnitt „KI fragen“ in `widgets.js` (in allen Kapiteln identisch).
+Full guide for students: [../AI-TUTOR.md](../AI-TUTOR.md). Code: section “KI fragen” in `widgets.js` (identical in all chapters).
 
-## Neu bauen
-Voraussetzung: Quarto (https://quarto.org) und Python mit matplotlib, numpy, jupyter.
+## Rebuilding
+Requirements: Quarto (https://quarto.org) and Python with matplotlib, numpy, jupyter.
 ```
-quarto render              # beide Sprachen
-quarto preview kapitel07.qmd   # Live-Vorschau beim Bearbeiten
+quarto render                  # both languages
+quarto preview kapitel07.qmd   # live preview while editing
 ```
 
-## 🐍 Python-Übungen im Browser (vorbereitet, derzeit nicht verwendet)
+## 🐍 Python exercises in the browser (prepared, currently unused)
 
-widgets.js enthält einen Pyodide-Editor für Blöcke `::: {.py-aufgabe}` (Startcode, optional
-`.hinweis`, `.loesung`, `.pruefung` mit asserts). Braucht Internet (CDN) oder eine lokale Pyodide-Kopie
+widgets.js contains a Pyodide editor for blocks `::: {.py-aufgabe}` (starter code, optional
+`.hinweis`, `.loesung`, `.pruefung` with asserts). Needs internet (CDN) or a local Pyodide copy
 (`window.PYODIDE_URL`).
 
-## Kapitel 7 – Stand
-13 Unterkapitel (7.1–7.13), inkl. Verlustfunktion, Gradientenabstieg, Backpropagation (eigenes Rechenbeispiel),
-Trainingsschleife, Optimierer & Lernrate (Widget `optimierer`), Regularisierung, Hyperparameter-Leitfaden.
-Widgets: `aktivierung`, `perceptron`, `optimierer` (in widgets.js), `nnlab` = NN Lab Mini (nnlab_mini.js; data-Attribute: dataset, layers, act, opt, lr, noise, batch, wd, train, speed). Abbildungen: nnfig.py (alle Code, DE/EN).
+## Status
+13 sections (7.1–7.13), incl. loss function, gradient descent, backpropagation (own worked example),
+training loop, optimizers & learning rate (widget `optimierer`), regularization, hyperparameter guide.
+Widgets: `aktivierung`, `perceptron`, `optimierer` (in widgets.js), `nnlab` = NN Lab Mini (nnlab_mini.js; data attributes: dataset, layers, act, opt, lr, noise, batch, wd, train, speed). Figures: nnfig.py (all code, DE/EN).

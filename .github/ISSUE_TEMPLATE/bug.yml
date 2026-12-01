@@ -1,0 +1,37 @@
+name: "🐞 Error in the slides"
+description: "Wrong statement, typo, broken link, display problem …"
+title: "[Error] "
+labels: ['slide-feedback', 'bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Thank you for your feedback!** Chapter, slide and link are filled in automatically when you use the ✏️ button in the slides or study notes.
+        ⚠️ Issues are **public** – please do not enter personal data. You may write in German or English.
+  - type: input
+    id: chapter
+    attributes:
+      label: Chapter
+      placeholder: "e.g. kapitel10 (de, slides)"
+    validations:
+      required: true
+  - type: input
+    id: slide
+    attributes:
+      label: Slide / section
+      placeholder: "e.g. Slide 25/62 · Interactive: RAG lab"
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      placeholder: "https://sstiene.github.io/grundlagen_der_ki/…"
+  - type: textarea
+    id: description
+    attributes:
+      label: "What is wrong?"
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: "Suggested correction (optional)"

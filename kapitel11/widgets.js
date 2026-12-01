@@ -709,7 +709,7 @@
           <button type="button" class="ki-delkey">${TX.delKey}</button></div>
         <div class="ki-status"></div>
         <p class="ki-keynote">${TX.keyNote}</p>
-        <p class="ki-keynote">📄 ${A('https://github.com/sstiene/grundlagen_der_ki/blob/main/KI-FRAGEN.md', TX.full)}</p>
+        <p class="ki-keynote">📄 ${A('https://github.com/sstiene/grundlagen_der_ki/blob/main/AI-TUTOR.md', TX.full)}</p>
         <button type="button" class="ki-back">${TX.back}</button></div>
       <div class="ki-web"><span>${TX.web}</span></div>
       <div class="ki-note">${TX.note}</div>`;
@@ -1270,19 +1270,19 @@ def _figs():
   const T = DE ? {
     btn: '✏️ Hinweis zu dieser Folie', btnSkript: '✏️ Hinweis geben', title: '✏️ Hinweis zu dieser Folie', titleSkript: '✏️ Hinweis zu diesem Abschnitt',
     intro: 'Fehler gefunden, eine Idee oder etwas unklar? Ihr Hinweis landet als Issue im GitHub-Repository der Vorlesung.',
-    types: [['fehler', '🐞 Fehler', 'Fehler'], ['ergaenzung', '💡 Ergänzung / Idee', 'Ergänzung'], ['frage', '❓ Unklar / Frage', 'Frage']],
+    types: [['bug', '🐞 Fehler', 'Error'], ['suggestion', '💡 Ergänzung / Idee', 'Suggestion'], ['question', '❓ Unklar / Frage', 'Question']],
     ph: 'Ihr Hinweis (optional – Sie können ihn auch auf GitHub schreiben) …', auto: 'Wird automatisch eingetragen:',
     slide: 'Folie', section: 'Abschnitt', go: 'Weiter zu GitHub ↗', pick: 'Bitte zuerst die Art des Hinweises wählen.',
     note: 'Sie brauchen ein (kostenloses) GitHub-Konto. Issues sind öffentlich – bitte keine persönlichen Daten eintragen.',
-    open: 'Bereits gemeldete Hinweise ansehen', kap: 'Kap.',
+    open: 'Bereits gemeldete Hinweise ansehen',
   } : {
     btn: '✏️ Feedback on this slide', btnSkript: '✏️ Give feedback', title: '✏️ Feedback on this slide', titleSkript: '✏️ Feedback on this section',
     intro: 'Found an error, have an idea or is something unclear? Your feedback becomes an issue in the course\'s GitHub repository.',
-    types: [['fehler', '🐞 Error', 'Fehler'], ['ergaenzung', '💡 Suggestion / idea', 'Ergänzung'], ['frage', '❓ Unclear / question', 'Frage']],
+    types: [['bug', '🐞 Error', 'Error'], ['suggestion', '💡 Suggestion / idea', 'Suggestion'], ['question', '❓ Unclear / question', 'Question']],
     ph: 'Your feedback (optional – you can also write it on GitHub) …', auto: 'Filled in automatically:',
     slide: 'Slide', section: 'Section', go: 'Continue to GitHub ↗', pick: 'Please choose the type of feedback first.',
     note: 'You need a (free) GitHub account. Issues are public – please do not enter personal data.',
-    open: 'See feedback already reported', kap: 'Ch.',
+    open: 'See feedback already reported',
   };
   const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const I_PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/><path d="M14 20h6"/></svg>';
@@ -1292,22 +1292,22 @@ def _figs():
     if (SLIDES) {
       const s = Reveal.getCurrentSlide(), n = Reveal.getSlides().indexOf(s) + 1, tot = Reveal.getTotalSlides();
       const h = s.querySelector('h1, h2'), t = h ? h.textContent.trim() : (document.title || '');
-      return { label: `${T.slide} ${n}/${tot} · ${t}`, short: `${T.kap} ${NR} · ${T.slide} ${n}: ${t}`, link: location.href };
+      return { label: `${T.slide} ${n}/${tot} · ${t}`, ref: `Ch. ${NR} · slide ${n}: ${t}`, en: `Slide ${n}/${tot} · ${t}`, link: location.href };
     }
     const hs = [...document.querySelectorAll('main h2, main h3, #quarto-content h2, #quarto-content h3')];
     let h = null; hs.forEach(x => { if (x.getBoundingClientRect().top < 140) h = x; });
     const t = h ? h.textContent.trim() : document.title, sec = h && h.closest('section[id]');
     const link = location.origin + location.pathname + (sec ? '#' + sec.id : '');
-    return { label: `${T.section} · ${t}`, short: `${T.kap} ${NR} · ${T.section}: ${t}`, link };
+    return { label: `${T.section} · ${t}`, ref: `Ch. ${NR} · study notes: ${t}`, en: `Section · ${t}`, link };
   }
 
   let panel, ta, info, msg, type = null;
   function url() {
     const w = where(), ty = T.types.find(x => x[0] === type);
     const p = new URLSearchParams({
-      template: type + '.yml', title: `[${ty[2]}] ${w.short}`.slice(0, 200),
-      kapitel: `${CHAPTER} (${DE ? 'de' : 'en'}${SLIDES ? '' : ', Lernskript'})`, folie: w.label.slice(0, 200), link: w.link,
-      beschreibung: ta.value.trim().slice(0, 3000),
+      template: type + '.yml', title: `[${ty[2]}] ${w.ref}`.slice(0, 200),
+      chapter: `${CHAPTER} (${DE ? 'de' : 'en'}, ${SLIDES ? 'slides' : 'study notes'})`, slide: w.en.slice(0, 200), link: w.link,
+      description: ta.value.trim().slice(0, 3000),
     });
     return `${REPO}/issues/new?${p.toString()}`;
   }
@@ -1320,7 +1320,7 @@ def _figs():
       <div class="fb-types">${T.types.map(([k, l]) => `<button type="button" data-t="${k}">${l}</button>`).join('')}</div>
       <textarea placeholder="${T.ph}"></textarea><div class="fb-info"></div><div class="fb-msg"></div>
       <button type="button" class="fb-go">${T.go}</button><p class="fb-note">${T.note}</p>
-      <a class="fb-list" href="${REPO}/issues?q=is%3Aissue+label%3Afolienhinweis" target="_blank" rel="noopener">${T.open} ↗</a>`;
+      <a class="fb-list" href="${REPO}/issues?q=is%3Aissue+label%3Aslide-feedback" target="_blank" rel="noopener">${T.open} ↗</a>`;
     document.body.append(panel);
     ta = panel.querySelector('textarea'); info = panel.querySelector('.fb-info'); msg = panel.querySelector('.fb-msg');
     panel.querySelectorAll('.fb-types button').forEach(b => b.onclick = () => {

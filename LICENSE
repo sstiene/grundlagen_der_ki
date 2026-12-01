@@ -1,28 +1,26 @@
-Grundlagen der Künstlichen Intelligenz – Vorlesungsmaterial
+Grundlagen der Künstlichen Intelligenz (Foundations of Artificial Intelligence) – lecture material
 Copyright (c) 2026 Prof. Dr. Stefan Stiene, Hochschule Osnabrück
 
-Dieses Werk ist lizenziert unter der Creative Commons Namensnennung 4.0
-International Lizenz (CC BY 4.0).
 This work is licensed under the Creative Commons Attribution 4.0
 International License (CC BY 4.0).
 
-Zusammenfassung / Summary:  https://creativecommons.org/licenses/by/4.0/
-Vollständiger Lizenztext / Legal code:  https://creativecommons.org/licenses/by/4.0/legalcode
+Summary:     https://creativecommons.org/licenses/by/4.0/
+Legal code:  https://creativecommons.org/licenses/by/4.0/legalcode
 
-Sie dürfen das Material in jedem Format vervielfältigen, weiterverbreiten,
-bearbeiten und darauf aufbauen – auch kommerziell –, sofern Sie angemessene
-Urheber- und Rechteangaben machen, einen Link zur Lizenz beifügen und angeben,
-ob Änderungen vorgenommen wurden.
+You may copy and redistribute the material in any medium or format, and
+remix, transform and build upon it for any purpose, even commercially,
+provided you give appropriate credit, provide a link to the license and
+indicate if changes were made.
 
-Vorgeschlagene Namensnennung / Suggested attribution:
-  "Grundlagen der Künstlichen Intelligenz" von Prof. Dr. Stefan Stiene,
+Suggested attribution:
+  "Grundlagen der Künstlichen Intelligenz" by Prof. Dr. Stefan Stiene,
   Hochschule Osnabrück, https://github.com/sstiene/grundlagen_der_ki,
-  lizenziert unter CC BY 4.0.
+  licensed under CC BY 4.0.
 
-Ausnahmen / Exceptions – nicht von dieser Lizenz erfasst:
-  - Zitierte, verlinkte oder ausdrücklich als fremd gekennzeichnete Inhalte
-    Dritter (siehe Quellenangaben auf den Folien und literatur.bib).
-  - Eingebundene Software-Bibliotheken unter ihren eigenen Lizenzen, u. a.
-    reveal.js und Quarto-Erweiterungen (MIT) in kapitel*_files/,
-    MathJax (Apache 2.0) in kapitel07/libs/mathjax/.
-  - Das Logo der Hochschule Osnabrück (kapitel07/bilder/hs-logo.png).
+Exceptions – not covered by this license:
+  - Third-party content that is quoted, linked or explicitly marked as
+    such (see the sources on the slides and literatur.bib).
+  - Bundled software libraries under their own licenses, including
+    reveal.js and Quarto extensions (MIT) in kapitel*_files/ and
+    MathJax (Apache 2.0) in kapitel*/libs/mathjax/.
+  - The logo of Hochschule Osnabrück (kapitel*/bilder/hs-logo.png).

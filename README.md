@@ -1,79 +1,83 @@
-# Grundlagen der Künstlichen Intelligenz
+# Foundations of Artificial Intelligence (Grundlagen der Künstlichen Intelligenz)
 
-Vorlesungsmaterial von Prof. Dr. Stefan Stiene, Hochschule Osnabrück.
-Folien (reveal.js) und Lernskript werden mit [Quarto](https://quarto.org) aus Markdown erzeugt – auf Deutsch und Englisch.
+Lecture material by Prof. Dr. Stefan Stiene, Osnabrück University of Applied Sciences (Hochschule Osnabrück).
+Slides (reveal.js) and study notes are generated from Markdown with [Quarto](https://quarto.org) – in German and English.
 
-## Kapitel
+**Online:** https://sstiene.github.io/grundlagen_der_ki/
 
-| Kapitel | Folien | Lernskript |
+## Chapters
+
+| Chapter | Slides | Study notes |
 |---|---|---|
-| 6 Modellbewertung | [Deutsch](kapitel06/kapitel06.html) · [English](kapitel06/kapitel06.en.html) | [Deutsch](kapitel06/kapitel06-skript.html) · [English](kapitel06/kapitel06.en-skript.html) |
-| 7 Neuronale Netze | [Deutsch](kapitel07/kapitel07.html) · [English](kapitel07/kapitel07.en.html) | [Deutsch](kapitel07/kapitel07-skript.html) · [English](kapitel07/kapitel07.en-skript.html) |
-| 10 LLMs, RAG und KI-Agenten | [Deutsch](kapitel10/kapitel10.html) · [English](kapitel10/kapitel10.en.html) | [Deutsch](kapitel10/kapitel10-skript.html) · [English](kapitel10/kapitel10.en-skript.html) |
-| 11 Modelloptimierung und Deployment | [Deutsch](kapitel11/kapitel11.html) · [English](kapitel11/kapitel11.en.html) | [Deutsch](kapitel11/kapitel11-skript.html) · [English](kapitel11/kapitel11.en-skript.html) |
+| 6 Model evaluation | [German](kapitel06/kapitel06.html) · [English](kapitel06/kapitel06.en.html) | [German](kapitel06/kapitel06-skript.html) · [English](kapitel06/kapitel06.en-skript.html) |
+| 7 Neural networks | [German](kapitel07/kapitel07.html) · [English](kapitel07/kapitel07.en.html) | [German](kapitel07/kapitel07-skript.html) · [English](kapitel07/kapitel07.en-skript.html) |
+| 10 LLMs, RAG and AI agents | [German](kapitel10/kapitel10.html) · [English](kapitel10/kapitel10.en.html) | [German](kapitel10/kapitel10-skript.html) · [English](kapitel10/kapitel10.en-skript.html) |
+| 11 Model optimization and deployment | [German](kapitel11/kapitel11.html) · [English](kapitel11/kapitel11.en.html) | [German](kapitel11/kapitel11-skript.html) · [English](kapitel11/kapitel11.en-skript.html) |
 
-Weitere Kapitel folgen.
+More chapters will follow.
 
-## Bedienung der Folien
+## Using the slides
 
-- Pfeiltasten / Leertaste: weiter · **F**: Vollbild · **S**: Sprecheransicht · **O** / Esc: Übersicht · **M** bzw. ☰: Menü
-- **I** bzw. „📖 Mehr dazu“: Hintergrundtext und weiterführende Links zur Folie
-- **K** bzw. „🤖 KI fragen“: KI-Tutor mit Folienkontext – per Klick in ChatGPT, Claude, Gemini oder GWDG Chat AI oder direkt im Panel (Anleitung: [KI-FRAGEN.md](KI-FRAGEN.md))
+- Arrow keys / space: next · **F**: full screen · **S**: speaker view · **O** / Esc: overview · **M** or ☰: menu
+- **I** or “📖 Learn more”: background text and further links for the slide
+- **K** or “🤖 Ask AI”: AI tutor that knows the current slide – one click opens ChatGPT, Claude, Gemini or GWDG Chat AI, or answers directly in the panel (guide: [AI-TUTOR.md](AI-TUTOR.md))
 
-## Lernsession speichern
+## Saving a learning session
 
-Unten links in den Folien: **📝 Notizen** (Taste W) und **💾 Lernsession**. Gespeichert werden eigene Notizen je Folie,
-der Verlauf des KI-Tutors, die Einstellungen der interaktiven Elemente, abgehakte Selbstkontrollfragen und Zeichnungen
-(Tafel/Stift) – als **Datei auf dem eigenen Rechner** (JSON). „Laden“ (oder Datei auf die Folien ziehen) stellt alles wieder her,
-auch auf einem anderen Gerät; auf der Übersichtsseite öffnet „Lernsession laden“ automatisch das passende Kapitel.
-Optional merkt sich der Browser die Session (Schalter im Panel, standardmäßig aus – nicht an Pool-Rechnern).
-„Lernzettel“ exportiert Notizen, KI-Antworten und Selbstkontrolle als Markdown. Es werden keine Daten an einen Server übertragen.
+Bottom left on the slides: **📝 Notes** (key W) and **💾 Learning session**. Saved are your own notes per slide,
+the AI tutor history, the settings of interactive elements, ticked self-check questions and drawings
+(chalkboard/pen) – as a **file on your own computer** (JSON). “Load” (or dropping the file onto the slides) restores everything,
+also on another device; on the overview page, “Load learning session” opens the matching chapter automatically.
+Optionally the browser remembers the session (switch in the panel, off by default – do not use on shared computers).
+“Study sheet” exports notes, AI answers and self-check as Markdown. No data is sent to any server.
 
-## Selbst bauen
+## Building it yourself
 
 ```bash
 pip install quarto-cli jupyter matplotlib numpy
-cd kapitel07        # bzw. kapitel06
+cd kapitel07        # or kapitel06, kapitel10, kapitel11
 quarto render
 ```
 
-Jedes Kapitel ist ein eigenes Quarto-Projekt. Inhalte stehen in `_inhalt*.de.qmd` / `_inhalt*.en.qmd`, Abbildungen werden mit Python erzeugt (`nnfig.py`, `evalfig.py`, `optfig.py`), interaktive Elemente liegen in `widgets.js`, `nnlab_mini.js`, `metriken.js` und `optimierung.js`.
+Each chapter is a separate Quarto project. Content lives in `_inhalt*.de.qmd` / `_inhalt*.en.qmd`, figures are
+generated with Python (`nnfig.py`, `evalfig.py`, `optfig.py`, `llmfig.py`), interactive elements are in `widgets.js`,
+`nnlab_mini.js`, `metriken.js`, `optimierung.js`, `deployment.js` and `llm.js`.
 
-### Downloads (PDF und PowerPoint)
+### Downloads (PDF and PowerPoint)
 
-Die Übersichtsseite verlinkt je Kapitel PDF- und PowerPoint-Fassungen der Folien (`kapitelNN/downloads/`).
-Nach Änderungen an den Folien neu erzeugen:
+The overview page links PDF and PowerPoint versions of the slides for each chapter (`kapitelNN/downloads/`).
+Regenerate them after changing the slides:
 
 ```bash
-pip install playwright python-pptx && playwright install chromium   # einmalig
-cd kapitel07 && quarto render && cd ..                              # Folien bauen
+pip install playwright python-pptx && playwright install chromium   # once
+cd kapitel07 && quarto render && cd ..                              # build slides
 python tools/downloads.py kapitel07                                 # PDF + PPTX (DE/EN)
 ```
 
-Das PDF wird aus den HTML-Folien gedruckt. Die PowerPoint-Datei erzeugt Quarto aus denselben Quellen
-(`kapitelNN-pptx.qmd`, Vorlage `tools/hsos-vorlage.pptx`, Filter `tools/pptx.lua`): „📖 Mehr dazu“ und
-Quellen stehen in den Notizen, interaktive Elemente werden durch einen Link auf die Online-Folie ersetzt.
-Formeln sind echte PowerPoint-Formeln (in LibreOffice/Keynote nur als einfacher Text).
+The PDF is printed from the HTML slides. Quarto generates the PowerPoint file from the same sources
+(`kapitelNN-pptx.qmd`, template `tools/hsos-vorlage.pptx`, filter `tools/pptx.lua`): “📖 Learn more” and
+sources go into the speaker notes, interactive elements are replaced by a link to the online slide.
+Formulas are native PowerPoint equations (plain text in LibreOffice/Keynote).
 
-## Fehler gefunden? Ideen?
+## Found an error? Have an idea?
 
-Auf jeder Folie gibt es unten links den Knopf ✏️ (im Lernskript unten rechts). Er öffnet ein vorausgefülltes
-[GitHub-Issue](https://github.com/sstiene/grundlagen_der_ki/issues/new/choose) – Kapitel, Folie und Link werden automatisch
-eingetragen. Issues sind öffentlich; für das Absenden ist ein kostenloses GitHub-Konto nötig.
+Every slide has a ✏️ button at the bottom left (bottom right in the study notes). It opens a pre-filled
+[GitHub issue](https://github.com/sstiene/grundlagen_der_ki/issues/new/choose) – chapter, slide and link are filled in
+automatically. You can write in German or English. Issues are public; you need a free GitHub account to submit one.
+All feedback so far: [issues labelled `slide-feedback`](https://github.com/sstiene/grundlagen_der_ki/issues?q=is%3Aissue+label%3Aslide-feedback).
 
-## Mitarbeit mit KI-Agenten
+## Working with AI agents
 
-Hinweise für KI-Agenten, die an den Folien weiterarbeiten: [AGENTS.md](AGENTS.md).
+Instructions for AI agents that continue working on the slides: [AGENTS.md](AGENTS.md).
 
-## Lizenz
+## License
 
-[![CC BY 4.0](https://img.shields.io/badge/Lizenz-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/deed.de)
+[![CC BY 4.0](https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 
-Texte und eigene Abbildungen: © 2026 Prof. Dr. Stefan Stiene, Hochschule Osnabrück, lizenziert unter
-[Creative Commons Namensnennung 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.de).
-Ausgenommen sind zitierte Inhalte Dritter, eingebundene Bibliotheken (reveal.js, MathJax u. a., jeweils eigene Lizenzen)
-und das Logo der Hochschule Osnabrück. Details: [LICENSE](LICENSE).
+Texts and own figures: © 2026 Prof. Dr. Stefan Stiene, Hochschule Osnabrück, licensed under
+[Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
+Excluded are quoted third-party content, bundled libraries (reveal.js, MathJax etc., each under its own license)
+and the logo of Hochschule Osnabrück. Details: [LICENSE](LICENSE).
 
-Vorgeschlagene Namensnennung: *„Grundlagen der Künstlichen Intelligenz“ von Prof. Dr. Stefan Stiene, Hochschule Osnabrück,
-https://github.com/sstiene/grundlagen_der_ki, CC BY 4.0.*
-
+Suggested attribution: *“Grundlagen der Künstlichen Intelligenz” (Foundations of Artificial Intelligence) by
+Prof. Dr. Stefan Stiene, Hochschule Osnabrück, https://github.com/sstiene/grundlagen_der_ki, CC BY 4.0.*
