@@ -1,0 +1,766 @@
+```{python}
+from optfig import *
+L = 'de'
+```
+
+## Lernziele
+
+::: {.lernziele .zweispaltig}
+In diesem Kapitel lernen Sie:
+
+- [<span class="nr">11.1</span>Warum Modelle optimieren?](#sec-warum)
+- [<span class="nr">11.2</span>Zahlenformate und Quantisierung](#sec-quant)
+- [<span class="nr">11.3</span>Kleinere Modelle: Pruning und Destillation](#sec-klein)
+- [<span class="nr">11.4</span>Die Werkzeugkette](#sec-tools)
+- [<span class="nr">11.5</span>Hardware für die Inferenz](#sec-hardware)
+- [<span class="nr">11.6</span>Messen und entscheiden](#sec-messen)
+- <span class="nr">11.7</span>*Deployment: Betrieb, Updates, Monitoring – folgt*
+:::
+
+## 11.1 Warum Modelle optimieren? {#sec-warum .unterkapitel}
+
+Vom Labor auf die Maschine
+
+## Das Zeitbudget beim Spot Spraying
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+budget_fig(L, figsize=(11, 3.4))
+```
+:::
+
+- Die Kamera sieht die Pflanze **vor** der Düse – bis die Düse dort ist, muss alles fertig sein: $t = d / v$
+- Schneller fahren oder Kamera näher an die Düse → **weniger Zeit für die Inferenz**
+- Das Modell muss auf einem **Rechner an der Maschine** laufen – mit begrenzter Leistung, Wärmeabfuhr und Energie
+
+::: {.vertiefung}
+Im Labor ist ein Modell fertig, wenn die Metriken aus Kapitel 6 stimmen. Auf der Maschine kommt eine harte Randbedingung dazu: die **Zeit**. Beim Spot Spraying sitzt die Kamera einige Dezimeter vor der Düse. Fährt der Traktor mit 12 km/h (3,33 m/s) und ist die Kamera 0,5 m vor der Düse montiert, bleiben $0{,}5 / 3{,}33 = 0{,}15$ s = 150 ms – für Bildaufnahme, Übertragung, Vorverarbeitung, das neuronale Netz, die Auswertung und das Schalten des Ventils. Zieht man realistische Zeiten für die anderen Schritte ab, bleiben für das Netz selbst vielleicht 50–60 ms. Die Zahlen in der Abbildung sind Beispielwerte; auf Ihrer Maschine müssen Sie sie messen.
+
+Daraus folgt: Ein Modell, das auf einer Server-GPU 20 ms braucht, kann auf einem kleinen Bordrechner leicht 200 ms brauchen – und ist dann trotz hoher Genauigkeit **unbrauchbar**. Modelloptimierung bedeutet, das Modell so schnell, klein und sparsam zu machen, dass es die Anforderungen der Anwendung erfüllt, **ohne** dabei die wichtigen Metriken (hier vor allem den Recall für Unkraut) zu stark zu verschlechtern.
+
+**Weiterlernen**
+
+- 🌐 [MIT 6.5940 „TinyML and Efficient Deep Learning Computing“ (Song Han)](https://efficientml.ai) – komplette Vorlesung mit Folien und Videos zu allen Themen dieses Kapitels
+:::
+
+## Cloud oder Edge?
+
+| | **Cloud** (Rechenzentrum) | **Edge** (Rechner an der Maschine) |
+|---|---|---|
+| Rechenleistung | praktisch unbegrenzt | begrenzt durch Größe, Wärme, Bordnetz |
+| Latenz | Netzwerk + Warteschlange: oft 100 ms und mehr | nur Rechenzeit, gut planbar |
+| Verbindung | Mobilfunk nötig – auf dem Feld oft lückenhaft | funktioniert offline |
+| Daten | Bilder verlassen den Betrieb | Daten bleiben auf der Maschine |
+| Kosten | laufend pro Anfrage / Stunde | einmalig Hardware |
+
+: {.striped}
+
+::: {.fragment}
+Echtzeit-Steuerung auf dem Feld (Spritzen, Hacken, Lenken) läuft praktisch immer **am Edge** – die Cloud eignet sich für Auswertungen, die warten können (Karten, Dokumentation, Nachtraining).
+:::
+
+::: {.vertiefung}
+„Edge“ bezeichnet Rechner nahe an der Datenquelle – auf dem Traktor, im Roboter, in der Kamera. Für Echtzeit-Aufgaben ist das fast immer nötig: Eine Mobilfunkverbindung auf dem Acker ist weder schnell noch zuverlässig genug, um 10 Bilder pro Sekunde in die Cloud zu schicken und rechtzeitig eine Antwort zu bekommen. Dazu kommen Datenschutz (Betriebsdaten verlassen den Hof nicht) und laufende Kosten.
+
+Die Cloud bleibt trotzdem wichtig: Dort wird trainiert, dort werden Daten vieler Maschinen gesammelt und ausgewertet, dort entstehen Applikationskarten. Viele Systeme sind deshalb **hybrid**: Echtzeit-Entscheidungen am Edge, alles andere in der Cloud. Wie man Modelle auf viele Maschinen verteilt und aktualisiert, ist Thema des Deployment-Teils.
+
+**Weiterlernen**
+
+- 🌐 [MIT 6.5940, Vorlesung 1 „Introduction“](https://efficientml.ai) – warum effiziente KI auf Endgeräten nötig ist (Video und Folien)
+:::
+
+## Was kostet ein Modell?
+
+:::: {.columns}
+::: {.column width="40%"}
+- **Speicher**: Parameter × Bytes pro Parameter<br>z. B. 3 Mio. × 4 Byte = 12 MB
+- **Rechenaufwand**: Multiplikationen und Additionen pro Bild
+- **Energie**: vor allem durch **Datentransport** aus dem Speicher
+:::
+::: {.column width="60%"}
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+energy_fig(L, figsize=(9.6, 3.6))
+```
+:::
+:::
+::::
+
+Ein Wert aus dem DRAM kostet über **700-mal** so viel Energie wie eine Addition → kleinere Zahlen und weniger Gewichte sparen vor allem **Speicherzugriffe**.
+
+::: {.vertiefung}
+Drei Größen bestimmen, wie „teuer“ ein Modell im Betrieb ist. Der **Speicherbedarf** ergibt sich aus der Zahl der Parameter mal der Bytes pro Parameter: Ein Modell mit 3 Millionen Gewichten in 32-Bit-Gleitkomma (4 Byte) braucht 12 MB, in 8 Bit nur 3 MB. Der **Rechenaufwand** zählt die Multiplikationen und Additionen pro Eingabe (oft als FLOPs oder MACs angegeben). Die **Energie** wird überraschend stark vom Datentransport bestimmt: Die Messungen von @horowitz2014energy (45-nm-Chiptechnik) zeigen, dass das Lesen eines 32-Bit-Wertes aus dem externen DRAM rund 640 pJ kostet – eine 32-Bit-Gleitkomma-Addition nur 0,9 pJ, eine 8-Bit-Ganzzahl-Addition sogar nur 0,03 pJ.
+
+Das erklärt, warum die Methoden dieses Kapitels so viel bringen: Weniger Bits pro Gewicht (Quantisierung) und weniger Gewichte (Pruning, kleinere Modelle) bedeuten weniger Daten, die durch den Speicher müssen. Passt ein Modell sogar komplett in den schnellen On-Chip-Speicher, sinkt der Energiebedarf drastisch – das war eine Kernidee von „Deep Compression“ [@han2016deepcompression].
+
+**Weiterlernen**
+
+- 📖 [Han et al.: „Deep Compression“ (ICLR 2016)](https://arxiv.org/abs/1510.00149) – Abschnitt 1 erklärt den Zusammenhang von Speicherzugriff und Energie
+- 🌐 [MIT 6.5940, Vorlesung 2 „Basics of Neural Networks“](https://efficientml.ai) – Kennzahlen wie Parameter, MACs, Latenz, Durchsatz
+:::
+
+## Die Werkzeugkiste der Modelloptimierung
+
+| Methode | Idee | typischer Gewinn | Aufwand |
+|---|---|---|---|
+| **Kleineres Modell wählen** | n/s/m-Variante statt l/x | oft der größte Hebel | neu trainieren |
+| **Quantisierung** (11.2) | weniger Bits pro Zahl | 2–4× kleiner, schneller | gering (PTQ) bis mittel (QAT) |
+| **Pruning** (11.3) | unwichtige Gewichte weglassen | kleiner, schneller nur mit Hardware-Unterstützung | mittel |
+| **Destillation** (11.3) | kleines Modell lernt vom großen | kleines Modell wird genauer | Training nötig |
+| **Compiler / Laufzeit** (11.4) | Fusion, optimierte Kernels | oft 2× und mehr | gering |
+| **Passende Hardware** (11.5) | NPU / GPU statt CPU | Größenordnungen | Kosten |
+
+: {.striped}
+
+::: {.vertiefung}
+Die Methoden lassen sich kombinieren und werden in der Praxis meist in dieser Reihenfolge ausprobiert: Zuerst prüft man, ob ein **kleineres Modell** der gleichen Familie (bei YOLO etwa die Varianten n, s, m) die Anforderungen schon erfüllt – das ist oft der einfachste und wirksamste Schritt. Dann nutzt man eine **optimierende Laufzeitumgebung** (z. B. TensorRT) mit FP16, danach **INT8-Quantisierung**. Erst wenn das nicht reicht, lohnen sich aufwendigere Verfahren wie quantisierungsbewusstes Training, Pruning oder Destillation.
+
+Wichtig ist: Jede Optimierung kann die Vorhersagegüte verändern. Nach jedem Schritt wird deshalb mit den Metriken aus Kapitel 6 auf denselben Validierungsdaten nachgemessen – und zwar mit der Metrik, auf die es ankommt (beim Spot Spraying etwa der Recall für Unkraut).
+
+**Weiterlernen**
+
+- 🌐 [Hugging Face: „Quantization concepts“](https://huggingface.co/docs/transformers/quantization/concept_guide) – gut lesbare Einführung in Quantisierung
+- 🌐 [MIT 6.5940 (efficientml.ai)](https://efficientml.ai) – Vorlesungen zu Pruning, Quantisierung, Destillation und effizienten Architekturen
+:::
+
+## 11.2 Zahlenformate und Quantisierung {#sec-quant .unterkapitel}
+
+Weniger Bits pro Zahl
+
+## Zahlenformate
+
+```{python}
+#| fig-align: center
+formats_fig(L, figsize=(10.5, 3.3))
+```
+
+- **Training**: meist FP32 oder gemischt mit BF16/FP16
+- **Inferenz**: FP16 fast immer ohne Genauigkeitsverlust, **INT8** mit Kalibrierung, INT4 vor allem für große Sprachmodelle
+
+::: {.vertiefung}
+Computer speichern Zahlen in festen Formaten. **Gleitkommazahlen** (FP, *floating point*) bestehen aus Vorzeichen, Exponent und Mantisse: Der Exponent bestimmt den Wertebereich, die Mantisse die Genauigkeit. FP32 ist der Standard beim Training. FP16 halbiert den Speicher, hat aber einen kleinen Wertebereich; BF16 (*bfloat16*) behält den Exponenten von FP32 und kürzt nur die Mantisse – deshalb ist es beim Training großer Modelle beliebt.
+
+**Ganzzahlen** (INT, *integer*) haben keinen Exponenten: INT8 kennt nur die 256 Werte von −128 bis 127. Um damit Gewichte wie 0,0372 darzustellen, braucht man einen **Skalierungsfaktor** – das ist Quantisierung (nächste Folie). Ganzzahl-Rechenwerke sind deutlich kleiner und sparsamer als Gleitkomma-Rechenwerke; viele Beschleuniger (NPUs) rechnen deshalb vor allem in INT8. Große Sprachmodelle werden oft sogar auf 4 Bit pro Gewicht reduziert – die Modelle, die Sie mit Ollama für den KI-Tutor dieser Folien lokal nutzen können, liegen meist in solchen 4-Bit-Varianten vor.
+
+**Weiterlernen**
+
+- 🌐 [Hugging Face: „Quantization concepts“](https://huggingface.co/docs/transformers/quantization/concept_guide) – Datentypen, int8/int4, FP8
+- 📖 [Nagel et al.: „A White Paper on Neural Network Quantization“](https://arxiv.org/abs/2106.08295) – Abschnitt 2: Grundlagen und Hardware-Hintergrund
+:::
+
+## Quantisierung: die Idee
+
+```{python}
+#| fig-align: center
+quant_fig(L, bits=3, figsize=(10.5, 3.0))
+```
+
+$$q = \operatorname{round}\!\left(\frac{x}{s}\right) + z \qquad \hat x = s\,(q - z) \qquad s = \frac{x_{\max} - x_{\min}}{2^b - 1}$$
+
+**Beispiel** (8 Bit, symmetrisch, Gewichte in $[-0{,}5;\ 0{,}5]$): $s = 0{,}5/127 \approx 0{,}00394$ · $w = 0{,}123 \to q = \operatorname{round}(31{,}2) = 31 \to \hat w = 0{,}1220$
+
+::: {.vertiefung}
+Quantisierung bildet einen kontinuierlichen Wertebereich auf ein **Raster** aus $2^b$ Stufen ab. Man bestimmt den Bereich $[x_{\min}, x_{\max}]$ der Werte (z. B. aller Gewichte einer Schicht), teilt ihn in gleich große Schritte der Breite $s$ (*scale*) und speichert für jeden Wert nur noch die Nummer $q$ der nächstgelegenen Stufe. Der **Nullpunkt** $z$ (*zero point*) sorgt dafür, dass die reelle Null exakt darstellbar ist – wichtig, weil z. B. nach ReLU sehr viele Werte genau null sind. Beim Rechnen wird $\hat x = s\,(q - z)$ verwendet; der Unterschied $\hat x - x$ ist der **Quantisierungsfehler** und beträgt höchstens $s/2$.
+
+Im Beispiel liegen die Gewichte zwischen −0,5 und 0,5. Bei 8 Bit symmetrisch (Stufen −127 … 127) ist $s = 0{,}5/127 \approx 0{,}00394$. Das Gewicht 0,123 wird zu $q = 31$ und beim Rechnen wieder zu $31 \cdot 0{,}00394 = 0{,}1220$ – ein Fehler von weniger als 0,001. Weil sich solche kleinen Fehler über viele Gewichte teilweise ausgleichen, verlieren die meisten Netze bei INT8 kaum Genauigkeit [@jacob2018quantization; @nagel2021whitepaper]. Bei 4 Bit gibt es nur noch 16 Stufen; dort werden die Fehler deutlich größer.
+
+**Weiterlernen**
+
+- 🌐 [Hugging Face: „Quantization concepts“ – Affine quantization](https://huggingface.co/docs/transformers/quantization/concept_guide) – Formel und Rechenbeispiel
+- 📖 [Jacob et al.: „Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference“ (CVPR 2018)](https://arxiv.org/abs/1712.05877) – die Grundlage des heute üblichen INT8-Schemas
+:::
+
+## Interaktiv: Quantisierung ausprobieren
+
+::: {.nl-aufgabe}
+**Aufgabe:** Ab wie vielen Bits sinkt der Fehler kaum noch? Stellen Sie 4 Bit ein und schalten Sie die Ausreißer ein und aus – was passiert? Verkleinern Sie dann den Wertebereich (Clipping) auf etwa 30 %. Wechseln Sie zu den ReLU-Aktivierungen: Warum ist dort asymmetrisch besser?
+:::
+
+::: {.nn-widget data-widget="quantisierung" data-bits="4" data-outlier="1"}
+:::
+
+::: {.vertiefung}
+Das Widget quantisiert 4000 Werte eines simulierten Tensors. Links sehen Sie die Verteilung der Werte (blau) und die Quantisierungsstufen (orange), rechts die Kennlinie, die jeden Originalwert auf seinen quantisierten Wert abbildet. Der **RMSE** misst den mittleren Fehler, der **Signal-Rausch-Abstand** (SQNR, *signal-to-quantization-noise ratio*) setzt die Stärke des Signals ins Verhältnis zum Quantisierungsrauschen; jedes zusätzliche Bit bringt etwa 6 dB. Wie viel Rauschen ein Netz verträgt, lässt sich aus diesen Zahlen allein nicht ablesen – das zeigt nur die Messung der Metriken auf Validierungsdaten.
+
+Zwei Beobachtungen sind wichtig. **Ausreißer**: Wenige sehr große Werte dehnen den Bereich $[x_{\min}, x_{\max}]$ – fast alle Stufen liegen dann dort, wo kaum Werte sind, und die vielen kleinen Werte teilen sich wenige Stufen. Schneidet man den Bereich ab (*Clipping*), werden die Ausreißer zwar verfälscht, aber alle anderen Werte viel genauer dargestellt – im Widget sinkt der Fehler „ohne Ausreißer“ deutlich. Ob die verfälschten Ausreißer dem Netz schaden, muss man wieder messen. Gute Quantisierungswerkzeuge suchen diesen Kompromiss automatisch. **Asymmetrie**: Aktivierungen nach ReLU sind nie negativ. Ein symmetrisches Raster verschenkt dann die Hälfte der Stufen; ein asymmetrisches Raster mit Nullpunkt nutzt alle.
+
+**Weiterlernen**
+
+- 📖 [Nagel et al.: „A White Paper on Neural Network Quantization“](https://arxiv.org/abs/2106.08295) – Abschnitt 3 behandelt Bereichswahl, Ausreißer und Kalibrierung
+:::
+
+## Feinheiten: Bereich, Granularität, Kalibrierung
+
+:::: {.columns}
+::: {.column width="50%"}
+**Symmetrisch oder asymmetrisch?**
+
+- Gewichte: um 0 verteilt → **symmetrisch** ($z = 0$, einfacher zu rechnen)
+- Aktivierungen nach ReLU: nur ≥ 0 → **asymmetrisch** mit Nullpunkt
+
+**Granularität**
+
+- **pro Tensor**: ein $s$ für die ganze Schicht
+- **pro Kanal**: ein $s$ je Ausgabekanal → genauer, Standard für Gewichte
+:::
+::: {.column width="50%"}
+**Kalibrierung**
+
+- Gewichte sind bekannt – Aktivierungen hängen von den **Eingabedaten** ab
+- Wertebereiche der Aktivierungen mit einigen hundert **repräsentativen Bildern** bestimmen
+- Kalibrierbilder aus allen Bedingungen: Felder, Licht, Wachstumsstadien
+
+⚠️ Kalibrieren mit Bildern nur vom sonnigen Testfeld → Probleme bei Gegenlicht
+:::
+::::
+
+::: {.vertiefung}
+Für **Gewichte** kennt man den Wertebereich nach dem Training genau. Sie sind meist symmetrisch um null verteilt, deshalb nimmt man symmetrische Quantisierung. Weil verschiedene Ausgabekanäle einer Schicht sehr unterschiedliche Wertebereiche haben können, bekommt jeder Kanal seinen eigenen Skalierungsfaktor (**pro Kanal**). Das kostet fast nichts und verbessert die Genauigkeit spürbar.
+
+Für **Aktivierungen** – die Zwischenergebnisse beim Rechnen – hängt der Wertebereich von der Eingabe ab. Bei der **statischen** Quantisierung schickt man deshalb vorab einige hundert typische Bilder durch das Netz und misst die Bereiche (**Kalibrierung**). Diese Bilder müssen die Einsatzbedingungen abdecken: Kalibriert man nur mit hellen Bildern, sind die Bereiche für dunkle oder kontrastreiche Szenen falsch gewählt. Bei der **dynamischen** Quantisierung werden die Bereiche der Aktivierungen während der Inferenz für jede Eingabe neu bestimmt – das braucht keine Kalibrierung, kostet aber etwas Rechenzeit und wird vor allem bei Sprachmodellen genutzt.
+
+**Weiterlernen**
+
+- 🌐 [ONNX Runtime: „Quantize ONNX Models“](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html) – statische vs. dynamische Quantisierung, Kalibrierung, pro Kanal
+:::
+
+## PTQ oder QAT?
+
+:::: {.columns}
+::: {.column width="50%"}
+**Post-Training Quantization (PTQ)**
+
+- fertiges Modell + Kalibrierdaten → quantisiertes Modell
+- Minuten statt Stunden, **keine Labels** nötig
+- für **INT8** meist nahe an FP32
+- erster Schritt in der Praxis
+:::
+::: {.column width="50%"}
+**Quantization-Aware Training (QAT)**
+
+- Quantisierung wird beim Training **simuliert** („fake quantization“)
+- das Netz lernt, mit dem Rundungsfehler umzugehen
+- braucht Trainingsdaten und Rechenzeit
+- wenn PTQ zu viel verliert oder für **≤ 4 Bit**
+:::
+::::
+
+::: {.fragment}
+**Vorgehen:** FP16 → INT8-PTQ → nachmessen (Recall!) → nur wenn nötig: QAT
+:::
+
+::: {.vertiefung}
+Es gibt zwei Wege zu einem quantisierten Modell. Bei der **Post-Training Quantization** nimmt man das fertig trainierte Modell, kalibriert die Wertebereiche mit einer kleinen Bildmenge und rechnet die Gewichte um. Das dauert Minuten, braucht keine gelabelten Daten und erreicht laut @nagel2021whitepaper bei 8 Bit in den meisten Fällen eine Genauigkeit nahe am Gleitkomma-Modell.
+
+Beim **Quantization-Aware Training** fügt man während des Trainings (oder eines kurzen Nachtrainings) künstliche Quantisierungsschritte in das Netz ein: Im Vorwärtsdurchlauf wird gerundet, im Rückwärtsdurchlauf werden die Gradienten so behandelt, als gäbe es die Rundung nicht (*straight-through estimator*). So lernen die Gewichte, robust gegen den Rundungsfehler zu sein. Das lohnt sich, wenn PTQ zu viel Genauigkeit kostet – typischerweise bei sehr kleinen Netzen oder bei 4 Bit und weniger.
+
+**Weiterlernen**
+
+- 📖 [Nagel et al.: „A White Paper on Neural Network Quantization“](https://arxiv.org/abs/2106.08295) – Abschnitte 3 (PTQ) und 4 (QAT) mit empfohlenen Abläufen
+- 🌐 [OpenVINO / NNCF: „Model Optimization Guide“](https://docs.openvino.ai/nncf) – PTQ und QAT in einem Werkzeug
+:::
+
+## Quantisierung in der Praxis
+
+```python
+# Ultralytics YOLO: TensorRT-Engine mit INT8, kalibriert mit eigenen Validierungsbildern
+from ultralytics import YOLO
+model = YOLO("best.pt")
+model.export(format="engine", quantize=8, data="unkraut.yaml")   # 16 = FP16
+
+# PyTorch (torchao): Gewichte von Linear-Schichten auf INT8
+from torchao.quantization import quantize_, Int8WeightOnlyConfig
+quantize_(model, Int8WeightOnlyConfig())
+
+# ONNX Runtime: dynamische Quantisierung eines ONNX-Modells
+from onnxruntime.quantization import quantize_dynamic, QuantType
+quantize_dynamic("modell.onnx", "modell_int8.onnx", weight_type=QuantType.QInt8)
+```
+
+⚠️ Danach **immer** mit den Metriken aus Kapitel 6 auf den Validierungsdaten nachmessen – pro Klasse und pro Feld
+
+::: {.vertiefung}
+In der Praxis programmiert man Quantisierung selten selbst. Die Werkzeuge der jeweiligen Plattform erledigen das: Ultralytics exportiert YOLO-Modelle mit einem Argument direkt als quantisierte TensorRT-, OpenVINO- oder LiteRT-Modelle und nutzt die angegebenen Daten zur Kalibrierung. In PyTorch ist die Quantisierung in die Bibliothek **torchao** umgezogen; die älteren Funktionen unter `torch.ao.quantization` werden abgelöst. ONNX Runtime bietet eigene Funktionen für statische und dynamische Quantisierung von ONNX-Modellen.
+
+Der wichtigste Schritt kommt danach: **nachmessen**. Ein quantisiertes Modell kann im Mittel genauso gut sein, aber bei einer seltenen Klasse oder unter schwierigen Bedingungen deutlich schlechter. Deshalb vergleicht man Recall, Precision bzw. mAP vor und nach der Quantisierung – pro Klasse und getrennt für verschiedene Felder, wie in Kapitel 6 besprochen. Die Code-Beispiele zeigen den Stand der Werkzeuge Ende 2026; Argumentnamen ändern sich gelegentlich, im Zweifel gilt die verlinkte Dokumentation.
+
+**Weiterlernen**
+
+- 🌐 [Ultralytics: „Model Export“](https://docs.ultralytics.com/modes/export/) – Exportformate und Quantisierungsoptionen für YOLO
+- 🌐 [torchao-Dokumentation](https://docs.pytorch.org/ao/stable/index.html) – Quantisierung und Sparsity in PyTorch
+- 🌐 [ONNX Runtime: „Quantize ONNX Models“](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html)
+:::
+
+## 11.3 Kleinere Modelle: Pruning und Destillation {#sec-klein .unterkapitel}
+
+Weniger Gewichte, gleiches Wissen
+
+## Pruning: Unwichtiges weglassen
+
+```{python}
+#| fig-align: center
+prune_fig(L, figsize=(11, 3.4))
+```
+
+- **Magnitude Pruning**: Gewichte mit dem kleinsten Betrag auf 0 setzen – sie tragen wenig zum Ergebnis bei
+- Danach **nachtrainieren**, damit die übrigen Gewichte den Verlust ausgleichen; oft in mehreren Runden
+
+::: {.vertiefung}
+Trainierte Netze sind meist **überparametrisiert**: Viele Gewichte sind sehr klein und tragen kaum zur Ausgabe bei. Beim **Pruning** (engl. „Beschneiden“) entfernt man solche Gewichte. Die einfachste und sehr wirksame Regel ist *Magnitude Pruning*: Man setzt den Anteil $p$ der betragsmäßig kleinsten Gewichte auf null. Anschließend trainiert man das Netz kurz weiter, damit die verbleibenden Gewichte die entfernten ausgleichen – oft in mehreren Runden mit steigendem $p$.
+
+@han2016deepcompression konnten so bei großen Bildklassifikationsnetzen die Zahl der Verbindungen auf ein Neuntel bis ein Dreizehntel reduzieren; zusammen mit Quantisierung schrumpfte z. B. AlexNet von 240 MB auf 6,9 MB ohne Genauigkeitsverlust. Die *Lottery Ticket Hypothesis* von @frankle2019lottery liefert eine anschauliche Erklärung: Große Netze enthalten kleine Teilnetze, die – richtig initialisiert – allein genauso gut lernen würden; Pruning findet solche „Gewinnlose“.
+
+**Weiterlernen**
+
+- 🌐 [PyTorch: „Pruning Tutorial“](https://docs.pytorch.org/tutorials/intermediate/pruning_tutorial.html) – `torch.nn.utils.prune` an einem kleinen Netz ausprobieren
+- 📖 [Frankle & Carbin: „The Lottery Ticket Hypothesis“ (ICLR 2019)](https://arxiv.org/abs/1803.03635)
+- 🌐 [MIT 6.5940, Vorlesungen 3–4 „Pruning and Sparsity“](https://efficientml.ai)
+:::
+
+## Unstrukturiert oder strukturiert?
+
+:::: {.columns}
+::: {.column width="45%"}
+```{python}
+#| fig-align: center
+sparsity_fig(L, figsize=(5.6, 3.6))
+```
+:::
+::: {.column width="55%"}
+| | unstrukturiert | strukturiert |
+|---|---|---|
+| entfernt | einzelne Gewichte | Neuronen, Kanäle, Filter |
+| Sparsity | sehr hoch möglich | geringer |
+| schneller? | nur mit Spezial-Hardware | **ja, überall** (kleinere Matrizen) |
+
+: {.striped}
+
+**2:4-Sparsity**: von je 4 Gewichten 2 null – NVIDIA-GPUs ab Ampere (auch Jetson Orin) rechnen das direkt schneller
+:::
+::::
+
+::: {.vertiefung}
+Beim **unstrukturierten** Pruning werden einzelne Gewichte irgendwo in der Matrix auf null gesetzt. Man kann so oft 80–90 % der Gewichte entfernen. Das Problem: Die Matrix behält ihre Form, und normale Rechenwerke multiplizieren die Nullen einfach mit – das Modell wird zwar komprimierbar, aber nicht automatisch schneller. Beim **strukturierten** Pruning entfernt man ganze Neuronen, Kanäle oder Filter. Die Matrizen werden tatsächlich kleiner, und das Modell läuft auf jeder Hardware schneller – dafür lassen sich weniger Parameter entfernen, bevor die Genauigkeit leidet.
+
+Ein Mittelweg ist **semi-strukturierte 2:4-Sparsity**: In jedem Block aus vier Gewichten sind genau zwei null. NVIDIA-GPUs ab der Ampere-Generation, darunter die Jetson-Orin-Module, können solche Matrizen direkt beschleunigen. Daher stammen auch die „Sparse“-TOPS-Angaben in Datenblättern (11.5). Die Kurven links sind schematisch; wie viel man entfernen kann, hängt stark vom Modell ab. Eine Metastudie von @blalock2020pruning zeigt außerdem, dass Ergebnisse verschiedener Pruning-Verfahren schwer vergleichbar sind – und dass ein von vornherein kleineres, gut trainiertes Modell oft eine ebenso gute Wahl ist.
+
+**Weiterlernen**
+
+- 📖 [Blalock et al.: „What is the State of Neural Network Pruning?“ (MLSys 2020)](https://arxiv.org/abs/2003.03033) – kritische Bestandsaufnahme
+- 🌐 [torchao: Sparsity](https://docs.pytorch.org/ao/stable/index.html) – 2:4-Sparsity in PyTorch
+:::
+
+## Wissensdestillation
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+distill_fig(L, figsize=(11, 3.6))
+```
+:::
+
+$$\mathcal{L} = \alpha\,\mathcal{L}_{\text{CE}}\big(y,\ p_S\big) + (1-\alpha)\,T^2\,\mathrm{KL}\big(p_L^{(T)}\,\|\,p_S^{(T)}\big)$$
+
+Der **Schüler** lernt nicht nur „Unkraut A“, sondern auch: „sieht ein bisschen aus wie Unkraut B, gar nicht wie Boden“
+
+::: {.vertiefung}
+Bei der **Wissensdestillation** [@hinton2015distilling] trainiert man ein kleines Netz (Schüler) nicht nur mit den richtigen Labels, sondern auch mit den Ausgaben eines großen, genauen Netzes (Lehrer). Die Ausgaben des Lehrers enthalten mehr Information als das harte Label: Sie verraten, welche falschen Klassen ähnlich aussehen. Um diese Information sichtbar zu machen, „weicht“ man die Softmax-Ausgabe mit einer **Temperatur** $T > 1$ auf: $p_i = \exp(z_i/T) / \sum_j \exp(z_j/T)$. In der Abbildung ist bei $T = 1$ fast alles auf „Unkraut A“ konzentriert, bei $T = 4$ erkennt man die Ähnlichkeiten zu den anderen Klassen.
+
+Der Loss kombiniert die normale Kreuzentropie mit dem echten Label $y$ und die Abweichung (Kullback-Leibler-Divergenz) zwischen den weichen Ausgaben von Lehrer $p_L$ und Schüler $p_S$; der Faktor $T^2$ gleicht die kleineren Gradienten bei hoher Temperatur aus. Das Ergebnis: Ein destillierter Schüler ist meist genauer als dasselbe kleine Netz, das nur mit Labels trainiert wurde. Destillation ist auch der Grund, warum es von vielen großen Sprachmodellen kleine „distilled“-Varianten gibt.
+
+**Weiterlernen**
+
+- 📖 [Hinton, Vinyals & Dean: „Distilling the Knowledge in a Neural Network“ (2015)](https://arxiv.org/abs/1503.02531) – die Originalarbeit, kurz und gut lesbar
+- 🌐 [MIT 6.5940, Vorlesung „Knowledge Distillation“](https://efficientml.ai)
+:::
+
+## Effizient von Anfang an
+
+:::: {.columns}
+::: {.column width="55%"}
+**Depthwise separable Convolution** (MobileNet)
+
+- statt einer vollen $k \times k$-Faltung über alle Kanäle:
+  1. je Kanal eine eigene $k \times k$-Faltung
+  2. dann $1 \times 1$-Faltung zum Mischen der Kanäle
+- Rechenaufwand im Verhältnis: $\dfrac{1}{N} + \dfrac{1}{k^2}$
+- $k = 3,\ N = 256$: $\approx 0{,}115$ → rund **9× weniger** Rechenaufwand
+:::
+::: {.column width="45%"}
+**Modellfamilien in Größen**
+
+| YOLO-Variante | Einsatz |
+|---|---|
+| **n** (nano) | Jetson, NPU, CPU |
+| **s / m** | Jetson Orin, Industrie-PC |
+| **l / x** | Server-GPU |
+
+: {.striped}
+
+Erst die **kleinste Variante** testen, die die Anforderung an den Recall erfüllt
+:::
+::::
+
+::: {.vertiefung}
+Statt ein großes Modell nachträglich zu verkleinern, kann man von Anfang an eine **effiziente Architektur** wählen. MobileNets [@howard2017mobilenets] ersetzen die normale Faltung durch eine *depthwise separable convolution*: Zuerst wird jeder Eingabekanal getrennt mit einem kleinen Filter gefaltet, danach mischt eine $1 \times 1$-Faltung die Kanäle. Bei Filtergröße $k$ und $N$ Ausgabekanälen sinkt der Rechenaufwand auf den Anteil $1/N + 1/k^2$ – bei $3 \times 3$-Filtern also auf etwa ein Achtel bis ein Neuntel, bei nur geringem Genauigkeitsverlust. Faltungen selbst behandelt Kapitel 8.
+
+Viele aktuelle Modellfamilien gibt es in mehreren Größen; bei YOLO etwa von *n* (nano) bis *x* (extra large). Die Größen unterscheiden sich um ein Vielfaches in Parametern und Rechenzeit, aber oft nur um wenige Prozentpunkte in der Genauigkeit. Für eingebettete Systeme ist deshalb die wichtigste Optimierung häufig ganz unspektakulär: die kleinste Variante wählen, die die fachliche Anforderung noch erfüllt – und diese dann quantisieren.
+
+**Weiterlernen**
+
+- 📖 [Howard et al.: „MobileNets“ (2017)](https://arxiv.org/abs/1704.04861) – Abschnitt 3.1 leitet den Rechenaufwand her
+- 🌐 [MIT 6.5940, Vorlesung „Efficient Neural Architectures“](https://efficientml.ai)
+:::
+
+## 11.4 Die Werkzeugkette {#sec-tools .unterkapitel}
+
+Vom Trainingscode zur Laufzeitumgebung
+
+## Vom PyTorch-Modell zur Inferenz-Engine
+
+```{python}
+#| fig-align: center
+toolchain_fig(L, figsize=(11.5, 3.6))
+```
+
+- **ONNX** (Open Neural Network Exchange): offenes Austauschformat – ein Modell, viele Zielplattformen
+- Die **Laufzeitumgebung** optimiert das Modell für genau eine Hardware: Präzision, Speicher, Rechenkerne
+
+::: {.vertiefung}
+Trainiert wird meist in PyTorch oder TensorFlow. Diese Frameworks sind flexibel, aber für den Einsatz auf einem kleinen Rechner nicht ideal: Sie bringen viel Ballast mit und nutzen die Hardware nicht optimal. Deshalb **exportiert** man das trainierte Modell – häufig in das offene Format **ONNX**, das den Rechengraphen und die Gewichte unabhängig vom Framework beschreibt.
+
+Eine **Laufzeitumgebung** (*inference runtime*) lädt das Modell und optimiert es für die Zielhardware: Sie wählt die Zahlenformate, fasst Schichten zusammen, plant den Speicher und sucht für jede Operation die schnellste Implementierung. Für NVIDIA-GPUs und Jetson ist das **TensorRT**, für Intel-Hardware **OpenVINO**, für viele Plattformen **ONNX Runtime**, für Smartphones und eingebettete Geräte **LiteRT** (früher TensorFlow Lite) oder **ExecuTorch**; Hersteller spezieller Beschleuniger (z. B. Hailo) liefern eigene Compiler. Das Ergebnis ist meist eine Datei, die nur auf genau dieser Hardware und Softwareversion läuft – etwa eine TensorRT-„Engine“.
+
+**Weiterlernen**
+
+- 🌐 [PyTorch: „Export a PyTorch model to ONNX“](https://docs.pytorch.org/tutorials/beginner/onnx/export_simple_model_to_onnx_tutorial.html) – Export, Ansicht mit Netron, Ausführen mit ONNX Runtime
+- 🌐 [LiteRT (früher TensorFlow Lite)](https://ai.google.dev/edge/litert) – Laufzeit für Android, iOS und Embedded
+:::
+
+## Was der Compiler optimiert
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+fusion_fig(L, figsize=(10.5, 3.0))
+```
+:::
+
+- **Layer-Fusion**: mehrere Operationen in einem Rechenkern → weniger Speicherzugriffe
+- **Konstanten falten**, unnötige Operationen entfernen
+- **Präzision wählen**: FP16/INT8 je Schicht, wo es die Genauigkeit erlaubt
+- **Auto-Tuning**: für jede Schicht die schnellste Implementierung auf genau diesem Chip messen
+
+::: {.vertiefung}
+Ein großer Teil der Beschleunigung durch Werkzeuge wie TensorRT kommt nicht von der Rechenleistung, sondern vom **Speicher**: Ohne Optimierung schreibt jede Schicht ihr Ergebnis in den Hauptspeicher, und die nächste Schicht liest es wieder ein. Bei der **Layer-Fusion** werden aufeinanderfolgende Operationen zu einem einzigen Rechenkern zusammengefasst. Ein klassisches Beispiel: Die Batch-Normalisierung ist nach dem Training nur noch eine feste Skalierung und Verschiebung – man kann sie direkt in die Gewichte der vorangehenden Faltung einrechnen. Die ReLU wird gleich im selben Kern angewendet.
+
+Außerdem misst die Laufzeitumgebung beim Erstellen der Engine für jede Schicht mehrere mögliche Implementierungen auf genau dem vorhandenen Chip und wählt die schnellste (*auto-tuning*). Deshalb dauert das Erstellen einer TensorRT-Engine einige Minuten, und deshalb sollte man sie auf der Zielhardware (z. B. direkt auf dem Jetson) bauen.
+
+**Weiterlernen**
+
+- 🌐 [NVIDIA TensorRT: „Command-Line Programs“ (trtexec)](https://docs.nvidia.com/deeplearning/tensorrt/10.x.x/reference/command-line-programs.html) – Engine bauen und messen, Bedeutung der Zeitangaben
+:::
+
+## Beispiel: Export nach ONNX und TensorRT
+
+```python
+import torch
+model.eval()
+beispiel = (torch.randn(1, 3, 640, 640),)
+torch.onnx.export(model, beispiel, "modell.onnx", dynamo=True)
+```
+
+```bash
+# auf dem Zielgerät (z. B. Jetson): Engine bauen und gleich messen
+trtexec --onnx=modell.onnx --fp16 --saveEngine=modell_fp16.engine
+# INT8 nur mit Kalibrierdaten (--calib=…) – sonst stimmen die Ergebnisse nicht
+```
+
+- Ausgaben von PyTorch- und ONNX-/TensorRT-Modell auf **denselben Bildern vergleichen**
+- Engine ist an **Gerät und TensorRT-Version** gebunden → auf der Zielhardware bauen
+
+::: {.vertiefung}
+`torch.onnx.export` verfolgt einen Durchlauf des Modells mit einer Beispieleingabe und schreibt den Rechengraphen als ONNX-Datei; mit `dynamo=True` wird der modernere, auf `torch.export` basierende Exporter genutzt. Das Werkzeug `trtexec` gehört zu TensorRT: Es liest das ONNX-Modell, baut daraus eine optimierte Engine in der gewünschten Präzision und misst gleich Latenz und Durchsatz. Für INT8 braucht `trtexec` eine Kalibrierdatei; ohne sie setzt es nach eigener Dokumentation zufällige Wertebereiche, und die Genauigkeit stimmt dann nicht.
+
+Nach jedem Export gehört ein **Vergleichstest** dazu: Man gibt dieselben Bilder in das Original- und das exportierte Modell und vergleicht die Ausgaben. Kleine Abweichungen durch FP16 sind normal; größere deuten auf nicht unterstützte Operationen, falsche Vorverarbeitung (z. B. RGB statt BGR, andere Normierung) oder Kalibrierprobleme hin – ein häufiger Fehler in der Praxis.
+
+**Weiterlernen**
+
+- 🌐 [PyTorch: „Export a PyTorch model to ONNX“](https://docs.pytorch.org/tutorials/beginner/onnx/export_simple_model_to_onnx_tutorial.html)
+- 🌐 [NVIDIA TensorRT: trtexec](https://docs.nvidia.com/deeplearning/tensorrt/10.x.x/reference/command-line-programs.html)
+:::
+
+## Welche Laufzeitumgebung wofür?
+
+| Laufzeitumgebung | Zielhardware | Typischer Einsatz |
+|---|---|---|
+| **TensorRT** | NVIDIA-GPUs, Jetson | Bildverarbeitung auf Maschinen und Robotern |
+| **OpenVINO** | Intel-CPU, -GPU, -NPU | Industrie-PCs, Laptops |
+| **ONNX Runtime** | CPU, GPU, NPU vieler Hersteller | plattformübergreifend, Server und Edge |
+| **LiteRT** (früher TF Lite) | Android, iOS, Mikrocontroller | Apps, sehr kleine Geräte |
+| **ExecuTorch** | Smartphones, Embedded | PyTorch-Modelle direkt auf Endgeräten |
+| **Hersteller-SDK** | spezielle NPUs (z. B. Hailo) | Beschleuniger-Karten und -Module |
+
+: {.striped}
+
+::: {.vertiefung}
+Welche Laufzeitumgebung man nimmt, entscheidet in erster Linie die **Hardware**: Auf einem NVIDIA-Jetson ist TensorRT praktisch gesetzt, auf einem Intel-Industrie-PC OpenVINO, auf einem Android-Tablet LiteRT. ONNX Runtime ist ein guter Allrounder: Es läuft auf vielen Plattformen und kann über sogenannte *Execution Providers* intern wiederum TensorRT, OpenVINO oder andere Beschleuniger nutzen.
+
+Für den Einstieg lohnt es sich, Werkzeuge zu nutzen, die den ganzen Weg kapseln – Ultralytics etwa exportiert YOLO-Modelle mit einem Befehl in die meisten dieser Formate. Für Speziallösungen (z. B. eine Hailo-NPU am Raspberry Pi) braucht man den Compiler des Herstellers, der das Modell auf die besonderen Rechenwerke abbildet; nicht jede Operation wird dort unterstützt, was die Wahl der Modellarchitektur einschränken kann.
+
+**Weiterlernen**
+
+- 🌐 [OpenVINO: „Model Optimization Guide“](https://docs.openvino.ai/nncf)
+- 🌐 [ONNX Runtime: Quantisierung und Optimierung](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html)
+- 🌐 [Ultralytics: Exportformate](https://docs.ultralytics.com/modes/export/)
+:::
+
+## 11.5 Hardware für die Inferenz {#sec-hardware .unterkapitel}
+
+Rechenwerke, Kennzahlen, Edge-Geräte
+
+## Rechenwerke im Vergleich
+
+:::: {.columns}
+::: {.column width="45%"}
+```{python}
+#| fig-align: center
+hardware_fig(L, figsize=(6.4, 4.2))
+```
+:::
+::: {.column width="55%"}
+- **CPU**: alles programmierbar, wenige parallele Rechenwerke
+- **GPU**: tausende Rechenwerke, ideal für Matrixmultiplikation; Tensor-Kerne für FP16/INT8
+- **FPGA**: Schaltung frei konfigurierbar, sehr geringe Latenz, aufwendig zu entwickeln
+- **NPU / TPU**: Spezialchips nur für neuronale Netze, oft INT8 – sehr effizient, aber nicht jede Operation
+- **ASIC**: für genau eine Aufgabe gefertigt
+:::
+::::
+
+::: {.vertiefung}
+Die Rechenwerke unterscheiden sich vor allem darin, wie viel **Flexibilität** sie gegen **Effizienz** eintauschen. Eine CPU kann jedes Programm ausführen, hat aber nur wenige Kerne. Eine GPU hat tausende einfache Rechenwerke, die dieselbe Operation parallel auf viele Daten anwenden – genau das, was neuronale Netze brauchen; moderne GPUs haben zusätzlich Tensor-Kerne für Matrixmultiplikationen in niedriger Präzision.
+
+**NPUs** (*neural processing units*) und TPUs sind Spezialchips, die fast nur Matrixmultiplikationen und typische Netzoperationen beherrschen, dafür aber sehr viele Operationen pro Watt schaffen. Sie stecken heute in Smartphones, Laptops und Zusatzkarten. **FPGAs** sind programmierbare Logikbausteine: Man kann die Schaltung an das Netz anpassen und sehr kurze, vorhersagbare Latenzen erreichen, der Entwicklungsaufwand ist aber hoch. Ein **ASIC** wird für genau eine Aufgabe als Chip gefertigt – das lohnt sich nur bei sehr großen Stückzahlen. Die Abbildung ist schematisch; die tatsächlichen Werte hängen stark vom einzelnen Produkt ab.
+
+**Weiterlernen**
+
+- 🌐 [MIT 6.5940 (efficientml.ai)](https://efficientml.ai) – Vorlesungen zu Hardware und effizienter Inferenz
+:::
+
+## Edge-Hardware in der Landtechnik
+
+| Beispiel | Rechenwerk | KI-Leistung (Herstellerangabe) | Leistungsaufnahme |
+|---|---|---|---|
+| Industrie-PC mit GPU-Karte | CPU + GPU | sehr hoch | oft über 100 W |
+| NVIDIA Jetson Orin Nano Super | ARM-CPU + GPU | bis 67 TOPS (INT8, sparse) | 7–25 W |
+| Raspberry Pi 5 + AI HAT+ | ARM-CPU + Hailo-8-NPU | 26 TOPS (INT8) | NPU: wenige Watt |
+| Mikrocontroller (TinyML) | MCU, evtl. kleine NPU | sehr gering | Milliwatt |
+
+: {.striped}
+
+**Auf der Maschine zusätzlich wichtig:** Temperaturbereich, Staub und Feuchte (IP-Schutzart), Vibration, Spannungsversorgung aus dem 12/24-V-Bordnetz, Verfügbarkeit über Jahre
+
+::: {.vertiefung}
+Auf Landmaschinen und Robotern findet man heute vor allem drei Klassen von KI-Rechnern. **Industrie-PCs mit GPU** bieten viel Leistung, brauchen aber entsprechend Energie und Kühlung. **Embedded-Module** wie die NVIDIA-Jetson-Familie kombinieren ARM-CPU und GPU auf einem Modul; das Jetson Orin Nano Super Developer Kit gibt NVIDIA mit bis zu 67 TOPS bei einstellbaren Leistungsstufen von 7 bis 25 W an [@nvidia2024orinnano]. **NPU-Zusatzkarten** wie der Hailo-8 auf dem Raspberry Pi AI HAT+ (26 TOPS, @raspberrypi2024aihat) sind sehr sparsam, erfordern aber den Compiler des Herstellers. Für einfache Aufgaben wie Sensorauswertung oder Schlüsselworterkennung reichen sogar Mikrocontroller (*TinyML*).
+
+Für den Einsatz im Feld zählen neben der Rechenleistung ganz praktische Dinge: Hält das Gerät −20 °C und +50 °C aus, Staub, Spritzwasser und ständige Vibration? Läuft es an der Bordspannung, und übersteht es Spannungsspitzen beim Anlassen? Ist es in fünf Jahren noch lieferbar? Entwicklerboards sind ideal zum Ausprobieren – auf der Serienmaschine landen meist robuste Industrievarianten derselben Chips.
+
+**Weiterlernen**
+
+- 🌐 [NVIDIA: Jetson Orin Nano Super Developer Kit](https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/nano-super-developer-kit/)
+- 🌐 [Raspberry Pi AI HAT+](https://www.raspberrypi.com/products/ai-hat/)
+:::
+
+## TOPS-Angaben richtig lesen
+
+:::: {.columns}
+::: {.column width="50%"}
+- **TOPS** = $10^{12}$ Operationen pro Sekunde – eine Multiplikation + Addition zählt als **2**
+- Angabe gilt für **eine Präzision** (meist INT8) und oft für **Sparsity** → 67 TOPS sparse ≈ 33 TOPS dicht
+- **Spitzenwert** ≠ erreichte Leistung: Häufig bremst die **Speicherbandbreite**
+- Vergleichbar: **gemessene** Latenz mit **Ihrem** Modell – oder standardisierte Benchmarks (MLPerf)
+:::
+::: {.column width="50%"}
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+roofline_fig(L, figsize=(6.2, 4.0))
+```
+:::
+:::
+::::
+
+::: {.vertiefung}
+Datenblätter werben mit **TOPS** (*tera operations per second*). Diese Zahl ist ein theoretischer Spitzenwert: Sie gilt nur für eine bestimmte Präzision (meist INT8 – in FP16 ist sie oft halb so groß), manchmal nur mit 2:4-Sparsity (dann ist die Leistung für dichte Modelle etwa halb so groß), und sie setzt voraus, dass alle Rechenwerke ständig beschäftigt sind. Beim Jetson Orin Nano Super etwa bezieht sich der Wert 67 TOPS auf INT8 mit Sparsity.
+
+In der Praxis bremst oft der **Speicher**: Das **Roofline-Modell** zeigt, dass die erreichbare Leistung durch das Minimum aus Rechenleistung und Speicherbandbreite × Rechenintensität begrenzt ist. Operationen mit wenig Rechenarbeit pro geladenem Byte – kleine Batches, viele Sprachmodelle beim Erzeugen von Text – sind **speichergebunden**; mehr TOPS helfen dort nicht. Deshalb gilt: Entscheiden Sie anhand der **gemessenen Latenz Ihres Modells** auf dem Gerät. Für den Vergleich verschiedener Systeme gibt es standardisierte Benchmarks wie MLPerf Inference [@reddi2020mlperf], die auch eine Edge-Kategorie haben.
+
+**Weiterlernen**
+
+- 🌐 [MLCommons: MLPerf Inference – Edge](https://mlcommons.org/en/inference-edge/) – vergleichbare Messergebnisse vieler Systeme
+- 📖 [Reddi et al.: „MLPerf Inference Benchmark“](https://arxiv.org/abs/1911.02549) – wie man Inferenz fair misst
+:::
+
+## 11.6 Messen und entscheiden {#sec-messen .unterkapitel}
+
+Latenz, Durchsatz und der richtige Kompromiss
+
+## Latenz richtig messen
+
+:::: {.columns}
+::: {.column width="52%"}
+```python
+import time, numpy as np, torch
+x = torch.randn(1, 3, 640, 640, device="cuda")
+with torch.inference_mode():
+    for _ in range(20):      # Aufwärmen
+        model(x)
+    torch.cuda.synchronize()
+    t = []
+    for _ in range(300):
+        t0 = time.perf_counter()
+        model(x)
+        torch.cuda.synchronize()  # warten!
+        t.append(time.perf_counter() - t0)
+print(np.percentile(1000 * np.array(t), [50, 95, 99]))
+```
+
+- **Aufwärmen** nicht mitmessen · GPU arbeitet asynchron → **synchronisieren**
+- **Perzentile** statt Mittelwert: p99 zählt für Echtzeit
+- **Ende-zu-Ende**: Kamera, Vorverarbeitung, NMS mitmessen
+:::
+::: {.column width="48%"}
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+latency_fig(L, figsize=(6.2, 5.0), vertical=True)
+```
+:::
+:::
+::::
+
+::: {.vertiefung}
+Laufzeitmessungen sind voller Fallen. Die **ersten Durchläufe** sind fast immer viel langsamer: Speicher wird angelegt, Kernels werden geladen oder kompiliert. Diese Aufwärmphase darf nicht in die Statistik eingehen. GPUs arbeiten **asynchron** – ein Funktionsaufruf in Python kehrt zurück, bevor die GPU fertig ist. Ohne `torch.cuda.synchronize()` misst man nur, wie schnell die Aufträge abgeschickt wurden.
+
+Für Echtzeitsysteme ist nicht der Mittelwert entscheidend, sondern die **seltenen langsamen Durchläufe**: Wenn 1 % der Bilder 50 ms statt 20 ms braucht, wird bei 10 Bildern pro Sekunde etwa alle zehn Sekunden ein Ventil zu spät geschaltet. Man berichtet deshalb Perzentile wie p50 (Median), p95 und p99. Und schließlich zählt die **Ende-zu-Ende-Zeit**: Bildaufnahme, Übertragung, Umrechnen und Skalieren des Bildes und die Nachverarbeitung (z. B. Non-Maximum-Suppression bei der Objekterkennung) brauchen oft genauso lange wie das Netz selbst. Die Abbildung zeigt simulierte Werte.
+
+**Weiterlernen**
+
+- 🌐 [NVIDIA TensorRT: trtexec – Performance-Metriken](https://docs.nvidia.com/deeplearning/tensorrt/10.x.x/reference/command-line-programs.html) – erklärt Latenz, Durchsatz, H2D/D2H-Zeiten
+:::
+
+## Latenz oder Durchsatz?
+
+:::: {.columns}
+::: {.column width="50%"}
+```{python}
+#| fig-align: center
+batch_fig(L, figsize=(6.0, 3.8))
+```
+:::
+::: {.column width="50%"}
+- **Latenz**: Wie lange dauert **ein** Ergebnis? → Echtzeit-Steuerung, Batchgröße 1
+- **Durchsatz**: Wie viele Ergebnisse **pro Sekunde**? → Auswertung großer Bildmengen, z. B. Drohnenbilder nach dem Flug
+- Größere Batches erhöhen den Durchsatz, aber auch die Wartezeit jedes einzelnen Bildes
+- Mehrere Kameras am Gestänge: Bilder **gemeinsam** als Batch verarbeiten
+:::
+::::
+
+::: {.vertiefung}
+**Latenz** und **Durchsatz** sind zwei verschiedene Ziele. Bei der Echtzeit-Steuerung zählt, wie schnell ein einzelnes Bild verarbeitet wird – hier rechnet man mit Batchgröße 1 (oder so vielen Bildern, wie gleichzeitig von mehreren Kameras ankommen). Bei der Auswertung großer Datenmengen, etwa tausender Drohnenbilder nach einem Überflug, zählt dagegen nur, wie viele Bilder pro Sekunde insgesamt geschafft werden.
+
+GPUs und NPUs sind bei Batchgröße 1 oft nur teilweise ausgelastet. Größere Batches nutzen die Rechenwerke besser und steigern den Durchsatz deutlich – gleichzeitig dauert die Verarbeitung eines ganzen Batches länger, sodass jedes einzelne Bild länger auf sein Ergebnis wartet. Die Kurven sind schematisch; wo das Optimum liegt, muss man auf der eigenen Hardware messen. Ein praktischer Mittelweg bei Spritzgestängen mit mehreren Kameras: die gleichzeitig aufgenommenen Bilder aller Kameras als einen Batch verarbeiten.
+
+**Weiterlernen**
+
+- 🌐 [MIT 6.5940, Vorlesung 2](https://efficientml.ai) – Latenz, Durchsatz und Effizienzmetriken
+:::
+
+## Genauigkeit gegen Geschwindigkeit
+
+:::: {.columns}
+::: {.column width="58%"}
+```{python}
+#| fig-align: center
+pareto_fig(L, budget=60, figsize=(7.2, 4.2))
+```
+:::
+::: {.column width="42%"}
+- Jede Variante ist ein Punkt: **Latenz** auf dem Zielgerät gegen die **entscheidende Metrik**
+- Sinnvoll sind nur Varianten auf der **Pareto-Front**: keine andere ist schneller **und** genauer
+- Unter dem **Zeitbudget** die genaueste wählen
+:::
+::::
+
+::: {.vertiefung}
+Am Ende steht eine Entscheidung zwischen mehreren Modellvarianten. Man trägt dazu für jede Variante die gemessene Latenz auf dem Zielgerät gegen die Metrik auf, auf die es fachlich ankommt – beim Spot Spraying etwa den Recall für Unkraut bei einer akzeptablen Precision. Varianten, für die es eine andere gibt, die gleichzeitig schneller und genauer ist, scheiden aus. Die übrigen bilden die **Pareto-Front**.
+
+Aus der Pareto-Front wählt man die genaueste Variante, die das Zeitbudget einhält – mit etwas Reserve, denn Temperatur, andere Prozesse auf dem Rechner oder größere Bilder können die Latenz erhöhen. Die Werte in der Abbildung sind schematisch, zeigen aber typische Muster: FP16 kostet fast nichts, INT8 wenig, ein kleineres Modell spart viel Zeit, und Destillation holt einen Teil der verlorenen Genauigkeit zurück. Zu aggressives Pruning ohne Nachtrainieren dagegen kann ein Modell unbrauchbar machen.
+
+**Weiterlernen**
+
+- 🌐 [MIT 6.5940 (efficientml.ai)](https://efficientml.ai) – Vorlesungen zu Neural Architecture Search: Pareto-optimale Modelle automatisch finden
+:::
+
+## Vorgehen in der Praxis
+
+1. **Anforderungen festlegen**: Zeitbudget (p99), Hardware, Energie, Ziel-Metrik (z. B. Recall Unkraut ≥ 0,95)
+2. **Ausgangsmodell messen**: Metrik auf Validierungsdaten, Ende-zu-Ende-Latenz **auf dem Zielgerät**
+3. **Kleinere Modellvariante** prüfen
+4. Export in die **Laufzeitumgebung** mit FP16
+5. **INT8-PTQ** mit repräsentativen Kalibrierbildern
+6. **Nachmessen** – pro Klasse, pro Feld, unter schwierigen Bedingungen
+7. Nur wenn nötig: **QAT, Destillation, Pruning**
+8. **Im Feld testen** – und Version, Einstellungen und Messwerte dokumentieren
+
+::: {.vertiefung}
+Diese Reihenfolge geht von „wenig Aufwand, oft viel Wirkung“ zu „viel Aufwand, gezielte Wirkung“. Entscheidend sind die Schritte 1, 2 und 6: Ohne klar definierte Anforderungen weiß man nicht, wann man fertig ist; ohne Messung auf dem echten Zielgerät optimiert man ins Blaue; und ohne sorgfältiges Nachmessen merkt man nicht, wenn die Optimierung gerade die seltenen, aber wichtigen Fälle verschlechtert hat.
+
+Der letzte Schritt verbindet die Optimierung mit dem Betrieb: Welche Modellversion mit welchen Einstellungen auf welcher Maschine läuft, muss nachvollziehbar sein – spätestens, wenn ein Fehler auftritt oder ein Modell aktualisiert werden soll. Genau darum geht es im folgenden Teil über **Deployment**.
+
+**Weiterlernen**
+
+- 📖 [Nagel et al.: „A White Paper on Neural Network Quantization“](https://arxiv.org/abs/2106.08295) – Abschnitt 5: Ablauf und Fehlersuche beim Quantisieren
+- 🌐 [MIT 6.5940 (efficientml.ai)](https://efficientml.ai)
+:::
+
+## Modelloptimierung auf einen Blick
+
+:::: {.columns}
+::: {.column width="55%"}
+- **Anforderung zuerst**: Zeitbudget, Hardware, Ziel-Metrik
+- **Quantisierung**: FP16 fast gratis, INT8 mit Kalibrierung, QAT für wenige Bits
+- **Pruning**: strukturiert für echte Beschleunigung; immer nachtrainieren
+- **Destillation**: kleines Modell lernt vom großen
+- **Laufzeitumgebung** (TensorRT, OpenVINO …) passend zur Hardware
+- **Messen**: Ende-zu-Ende, p99, auf dem Zielgerät – und die Metrik aus Kapitel 6 nachprüfen
+:::
+::: {.column width="45%"}
+**Gute Quellen zum Weiterlernen**
+
+- 🌐 [MIT 6.5940: TinyML and Efficient Deep Learning](https://efficientml.ai) – Videos und Folien
+- 📖 [Nagel et al.: Quantization White Paper](https://arxiv.org/abs/2106.08295)
+- 🌐 [Hugging Face: Quantization concepts](https://huggingface.co/docs/transformers/quantization/concept_guide)
+
+*Weiter mit Teil B: Deployment – Betrieb, Updates und Monitoring (folgt)*
+:::
+::::
+
+::: {.vertiefung}
+**Zur Selbstkontrolle** – können Sie …
+
+1. aus Fahrgeschwindigkeit und Kameraabstand das Zeitbudget für die Inferenz berechnen?
+2. einen Wert mit gegebenem Skalierungsfaktor auf 8 Bit quantisieren und den Fehler angeben?
+3. erklären, warum Ausreißer und ReLU-Aktivierungen die Wahl des Quantisierungsbereichs beeinflussen?
+4. den Unterschied zwischen PTQ und QAT sowie zwischen unstrukturiertem und strukturiertem Pruning beschreiben?
+5. erklären, wie ein Schüler-Netz vom Lehrer-Netz lernt und welche Rolle die Temperatur spielt?
+6. begründen, warum eine TOPS-Angabe allein nichts über die Latenz Ihres Modells aussagt?
+7. eine Latenzmessung so aufsetzen, dass das Ergebnis für ein Echtzeitsystem aussagekräftig ist?
+:::
+
+## Quellen {.quellen .scrollable}
+
+::: {#refs}
+:::

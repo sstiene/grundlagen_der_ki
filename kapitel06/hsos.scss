@@ -253,3 +253,14 @@ $body-color: #111;
 // PDF-Druck (?print-pdf): schwebende Knöpfe und Panels ausblenden
 html.reveal-print .ki-btn, html.reveal-print .vt-btn, html.reveal-print .kurs-nav, html.reveal-print .ki-panel,
 html.reveal-print .vt-panel, html.reveal-print .crumb { display: none !important; }
+// Quantisierungs-Widget (Kapitel 11, optimierung.js)
+.reveal .nn-widget[data-widget="quantisierung"] { font-size: 15px; }
+.qz-ctrl { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; background: #f4f5f7; border-radius: 8px; padding: 5px 10px; }
+.qz-sl { display: flex; flex-direction: column; font-size: 12.5px; }
+.qz-sl input[type=range] { width: 150px; } .qz-sl select { font-size: 12.5px; }
+.qz-cb { font-size: 12.5px; }
+.qz-plots { display: flex; gap: 16px; justify-content: center; margin-top: 6px; }
+.qz-cap { font-size: 12px; color: #555; }
+.qz-stats { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; font-size: 13.5px; margin-top: 4px; }
+.qz-stats b { color: #c0392b; }
+.qz-note { font-size: 11.5px; color: #777; text-align: center; margin-top: 2px; }

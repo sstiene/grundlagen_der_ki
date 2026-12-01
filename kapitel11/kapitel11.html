@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="de"><head>
+<script src="kapitel11_files/libs/clipboard/clipboard.min.js"></script>
+<script src="kapitel11_files/libs/quarto-html/tabby.min.js"></script>
+<script src="kapitel11_files/libs/quarto-html/popper.min.js"></script>
+<script src="kapitel11_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="kapitel11_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="kapitel11_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="kapitel11_files/libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.11.9">
+
+  <meta name="author" content="Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Hochschule Osnabrück">
+  <title>Kapitel 11 · Modelloptimierung und Deployment</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="kapitel11_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="kapitel11_files/libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
+    /* CSS for citations */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+    }
+    .hanging-indent div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }  </style>
+  <link rel="stylesheet" href="kapitel11_files/libs/revealjs/dist/theme/quarto-fd8e115f97d0ecf8d6596030d38d19c8.css">
+  <link href="kapitel11_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="kapitel11_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="kapitel11_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="kapitel11_files/libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+  <link href="kapitel11_files/libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+  <link href="kapitel11_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">Kapitel 11 · Modelloptimierung und Deployment</h1>
+  <p class="subtitle">Grundlagen der Künstlichen Intelligenz</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Hochschule Osnabrück
+</div>
+</div>
+</div>
+
+</section>
+<section id="lernziele" class="slide level2">
+<h2>Lernziele</h2>
+<div class="lernziele zweispaltig">
+<p>In diesem Kapitel lernen Sie:</p>
+<ul>
+<li><a href="#/sec-warum"><span class="nr">11.1</span>Warum Modelle optimieren?</a></li>
+<li><a href="#/sec-quant"><span class="nr">11.2</span>Zahlenformate und Quantisierung</a></li>
+<li><a href="#/sec-klein"><span class="nr">11.3</span>Kleinere Modelle: Pruning und Destillation</a></li>
+<li><a href="#/sec-tools"><span class="nr">11.4</span>Die Werkzeugkette</a></li>
+<li><a href="#/sec-hardware"><span class="nr">11.5</span>Hardware für die Inferenz</a></li>
+<li><a href="#/sec-messen"><span class="nr">11.6</span>Messen und entscheiden</a></li>
+<li><span class="nr">11.7</span><em>Deployment: Betrieb, Updates, Monitoring – folgt</em></li>
+</ul>
+</div>
+</section>
+<section id="sec-warum" class="slide level2 unterkapitel">
+<h2>11.1 Warum Modelle optimieren?</h2>
+<p>Vom Labor auf die Maschine</p>
+</section>
+<section id="das-zeitbudget-beim-spot-spraying" class="slide level2">
+<h2>Das Zeitbudget beim Spot Spraying</h2>
+<div class="fig-h260">
+<div id="69d0c95e" class="cell" data-execution_count="2">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel11_files/figure-revealjs/cell-3-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>Die Kamera sieht die Pflanze <strong>vor</strong> der Düse – bis die Düse dort ist, muss alles fertig sein: <span class="math inline">\(t = d / v\)</span></li>
+<li>Schneller fahren oder Kamera näher an die Düse → <strong>weniger Zeit für die Inferenz</strong></li>
+<li>Das Modell muss auf einem <strong>Rechner an der Maschine</strong> laufen – mit begrenzter Leistung, Wärmeabfuhr und Energie</li>
+</ul>
+<div class="vertiefung">
+<p>Im Labor ist ein Modell fertig, wenn die Metriken aus Kapitel 6 stimmen. Auf der Maschine kommt eine harte Randbedingung dazu: die <strong>Zeit</strong>. Beim Spot Spraying sitzt die Kamera einige Dezimeter vor der Düse. Fährt der Traktor mit 12 km/h (3,33 m/s) und ist die Kamera 0,5 m vor der Düse montiert, bleiben <span class="math inline">\(0{,}5 / 3{,}33 = 0{,}15\)</span> s = 150 ms – für Bildaufnahme, Übertragung, Vorverarbeitung, das neuronale Netz, die Auswertung und das Schalten des Ventils. Zieht man realistische Zeiten für die anderen Schritte ab, bleiben für das Netz selbst vielleicht 50–60 ms. Die Zahlen in der Abbildung sind Beispielwerte; auf Ihrer Maschine müssen Sie sie messen.</p>
+<p>Daraus folgt: Ein Modell, das auf einer Server-GPU 20 ms braucht, kann auf einem kleinen Bordrechner leicht 200 ms brauchen – und ist dann trotz hoher Genauigkeit <strong>unbrauchbar</strong>. Modelloptimierung bedeutet, das Modell so schnell, klein und sparsam zu machen, dass es die Anforderungen der Anwendung erfüllt, <strong>ohne</strong> dabei die wichtigen Metriken (hier vor allem den Recall für Unkraut) zu stark zu verschlechtern.</p>
+<p><strong>Weiterlernen</strong></p>
+<ul>
+<li>🌐 <a href="https://efficientml.ai">MIT 6.5940 „TinyML and Efficient Deep Learning Computing“ (Song Han)</a> – komplette Vorlesung mit Folien und Videos zu allen Themen dieses Kapitels</li>
+</ul>
+</div>
+</section>
+<section id="cloud-oder-edge" class="slide level2">
+<h2>Cloud oder Edge?</h2>
+<table class="table-striped caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th><strong>Cloud</strong> (Rechenzentrum)</th>
+<th><strong>Edge</strong> (Rechner an der Maschine)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Rechenleistung</td>
+<td>praktisch unbegrenzt</td>
+<td>begrenzt durch Größe, Wärme, Bordnetz</td>
+</tr>
+<tr class="even">
+<td>Latenz</td>
+<td>Netzwerk + Warteschlange: oft 100 ms und mehr</td>
+<td>nur Rechenzeit, gut planbar</td>
+</tr>
+<tr class="odd">
+<td>Verbindung</td>
+<td>Mobilfunk nötig – auf dem Feld oft lückenhaft</td>
+<td>funktioniert offline</td>
+</tr>
+<tr class="even">
+<td>Daten</td>
+<td>Bilder verlassen den Betrieb</td>
+<td>Daten bleiben auf der Maschine</td>
+</tr>
+<tr class="odd">
+<td>Kosten</td>
+<td>laufend pro Anfrage / Stunde</td>
+<td>einmalig Hardware</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p>Echtzeit-Steuerung auf dem Feld (Spritzen, Hacken, Lenken) läuft praktisch immer <strong>am Edge</strong> – die Cloud eignet sich für Auswertungen, die warten können (Karten, Dokumentation, Nachtraining).</p>
+</div>
+<div class="vertiefung">
+<p>„Edge“ bezeichnet Rechner nahe an der Datenquelle – auf dem Traktor, im Roboter, in der Kamera. Für Echtzeit-Aufgaben ist das fast immer nötig: Eine Mobilfunkverbindung auf dem Acker ist weder schnell noch zuverlässig genug, um 10 Bilder pro Sekunde in die Cloud zu schicken und rechtzeitig eine Antwort zu bekommen. Dazu kommen Datenschutz (Betriebsdaten verlassen den Hof nicht) und laufende Kosten.</p>
+<p>Die Cloud bleibt trotzdem wichtig: Dort wird trainiert, dort werden Daten vieler Maschinen gesammelt und ausgewertet, dort entstehen Applikationskarten. Viele Systeme sind deshalb <strong>hybrid</strong>: Echtzeit-Entscheidungen am Edge, alles andere in der Cloud. Wie man Modelle auf viele Maschinen verteilt und aktualisiert, ist Thema des Deployment-Teils.</p>
+<p><strong>Weiterlernen</strong></p>
+<ul>
+<li>🌐 <a href="https://efficientml.ai">MIT 6.5940, Vorlesung 1 „Introduction“</a> – warum effiziente KI auf Endgeräten nötig ist (Video und Folien)</li>
+</ul>
+</div>
+</section>
+<section id="was-kostet-ein-modell" class="slide level2">
+<h2>Was kostet ein Modell?</h2>
+<div class="columns">
+<div class="column" style="width:40%;">
+<ul>
+<li><strong>Speicher</strong>: Parameter × Bytes pro Parameter<br>z. B. 3 Mio. × 4 Byte = 12 MB</li>
+<li><strong>Rechenaufwand</strong>: Multiplikationen und Additionen pro Bild</li>
+<li><strong>Energie</strong>: vor allem durch <strong>Datentransport</strong> aus dem Speicher</li>
+</ul>
+</div><div class="column" style="width:60%;">
+<div class="fig-h260">
+<div id="87194473" class="cell" data-execution_count="3">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel11_files/figure-revealjs/cell-4-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div></div>
+<p>Ein Wert aus dem DRAM kostet über <strong>700-mal</strong> so viel Energie wie eine Addition → kleinere Zahlen und weniger Gewichte sparen vor allem <strong>Speicherzugriffe</strong>.</p>
+<div class="vertiefung">
+<p>Drei Größen bestimmen, wie „teuer“ ein Modell im Betrieb ist. Der <strong>Speicherbedarf</strong> ergibt sich aus der Zahl der Parameter mal der Bytes pro Parameter: Ein Modell mit 3 Millionen Gewichten in 32-Bit-Gleitkomma (4 Byte) braucht 12 MB, in 8 Bit nur 3 MB. Der <strong>Rechenaufwand</strong> zählt die Multiplikationen und Additionen pro Eingabe (oft als FLOPs oder MACs angegeben). Die <strong>Energie</strong> wird überraschend stark vom Datentransport bestimmt: Die Messungen von <span class="citation" data-cites="horowitz2014energy">Horowitz (<a href="#/quellen" role="doc-biblioref" onclick="">2014</a>)</span> (45-nm-Chiptechnik) zeigen, dass das Lesen eines 32-Bit-Wertes aus dem externen DRAM rund 640 pJ kostet – eine 32-Bit-Gleitkomma-Addition nur 0,9 pJ, eine 8-Bit-Ganzzahl-Addition sogar nur 0,03 pJ.</p>
+<p>Das erklärt, warum die Methoden dieses Kapitels so viel bringen: Weniger Bits pro Gewicht (Quantisierung) und weniger Gewichte (Pruning, kleinere Modelle) bedeuten weniger Daten, die durch den Speicher müssen. Passt ein Modell sogar komplett in den schnellen On-Chip-Speicher, sinkt der Energiebedarf drastisch – das war eine Kernidee von „Deep Compression“ <span class="citation" data-cites="han2016deepcompression">(<a href="#/quellen" role="doc-biblioref" onclick="">Han u.&nbsp;a. 2016</a>)</span>.</p>
+<p><strong>Weiterlernen</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/1510.00149">Han et al.: „Deep Compression“ (ICLR 2016)</a> – Abschnitt 1 erklärt den Zusammenhang von Speicherzugriff und Energie</li>
+<li>🌐 <a href="https://efficientml.ai">MIT 6.5940, Vorlesung 2 „Basics of Neural Networks“</a> – Kennzahlen wie Parameter, MACs, Latenz, Durchsatz</li>
+</ul>
+</div>
+</section>
+<section id="die-werkzeugkiste-der-modelloptimierung" class="slide level2">
+<h2>Die Werkzeugkiste der Modelloptimierung</h2>
+<table class="table-striped caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Methode</th>
+<th>Idee</th>
+<th>typischer Gewinn</th>
+<th>Aufwand</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Kleineres Modell wählen</strong></td>
+<td>n/s/m-Variante statt l/x</td>
+<td>oft der größte Hebel</td>
+<td>neu trainieren</td>
+</tr>
+<tr class="even">
+<td><strong>Quantisierung</strong> (11.2)</td>
+<td>weniger Bits pro Zahl</td>
+<td>2–4× kleiner, schneller</td>
+<td>gering (PTQ) bis mittel (QAT)</td>
+</tr>
+<tr class="odd">
+<td><strong>Pruning</strong> (11.3)</td>
+<td>unwichtige Gewichte weglassen</td>
+<td>kleiner, schneller nur mit Hardware-Unterstützung</td>
+<td>mittel</td>
+</tr>
+<tr class="even">
+<td><strong>Destillation</strong> (11.3)</td>
+<td>kleines Modell lernt vom großen</td>
+<td>kleines Modell wird genauer</td>
+<td>Training nötig</td>
+</tr>
+<tr class="odd">
+<td><strong>Compiler / Laufzeit</strong> (11.4)</td>
+<td>Fusion, optimierte Kernels</td>
+<td>oft 2× und mehr</td>
+<td>gering</td>
+</tr>
+<tr class="even">
+<td><strong>Passende Hardware</strong> (11.5)</td>
+<td>NPU / GPU statt CPU</td>
+<td>Größenordnungen</td>
+<td>Kosten</td>
+</tr>
+</tbody>
+</table>
+<div class="vertiefung">
+<p>Die Methoden lassen sich kombinieren und werden in der Praxis meist in dieser Reihenfolge ausprobiert: Zuerst prüft man, ob ein <strong>kleineres Modell</strong> der gleichen Familie (bei YOLO etwa die Varianten n, s, m) die Anforderungen schon erfüllt – das ist oft der einfachste und wirksamste Schritt. Dann nutzt man eine <strong>optimierende Laufzeitumgebung</strong> (z. B. TensorRT) mit FP16, danach <strong>INT8-Quantisierung</strong>. Erst wenn das nicht reicht, lohnen sich aufwendigere Verfahren wie quantisierungsbewusstes Training, Pruning oder Destillation.</p>
+<p>Wichtig ist: Jede Optimierung kann die Vorhersagegüte verändern. Nach jedem Schritt wird deshalb mit den Metriken aus Kapitel 6 auf denselben Validierungsdaten nachgemessen – und zwar mit der Metrik, auf die es ankommt (beim Spot Spraying etwa der Recall für Unkraut).</p>
+<p><strong>Weiterlernen</strong></p>
+<ul>
+<li>🌐 <a href="https://huggingface.co/docs/transformers/quantization/concept_guide">Hugging Face: „Quantization concepts“</a> – gut lesbare Einführung in Quantisierung</li>
+<li>🌐 <a href="https://efficientml.ai">MIT 6.5940 (efficientml.ai)</a> – Vorlesungen zu Pruning, Quantisierung, Destillation und effizienten Architekturen</li>
+</ul>
+</div>
+</section>
+<section id="sec-quant" class="slide level2 unterkapitel">
+<h2>11.2 Zahlenformate und Quantisierung</h2>
+<p>Weniger Bits pro Zahl</p>
+</section>
+<section id="zahlenformate" class="slide level2">
+<h2>Zahlenformate</h2>
+
+<img data-src="kapitel11_files/figure-revealjs/cell-5-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><ul>
+<li><strong>Training</strong>: meist FP32 oder gemischt mit BF16/FP16</li>
+<li><strong>Inferenz</strong>: FP16 fast immer ohne Genauigkeitsverlust, <strong>INT8</strong> mit Kalibrierung, INT4 vor allem für große Sprachmodelle</li>
+</ul>
+<div class="vertiefung">
+<p>Computer speichern Zahlen in festen Formaten. <strong>Gleitkommazahlen</strong> (FP, <em>floating point</em>) bestehen aus Vorzeichen, Exponent und Mantisse: Der Exponent bestimmt den Wertebereich, die Mantisse die Genauigkeit. FP32 ist der Standard beim Training. FP16 halbiert den Speicher, hat aber einen kleinen Wertebereich; BF16 (<em>bfloat16</em>) behält den Exponenten von FP32 und kürzt nur die Mantisse – deshalb ist es beim Training großer Modelle beliebt.</p>
+<p><strong>Ganzzahlen</strong> (INT, <em>integer</em>) haben keinen Exponenten: INT8 kennt nur die 256 Werte von −128 bis 127. Um damit Gewichte wie 0,0372 darzustellen, braucht man einen <strong>Skalierungsfaktor</strong> – das ist Quantisierung (nächste Folie). Ganzzahl-Rechenwerke sind deutlich kleiner und sparsamer als Gleitkomma-Rechenwerke; viele Beschleuniger (NPUs) rechnen deshalb vor allem in INT8. Große Sprachmodelle werden oft sogar auf 4 Bit pro Gewicht reduziert – die Modelle, die Sie mit Ollama für den KI-Tutor dieser Folien lokal nutzen können, liegen meist in solchen 4-Bit-Varianten vor.</p>
+<p><strong>Weiterlernen</strong></p>
+<ul>
+<li>🌐 <a href="https://huggingface.co/docs/transformers/quantization/concept_guide">Hugging Face: „Quantization concepts“</a> – Datentypen, int8/int4, FP8</li>
+<li>📖 <a href="https://arxiv.org/abs/2106.08295">Nagel et al.: „A White Paper on Neural Network Quantization“</a> – Abschnitt 2: Grundlagen und Hardware-Hintergrund</li>
+</ul>
+</div>
+</section>
+<section id="quantisierung-die-idee" class="slide level2">
+<h2>Quantisierung: die Idee</h2>
+
+<img data-src="kapitel11_files/figure-revealjs/cell-6-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><p><span class="math display">\[q = \operatorname{round}\!\left(\frac{x}{s}\right) + z \qquad \hat x = s\,(q - z) \qquad s = \frac{x_{\max} - x_{\min}}{2^b - 1}\]</span></p>
+<p><strong>Beispiel</strong> (8 Bit, symmetrisch, Gewichte in <span class="math inline">\([-0{,}5;\ 0{,}5]\)</span>): <span class="math inline">\(s = 0{,}5/127 \approx 0{,}00394\)</span> · <span class="math inline">\(w = 0{,}123 \to q = \operatorname{round}(31{,}2) = 31 \to \hat w = 0{,}1220\)</span></p>
+<div class="vertiefung">
+<p>Quantisierung bildet einen kontinuierlichen Wertebereich auf ein <strong>Raster</strong> aus <span class="math inline">\(2^b\)</span> Stufen ab. Man bestimmt den Bereich <span class="math inline">\([x_{\min}, x_{\max}]\)</span> der Werte (z. B. aller Gewichte einer Schicht), teilt ihn in gleich große Schritte der Breite <span class="math inline">\(s\)</span> (<em>scale</em>) und speichert für jeden Wert nur noch die Nummer <span class="math inline">\(q\)</span> der nächstgelegenen Stufe. Der <strong>Nullpunkt</strong> <span class="math inline">\(z\)</span> (<em>zero point</em>) sorgt dafür, dass die reelle Null exakt darstellbar ist – wichtig, weil z. B. nach ReLU sehr viele Werte genau null sind. Beim Rechnen wird <span class="math inline">\(\hat x = s\,(q - z)\)</span> verwendet; der Unterschied <span class="math inline">\(\hat x - x\)</span> ist der <strong>Quantisierungsfehler</strong> und beträgt höchstens <span class="math inline">\(s/2\)</span>.</p>
+<p>Im Beispiel liegen die Gewichte zwischen −0,5 und 0,5. Bei 8 Bit symmetrisch (Stufen −127 … 127) ist <span class="math inline">\(s = 0{,}5/127 \approx 0{,}00394\)</span>. Das Gewicht 0,123 wird zu <span class="math inline">\(q = 31\)</span> und beim Rechnen wieder zu <span class="math inline">\(31 \cdot 0{,}00394 = 0{,}1220\)</span> – ein Fehler von weniger als 0,001. Weil sich solche kleinen Fehler über viele Gewichte teilweise ausgleichen, verlieren die meisten Netze bei INT8 kaum Genauigkeit <span class="citation" data-cites="jacob2018quantization nagel2021whitepaper">(<a href="#/quellen" role="doc-biblioref" onclick="">Jacob u.&nbsp;a. 2018</a>; <a href="#/quellen" role="doc-biblioref" onclick="">Nagel u.&nbsp;a. 2021</a>)</span>. Bei 4 Bit gibt es nur noch 16 Stufen; dort werden die Fehler deutlich größer.</p>
+<p><strong>Weiterlernen</strong></p>
+<ul>
+<li>🌐 <a href="https://huggingface.co/docs/transformers/quantization/concept_guide">Hugging Face: „Quantization concepts“ – Affine quantization</a> – Formel und Rechenbeispiel</li>
+<li>📖 <a href="https://arxiv.org/abs/1712.05877">Jacob et al.: „Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference“ (CVPR 2018)</a> – die Grundlage des heute üblichen INT8-Schemas</li>
+</ul>
+</div>
+</section>
+<section id="interaktiv-quantisierung-ausprobieren" class="slide level2">
+<h2>Interaktiv: Quantisierung ausprobieren</h2>
+<div class="nl-aufgabe">
+<p><strong>Aufgabe:</strong> Ab wie vielen Bits sinkt der Fehler kaum noch? Stellen Sie 4 Bit ein und schalten Sie die Ausreißer ein und aus – was passiert? Verkleinern Sie dann den Wertebereich (Clipping) auf etwa 30 %. Wechseln Sie zu den ReLU-Aktivierungen: Warum ist dort asymmetrisch besser?</p>
+</div>
+<div class="nn-widget" data-widget="quantisierung" data-bits="4" data-outlier="1">
+
+</div>
+<div class="vertiefung">
+<p>Das Widget quantisiert 4000 Werte eines simulierten Tensors. Links sehen Sie die Verteilung der Werte (blau) und die Quantisierungsstufen (orange), rechts die Kennlinie, die jeden Originalwert auf seinen quantisierten Wert abbildet. Der <strong>RMSE</strong> misst den mittleren Fehler, der <strong>Signal-Rausch-Abstand</strong> (SQNR, <em>signal-to-quantization-noise ratio</em>) setzt die Stärke des Signals ins Verhältnis zum Quantisierungsrauschen; jedes zusätzliche Bit bringt etwa 6 dB. Wie viel Rauschen ein Netz verträgt, lässt sich aus diesen Zahlen allein nicht ablesen – das zeigt nur die Messung der Metriken auf Validierungsdaten.</p>
+<p>Zwei Beobachtungen sind wichtig. <strong>Ausreißer</strong>: Wenige sehr große Werte dehnen den Bereich <span class="math inline">\([x_{\min}, x_{\max}]\)</span> – fast alle Stufen liegen dann dort, wo kaum Werte sind, und die vielen kleinen Werte teilen sich wenige Stufen. Schneidet man den Bereich ab (<em>Clipping</em>), werden die Ausreißer zwar verfälscht, aber alle anderen Werte viel genauer dargestellt – im Widget sinkt der Fehler „ohne Ausreißer“ deutlich. Ob die verfälschten Ausreißer dem Netz schaden, muss man wieder messen. Gute Quantisierungswerkzeuge suchen diesen Kompromiss automatisch. <strong>Asymmetrie</strong>: Aktivierungen nach ReLU sind nie negativ. Ein symmetrisches Raster verschenkt dann die Hälfte der Stufen; ein asymmetrisches Raster mit Nullpunkt nutzt alle.</p>
+<p><strong>Weiterlernen</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/2106.08295">Nagel et al.: „A White Paper on Neural Network Quantization“</a> – Abschnitt 3 behandelt Bereichswahl, Ausreißer und Kalibrierung</li>
+</ul>
+</div>
+</section>
+<section id="feinheiten-bereich-granularität-kalibrierung" class="slide level2">
+<h2>Feinheiten: Bereich, Granularität, Kalibrierung</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Symmetrisch oder asymmetrisch?</strong></p>
+<ul>
+<li>Gewichte: um 0 verteilt → <strong>symmetrisch</strong> (<span class="math inline">\(z = 0\)</span>, einfacher zu rechnen)</li>
+<li>Aktivierungen nach ReLU: nur ≥ 0 → <strong>asymmetrisch</strong> mit Nullpunkt</li>
+</ul>
+<p><strong>Granularität</strong></p>
+<ul>
+<li><strong>pro Tensor</strong>: ein <span class="math inline">\(s\)</span> für die ganze Schicht</li>
+<li><strong>pro Kanal</strong>: ein <span class="math inline">\(s\)</span> je Ausgabekanal → genauer, Standard für Gewichte</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<p><strong>Kalibrierung</strong></p>
+<ul>
+<li>Gewichte sind bekannt – Aktivierungen hängen von den <strong>Eingabedaten</strong> ab</li>
+<li>Wertebereiche der Aktivierungen mit einigen hundert <strong>repräsentativen Bildern</strong> bestimmen</li>
+<li>Kalibrierbilder aus allen Bedingungen: Felder, Licht, Wachstumsstadien</li>
+</ul>
+<p>⚠️ Kalibrieren mit Bildern nur vom sonnigen Testfeld → Probleme bei Gegenlicht</p>
+</div></div>
+<div class="vertiefung">
+<p>Für <strong>Gewichte</strong> kennt man den Wertebereich nach dem Training genau. Sie sind meist symmetrisch um null verteilt, deshalb nimmt man symmetrische Quantisierung. Weil verschiedene Ausgabekanäle einer Schicht sehr unterschiedliche Wertebereiche haben können, bekommt jeder Kanal seinen eigenen Skalierungsfaktor (<strong>pro Kanal</strong>). Das kostet fast nichts und verbessert die Genauigkeit spürbar.</p>
+<p>Für <strong>Aktivierungen</strong> – die Zwischenergebnisse beim Rechnen – hängt der Wertebereich von der Eingabe ab. Bei der <strong>statischen</strong> Quantisierung schickt man deshalb vorab einige hundert typische Bilder durch das Netz und misst die Bereiche (<strong>Kalibrierung</strong>). Diese Bilder müssen die Einsatzbedingungen abdecken: Kalibriert man nur mit hellen Bildern, sind die Bereiche für dunkle oder kontrastreiche Szenen falsch gewählt. Bei der <strong>dynamischen</strong> Quantisierung werden die Bereiche der Aktivierungen während der Inferenz für jede Eingabe neu bestimmt – das braucht keine Kalibrierung, kostet aber etwas Rechenzeit und wird vor allem bei Sprachmodellen genutzt.</p>
+<p><strong>Weiterlernen</strong></p>
+<ul>
+<li>🌐 <a href="https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html">ONNX Runtime: „Quantize ONNX Models“</a> – statische vs.&nbsp;dynamische Quantisierung, Kalibrierung, pro Kanal</li>
+</ul>
+</div>
+</section>
+<section id="ptq-oder-qat" class="slide level2">
+<h2>PTQ oder QAT?</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Post-Training Quantization (PTQ)</strong></p>
+<ul>
+<li>fertiges Modell + Kalibrierdaten → quantisiertes Modell</li>
+<li>Minuten statt Stunden, <strong>keine Labels</strong> nötig</li>
+<li>für <strong>INT8</strong> meist nahe an FP32</li>
+<li>erster Schritt in der Praxis</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<p><strong>Quantization-Aware Training (QAT)</strong></p>
+<ul>
+<li>Quantisierung wird beim Training <strong>simuliert</strong> („fake quantization“)</li>
+<li>das Netz lernt, mit dem Rundungsfehler umzugehen</li>
+<li>braucht Trainingsdaten und Rechenzeit</li>
+<li>wenn PTQ zu viel verliert oder für <strong>≤ 4 Bit</strong></li>
+</ul>
+</div></div>
+<div class="fragment">
+<p><strong>Vorgehen:</strong> FP16 → INT8-PTQ → nachmessen (Recall!) → nur wenn nötig: QAT</p>
+</div>
+<div class="vertiefung">
+<p>Es gibt zwei Wege zu einem quantisierten Modell. Bei der <strong>Post-Training Quantization</strong> nimmt man das fertig trainierte Modell, kalibriert die Wertebereiche mit einer kleinen Bildmenge und rechnet die Gewichte um. Das dauert Minuten, braucht keine gelabelten Daten und erreicht laut <span class="citation" data-cites="nagel2021whitepaper">Nagel u.&nbsp;a. (<a href="#/quellen" role="doc-biblioref" onclick="">2021</a>)</span> bei 8 Bit in den meisten Fällen eine Genauigkeit nahe am Gleitkomma-Modell.</p>
+<p>Beim <strong>Quantization-Aware Training</strong> fügt man während des Trainings (oder eines kurzen Nachtrainings) künstliche Quantisierungsschritte in das Netz ein: Im Vorwärtsdurchlauf wird gerundet, im Rückwärtsdurchlauf werden die Gradienten so behandelt, als gäbe es die Rundung nicht (<em>straight-through estimator</em>). So lernen die Gewichte, robust gegen den Rundungsfehler zu sein. Das lohnt sich, wenn PTQ zu viel Genauigkeit kostet – typischerweise bei sehr kleinen Netzen oder bei 4 Bit und weniger.</p>
+<p><strong>Weiterlernen</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/2106.08295">Nagel et al.: „A White Paper on Neural Network Quantization“</a> – Abschnitte 3 (PTQ) und 4 (QAT) mit empfohlenen Abläufen</li>
+<li>🌐 <a href="https://docs.openvino.ai/nncf">OpenVINO / NNCF: „Model Optimization Guide“</a> – PTQ und QAT in einem Werkzeug</li>
+</ul>
+</div>
+</section>
+<section id="quantisierung-in-der-praxis" class="slide level2">
+<h2>Quantisierung in der Praxis</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="" aria-label="1"></a><span class="co"># Ultralytics YOLO: TensorRT-Engine mit INT8, kalibriert mit eigenen Validierungsbildern</span></span>
+<span id="cb1-2"><a href="" aria-label="2"></a><span class="im">from</span> ultralytics <span class="im">import</span> YOLO</span>
+<span id="cb1-3"><a href="" aria-label="3"></a>model <span class="op">=</span> YOLO(<span class="st">"best.pt"</span>)</span>
+<span id="cb1-4"><a href="" aria-label="4"></a>model.export(<span class="bu">format</span><span class="op">=</span><span class="st">"engine"</span>, quantize<span class="op">=</span><span class="dv">8</span>, data<span class="op">=</span><span class="st">"unkraut.yaml"</span>)   <span class="co"># 16 = FP16</span></span>
+<span id="cb1-5"><a href="" aria-label="5"></a></span>
+<span id="cb1-6"><a href="" aria-label="6"></a><span class="co"># PyTorch (torchao): Gewichte von Linear-Schichten auf INT8</span></span>
+<span id="cb1-7"><a href="" aria-label="7"></a><span class="im">from</span> torchao.quantization <span class="im">import</span> quantize_, Int8WeightOnlyConfig</span>
+<span id="cb1-8"><a href="" aria-label="8"></a>quantize_(model, Int8WeightOnlyConfig())</span>
+<span id="cb1-9"><a href="" aria-label="9"></a></span>
+<span id="cb1-10"><a href="" aria-label="10"></a><span class="co"># ONNX Runtime: dynamische Quantisierung eines ONNX-Modells</span></span>
+<span id="cb1-11"><a href="" aria-label="11"></a><span class="im">from</span> onnxruntime.quantization <span class="im">import</span> quantize_dynamic, QuantType</span>
+<span id="cb1-12"><a href="" aria-label="12"></a>quantize_dynamic(<span class="st">"modell.onnx"</span>, <span class="st">"modell_int8.onnx"</span>, weight_type<span class="op">=</span>QuantType.QInt8)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<p>⚠️ Danach <strong>immer</strong> mit den Metriken aus Kapitel 6 auf den Validierungsdaten nachmessen – pro Klasse und pro Feld</p>
+<div class="vertiefung">
+<p>In der Praxis programmiert man Quantisierung selten selbst. Die Werkzeuge der jeweiligen Plattform erledigen das: Ultralytics exportiert YOLO-Modelle mit einem Argument direkt als quantisierte TensorRT-, OpenVINO- oder LiteRT-Modelle und nutzt die angegebenen Daten zur Kalibrierung. In PyTorch ist die Quantisierung in die Bibliothek <strong>torchao</strong> umgezogen; die älteren Funktionen unter <code>torch.ao.quantization</code> werden abgelöst. ONNX Runtime bietet eigene Funktionen für statische und dynamische Quantisierung von ONNX-Modellen.</p>
+<p>Der wichtigste Schritt kommt danach: <strong>nachmessen</strong>. Ein quantisiertes Modell kann im Mittel genauso gut sein, aber bei einer seltenen Klasse oder unter schwierigen Bedingungen deutlich schlechter. Deshalb vergleicht man Recall, Precision bzw. mAP vor und nach der Quantisierung – pro Klasse und getrennt für verschiedene Felder, wie in Kapitel 6 besprochen. Die Code-Beispiele zeigen den Stand der Werkzeuge Ende 2026; Argumentnamen ändern sich gelegentlich, im Zweifel gilt die verlinkte Dokumentation.</p>
+<p><strong>Weiterlernen</strong></p>
+<ul>
+<li>🌐 <a href="https://docs.ultralytics.com/modes/export/">Ultralytics: „Model Export“</a> – Exportformate und Quantisierungsoptionen für YOLO</li>
+<li>🌐 <a href="https://docs.pytorch.org/ao/stable/index.html">torchao-Dokumentation</a> – Quantisierung und Sparsity in PyTorch</li>
+<li>🌐 <a href="https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html">ONNX Runtime: „Quantize ONNX Models“</a></li>
+</ul>
+</div>
+</section>
+<section id="sec-klein" class="slide level2 unterkapitel">
+<h2>11.3 Kleinere Modelle: Pruning und Destillation</h2>
+<p>Weniger Gewichte, gleiches Wissen</p>
+</section>
+<section id="pruning-unwichtiges-weglassen" class="slide level2">
+<h2>Pruning: Unwichtiges weglassen</h2>
+
+<img data-src="kapitel11_files/figure-revealjs/cell-7-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><ul>
+<li><strong>Magnitude Pruning</strong>: Gewichte mit dem kleinsten Betrag auf 0 setzen – sie tragen wenig zum Ergebnis bei</li>
+<li>Danach <strong>nachtrainieren</strong>, damit die übrigen Gewichte den Verlust ausgleichen; oft in mehreren Runden</li>
+</ul>
+<div class="vertiefung">
+<p>Trainierte Netze sind meist <strong>überparametrisiert</strong>: Viele Gewichte sind sehr klein und tragen kaum zur Ausgabe bei. Beim <strong>Pruning</strong> (engl. „Beschneiden“) entfernt man solche Gewichte. Die einfachste und sehr wirksame Regel ist <em>Magnitude Pruning</em>: Man setzt den Anteil <span class="math inline">\(p\)</span> der betragsmäßig kleinsten Gewichte auf null. Anschließend trainiert man das Netz kurz weiter, damit die verbleibenden Gewichte die entfernten ausgleichen – oft in mehreren Runden mit steigendem <span class="math inline">\(p\)</span>.</p>
+<p><span class="citation" data-cites="han2016deepcompression">Han u.&nbsp;a. (<a href="#/quellen" role="doc-biblioref" onclick="">2016</a>)</span> konnten so bei großen Bildklassifikationsnetzen die Zahl der Verbindungen auf ein Neuntel bis ein Dreizehntel reduzieren; zusammen mit Quantisierung schrumpfte z. B. AlexNet von 240 MB auf 6,9 MB ohne Genauigkeitsverlust. Die <em>Lottery Ticket Hypothesis</em> von <span class="citation" data-cites="frankle2019lottery">Frankle und Carbin (<a href="#/quellen" role="doc-biblioref" onclick="">2019</a>)</span> liefert eine anschauliche Erklärung: Große Netze enthalten kleine Teilnetze, die – richtig initialisiert – allein genauso gut lernen würden; Pruning findet solche „Gewinnlose“.</p>
+<p><strong>Weiterlernen</strong></p>
+<ul>
+<li>🌐 <a href="https://docs.pytorch.org/tutorials/intermediate/pruning_tutorial.html">PyTorch: „Pruning Tutorial“</a> – <code>torch.nn.utils.prune</code> an einem kleinen Netz ausprobieren</li>
+<li>📖 <a href="https://arxiv.org/abs/1803.03635">Frankle &amp; Carbin: „The Lottery Ticket Hypothesis“ (ICLR 2019)</a></li>
+<li>🌐 <a href="https://efficientml.ai">MIT 6.5940, Vorlesungen 3–4 „Pruning and Sparsity“</a></li>
+</ul>
+</div>
+</section>
+<section id="unstrukturiert-oder-strukturiert" class="slide level2">
+<h2>Unstrukturiert oder strukturiert?</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
+<div id="88ec01f6" class="cell" data-execution_count="7">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel11_files/figure-revealjs/cell-8-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:55%;">
+<table class="table-striped caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>unstrukturiert</th>
+<th>strukturiert</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>entfernt</td>
+<td>einzelne Gewichte</td>
+<td>Neuronen, Kanäle, Filter</td>
+</tr>
+<tr class="even">
+<td>Sparsity</td>
+<td>sehr hoch möglich</td>
+<td>geringer</td>
+</tr>
+<tr class="odd">
+<td>schneller?</td>
+<td>nur mit Spezial-Hardware</td>
+<td><strong>ja, überall</strong> (kleinere Matrizen)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>2:4-Sparsity</strong>: von je 4 Gewichten 2 null – NVIDIA-GPUs ab Ampere (auch Jetson Orin) rechnen das direkt schneller</p>
+</div></div>
+<div class="vertiefung">
+<p>Beim <strong>unstrukturierten</strong> Pruning werden einzelne Gewichte irgendwo in der Matrix auf null gesetzt. Man kann so oft 80–90 % der Gewichte entfernen. Das Problem: Die Matrix behält ihre Form, und normale Rechenwerke multiplizieren die Nullen einfach mit – das Modell wird zwar komprimierbar, aber nicht automatisch schneller. Beim <strong>strukturierten</strong> Pruning entfernt man ganze Neuronen, Kanäle oder Filter. Die Matrizen werden tatsächlich kleiner, und das Modell läuft auf jeder Hardware schneller – dafür lassen sich weniger Parameter entfernen, bevor die Genauigkeit leidet.</p>
+<p>Ein Mittelweg ist <strong>semi-strukturierte 2:4-Sparsity</strong>: In jedem Block aus vier Gewichten sind genau zwei null. NVIDIA-GPUs ab der Ampere-Generation, darunter die Jetson-Orin-Module, können solche Matrizen direkt beschleunigen. Daher stammen auch die „Sparse“-TOPS-Angaben in Datenblättern (11.5). Die Kurven links sind schematisch; wie viel man entfernen kann, hängt stark vom Modell ab. Eine Metastudie von <span class="citation" data-cites="blalock2020pruning">Blalock u.&nbsp;a. (<a href="#/quellen" role="doc-biblioref" onclick="">2020</a>)</span> zeigt außerdem, dass Ergebnisse verschiedener Pruning-Verfahren schwer vergleichbar sind – und dass ein von vornherein kleineres, gut trainiertes Modell oft eine ebenso gute Wahl ist.</p>
+<p><strong>Weiterlernen</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/2003.03033">Blalock et al.: „What is the State of Neural Network Pruning?“ (MLSys 2020)</a> – kritische Bestandsaufnahme</li>
+<li>🌐 <a href="https://docs.pytorch.org/ao/stable/index.html">torchao: Sparsity</a> – 2:4-Sparsity in PyTorch</li>
+</ul>
+</div>
+</section>
+<section id="wissensdestillation" class="slide level2">
+<h2>Wissensdestillation</h2>
+<div class="fig-h260">
+<div id="b097db02" class="cell" data-execution_count="8">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel11_files/figure-revealjs/cell-9-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p><span class="math display">\[\mathcal{L} = \alpha\,\mathcal{L}_{\text{CE}}\big(y,\ p_S\big) + (1-\alpha)\,T^2\,\mathrm{KL}\big(p_L^{(T)}\,\|\,p_S^{(T)}\big)\]</span></p>
+<p>Der <strong>Schüler</strong> lernt nicht nur „Unkraut A“, sondern auch: „sieht ein bisschen aus wie Unkraut B, gar nicht wie Boden“</p>
+<div class="vertiefung">
+<p>Bei der <strong>Wissensdestillation</strong> <span class="citation" data-cites="hinton2015distilling">(<a href="#/quellen" role="doc-biblioref" onclick="">Hinton u.&nbsp;a. 2015</a>)</span> trainiert man ein kleines Netz (Schüler) nicht nur mit den richtigen Labels, sondern auch mit den Ausgaben eines großen, genauen Netzes (Lehrer). Die Ausgaben des Lehrers enthalten mehr Information als das harte Label: Sie verraten, welche falschen Klassen ähnlich aussehen. Um diese Information sichtbar zu machen, „weicht“ man die Softmax-Ausgabe mit einer <strong>Temperatur</strong> <span class="math inline">\(T &gt; 1\)</span> auf: <span class="math inline">\(p_i = \exp(z_i/T) / \sum_j \exp(z_j/T)\)</span>. In der Abbildung ist bei <span class="math inline">\(T = 1\)</span> fast alles auf „Unkraut A“ konzentriert, bei <span class="math inline">\(T = 4\)</span> erkennt man die Ähnlichkeiten zu den anderen Klassen.</p>
+<p>Der Loss kombiniert die normale Kreuzentropie mit dem echten Label <span class="math inline">\(y\)</span> und die Abweichung (Kullback-Leibler-Divergenz) zwischen den weichen Ausgaben von Lehrer <span class="math inline">\(p_L\)</span> und Schüler <span class="math inline">\(p_S\)</span>; der Faktor <span class="math inline">\(T^2\)</span> gleicht die kleineren Gradienten bei hoher Temperatur aus. Das Ergebnis: Ein destillierter Schüler ist meist genauer als dasselbe kleine Netz, das nur mit Labels trainiert wurde. Destillation ist auch der Grund, warum es von vielen großen Sprachmodellen kleine „distilled“-Varianten gibt.</p>
+<p><strong>Weiterlernen</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/1503.02531">Hinton, Vinyals &amp; Dean: „Distilling the Knowledge in a Neural Network“ (2015)</a> – die Originalarbeit, kurz und gut lesbar</li>
+<li>🌐 <a href="https://efficientml.ai">MIT 6.5940, Vorlesung „Knowledge Distillation“</a></li>
+</ul>
+</div>
+</section>
+<section id="effizient-von-anfang-an" class="slide level2">
+<h2>Effizient von Anfang an</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<p><strong>Depthwise separable Convolution</strong> (MobileNet)</p>
+<ul>
+<li>statt einer vollen <span class="math inline">\(k \times k\)</span>-Faltung über alle Kanäle:
+<ol type="1">
+<li>je Kanal eine eigene <span class="math inline">\(k \times k\)</span>-Faltung</li>
+<li>dann <span class="math inline">\(1 \times 1\)</span>-Faltung zum Mischen der Kanäle</li>
+</ol></li>
+<li>Rechenaufwand im Verhältnis: <span class="math inline">\(\dfrac{1}{N} + \dfrac{1}{k^2}\)</span></li>
+<li><span class="math inline">\(k = 3,\ N = 256\)</span>: <span class="math inline">\(\approx 0{,}115\)</span> → rund <strong>9× weniger</strong> Rechenaufwand</li>
+</ul>
+</div><div class="column" style="width:45%;">
+<p><strong>Modellfamilien in Größen</strong></p>
+<table class="table-striped caption-top">
+<thead>
+<tr class="header">
+<th>YOLO-Variante</th>
+<th>Einsatz</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>n</strong> (nano)</td>
+<td>Jetson, NPU, CPU</td>
+</tr>
+<tr class="even">
+<td><strong>s / m</strong></td>
+<td>Jetson Orin, Industrie-PC</td>
+</tr>
+<tr class="odd">
+<td><strong>l / x</strong></td>
+<td>Server-GPU</td>
+</tr>
+</tbody>
+</table>
+<p>Erst die <strong>kleinste Variante</strong> testen, die die Anforderung an den Recall erfüllt</p>
+</div></div>
+<div class="vertiefung">
+<p>Statt ein großes Modell nachträglich zu verkleinern, kann man von Anfang an eine <strong>effiziente Architektur</strong> wählen. MobileNets <span class="citation" data-cites="howard2017mobilenets">(<a href="#/quellen" role="doc-biblioref" onclick="">Howard u.&nbsp;a. 2017</a>)</span> ersetzen die normale Faltung durch eine <em>depthwise separable convolution</em>: Zuerst wird jeder Eingabekanal getrennt mit einem kleinen Filter gefaltet, danach mischt eine <span class="math inline">\(1 \times 1\)</span>-Faltung die Kanäle. Bei Filtergröße <span class="math inline">\(k\)</span> und <span class="math inline">\(N\)</span> Ausgabekanälen sinkt der Rechenaufwand auf den Anteil <span class="math inline">\(1/N + 1/k^2\)</span> – bei <span class="math inline">\(3 \times 3\)</span>-Filtern also auf etwa ein Achtel bis ein Neuntel, bei nur geringem Genauigkeitsverlust. Faltungen selbst behandelt Kapitel 8.</p>
+<p>Viele aktuelle Modellfamilien gibt es in mehreren Größen; bei YOLO etwa von <em>n</em> (nano) bis <em>x</em> (extra large). Die Größen unterscheiden sich um ein Vielfaches in Parametern und Rechenzeit, aber oft nur um wenige Prozentpunkte in der Genauigkeit. Für eingebettete Systeme ist deshalb die wichtigste Optimierung häufig ganz unspektakulär: die kleinste Variante wählen, die die fachliche Anforderung noch erfüllt – und diese dann quantisieren.</p>
+<p><strong>Weiterlernen</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/1704.04861">Howard et al.: „MobileNets“ (2017)</a> – Abschnitt 3.1 leitet den Rechenaufwand her</li>
+<li>🌐 <a href="https://efficientml.ai">MIT 6.5940, Vorlesung „Efficient Neural Architectures“</a></li>
+</ul>
+</div>
+</section>
+<section id="sec-tools" class="slide level2 unterkapitel">
+<h2>11.4 Die Werkzeugkette</h2>
+<p>Vom Trainingscode zur Laufzeitumgebung</p>
+</section>
+<section id="vom-pytorch-modell-zur-inferenz-engine" class="slide level2">
+<h2>Vom PyTorch-Modell zur Inferenz-Engine</h2>
+
+<img data-src="kapitel11_files/figure-revealjs/cell-10-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><ul>
+<li><strong>ONNX</strong> (Open Neural Network Exchange): offenes Austauschformat – ein Modell, viele Zielplattformen</li>
+<li>Die <strong>Laufzeitumgebung</strong> optimiert das Modell für genau eine Hardware: Präzision, Speicher, Rechenkerne</li>
+</ul>
+<div class="vertiefung">
+<p>Trainiert wird meist in PyTorch oder TensorFlow. Diese Frameworks sind flexibel, aber für den Einsatz auf einem kleinen Rechner nicht ideal: Sie bringen viel Ballast mit und nutzen die Hardware nicht optimal. Deshalb <strong>exportiert</strong> man das trainierte Modell – häufig in das offene Format <strong>ONNX</strong>, das den Rechengraphen und die Gewichte unabhängig vom Framework beschreibt.</p>
+<p>Eine <strong>Laufzeitumgebung</strong> (<em>inference runtime</em>) lädt das Modell und optimiert es für die Zielhardware: Sie wählt die Zahlenformate, fasst Schichten zusammen, plant den Speicher und sucht für jede Operation die schnellste Implementierung. Für NVIDIA-GPUs und Jetson ist das <strong>TensorRT</strong>, für Intel-Hardware <strong>OpenVINO</strong>, für viele Plattformen <strong>ONNX Runtime</strong>, für Smartphones und eingebettete Geräte <strong>LiteRT</strong> (früher TensorFlow Lite) oder <strong>ExecuTorch</strong>; Hersteller spezieller Beschleuniger (z. B. Hailo) liefern eigene Compiler. Das Ergebnis ist meist eine Datei, die nur auf genau dieser Hardware und Softwareversion läuft – etwa eine TensorRT-„Engine“.</p>
+<p><strong>Weiterlernen</strong></p>
+<ul>
+<li>🌐 <a href="https://docs.pytorch.org/tutorials/beginner/onnx/export_simple_model_to_onnx_tutorial.html">PyTorch: „Export a PyTorch model to ONNX“</a> – Export, Ansicht mit Netron, Ausführen mit ONNX Runtime</li>
+<li>🌐 <a href="https://ai.google.dev/edge/litert">LiteRT (früher TensorFlow Lite)</a> – Laufzeit für Android, iOS und Embedded</li>
+</ul>
+</div>
+</section>
+<section id="was-der-compiler-optimiert" class="slide level2">
+<h2>Was der Compiler optimiert</h2>
+<div class="fig-h260">
+<div id="0fbf6482" class="cell" data-execution_count="10">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel11_files/figure-revealjs/cell-11-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Layer-Fusion</strong>: mehrere Operationen in einem Rechenkern → weniger Speicherzugriffe</li>
+<li><strong>Konstanten falten</strong>, unnötige Operationen entfernen</li>
+<li><strong>Präzision wählen</strong>: FP16/INT8 je Schicht, wo es die Genauigkeit erlaubt</li>
+<li><strong>Auto-Tuning</strong>: für jede Schicht die schnellste Implementierung auf genau diesem Chip messen</li>
+</ul>
+<div class="vertiefung">
+<p>Ein großer Teil der Beschleunigung durch Werkzeuge wie TensorRT kommt nicht von der Rechenleistung, sondern vom <strong>Speicher</strong>: Ohne Optimierung schreibt jede Schicht ihr Ergebnis in den Hauptspeicher, und die nächste Schicht liest es wieder ein. Bei der <strong>Layer-Fusion</strong> werden aufeinanderfolgende Operationen zu einem einzigen Rechenkern zusammengefasst. Ein klassisches Beispiel: Die Batch-Normalisierung ist nach dem Training nur noch eine feste Skalierung und Verschiebung – man kann sie direkt in die Gewichte der vorangehenden Faltung einrechnen. Die ReLU wird gleich im selben Kern angewendet.</p>
+<p>Außerdem misst die Laufzeitumgebung beim Erstellen der Engine für jede Schicht mehrere mögliche Implementierungen auf genau dem vorhandenen Chip und wählt die schnellste (<em>auto-tuning</em>). Deshalb dauert das Erstellen einer TensorRT-Engine einige Minuten, und deshalb sollte man sie auf der Zielhardware (z. B. direkt auf dem Jetson) bauen.</p>
+<p><strong>Weiterlernen</strong></p>
+<ul>
+<li>🌐 <a href="https://docs.nvidia.com/deeplearning/tensorrt/10.x.x/reference/command-line-programs.html">NVIDIA TensorRT: „Command-Line Programs“ (trtexec)</a> – Engine bauen und messen, Bedeutung der Zeitangaben</li>
+</ul>
+</div>
+</section>
+<section id="beispiel-export-nach-onnx-und-tensorrt" class="slide level2">
+<h2>Beispiel: Export nach ONNX und TensorRT</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="" aria-label="1"></a><span class="im">import</span> torch</span>
+<span id="cb2-2"><a href="" aria-label="2"></a>model.<span class="bu">eval</span>()</span>
+<span id="cb2-3"><a href="" aria-label="3"></a>beispiel <span class="op">=</span> (torch.randn(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">640</span>, <span class="dv">640</span>),)</span>
+<span id="cb2-4"><a href="" aria-label="4"></a>torch.onnx.export(model, beispiel, <span class="st">"modell.onnx"</span>, dynamo<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="" aria-label="1"></a><span class="co"># auf dem Zielgerät (z. B. Jetson): Engine bauen und gleich messen</span></span>
+<span id="cb3-2"><a href="" aria-label="2"></a><span class="ex">trtexec</span> <span class="at">--onnx</span><span class="op">=</span>modell.onnx <span class="at">--fp16</span> <span class="at">--saveEngine</span><span class="op">=</span>modell_fp16.engine</span>
+<span id="cb3-3"><a href="" aria-label="3"></a><span class="co"># INT8 nur mit Kalibrierdaten (--calib=…) – sonst stimmen die Ergebnisse nicht</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>Ausgaben von PyTorch- und ONNX-/TensorRT-Modell auf <strong>denselben Bildern vergleichen</strong></li>
+<li>Engine ist an <strong>Gerät und TensorRT-Version</strong> gebunden → auf der Zielhardware bauen</li>
+</ul>
+<div class="vertiefung">
+<p><code>torch.onnx.export</code> verfolgt einen Durchlauf des Modells mit einer Beispieleingabe und schreibt den Rechengraphen als ONNX-Datei; mit <code>dynamo=True</code> wird der modernere, auf <code>torch.export</code> basierende Exporter genutzt. Das Werkzeug <code>trtexec</code> gehört zu TensorRT: Es liest das ONNX-Modell, baut daraus eine optimierte Engine in der gewünschten Präzision und misst gleich Latenz und Durchsatz. Für INT8 braucht <code>trtexec</code> eine Kalibrierdatei; ohne sie setzt es nach eigener Dokumentation zufällige Wertebereiche, und die Genauigkeit stimmt dann nicht.</p>
+<p>Nach jedem Export gehört ein <strong>Vergleichstest</strong> dazu: Man gibt dieselben Bilder in das Original- und das exportierte Modell und vergleicht die Ausgaben. Kleine Abweichungen durch FP16 sind normal; größere deuten auf nicht unterstützte Operationen, falsche Vorverarbeitung (z. B. RGB statt BGR, andere Normierung) oder Kalibrierprobleme hin – ein häufiger Fehler in der Praxis.</p>
+<p><strong>Weiterlernen</strong></p>
+<ul>
+<li>🌐 <a href="https://docs.pytorch.org/tutorials/beginner/onnx/export_simple_model_to_onnx_tutorial.html">PyTorch: „Export a PyTorch model to ONNX“</a></li>
+<li>🌐 <a href="https://docs.nvidia.com/deeplearning/tensorrt/10.x.x/reference/command-line-programs.html">NVIDIA TensorRT: trtexec</a></li>
+</ul>
+</div>
+</section>
+<section id="welche-laufzeitumgebung-wofür" class="slide level2">
+<h2>Welche Laufzeitumgebung wofür?</h2>
+<table class="table-striped caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Laufzeitumgebung</th>
+<th>Zielhardware</th>
+<th>Typischer Einsatz</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>TensorRT</strong></td>
+<td>NVIDIA-GPUs, Jetson</td>
+<td>Bildverarbeitung auf Maschinen und Robotern</td>
+</tr>
+<tr class="even">
+<td><strong>OpenVINO</strong></td>
+<td>Intel-CPU, -GPU, -NPU</td>
+<td>Industrie-PCs, Laptops</td>
+</tr>
+<tr class="odd">
+<td><strong>ONNX Runtime</strong></td>
+<td>CPU, GPU, NPU vieler Hersteller</td>
+<td>plattformübergreifend, Server und Edge</td>
+</tr>
+<tr class="even">
+<td><strong>LiteRT</strong> (früher TF Lite)</td>
+<td>Android, iOS, Mikrocontroller</td>
+<td>Apps, sehr kleine Geräte</td>
+</tr>
+<tr class="odd">
+<td><strong>ExecuTorch</strong></td>
+<td>Smartphones, Embedded</td>
+<td>PyTorch-Modelle direkt auf Endgeräten</td>
+</tr>
+<tr class="even">
+<td><strong>Hersteller-SDK</strong></td>
+<td>spezielle NPUs (z. B. Hailo)</td>
+<td>Beschleuniger-Karten und -Module</td>
+</tr>
+</tbody>
+</table>
+<div class="vertiefung">
+<p>Welche Laufzeitumgebung man nimmt, entscheidet in erster Linie die <strong>Hardware</strong>: Auf einem NVIDIA-Jetson ist TensorRT praktisch gesetzt, auf einem Intel-Industrie-PC OpenVINO, auf einem Android-Tablet LiteRT. ONNX Runtime ist ein guter Allrounder: Es läuft auf vielen Plattformen und kann über sogenannte <em>Execution Providers</em> intern wiederum TensorRT, OpenVINO oder andere Beschleuniger nutzen.</p>
+<p>Für den Einstieg lohnt es sich, Werkzeuge zu nutzen, die den ganzen Weg kapseln – Ultralytics etwa exportiert YOLO-Modelle mit einem Befehl in die meisten dieser Formate. Für Speziallösungen (z. B. eine Hailo-NPU am Raspberry Pi) braucht man den Compiler des Herstellers, der das Modell auf die besonderen Rechenwerke abbildet; nicht jede Operation wird dort unterstützt, was die Wahl der Modellarchitektur einschränken kann.</p>
+<p><strong>Weiterlernen</strong></p>
+<ul>
+<li>🌐 <a href="https://docs.openvino.ai/nncf">OpenVINO: „Model Optimization Guide“</a></li>
+<li>🌐 <a href="https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html">ONNX Runtime: Quantisierung und Optimierung</a></li>
+<li>🌐 <a href="https://docs.ultralytics.com/modes/export/">Ultralytics: Exportformate</a></li>
+</ul>
+</div>
+</section>
+<section id="sec-hardware" class="slide level2 unterkapitel">
+<h2>11.5 Hardware für die Inferenz</h2>
+<p>Rechenwerke, Kennzahlen, Edge-Geräte</p>
+</section>
+<section id="rechenwerke-im-vergleich" class="slide level2">
+<h2>Rechenwerke im Vergleich</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
+<div id="ad5e5ce4" class="cell" data-execution_count="11">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel11_files/figure-revealjs/cell-12-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:55%;">
+<ul>
+<li><strong>CPU</strong>: alles programmierbar, wenige parallele Rechenwerke</li>
+<li><strong>GPU</strong>: tausende Rechenwerke, ideal für Matrixmultiplikation; Tensor-Kerne für FP16/INT8</li>
+<li><strong>FPGA</strong>: Schaltung frei konfigurierbar, sehr geringe Latenz, aufwendig zu entwickeln</li>
+<li><strong>NPU / TPU</strong>: Spezialchips nur für neuronale Netze, oft INT8 – sehr effizient, aber nicht jede Operation</li>
+<li><strong>ASIC</strong>: für genau eine Aufgabe gefertigt</li>
+</ul>
+</div></div>
+<div class="vertiefung">
+<p>Die Rechenwerke unterscheiden sich vor allem darin, wie viel <strong>Flexibilität</strong> sie gegen <strong>Effizienz</strong> eintauschen. Eine CPU kann jedes Programm ausführen, hat aber nur wenige Kerne. Eine GPU hat tausende einfache Rechenwerke, die dieselbe Operation parallel auf viele Daten anwenden – genau das, was neuronale Netze brauchen; moderne GPUs haben zusätzlich Tensor-Kerne für Matrixmultiplikationen in niedriger Präzision.</p>
+<p><strong>NPUs</strong> (<em>neural processing units</em>) und TPUs sind Spezialchips, die fast nur Matrixmultiplikationen und typische Netzoperationen beherrschen, dafür aber sehr viele Operationen pro Watt schaffen. Sie stecken heute in Smartphones, Laptops und Zusatzkarten. <strong>FPGAs</strong> sind programmierbare Logikbausteine: Man kann die Schaltung an das Netz anpassen und sehr kurze, vorhersagbare Latenzen erreichen, der Entwicklungsaufwand ist aber hoch. Ein <strong>ASIC</strong> wird für genau eine Aufgabe als Chip gefertigt – das lohnt sich nur bei sehr großen Stückzahlen. Die Abbildung ist schematisch; die tatsächlichen Werte hängen stark vom einzelnen Produkt ab.</p>
+<p><strong>Weiterlernen</strong></p>
+<ul>
+<li>🌐 <a href="https://efficientml.ai">MIT 6.5940 (efficientml.ai)</a> – Vorlesungen zu Hardware und effizienter Inferenz</li>
+</ul>
+</div>
+</section>
+<section id="edge-hardware-in-der-landtechnik" class="slide level2">
+<h2>Edge-Hardware in der Landtechnik</h2>
+<table class="table-striped caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Beispiel</th>
+<th>Rechenwerk</th>
+<th>KI-Leistung (Herstellerangabe)</th>
+<th>Leistungsaufnahme</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Industrie-PC mit GPU-Karte</td>
+<td>CPU + GPU</td>
+<td>sehr hoch</td>
+<td>oft über 100 W</td>
+</tr>
+<tr class="even">
+<td>NVIDIA Jetson Orin Nano Super</td>
+<td>ARM-CPU + GPU</td>
+<td>bis 67 TOPS (INT8, sparse)</td>
+<td>7–25 W</td>
+</tr>
+<tr class="odd">
+<td>Raspberry Pi 5 + AI HAT+</td>
+<td>ARM-CPU + Hailo-8-NPU</td>
+<td>26 TOPS (INT8)</td>
+<td>NPU: wenige Watt</td>
+</tr>
+<tr class="even">
+<td>Mikrocontroller (TinyML)</td>
+<td>MCU, evtl. kleine NPU</td>
+<td>sehr gering</td>
+<td>Milliwatt</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Auf der Maschine zusätzlich wichtig:</strong> Temperaturbereich, Staub und Feuchte (IP-Schutzart), Vibration, Spannungsversorgung aus dem 12/24-V-Bordnetz, Verfügbarkeit über Jahre</p>
+<div class="vertiefung">
+<p>Auf Landmaschinen und Robotern findet man heute vor allem drei Klassen von KI-Rechnern. <strong>Industrie-PCs mit GPU</strong> bieten viel Leistung, brauchen aber entsprechend Energie und Kühlung. <strong>Embedded-Module</strong> wie die NVIDIA-Jetson-Familie kombinieren ARM-CPU und GPU auf einem Modul; das Jetson Orin Nano Super Developer Kit gibt NVIDIA mit bis zu 67 TOPS bei einstellbaren Leistungsstufen von 7 bis 25 W an <span class="citation" data-cites="nvidia2024orinnano">(<a href="#/quellen" role="doc-biblioref" onclick="">NVIDIA 2024</a>)</span>. <strong>NPU-Zusatzkarten</strong> wie der Hailo-8 auf dem Raspberry Pi AI HAT+ (26 TOPS, <span class="citation" data-cites="raspberrypi2024aihat">Raspberry Pi Ltd (<a href="#/quellen" role="doc-biblioref" onclick="">2024</a>)</span>) sind sehr sparsam, erfordern aber den Compiler des Herstellers. Für einfache Aufgaben wie Sensorauswertung oder Schlüsselworterkennung reichen sogar Mikrocontroller (<em>TinyML</em>).</p>
+<p>Für den Einsatz im Feld zählen neben der Rechenleistung ganz praktische Dinge: Hält das Gerät −20 °C und +50 °C aus, Staub, Spritzwasser und ständige Vibration? Läuft es an der Bordspannung, und übersteht es Spannungsspitzen beim Anlassen? Ist es in fünf Jahren noch lieferbar? Entwicklerboards sind ideal zum Ausprobieren – auf der Serienmaschine landen meist robuste Industrievarianten derselben Chips.</p>
+<p><strong>Weiterlernen</strong></p>
+<ul>
+<li>🌐 <a href="https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/nano-super-developer-kit/">NVIDIA: Jetson Orin Nano Super Developer Kit</a></li>
+<li>🌐 <a href="https://www.raspberrypi.com/products/ai-hat/">Raspberry Pi AI HAT+</a></li>
+</ul>
+</div>
+</section>
+<section id="tops-angaben-richtig-lesen" class="slide level2">
+<h2>TOPS-Angaben richtig lesen</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<ul>
+<li><strong>TOPS</strong> = <span class="math inline">\(10^{12}\)</span> Operationen pro Sekunde – eine Multiplikation + Addition zählt als <strong>2</strong></li>
+<li>Angabe gilt für <strong>eine Präzision</strong> (meist INT8) und oft für <strong>Sparsity</strong> → 67 TOPS sparse ≈ 33 TOPS dicht</li>
+<li><strong>Spitzenwert</strong> ≠ erreichte Leistung: Häufig bremst die <strong>Speicherbandbreite</strong></li>
+<li>Vergleichbar: <strong>gemessene</strong> Latenz mit <strong>Ihrem</strong> Modell – oder standardisierte Benchmarks (MLPerf)</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<div class="fig-h300">
+<div id="0facf2fe" class="cell" data-execution_count="12">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel11_files/figure-revealjs/cell-13-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div></div>
+<div class="vertiefung">
+<p>Datenblätter werben mit <strong>TOPS</strong> (<em>tera operations per second</em>). Diese Zahl ist ein theoretischer Spitzenwert: Sie gilt nur für eine bestimmte Präzision (meist INT8 – in FP16 ist sie oft halb so groß), manchmal nur mit 2:4-Sparsity (dann ist die Leistung für dichte Modelle etwa halb so groß), und sie setzt voraus, dass alle Rechenwerke ständig beschäftigt sind. Beim Jetson Orin Nano Super etwa bezieht sich der Wert 67 TOPS auf INT8 mit Sparsity.</p>
+<p>In der Praxis bremst oft der <strong>Speicher</strong>: Das <strong>Roofline-Modell</strong> zeigt, dass die erreichbare Leistung durch das Minimum aus Rechenleistung und Speicherbandbreite × Rechenintensität begrenzt ist. Operationen mit wenig Rechenarbeit pro geladenem Byte – kleine Batches, viele Sprachmodelle beim Erzeugen von Text – sind <strong>speichergebunden</strong>; mehr TOPS helfen dort nicht. Deshalb gilt: Entscheiden Sie anhand der <strong>gemessenen Latenz Ihres Modells</strong> auf dem Gerät. Für den Vergleich verschiedener Systeme gibt es standardisierte Benchmarks wie MLPerf Inference <span class="citation" data-cites="reddi2020mlperf">(<a href="#/quellen" role="doc-biblioref" onclick=""><span class="nocase">Reddi u.&nbsp;a.</span> 2020</a>)</span>, die auch eine Edge-Kategorie haben.</p>
+<p><strong>Weiterlernen</strong></p>
+<ul>
+<li>🌐 <a href="https://mlcommons.org/en/inference-edge/">MLCommons: MLPerf Inference – Edge</a> – vergleichbare Messergebnisse vieler Systeme</li>
+<li>📖 <a href="https://arxiv.org/abs/1911.02549">Reddi et al.: „MLPerf Inference Benchmark“</a> – wie man Inferenz fair misst</li>
+</ul>
+</div>
+</section>
+<section id="sec-messen" class="slide level2 unterkapitel">
+<h2>11.6 Messen und entscheiden</h2>
+<p>Latenz, Durchsatz und der richtige Kompromiss</p>
+</section>
+<section id="latenz-richtig-messen" class="slide level2">
+<h2>Latenz richtig messen</h2>
+<div class="columns">
+<div class="column" style="width:52%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="" aria-label="1"></a><span class="im">import</span> time, numpy <span class="im">as</span> np, torch</span>
+<span id="cb4-2"><a href="" aria-label="2"></a>x <span class="op">=</span> torch.randn(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">640</span>, <span class="dv">640</span>, device<span class="op">=</span><span class="st">"cuda"</span>)</span>
+<span id="cb4-3"><a href="" aria-label="3"></a><span class="cf">with</span> torch.inference_mode():</span>
+<span id="cb4-4"><a href="" aria-label="4"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">20</span>):      <span class="co"># Aufwärmen</span></span>
+<span id="cb4-5"><a href="" aria-label="5"></a>        model(x)</span>
+<span id="cb4-6"><a href="" aria-label="6"></a>    torch.cuda.synchronize()</span>
+<span id="cb4-7"><a href="" aria-label="7"></a>    t <span class="op">=</span> []</span>
+<span id="cb4-8"><a href="" aria-label="8"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">300</span>):</span>
+<span id="cb4-9"><a href="" aria-label="9"></a>        t0 <span class="op">=</span> time.perf_counter()</span>
+<span id="cb4-10"><a href="" aria-label="10"></a>        model(x)</span>
+<span id="cb4-11"><a href="" aria-label="11"></a>        torch.cuda.synchronize()  <span class="co"># warten!</span></span>
+<span id="cb4-12"><a href="" aria-label="12"></a>        t.append(time.perf_counter() <span class="op">-</span> t0)</span>
+<span id="cb4-13"><a href="" aria-label="13"></a><span class="bu">print</span>(np.percentile(<span class="dv">1000</span> <span class="op">*</span> np.array(t), [<span class="dv">50</span>, <span class="dv">95</span>, <span class="dv">99</span>]))</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>Aufwärmen</strong> nicht mitmessen · GPU arbeitet asynchron → <strong>synchronisieren</strong></li>
+<li><strong>Perzentile</strong> statt Mittelwert: p99 zählt für Echtzeit</li>
+<li><strong>Ende-zu-Ende</strong>: Kamera, Vorverarbeitung, NMS mitmessen</li>
+</ul>
+</div><div class="column" style="width:48%;">
+<div class="fig-h300">
+<div id="77d2fd85" class="cell" data-execution_count="13">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel11_files/figure-revealjs/cell-14-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div></div>
+<div class="vertiefung">
+<p>Laufzeitmessungen sind voller Fallen. Die <strong>ersten Durchläufe</strong> sind fast immer viel langsamer: Speicher wird angelegt, Kernels werden geladen oder kompiliert. Diese Aufwärmphase darf nicht in die Statistik eingehen. GPUs arbeiten <strong>asynchron</strong> – ein Funktionsaufruf in Python kehrt zurück, bevor die GPU fertig ist. Ohne <code>torch.cuda.synchronize()</code> misst man nur, wie schnell die Aufträge abgeschickt wurden.</p>
+<p>Für Echtzeitsysteme ist nicht der Mittelwert entscheidend, sondern die <strong>seltenen langsamen Durchläufe</strong>: Wenn 1 % der Bilder 50 ms statt 20 ms braucht, wird bei 10 Bildern pro Sekunde etwa alle zehn Sekunden ein Ventil zu spät geschaltet. Man berichtet deshalb Perzentile wie p50 (Median), p95 und p99. Und schließlich zählt die <strong>Ende-zu-Ende-Zeit</strong>: Bildaufnahme, Übertragung, Umrechnen und Skalieren des Bildes und die Nachverarbeitung (z. B. Non-Maximum-Suppression bei der Objekterkennung) brauchen oft genauso lange wie das Netz selbst. Die Abbildung zeigt simulierte Werte.</p>
+<p><strong>Weiterlernen</strong></p>
+<ul>
+<li>🌐 <a href="https://docs.nvidia.com/deeplearning/tensorrt/10.x.x/reference/command-line-programs.html">NVIDIA TensorRT: trtexec – Performance-Metriken</a> – erklärt Latenz, Durchsatz, H2D/D2H-Zeiten</li>
+</ul>
+</div>
+</section>
+<section id="latenz-oder-durchsatz" class="slide level2">
+<h2>Latenz oder Durchsatz?</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div id="a9649b07" class="cell" data-execution_count="14">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel11_files/figure-revealjs/cell-15-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<ul>
+<li><strong>Latenz</strong>: Wie lange dauert <strong>ein</strong> Ergebnis? → Echtzeit-Steuerung, Batchgröße 1</li>
+<li><strong>Durchsatz</strong>: Wie viele Ergebnisse <strong>pro Sekunde</strong>? → Auswertung großer Bildmengen, z. B. Drohnenbilder nach dem Flug</li>
+<li>Größere Batches erhöhen den Durchsatz, aber auch die Wartezeit jedes einzelnen Bildes</li>
+<li>Mehrere Kameras am Gestänge: Bilder <strong>gemeinsam</strong> als Batch verarbeiten</li>
+</ul>
+</div></div>
+<div class="vertiefung">
+<p><strong>Latenz</strong> und <strong>Durchsatz</strong> sind zwei verschiedene Ziele. Bei der Echtzeit-Steuerung zählt, wie schnell ein einzelnes Bild verarbeitet wird – hier rechnet man mit Batchgröße 1 (oder so vielen Bildern, wie gleichzeitig von mehreren Kameras ankommen). Bei der Auswertung großer Datenmengen, etwa tausender Drohnenbilder nach einem Überflug, zählt dagegen nur, wie viele Bilder pro Sekunde insgesamt geschafft werden.</p>
+<p>GPUs und NPUs sind bei Batchgröße 1 oft nur teilweise ausgelastet. Größere Batches nutzen die Rechenwerke besser und steigern den Durchsatz deutlich – gleichzeitig dauert die Verarbeitung eines ganzen Batches länger, sodass jedes einzelne Bild länger auf sein Ergebnis wartet. Die Kurven sind schematisch; wo das Optimum liegt, muss man auf der eigenen Hardware messen. Ein praktischer Mittelweg bei Spritzgestängen mit mehreren Kameras: die gleichzeitig aufgenommenen Bilder aller Kameras als einen Batch verarbeiten.</p>
+<p><strong>Weiterlernen</strong></p>
+<ul>
+<li>🌐 <a href="https://efficientml.ai">MIT 6.5940, Vorlesung 2</a> – Latenz, Durchsatz und Effizienzmetriken</li>
+</ul>
+</div>
+</section>
+<section id="genauigkeit-gegen-geschwindigkeit" class="slide level2">
+<h2>Genauigkeit gegen Geschwindigkeit</h2>
+<div class="columns">
+<div class="column" style="width:58%;">
+<div id="866b3334" class="cell" data-execution_count="15">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel11_files/figure-revealjs/cell-16-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:42%;">
+<ul>
+<li>Jede Variante ist ein Punkt: <strong>Latenz</strong> auf dem Zielgerät gegen die <strong>entscheidende Metrik</strong></li>
+<li>Sinnvoll sind nur Varianten auf der <strong>Pareto-Front</strong>: keine andere ist schneller <strong>und</strong> genauer</li>
+<li>Unter dem <strong>Zeitbudget</strong> die genaueste wählen</li>
+</ul>
+</div></div>
+<div class="vertiefung">
+<p>Am Ende steht eine Entscheidung zwischen mehreren Modellvarianten. Man trägt dazu für jede Variante die gemessene Latenz auf dem Zielgerät gegen die Metrik auf, auf die es fachlich ankommt – beim Spot Spraying etwa den Recall für Unkraut bei einer akzeptablen Precision. Varianten, für die es eine andere gibt, die gleichzeitig schneller und genauer ist, scheiden aus. Die übrigen bilden die <strong>Pareto-Front</strong>.</p>
+<p>Aus der Pareto-Front wählt man die genaueste Variante, die das Zeitbudget einhält – mit etwas Reserve, denn Temperatur, andere Prozesse auf dem Rechner oder größere Bilder können die Latenz erhöhen. Die Werte in der Abbildung sind schematisch, zeigen aber typische Muster: FP16 kostet fast nichts, INT8 wenig, ein kleineres Modell spart viel Zeit, und Destillation holt einen Teil der verlorenen Genauigkeit zurück. Zu aggressives Pruning ohne Nachtrainieren dagegen kann ein Modell unbrauchbar machen.</p>
+<p><strong>Weiterlernen</strong></p>
+<ul>
+<li>🌐 <a href="https://efficientml.ai">MIT 6.5940 (efficientml.ai)</a> – Vorlesungen zu Neural Architecture Search: Pareto-optimale Modelle automatisch finden</li>
+</ul>
+</div>
+</section>
+<section id="vorgehen-in-der-praxis" class="slide level2">
+<h2>Vorgehen in der Praxis</h2>
+<ol type="1">
+<li><strong>Anforderungen festlegen</strong>: Zeitbudget (p99), Hardware, Energie, Ziel-Metrik (z. B. Recall Unkraut ≥ 0,95)</li>
+<li><strong>Ausgangsmodell messen</strong>: Metrik auf Validierungsdaten, Ende-zu-Ende-Latenz <strong>auf dem Zielgerät</strong></li>
+<li><strong>Kleinere Modellvariante</strong> prüfen</li>
+<li>Export in die <strong>Laufzeitumgebung</strong> mit FP16</li>
+<li><strong>INT8-PTQ</strong> mit repräsentativen Kalibrierbildern</li>
+<li><strong>Nachmessen</strong> – pro Klasse, pro Feld, unter schwierigen Bedingungen</li>
+<li>Nur wenn nötig: <strong>QAT, Destillation, Pruning</strong></li>
+<li><strong>Im Feld testen</strong> – und Version, Einstellungen und Messwerte dokumentieren</li>
+</ol>
+<div class="vertiefung">
+<p>Diese Reihenfolge geht von „wenig Aufwand, oft viel Wirkung“ zu „viel Aufwand, gezielte Wirkung“. Entscheidend sind die Schritte 1, 2 und 6: Ohne klar definierte Anforderungen weiß man nicht, wann man fertig ist; ohne Messung auf dem echten Zielgerät optimiert man ins Blaue; und ohne sorgfältiges Nachmessen merkt man nicht, wenn die Optimierung gerade die seltenen, aber wichtigen Fälle verschlechtert hat.</p>
+<p>Der letzte Schritt verbindet die Optimierung mit dem Betrieb: Welche Modellversion mit welchen Einstellungen auf welcher Maschine läuft, muss nachvollziehbar sein – spätestens, wenn ein Fehler auftritt oder ein Modell aktualisiert werden soll. Genau darum geht es im folgenden Teil über <strong>Deployment</strong>.</p>
+<p><strong>Weiterlernen</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/2106.08295">Nagel et al.: „A White Paper on Neural Network Quantization“</a> – Abschnitt 5: Ablauf und Fehlersuche beim Quantisieren</li>
+<li>🌐 <a href="https://efficientml.ai">MIT 6.5940 (efficientml.ai)</a></li>
+</ul>
+</div>
+</section>
+<section id="modelloptimierung-auf-einen-blick" class="slide level2">
+<h2>Modelloptimierung auf einen Blick</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<ul>
+<li><strong>Anforderung zuerst</strong>: Zeitbudget, Hardware, Ziel-Metrik</li>
+<li><strong>Quantisierung</strong>: FP16 fast gratis, INT8 mit Kalibrierung, QAT für wenige Bits</li>
+<li><strong>Pruning</strong>: strukturiert für echte Beschleunigung; immer nachtrainieren</li>
+<li><strong>Destillation</strong>: kleines Modell lernt vom großen</li>
+<li><strong>Laufzeitumgebung</strong> (TensorRT, OpenVINO …) passend zur Hardware</li>
+<li><strong>Messen</strong>: Ende-zu-Ende, p99, auf dem Zielgerät – und die Metrik aus Kapitel 6 nachprüfen</li>
+</ul>
+</div><div class="column" style="width:45%;">
+<p><strong>Gute Quellen zum Weiterlernen</strong></p>
+<ul>
+<li>🌐 <a href="https://efficientml.ai">MIT 6.5940: TinyML and Efficient Deep Learning</a> – Videos und Folien</li>
+<li>📖 <a href="https://arxiv.org/abs/2106.08295">Nagel et al.: Quantization White Paper</a></li>
+<li>🌐 <a href="https://huggingface.co/docs/transformers/quantization/concept_guide">Hugging Face: Quantization concepts</a></li>
+</ul>
+<p><em>Weiter mit Teil B: Deployment – Betrieb, Updates und Monitoring (folgt)</em></p>
+</div></div>
+<div class="vertiefung">
+<p><strong>Zur Selbstkontrolle</strong> – können Sie …</p>
+<ol type="1">
+<li>aus Fahrgeschwindigkeit und Kameraabstand das Zeitbudget für die Inferenz berechnen?</li>
+<li>einen Wert mit gegebenem Skalierungsfaktor auf 8 Bit quantisieren und den Fehler angeben?</li>
+<li>erklären, warum Ausreißer und ReLU-Aktivierungen die Wahl des Quantisierungsbereichs beeinflussen?</li>
+<li>den Unterschied zwischen PTQ und QAT sowie zwischen unstrukturiertem und strukturiertem Pruning beschreiben?</li>
+<li>erklären, wie ein Schüler-Netz vom Lehrer-Netz lernt und welche Rolle die Temperatur spielt?</li>
+<li>begründen, warum eine TOPS-Angabe allein nichts über die Latenz Ihres Modells aussagt?</li>
+<li>eine Latenzmessung so aufsetzen, dass das Ergebnis für ein Echtzeitsystem aussagekräftig ist?</li>
+</ol>
+</div>
+</section>
+<section id="quellen" class="slide level2 quellen scrollable smaller">
+<h2>Quellen</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-blalock2020pruning" class="csl-entry" role="listitem">
+Blalock, Davis, Jose Javier Gonzalez Ortiz, Jonathan Frankle, und John Guttag. 2020. <span>„What is the State of Neural Network Pruning?“</span> <em>Proceedings of Machine Learning and Systems (MLSys)</em>. <a href="https://arxiv.org/abs/2003.03033">https://arxiv.org/abs/2003.03033</a>.
+</div>
+<div id="ref-frankle2019lottery" class="csl-entry" role="listitem">
+Frankle, Jonathan, und Michael Carbin. 2019. <span>„The Lottery Ticket Hypothesis: Finding Sparse, Trainable Neural Networks“</span>. <em>International Conference on Learning Representations (ICLR)</em>. <a href="https://arxiv.org/abs/1803.03635">https://arxiv.org/abs/1803.03635</a>.
+</div>
+<div id="ref-han2016deepcompression" class="csl-entry" role="listitem">
+Han, Song, Huizi Mao, und William J. Dally. 2016. <span>„Deep Compression: Compressing Deep Neural Networks with Pruning, Trained Quantization and Huffman Coding“</span>. <em>International Conference on Learning Representations (ICLR)</em>. <a href="https://arxiv.org/abs/1510.00149">https://arxiv.org/abs/1510.00149</a>.
+</div>
+<div id="ref-hinton2015distilling" class="csl-entry" role="listitem">
+Hinton, Geoffrey, Oriol Vinyals, und Jeff Dean. 2015. <span>„Distilling the Knowledge in a Neural Network“</span>. <em>arXiv preprint arXiv:1503.02531</em>. <a href="https://arxiv.org/abs/1503.02531">https://arxiv.org/abs/1503.02531</a>.
+</div>
+<div id="ref-horowitz2014energy" class="csl-entry" role="listitem">
+Horowitz, Mark. 2014. <span>„Computing’s Energy Problem (and What We Can Do About It)“</span>. <em>IEEE International Solid-State Circuits Conference (ISSCC)</em>, 10–14. <a href="https://doi.org/10.1109/ISSCC.2014.6757323">https://doi.org/10.1109/ISSCC.2014.6757323</a>.
+</div>
+<div id="ref-howard2017mobilenets" class="csl-entry" role="listitem">
+Howard, Andrew G., Menglong Zhu, Bo Chen, u.&nbsp;a. 2017. <span>„MobileNets: Efficient Convolutional Neural Networks for Mobile Vision Applications“</span>. <em>arXiv preprint arXiv:1704.04861</em>. <a href="https://arxiv.org/abs/1704.04861">https://arxiv.org/abs/1704.04861</a>.
+</div>
+<div id="ref-jacob2018quantization" class="csl-entry" role="listitem">
+Jacob, Benoit, Skirmantas Kligys, Bo Chen, u.&nbsp;a. 2018. <span>„Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference“</span>. <em>IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)</em>, 2704–13. <a href="https://arxiv.org/abs/1712.05877">https://arxiv.org/abs/1712.05877</a>.
+</div>
+<div id="ref-nagel2021whitepaper" class="csl-entry" role="listitem">
+Nagel, Markus, Marios Fournarakis, Rana Ali Amjad, Yelysei Bondarenko, Mart van Baalen, und Tijmen Blankevoort. 2021. <span>„A White Paper on Neural Network Quantization“</span>. <em>arXiv preprint arXiv:2106.08295</em>. <a href="https://arxiv.org/abs/2106.08295">https://arxiv.org/abs/2106.08295</a>.
+</div>
+<div id="ref-nvidia2024orinnano" class="csl-entry" role="listitem">
+NVIDIA. 2024. <em><span>Jetson Orin Nano Super Developer Kit</span></em>. <a href="https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/nano-super-developer-kit/">https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/nano-super-developer-kit/</a>.
+</div>
+<div id="ref-raspberrypi2024aihat" class="csl-entry" role="listitem">
+Raspberry Pi Ltd. 2024. <em><span>Raspberry Pi AI HAT+</span></em>. <a href="https://www.raspberrypi.com/products/ai-hat/">https://www.raspberrypi.com/products/ai-hat/</a>.
+</div>
+<div id="ref-reddi2020mlperf" class="csl-entry" role="listitem">
+<span class="nocase">Reddi, Vijay Janapa u.&nbsp;a.</span> 2020. <span>„<span>MLPerf</span> Inference Benchmark“</span>. <em>ACM/IEEE 47th Annual International Symposium on Computer Architecture (ISCA)</em>. <a href="https://arxiv.org/abs/1911.02549">https://arxiv.org/abs/1911.02549</a>.
+</div>
+</div>
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<p><img src="bilder/hs-logo.png" class="slide-logo"></p>
+<div class="footer footer-default">
+<p>Prof.&nbsp;Dr.&nbsp;Stefan Stiene · <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a> · <a href="kapitel11.en.html">English version</a> · <a href="kapitel11-skript.html">📖 Lernskript</a></p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="kapitel11_files/libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="kapitel11_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="kapitel11_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="kapitel11_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="kapitel11_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="kapitel11_files/libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
+  <script src="kapitel11_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="kapitel11_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="kapitel11_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="kapitel11_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="kapitel11_files/libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"\u003ci class=\"fas fa-gear\">\u003c/i>","content":"\u003cul class=\"slide-menu-items\">\n\u003cli class=\"slide-tool-item active\" data-item=\"0\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\">\u003ckbd>f\u003c/kbd> Fullscreen\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"1\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\">\u003ckbd>s\u003c/kbd> Speaker View\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"2\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\">\u003ckbd>o\u003c/kbd> Slide Overview\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"3\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\">\u003ckbd>e\u003c/kbd> PDF Export Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"4\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\">\u003ckbd>r\u003c/kbd> Scroll View Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"5\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\">\u003ckbd>b\u003c/kbd> Toggle Chalkboard\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"6\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\">\u003ckbd>c\u003c/kbd> Toggle Notes Canvas\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"7\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\">\u003ckbd>d\u003c/kbd> Download Drawings\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"8\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\">\u003ckbd>?\u003c/kbd> Keyboard Help\u003c/a>\u003c/li>\n\u003c/ul>"}],"openButton":true,"openButtonLabel":"Slide menu","numbers":true},
+'chalkboard': {"buttons":true,"theme":"whiteboard"},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'bottom-right',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 720,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'libs/mathjax/tex-svg-full.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script src="optimierung.js"></script>
+    <script src="widgets.js"></script>
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Kopiert");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Kopiert");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+          window.quartoDecorateExternalLinks = function (root) {
+         var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+              if (!link.classList.contains('no-external-icon')) {
+              }
+            }
+          }
+          };
+          window.quartoDecorateExternalLinks(window.document);
+        // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+        // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+        const hideOnEscAndFocusOut = {
+          name: 'hideOnEscAndFocusOut',
+          defaultValue: true,
+          fn(instance) {
+            const dismiss = () => {
+              // A show scheduled by the trigger delay would otherwise reopen it
+              instance.clearDelayTimeouts();
+              instance.hide();
+            };
+            const onKeyDown = (event) => {
+              if (event.key !== 'Escape') {
+                return;
+              }
+              // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+              // except an open reveal.js slide menu, which Esc should close too.
+              // The menu handles keys only when its keyboard option is on.
+              const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+                window.Reveal.getConfig().menu?.keyboard !== false;
+              if (!menuHandlesEsc) {
+                event.stopPropagation();
+              }
+              if (instance.popper.contains(window.document.activeElement)) {
+                // Disabled while refocusing so the focus trigger does not reopen it
+                instance.disable();
+                instance.reference.focus();
+                instance.enable();
+              }
+              dismiss();
+            };
+            const onFocusOut = (event) => {
+              const target = event.relatedTarget;
+              if (target && !instance.reference.contains(target) &&
+                  !instance.popper.contains(target)) {
+                dismiss();
+              }
+            };
+            // On the trigger too: a click trigger (code-annotations: select) has no
+            // blur handling. Attached for the instance's lifetime so leaving the
+            // trigger also cancels a show still pending on the trigger delay.
+            instance.reference.addEventListener('focusout', onFocusOut);
+            return {
+              onShow() {
+                window.document.addEventListener('keydown', onKeyDown, true);
+                instance.popper.addEventListener('focusout', onFocusOut);
+              },
+              onHide() {
+                window.document.removeEventListener('keydown', onKeyDown, true);
+                instance.popper.removeEventListener('focusout', onFocusOut);
+              },
+              onDestroy() {
+                instance.reference.removeEventListener('focusout', onFocusOut);
+              },
+            };
+          },
+        };
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+            plugins: [hideOnEscAndFocusOut],
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

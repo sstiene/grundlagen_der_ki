@@ -24,8 +24,8 @@ kapitelNN/            je Kapitel ein eigenständiges Quarto-Projekt
   kapitelNN-skript.qmd / kapitelNN.en-skript.qmd   Lernskript-Wrapper (embed-resources)
   kapitelNN-pptx.qmd / kapitelNN.en-pptx.qmd       PowerPoint-Wrapper (nur für tools/downloads.py)
   _inhalt[NN].de.qmd / _inhalt[NN].en.qmd          DER INHALT – hier wird gearbeitet
-  *fig.py             Python-Code für alle Abbildungen (nnfig.py, evalfig.py …), Sprache über L = 'de'/'en'
-  widgets.js, widgets.html, nnlab_mini.js, metriken.js   interaktive Elemente
+  *fig.py             Python-Code für alle Abbildungen (nnfig.py, evalfig.py, optfig.py …), Sprache über L = 'de'/'en'
+  widgets.js, widgets.html, nnlab_mini.js, metriken.js, optimierung.js   interaktive Elemente
   hsos.scss, skript.css   Layout Folien / Lernskript
   literatur.bib        Quellen (Zitation mit @schluessel)
   libs/mathjax/        lokales MathJax (nicht durch CDN ersetzen)
@@ -110,7 +110,8 @@ loss_example(L, figsize=(10, 3.1))
 
 - Einbinden mit `::: {.nn-widget data-widget="NAME" …}` + `:::`. Registrierte Widgets (`REG` in widgets.js):
   `aktivierung`, `perceptron`, `optimierer`, `nnlab` (NN Lab Mini, nnlab_mini.js; data-Attribute dataset, layers, act, opt,
-  lr, noise, batch, wd, train, speed), `schwellwert` (metriken.js).
+  lr, noise, batch, wd, train, speed), `schwellwert` (metriken.js, Kap. 6), `quantisierung` (optimierung.js, Kap. 11;
+  data-bits, data-outlier, data-tensor, data-scheme, data-clip).
 - Neues Widget: reines Vanilla-JS ohne externe Bibliotheken/CDN, zweisprachig über `document.documentElement.lang`,
   in `REG` registrieren, Zustand als Text in `data-ki-state` ablegen (geht an den KI-Tutor), Tastatureingaben mit
   `stopPropagation()` von reveal.js abschirmen. Muss offline und auf GitHub Pages (statisch) funktionieren.
