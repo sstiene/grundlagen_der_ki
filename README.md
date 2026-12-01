@@ -55,6 +55,12 @@ Das PDF wird aus den HTML-Folien gedruckt. Die PowerPoint-Datei erzeugt Quarto a
 Quellen stehen in den Notizen, interaktive Elemente werden durch einen Link auf die Online-Folie ersetzt.
 Formeln sind echte PowerPoint-Formeln (in LibreOffice/Keynote nur als einfacher Text).
 
+## Fehler gefunden? Ideen?
+
+Auf jeder Folie gibt es unten links den Knopf ✏️ (im Lernskript unten rechts). Er öffnet ein vorausgefülltes
+[GitHub-Issue](https://github.com/sstiene/grundlagen_der_ki/issues/new/choose) – Kapitel, Folie und Link werden automatisch
+eingetragen. Issues sind öffentlich; für das Absenden ist ein kostenloses GitHub-Konto nötig.
+
 ## Mitarbeit mit KI-Agenten
 
 Hinweise für KI-Agenten, die an den Folien weiterarbeiten: [AGENTS.md](AGENTS.md).

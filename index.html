@@ -98,6 +98,16 @@
   kbd { display: inline-block; min-width: 1.7em; text-align: center; font: 700 12.5px ui-monospace, Consolas, monospace; color: var(--ink);
     background: #fff; border: 1px solid #c9d4dc; border-bottom-width: 3px; border-radius: 6px; padding: 1px 6px; margin-right: 2px; }
 
+
+  /* ---------- Mitmachen ---------- */
+  .mitmachen { display: flex; flex-wrap: wrap; gap: 18px 28px; align-items: center; background: linear-gradient(135deg, #fff8f1, #fff); border: 1px solid #f3dcc7; border-radius: 16px; padding: 20px 24px; }
+  .mitmachen > div { flex: 1 1 420px; font-size: 14.5px; color: var(--grau); }
+  .mitmachen h3 { margin: 0 0 6px; font-size: 20px; color: var(--ink); }
+  .mitmachen .knoepfe { flex: 0 0 auto; display: flex; gap: 10px; flex-wrap: wrap; }
+  .mitmachen a.k { text-decoration: none; font-weight: 700; font-size: 14px; border-radius: 10px; padding: 8px 16px; border: 1px solid #f0c9a6; background: #fff; color: #a85a12; }
+  .mitmachen a.k.haupt { background: #E67E22; border-color: #E67E22; color: #fff; }
+  .mitmachen a.k:hover { background: #24292f; border-color: #24292f; color: #fff; }
+
   footer { border-top: 1px solid var(--rand); background: #fff; }
   footer .innen { max-width: 1180px; margin: 0 auto; padding: 22px 28px; display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; font-size: 13.5px; color: var(--grau); }
 
@@ -148,6 +158,19 @@
       <div class="tipp"><strong data-de="📄 Lernskript" data-en="📄 Study notes">📄 Lernskript</strong>
         <span data-de="Alle Folien mit Erklärtexten als eine lange Seite – zum Nachlesen, Durchsuchen (<kbd>Strg</kbd>+<kbd>F</kbd>) und Drucken."
               data-en="All slides with explanations on one long page – for reading, searching (<kbd>Ctrl</kbd>+<kbd>F</kbd>) and printing.">Alle Folien mit Erklärtexten als eine lange Seite – zum Nachlesen, Durchsuchen (<kbd>Strg</kbd>+<kbd>F</kbd>) und Drucken.</span></div>
+    </div>
+  </section>
+  <section class="abschnitt">
+    <div class="mitmachen">
+      <div>
+        <h3 data-de="✏️ Fehler gefunden? Eine Idee? Machen Sie mit!" data-en="✏️ Found an error? Have an idea? Get involved!">✏️ Fehler gefunden? Eine Idee? Machen Sie mit!</h3>
+        <span data-de="Auf jeder Folie finden Sie unten links den Knopf ✏️ (im Lernskript unten rechts). Kapitel und Folie werden automatisch eingetragen; Ihr Hinweis erscheint als <b>öffentliches Issue</b> im GitHub-Repository der Vorlesung. Dafür brauchen Sie ein kostenloses GitHub-Konto – bitte keine persönlichen Daten eintragen."
+              data-en="Every slide has a ✏️ button at the bottom left (bottom right in the study notes). Chapter and slide are filled in automatically; your feedback appears as a <b>public issue</b> in the course's GitHub repository. You need a free GitHub account – please do not enter personal data.">Auf jeder Folie finden Sie unten links den Knopf ✏️ (im Lernskript unten rechts). Kapitel und Folie werden automatisch eingetragen; Ihr Hinweis erscheint als <b>öffentliches Issue</b> im GitHub-Repository der Vorlesung. Dafür brauchen Sie ein kostenloses GitHub-Konto – bitte keine persönlichen Daten eintragen.</span>
+      </div>
+      <div class="knoepfe">
+        <a class="k haupt" href="https://github.com/sstiene/grundlagen_der_ki/issues/new/choose" target="_blank" rel="noopener" data-de="✏️ Hinweis geben" data-en="✏️ Give feedback">✏️ Hinweis geben</a>
+        <a class="k" href="https://github.com/sstiene/grundlagen_der_ki/issues?q=is%3Aissue+label%3Afolienhinweis" target="_blank" rel="noopener" data-de="Gemeldete Hinweise ansehen" data-en="See reported feedback">Gemeldete Hinweise ansehen</a>
+      </div>
     </div>
   </section>
 </main>

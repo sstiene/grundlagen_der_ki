@@ -1254,3 +1254,99 @@ def _figs():
   }
   init();
 })();
+
+/* ----------------------------------------------------------------------------------------------
+ * ✏️ Hinweis zu dieser Folie: Fehler, Ergänzungen und Fragen als GitHub-Issue melden.
+ *    Kapitel, Folie, Titel und Link werden automatisch in das Issue-Formular eingetragen
+ *    (Vorlagen in .github/ISSUE_TEMPLATE). Es wird nichts im Hintergrund gesendet – der Knopf
+ *    öffnet nur die vorausgefüllte GitHub-Seite; zum Absenden braucht man ein GitHub-Konto.
+ * ---------------------------------------------------------------------------------------------- */
+(function () {
+  const REPO = window.KURS_REPO || 'https://github.com/sstiene/grundlagen_der_ki';
+  const DE = (document.documentElement.lang || 'de').startsWith('de');
+  const SLIDES = !!document.querySelector('.reveal');
+  const CHAPTER = (location.pathname.match(/(kapitel\d+)/) || [, 'kapitel'])[1];
+  const NR = (CHAPTER.match(/\d+/) || [''])[0].replace(/^0/, '');
+  const T = DE ? {
+    btn: '✏️ Hinweis zu dieser Folie', btnSkript: '✏️ Hinweis geben', title: '✏️ Hinweis zu dieser Folie', titleSkript: '✏️ Hinweis zu diesem Abschnitt',
+    intro: 'Fehler gefunden, eine Idee oder etwas unklar? Ihr Hinweis landet als Issue im GitHub-Repository der Vorlesung.',
+    types: [['fehler', '🐞 Fehler', 'Fehler'], ['ergaenzung', '💡 Ergänzung / Idee', 'Ergänzung'], ['frage', '❓ Unklar / Frage', 'Frage']],
+    ph: 'Ihr Hinweis (optional – Sie können ihn auch auf GitHub schreiben) …', auto: 'Wird automatisch eingetragen:',
+    slide: 'Folie', section: 'Abschnitt', go: 'Weiter zu GitHub ↗', pick: 'Bitte zuerst die Art des Hinweises wählen.',
+    note: 'Sie brauchen ein (kostenloses) GitHub-Konto. Issues sind öffentlich – bitte keine persönlichen Daten eintragen.',
+    open: 'Bereits gemeldete Hinweise ansehen', kap: 'Kap.',
+  } : {
+    btn: '✏️ Feedback on this slide', btnSkript: '✏️ Give feedback', title: '✏️ Feedback on this slide', titleSkript: '✏️ Feedback on this section',
+    intro: 'Found an error, have an idea or is something unclear? Your feedback becomes an issue in the course\'s GitHub repository.',
+    types: [['fehler', '🐞 Error', 'Fehler'], ['ergaenzung', '💡 Suggestion / idea', 'Ergänzung'], ['frage', '❓ Unclear / question', 'Frage']],
+    ph: 'Your feedback (optional – you can also write it on GitHub) …', auto: 'Filled in automatically:',
+    slide: 'Slide', section: 'Section', go: 'Continue to GitHub ↗', pick: 'Please choose the type of feedback first.',
+    note: 'You need a (free) GitHub account. Issues are public – please do not enter personal data.',
+    open: 'See feedback already reported', kap: 'Ch.',
+  };
+  const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const I_PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/><path d="M14 20h6"/></svg>';
+
+  // Wo ist man gerade? Folie (reveal.js) oder Abschnitt (Lernskript)
+  function where() {
+    if (SLIDES) {
+      const s = Reveal.getCurrentSlide(), n = Reveal.getSlides().indexOf(s) + 1, tot = Reveal.getTotalSlides();
+      const h = s.querySelector('h1, h2'), t = h ? h.textContent.trim() : (document.title || '');
+      return { label: `${T.slide} ${n}/${tot} · ${t}`, short: `${T.kap} ${NR} · ${T.slide} ${n}: ${t}`, link: location.href };
+    }
+    const hs = [...document.querySelectorAll('main h2, main h3, #quarto-content h2, #quarto-content h3')];
+    let h = null; hs.forEach(x => { if (x.getBoundingClientRect().top < 140) h = x; });
+    const t = h ? h.textContent.trim() : document.title, sec = h && h.closest('section[id]');
+    const link = location.origin + location.pathname + (sec ? '#' + sec.id : '');
+    return { label: `${T.section} · ${t}`, short: `${T.kap} ${NR} · ${T.section}: ${t}`, link };
+  }
+
+  let panel, ta, info, msg, type = null;
+  function url() {
+    const w = where(), ty = T.types.find(x => x[0] === type);
+    const p = new URLSearchParams({
+      template: type + '.yml', title: `[${ty[2]}] ${w.short}`.slice(0, 200),
+      kapitel: `${CHAPTER} (${DE ? 'de' : 'en'}${SLIDES ? '' : ', Lernskript'})`, folie: w.label.slice(0, 200), link: w.link,
+      beschreibung: ta.value.trim().slice(0, 3000),
+    });
+    return `${REPO}/issues/new?${p.toString()}`;
+  }
+  function refresh() { const w = where(); info.innerHTML = `<b>${T.auto}</b><br>${esc(CHAPTER)} · ${esc(w.label)}<br><span>${esc(w.link)}</span>`; }
+  function open() { panel.classList.add('open'); refresh(); msg.textContent = ''; }
+  function close() { panel.classList.remove('open'); if (document.activeElement) document.activeElement.blur(); }
+  function build() {
+    panel = document.createElement('aside'); panel.className = 'fb-panel';
+    panel.innerHTML = `<button class="vt-x" type="button">✕</button><h3>${SLIDES ? T.title : T.titleSkript}</h3><p>${T.intro}</p>
+      <div class="fb-types">${T.types.map(([k, l]) => `<button type="button" data-t="${k}">${l}</button>`).join('')}</div>
+      <textarea placeholder="${T.ph}"></textarea><div class="fb-info"></div><div class="fb-msg"></div>
+      <button type="button" class="fb-go">${T.go}</button><p class="fb-note">${T.note}</p>
+      <a class="fb-list" href="${REPO}/issues?q=is%3Aissue+label%3Afolienhinweis" target="_blank" rel="noopener">${T.open} ↗</a>`;
+    document.body.append(panel);
+    ta = panel.querySelector('textarea'); info = panel.querySelector('.fb-info'); msg = panel.querySelector('.fb-msg');
+    panel.querySelectorAll('.fb-types button').forEach(b => b.onclick = () => {
+      type = b.dataset.t; panel.querySelectorAll('.fb-types button').forEach(x => x.classList.toggle('on', x === b)); msg.textContent = ''; });
+    panel.querySelector('.fb-go').onclick = () => { if (!type) { msg.textContent = T.pick; return; } window.open(url(), '_blank', 'noopener'); };
+    panel.querySelector('.vt-x').onclick = close;
+    panel.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') close(); });
+  }
+  const toggle = () => (panel.classList.contains('open') ? close() : open());
+
+  if (SLIDES) {
+    const init = () => {
+      const nav = document.querySelector('.kurs-nav');
+      if (!window.Reveal || !Reveal.isReady() || !nav) return setTimeout(init, 200);
+      build();
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'fb-btn'; b.title = T.btn; b.setAttribute('aria-label', T.btn); b.innerHTML = I_PEN;
+      b.onclick = toggle; nav.append(b);
+      Reveal.on('slidechanged', () => { if (panel.classList.contains('open')) refresh(); });
+    };
+    init();
+  } else {
+    const go = () => {
+      build();
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'fb-float'; b.innerHTML = T.btnSkript; b.onclick = toggle; document.body.append(b);
+      window.addEventListener('scroll', () => { if (panel.classList.contains('open')) refresh(); }, { passive: true });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+  }
+})();

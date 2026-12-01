@@ -1,0 +1,39 @@
+name: "🐞 Fehler in den Folien / Error in the slides"
+description: "Falsche Aussage, Tippfehler, kaputter Link, Darstellungsproblem … / wrong statement, typo, broken link, display problem …"
+title: "[Fehler] "
+labels: ['folienhinweis', 'fehler']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Danke für Ihren Hinweis!** Kapitel, Folie und Link werden automatisch ausgefüllt, wenn Sie über den Knopf ✏️ in den Folien kommen.
+        ⚠️ Issues sind **öffentlich** sichtbar – bitte keine persönlichen Daten eintragen.
+
+        *Thank you! Chapter, slide and link are filled in automatically when you come via the ✏️ button in the slides. Issues are **public** – please do not enter personal data.*
+  - type: input
+    id: kapitel
+    attributes:
+      label: Kapitel / Chapter
+      placeholder: "z. B. kapitel10 (de)"
+    validations:
+      required: true
+  - type: input
+    id: folie
+    attributes:
+      label: Folie / Slide
+      placeholder: "z. B. 25/62 · Interaktiv: RAG-Labor"
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      placeholder: "https://sstiene.github.io/grundlagen_der_ki/…"
+  - type: textarea
+    id: beschreibung
+    attributes:
+      label: "Was ist falsch? / What is wrong?"
+    validations:
+      required: true
+  - type: textarea
+    id: vorschlag
+    attributes:
+      label: "Korrekturvorschlag (optional) / Suggested correction (optional)"

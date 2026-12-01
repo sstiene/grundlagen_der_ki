@@ -179,3 +179,13 @@ Vor der Übergabe prüfen:
   geändert hat und was er committen muss – nicht selbst pushen, außer er bittet ausdrücklich darum.
 - Rückfragen knapp halten; inhaltliche Entscheidungen (Folien streichen, Übungen, Schwerpunkte) trifft der Autor.
 - Commit-Nachrichten auf Deutsch, kurz und beschreibend („Kapitel 6: ROC-Folie ergänzt“).
+
+## Hinweise von Studierenden (GitHub Issues)
+
+- Studierende melden Fehler, Ergänzungen und Fragen über den Knopf ✏️ in den Folien (Fußleiste) bzw. im Lernskript (unten rechts).
+  Daraus entsteht ein Issue mit den Vorlagen in `.github/ISSUE_TEMPLATE/` (`fehler.yml`, `ergaenzung.yml`, `frage.yml`);
+  Labels: `folienhinweis` + `fehler` | `ergaenzung` | `frage`. Felder `kapitel`, `folie` (Nummer/Gesamt · Titel), `link`, `beschreibung`, `vorschlag`.
+- Beim Bearbeiten eines Issues: die Folie über `kapitel`/`folie` in `_inhaltNN.de.qmd` **und** `_inhaltNN.en.qmd` finden, Aussage
+  prüfen (Quellen!), beide Sprachen korrigieren, rendern und prüfen, Downloads neu bauen. Commit-Nachricht mit `fixes #<nr>`.
+- Foliennummern verschieben sich, wenn Folien hinzukommen – im Zweifel über den Folientitel oder den Link (Folien-ID) suchen.
+- Der Knopf-Code steht am Ende von `widgets.js` (Konstante `REPO`).

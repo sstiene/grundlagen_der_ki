@@ -1,0 +1,39 @@
+name: "❓ Unklar oder Frage / Unclear or question"
+description: "Etwas ist schwer verständlich oder fehlt zum Verständnis … / something is hard to understand …"
+title: "[Frage] "
+labels: ['folienhinweis', 'frage']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Danke für Ihren Hinweis!** Kapitel, Folie und Link werden automatisch ausgefüllt, wenn Sie über den Knopf ✏️ in den Folien kommen.
+        ⚠️ Issues sind **öffentlich** sichtbar – bitte keine persönlichen Daten eintragen.
+
+        *Thank you! Chapter, slide and link are filled in automatically when you come via the ✏️ button in the slides. Issues are **public** – please do not enter personal data.*
+  - type: input
+    id: kapitel
+    attributes:
+      label: Kapitel / Chapter
+      placeholder: "z. B. kapitel10 (de)"
+    validations:
+      required: true
+  - type: input
+    id: folie
+    attributes:
+      label: Folie / Slide
+      placeholder: "z. B. 25/62 · Interaktiv: RAG-Labor"
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      placeholder: "https://sstiene.github.io/grundlagen_der_ki/…"
+  - type: textarea
+    id: beschreibung
+    attributes:
+      label: "Was ist unklar? / What is unclear?"
+    validations:
+      required: true
+  - type: textarea
+    id: vorschlag
+    attributes:
+      label: "Was würde helfen? (optional) / What would help? (optional)"
