@@ -14,7 +14,11 @@ In this chapter you will learn:
 - [<span class="nr">11.4</span>The tool chain](#sec-tools)
 - [<span class="nr">11.5</span>Hardware for inference](#sec-hardware)
 - [<span class="nr">11.6</span>Measuring and deciding](#sec-messen)
-- <span class="nr">11.7</span>*Deployment: operation, updates, monitoring – coming soon*
+- [<span class="nr">11.7</span>From model to production system](#sec-mlops)
+- [<span class="nr">11.8</span>Backend architectures](#sec-backend)
+- [<span class="nr">11.9</span>Updating and replacing models](#sec-update)
+- [<span class="nr">11.10</span>Monitoring and feedback](#sec-monitor)
+- [<span class="nr">11.11</span>Frameworks at a glance](#sec-frameworks)
 :::
 
 ## 11.1 Why optimise models? {#sec-warum .unterkapitel}
@@ -744,7 +748,7 @@ The last step connects optimisation with operation: which model version with whi
 - 📖 [Nagel et al.: Quantization White Paper](https://arxiv.org/abs/2106.08295)
 - 🌐 [Hugging Face: Quantization concepts](https://huggingface.co/docs/transformers/quantization/concept_guide)
 
-*Continue with part B: deployment – operation, updates and monitoring (coming soon)*
+*Continue with part B: [deployment – operation, updates and monitoring](#sec-mlops)*
 :::
 ::::
 
@@ -758,6 +762,514 @@ The last step connects optimisation with operation: which model version with whi
 5. explain how a student network learns from a teacher network and what role the temperature plays?
 6. justify why a TOPS figure alone says nothing about the latency of your model?
 7. set up a latency measurement so that the result is meaningful for a real-time system?
+:::
+
+## 11.7 From model to production system {#sec-mlops .unterkapitel}
+
+Part B: deployment – data, versions and processes in operation
+
+## The model is only a small part
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+system_fig(L, figsize=(10, 3.4))
+```
+:::
+
+- An AI system in operation consists mostly of **data, infrastructure and operations code** – the actual ML code is small
+- **MLOps** (*machine learning operations*): practices and tools to develop and run ML systems **reliably, reproducibly and automatically**
+
+::: {.vertiefung}
+In 2015 a team at Google described why ML systems are so costly to run [@sculley2015debt]: in real systems only a small part of the code is actually machine learning. The rest makes sure that data arrives reliably and is checked, that features are computed, machines are managed, and models are served and monitored. The authors call this **hidden technical debt**: a model is built quickly, but every unclear dependency – on data, configurations or other systems – makes later changes expensive. One principle from the paper: *Changing Anything Changes Everything* – if one input changes, the behaviour of the whole model can change.
+
+**MLOps** transfers the ideas of DevOps (version control, automated tests, continuous delivery) to ML systems and adds what is new in ML: data and models must be versioned just like code, and a model can get worse in operation without a single line of code having changed. Kreuzberger et al. summarise the principles, components and roles in an overview [@kreuzberger2023mlops]. The figure is a schematic redrawing; the areas are not to scale.
+
+**Further learning**
+
+- 📖 [Sculley et al.: “Hidden Technical Debt in Machine Learning Systems” (NeurIPS 2015)](https://proceedings.neurips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html)
+- 📖 [Kreuzberger, Kühl, Hirschl: “Machine Learning Operations (MLOps): Overview, Definition, and Architecture”](https://arxiv.org/abs/2205.02302) – freely available, with reference architecture
+:::
+
+## Interactive: the path of the data
+
+::: {.nl-aufgabe}
+**Task:** Click the blocks, then play through the scenarios. In “error in the field”: where would the search break off without data versioning?
+:::
+
+::: {.nn-widget data-widget="mlops" data-szenario="frei"}
+:::
+
+::: {.vertiefung}
+The widget shows the typical building blocks of an MLOps architecture, using spot spraying as the example. The top row is about **data**: it is created on the machines, collected and checked (*ingest*), stored unchanged, labelled and recorded as a **versioned dataset**. The **feature store** makes sure features are computed identically in training and operation. The bottom row is about the **model**: training with logged experiments, an entry in the **model registry**, optimisation for the target hardware (part A), gradual rollout, operation and **monitoring**. Monitoring closes the loop: it provides new data and can trigger retraining.
+
+The three scenarios show why the blocks belong together. **Retraining** creates an unbroken chain of versions: data v4 → run #18 → model v6 → rollout. With **drift**, monitoring gives the impulse. When **tracing back**, the chain is followed in reverse – from a wrong decision in the field to the images and labels the model was trained on. This chain is called **lineage**. All numbers in the widget are example values. The tool names are typical representatives, neither a complete list nor a recommendation; features and names change – check the current documentation.
+
+**Further learning**
+
+- 🌐 [Google Cloud: “MLOps: Continuous delivery and automation pipelines in machine learning”](https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning) – foundational text, largely vendor-neutral
+- 📖 [Huyen: “Designing Machine Learning Systems” (O'Reilly 2022)](https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/) – chapters 7–10: deployment, drift, monitoring, infrastructure
+:::
+
+## Versioning: code, data and model
+
+| What? | Why? | Tool (example) |
+|---|---|---|
+| **Code** | training, preprocessing, evaluation | Git |
+| **Data** | images, labels, train/test split | DVC, lakeFS |
+| **Experiments** | parameters, metrics, files per run | MLflow Tracking |
+| **Models** | version, lineage, approval, alias “champion” | model registry |
+| **Environment** | libraries, drivers, runtime | containers (Docker) |
+
+: {.striped}
+
+::: {.fragment}
+**Goal:** every model in the field can be traced back to **exactly one** code, data and environment version – and rebuilt.
+:::
+
+::: {.vertiefung}
+For classic software it is usually enough to version the code. An ML model, however, is the result of **code + data + parameters + environment**. If any of these changes, a different model results. That is why all four are versioned – and linked.
+
+**DVC** (*Data Version Control*) is an open-source tool that works together with Git: `dvc add data/images` moves the files into a cache and writes a small `.dvc` file with a checksum, which is versioned with Git; `dvc push` uploads the large files to remote storage (e.g. S3, SSH, Azure). **MLflow Tracking** logs parameters, metrics and files for each training run. In the **MLflow Model Registry** every registered model version gets a number; via **aliases** such as `champion` and `challenger` operation accesses a version (`models:/weeds@champion`) without knowing its number. The fixed “stages” used earlier (Staging, Production) have been deprecated since MLflow 2.9. Finally, containers freeze the software environment – so that the model still runs with the same library versions a year from now.
+
+**Further learning**
+
+- 🌐 [DVC: Get Started](https://doc.dvc.org/start) – version data in 10 minutes
+- 🌐 [MLflow: Model Registry](https://mlflow.org/docs/latest/ml/model-registry) – versions, aliases, tags
+:::
+
+## MLOps maturity levels
+
+| Level | Process | Typical for |
+|---|---|---|
+| **0 – manual** | notebook, training by hand, model handed over as a file | few models, rare updates |
+| **1 – automated pipeline** | training runs as a pipeline, retraining is automatic (*continuous training*) | regular new data |
+| **2 – CI/CD for pipelines** | changes to the pipeline are tested and deployed automatically | many models, many teams |
+
+: {.striped}
+
+- Not every project needs level 2 – but **every** project needs versioning and monitoring
+
+::: {.vertiefung}
+Google describes three maturity levels [@google2024mlops]. At **level 0** everything is manual: a data scientist trains in a notebook, exports the model and hands the file to the team that builds it into the machine software. That works for a prototype – but every update is a small project, and hand-over errors (different preprocessing, wrong file) are common.
+
+At **level 1** the team no longer ships the model but the **training pipeline**: it fetches the current data version, trains, checks and registers the model automatically – triggered on a schedule, by new data or by a drift alert (*continuous training*). At **level 2** the pipeline itself is treated like software: every change to the pipeline code goes through automated tests (CI) and is deployed automatically (CD). For a university project or a start-up, level 1 is often the right target.
+
+**Further learning**
+
+- 🌐 [Google Cloud: MLOps levels 0, 1, 2](https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning) – with an architecture diagram per level
+- 📖 [Kreuzberger et al. (2023)](https://arxiv.org/abs/2205.02302) – roles in an MLOps team: who does what?
+:::
+
+## 11.8 Backend architectures {#sec-backend .unterkapitel}
+
+How a model answers requests – in the cloud and on the machine
+
+## How is a model served?
+
+| Pattern | Process | Latency | Example |
+|---|---|---|---|
+| **Batch** | model runs periodically over large amounts of data | minutes – hours | drone images after the flight, yield map |
+| **Online service** | REST/gRPC API answers individual requests | ms – s | app: photo of a plant → species |
+| **Streaming** | model continuously processes events from a data stream | seconds | sensor data of many machines → fault warning |
+| **Embedded (edge)** | model runs inside the device | ms, predictable | spot spraying, steering |
+
+: {.striped}
+
+::: {.vertiefung}
+Before choosing an architecture it must be clear **when** a prediction is needed. In **batch inference** the model runs at regular intervals over a whole dataset, for example every night over all drone images of the day; the results are stored and retrieved later. This is simple and cheap, but not suitable for real-time decisions.
+
+In an **online service** the model sits behind an application programming interface (API). An app sends an image and gets an answer immediately. This requires a server that runs all the time and scales with many requests. **Streaming** lies in between: events (e.g. readings from many machines) flow through a platform such as Apache Kafka, and the model scores them continuously. **Embedded**, the model runs directly on the device – in agricultural engineering this is the rule for anything real-time (see 11.1). A product often combines several patterns: the machine decides locally, and the backend analyses the collected data in batch.
+
+**Further learning**
+
+- 📖 [Huyen (2022), chapter 7: “Model Deployment and Prediction Service”](https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/ch07.html) – batch vs. online, edge vs. cloud
+:::
+
+## Edge and cloud together
+
+```{python}
+#| fig-align: center
+backend_fig(L, figsize=(12, 4.6))
+```
+
+::: {.vertiefung}
+The figure shows a typical **hybrid architecture** for a connected agricultural machine (schematic). The time-critical inference runs on the **machine**: camera → engine → valves, entirely without network. Alongside, the machine buffers images and logs and uploads them whenever a connection is available – in the field the network is often patchy. An **update agent** receives new models and installs them in a fail-safe way (next slides).
+
+The **backend** (cloud or own data centre) runs the blocks from the widget: ingest, data storage with versioning, training pipeline, registry, monitoring and an **OTA server** that distributes updates to the fleet. For applications without hard real-time requirements – such as analysing drone images in a farm management app – there is an **inference service**: the model runs in containers whose number grows or shrinks automatically with the load (e.g. with Kubernetes); an **API gateway** in front handles authentication, access rights and load balancing. Specialised servers such as NVIDIA Triton (now “Dynamo-Triton”) or KServe serve several models at once, group requests into batches and provide metrics for monitoring.
+
+**Further learning**
+
+- 🌐 [KServe](https://kserve.github.io/website/) – open-source model server on Kubernetes
+- 🌐 [NVIDIA Dynamo-Triton (formerly Triton Inference Server)](https://developer.nvidia.com/dynamo-triton)
+- 🌐 [AWS IoT Greengrass: ML inference on edge devices](https://docs.aws.amazon.com/greengrass/v2/developerguide/perform-machine-learning-inference.html) – an example of cloud ↔ device interplay
+:::
+
+## Building blocks of a model service
+
+:::: {.columns}
+::: {.column width="50%"}
+```python
+# serve.py – minimal inference service (FastAPI)
+from fastapi import FastAPI, UploadFile
+import mlflow
+
+MODEL_URI = "models:/weeds@champion"
+model = mlflow.pyfunc.load_model(MODEL_URI)
+app = FastAPI()
+
+@app.post("/predict")
+async def predict(image: UploadFile):
+    x = preprocess(await image.read())
+    y = model.predict(x)
+    log_prediction(MODEL_URI, x, y)
+    return {"class": y, "model": MODEL_URI}
+
+@app.get("/health")
+def health():
+    return {"ok": True}
+```
+:::
+::: {.column width="50%"}
+- Load the model **by alias** – update without code change
+- **Preprocessing** belongs to the service and is versioned
+- **Log**: input, output, model version
+- **Health check** for the orchestration
+- Package in a **container**, start several copies, balance the load
+:::
+::::
+
+::: {.vertiefung}
+The example shows the essential building blocks of an inference service in Python. At start-up the model is loaded from the registry via an **alias** – if `champion` points to a new version, restarting the service is enough. **Preprocessing** is part of the service and must exactly match the one used in training; otherwise *training–serving skew* occurs. Every prediction is logged with the **model version** so that it can be analysed and traced later. The **health check** lets an orchestration system such as Kubernetes detect hanging instances and restart them.
+
+The functions `preprocess` and `log_prediction` are only sketched here. In practice, authentication, input validation (image size, format), timeouts and metrics are added. For high load one often uses a specialised model server (Triton, KServe, BentoML) instead of a custom service; it can, for example, group requests into batches automatically (*dynamic batching*, cf. 11.6).
+
+**Further learning**
+
+- 🌐 [FastAPI: Tutorial](https://fastapi.tiangolo.com/tutorial/) – web APIs with Python
+- 🌐 [MLflow: Serving models](https://mlflow.org/docs/latest/ml/deployment/) – including a local model server
+:::
+
+## 11.9 Updating and replacing models {#sec-update .unterkapitel}
+
+Detect drift, roll out safely, be able to roll back
+
+## Why models age
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+drift_fig(L, figsize=(11.5, 3.6))
+```
+:::
+
+- **Data drift**: the inputs change – new camera, different light, new varieties, another region
+- **Concept drift**: the relation input → target changes – e.g. a new weed species, a changed damage threshold
+
+::: {.vertiefung}
+A model learns a relationship from the training data. In operation it assumes that new data comes from the same distribution – and exactly this assumption erodes over time. With **data drift** (*covariate shift*) the distribution of the inputs shifts: a new camera generation delivers brighter images, in autumn the sun is lower, a customer uses the machine in a different crop. With **concept drift** the relationship itself changes: a new, previously unknown weed species appears, or domain rules change – then part of what was learned is wrong [@gama2014drift].
+
+Drift can be **gradual** (season, wear) or **sudden** (camera change, a software update elsewhere). The figure shows both schematically. Important: quality (here recall) can often only be measured with a delay in operation, because the correct answer becomes known later – if at all. That is why the **inputs** and **outputs** of the model are monitored as well: if their distributions change markedly, that is an early warning sign.
+
+**Further learning**
+
+- 📖 [Gama et al.: “A Survey on Concept Drift Adaptation” (ACM Computing Surveys 2014)](https://doi.org/10.1145/2523813)
+- 📖 [Huyen (2022), chapter 8: “Data Distribution Shifts and Monitoring”](https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/ch08.html)
+:::
+
+## What belongs to a model version
+
+:::: {.columns}
+::: {.column width="55%"}
+**Release package “weeds v6”**
+
+- weights or **engine per device type** (checksum)
+- **preprocessing** (image size, normalisation, colour order)
+- **threshold(s)** and class list
+- required **runtime and driver version**
+- reference to **run, data version, code version**
+- **model card**: purpose, metrics per crop/camera, known limits
+:::
+::: {.column width="45%"}
+**Check compatibility**
+
+- Does the engine match the TensorRT/driver version on **this** device?
+- Does the rest of the machine software expect the same **classes and outputs**?
+- Is there an **older version** on the device as a fallback?
+:::
+::::
+
+::: {.vertiefung}
+A common mistake when replacing models: only the weights file is swapped. But behaviour in the field depends just as much on **preprocessing**, the **threshold** (chapter 6) and the **runtime**. That is why everything that belongs together is bundled into a versioned **release package** – and only the whole package is replaced.
+
+On machines, **compatibility** comes on top: a TensorRT engine is tied to the device and the TensorRT version (11.4). If the fleet has different hardware or software states, one package per variant is needed – or the engine is built on the device during installation. If a new model changes the classes (e.g. an additional weed species), the software that evaluates the outputs must be adapted too. A **model card** documents purpose, training data, metrics by subgroup and known limits; for high-risk AI systems the EU AI Act requires technical documentation and logging anyway (chapter 12).
+
+**Further learning**
+
+- 📖 [Mitchell et al.: “Model Cards for Model Reporting” (FAT* 2019)](https://arxiv.org/abs/1810.03993)
+:::
+
+## Rolling out new models safely
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+rollout_fig(L, figsize=(12, 3.5))
+```
+:::
+
+- Before rollout: **offline comparison** on a fixed test set, latency on the target device
+- During rollout: define **abort criteria** – and keep **rollback** possible at all times
+
+::: {.vertiefung}
+Even a model that is better offline can behave worse in the field – for example because the test set lacks certain situations. That is why models are replaced gradually [@huyen2022designing]. In **shadow mode** (*shadow deployment*) the new model receives the same inputs as the old one and computes alongside, but only the old one decides. The outputs are compared without any risk – but this needs twice the compute, which is often not possible on an on-board computer.
+
+In a **canary release** (named after the canary used as an early warning in mines) a small share of machines or requests gets the new version first; if all goes well, the share is increased step by step. With **blue/green** there are two complete environments; traffic is switched in one go and can be switched back just as fast. An **A/B test** splits randomly and compares both versions statistically, e.g. by herbicide use per hectare. In all cases: decide **beforehand** at which values to abort, and keep the old version ready.
+
+**Further learning**
+
+- 📖 [Huyen (2022), chapter 9: “Continual Learning and Test in Production”](https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/ch09.html) – shadow, A/B, canary, bandits
+- 🌐 [Azure ML: safe rollout for online endpoints](https://learn.microsoft.com/azure/machine-learning/how-to-safely-rollout-online-endpoints) – traffic splitting and mirroring in practice
+:::
+
+## Updates to the machine: over the air
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+ota_fig(L, figsize=(12, 3.0))
+```
+:::
+
+- **A/B partitions**: write the update to the inactive slot, then switch – automatic fallback on failure
+- Transfer **signed** and encrypted · roll out in **waves** · only when the machine is **not working**
+
+::: {.vertiefung}
+For machines in the field a model update arrives as an **over-the-air update** (OTA): via mobile network or Wi-Fi at the farm. Nothing may go wrong that disables the machine. The **A/B scheme** has proven itself: the device has two areas (partitions or directories). The running version in A remains untouched; the update is written to B and verified (checksum, digital signature). Only then does the device switch. If the system does not start properly from B or a self-test fails, it automatically switches back to A. For pure model updates the same principle often suffices at file level: place the new package next to the old one, test it, switch the pointer.
+
+Further rules from practice: install updates only when the machine is stationary (not in the middle of spraying); roll out in **waves** (canary, see above); record the state of every machine centrally; and sign updates cryptographically so that nobody can install foreign models. For connected products the EU Cyber Resilience Act will require secure update mechanisms anyway. Tools such as the open-source project **Mender** or the edge services of the cloud providers (AWS IoT Greengrass, Azure IoT Edge) provide these functions ready-made.
+
+**Further learning**
+
+- 🌐 [Mender: open-source OTA with A/B partitions and automatic rollback](https://github.com/mendersoftware/mender)
+- 🌐 [Mender blog: “Robust OTA updates with A/B partitions”](https://mender.io/blog/robust-ota-updates-with-partitions-for-linux-devices)
+:::
+
+## 11.10 Monitoring and feedback {#sec-monitor .unterkapitel}
+
+Notice when something goes wrong – and learn from it
+
+## What to monitor?
+
+| Level | Examples | Available |
+|---|---|---|
+| **System** | latency (p99), failures, memory, temperature of the on-board computer | immediately |
+| **Inputs** | brightness, sharpness, share of empty images, feature distributions | immediately |
+| **Outputs** | share of “weed”, mean confidence, spray volume per hectare | immediately |
+| **Quality** | precision, recall against samples checked afterwards | delayed |
+| **Business** | herbicide savings, yield, complaints | strongly delayed |
+
+: {.striped}
+
+::: {.vertiefung}
+Monitoring ML systems has several levels. **System metrics** are known from any software: response times, error rates, utilisation. But they say nothing about whether the model still decides **correctly**. Actual quality (precision, recall) can only be measured when the correct answer is known – in spot spraying, for example, through samples that experts check afterwards. That takes time. That is why the distributions of inputs and outputs are watched as **early warning signals** and compared with a reference, usually the training or validation data.
+
+For the comparison there are statistical tests and distance measures, e.g. the Kolmogorov–Smirnov test or the *population stability index*. Libraries such as **Evidently** (open source) compute such drift reports directly from two datasets; the cloud platforms have their own monitoring services. Beware of **alert fatigue**: with large amounts of data almost every deviation is “statistically significant”. What makes sense are a few domain-justified indicators with thresholds at which someone actually acts. On machines, data arrives only with a delay – so the machine itself should already aggregate indicators (e.g. mean confidence per field).
+
+**Further learning**
+
+- 🌐 [Evidently: documentation](https://docs.evidentlyai.com) – data drift, data quality and model quality in Python
+- 📖 [Huyen (2022), chapter 8](https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/ch08.html) – monitoring and observability
+:::
+
+## Closing the loop: feedback
+
+:::: {.columns}
+::: {.column width="55%"}
+- **Bring data back selectively**: uncertain cases, drift cases, complaints
+- **Trigger retraining**: on a schedule, on a drift alert or when enough new labels exist
+- **Fixed test set** stays – plus new subsets for new situations
+- **Beware of feedback loops**: the model influences the data it later learns from
+:::
+::: {.column width="45%"}
+::: {.nl-aufgabe}
+**Think about it:** The machine only uploads images on which the model detected weeds. What problem arises during retraining? How can it be avoided?
+:::
+:::
+::::
+
+::: {.vertiefung}
+The return channel from operation to training makes an ML system able to learn. Since labelling is expensive, data is selected deliberately: images on which the model was **uncertain** (confidence close to the threshold), images from situations with **drift**, and cases from **complaints**. This selection strategy is called *active learning*. **Retraining** is triggered on a schedule (e.g. before each season), by a drift alert or as soon as enough new labels exist. The **fixed test set** stays the same so that versions remain comparable – extended by new subsets for new cameras, crops or regions.
+
+**Hidden feedback loops** are dangerous [@sculley2015debt]: the model influences which data is collected later. If the machine only uploads images on which weeds were **detected**, exactly the missed plants (the false negatives) are missing – the next model never learns them, even though the metrics on the collected data look good. Remedy: additionally upload a **random sample** of all images, independent of the prediction.
+
+**Further learning**
+
+- 📖 [Sculley et al. (2015), section 4: “Feedback Loops”](https://proceedings.neurips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html)
+:::
+
+## 11.11 Frameworks at a glance {#sec-frameworks .unterkapitel}
+
+Open source and commercial platforms
+
+## Open source: MLflow and its neighbours
+
+:::: {.columns}
+::: {.column width="55%"}
+**MLflow** (Linux Foundation, Apache 2.0 licence)
+
+- **Tracking**: parameters, metrics, files per run
+- **Model Registry**: versions, aliases, lineage
+- **Models**: uniform format, local model server
+- since MLflow 3 also tools for **LLM applications** (tracing, evaluation, prompt management)
+
+Runs locally, on your own server or as a managed service
+:::
+::: {.column width="45%"}
+**Typical companions**
+
+| Task | Tool |
+|---|---|
+| Data versioning | DVC, lakeFS |
+| Feature store | Feast |
+| Labelling | Label Studio, CVAT |
+| Monitoring | Evidently |
+| Orchestration | Airflow, Prefect |
+
+: {.striped}
+:::
+::::
+
+::: {.vertiefung}
+**MLflow** was developed by Databricks, has been a Linux Foundation project since 2020 and is licensed under Apache 2.0. It is probably the most widely used open-source tool for the core of MLOps: logging experiments, registering and versioning models, packaging models in a uniform format and serving them. Its big advantage is the **easy start**: `pip install mlflow`, then `mlflow.autolog()` in the training script – and all runs appear in a web interface. Version 3 (2025) added features for generative AI.
+
+MLflow does not cover everything. For **data versioning** it is combined with e.g. DVC, for a **feature store** with Feast, for **drift monitoring** with Evidently and for pipeline **orchestration** with Airflow or Prefect. This toolkit is flexible and vendor-independent – but you have to connect and operate the parts yourself. Interestingly, many commercial platforms (Databricks, Azure ML, SageMaker AI) offer MLflow as a managed service or a compatible interface. Starting with MLflow makes switching later easier.
+
+**Further learning**
+
+- 🌐 [MLflow: documentation and tutorials](https://mlflow.org/docs/latest/ml/) – getting started in 10 minutes
+- 🌐 [Feast: documentation](https://docs.feast.dev) – feature store with online and offline storage
+- 🌐 [Evidently on GitHub](https://github.com/evidentlyai/evidently)
+:::
+
+## Open source: Kubeflow – MLOps on Kubernetes
+
+:::: {.columns}
+::: {.column width="50%"}
+| Component | Task |
+|---|---|
+| **Notebooks** | development environments in the cluster |
+| **Pipelines** | ML workflows as a graph of containers |
+| **Trainer** | distributed training |
+| **Katib** | hyperparameter search, AutoML |
+| **Model Registry** | model versions and metadata |
+| **KServe** | scalable model serving |
+
+: {.striped}
+:::
+::: {.column width="50%"}
+- A toolkit of **Kubernetes-native** components – usable individually or together
+- Strong for **scaling**, many teams, own data centre
+- Effort: a **Kubernetes cluster** must be operated
+:::
+::::
+
+::: {.vertiefung}
+**Kubeflow** is an open-source project (part of the Cloud Native Computing Foundation since 2023) that maps all steps of the ML life cycle onto **Kubernetes**. Each pipeline step runs as a container; Kubernetes distributes the work across the machines in the cluster, starts GPU nodes for training and scales the model servers with the load. The components can also be used individually – **KServe**, for example, is a popular model server even without the rest of Kubeflow.
+
+Kubeflow pays off if Kubernetes is run anyway, many models and teams work together, or data must not leave the own data centre. For a small team the operational effort is high: a Kubernetes cluster must be set up, secured and maintained. Then a leaner start with MLflow – or a managed platform – is often more sensible. Several commercial offerings use Kubeflow building blocks internally (e.g. Vertex AI Pipelines run pipelines in the Kubeflow Pipelines format).
+
+**Further learning**
+
+- 🌐 [Kubeflow: components overview](https://www.kubeflow.org/docs/components/)
+- 🌐 [Kubeflow Hub: Model Registry](https://www.kubeflow.org/docs/components/hub/overview/)
+:::
+
+## Commercial: cloud platforms
+
+| | **Amazon SageMaker AI** | **Azure Machine Learning** | **Google Agent Platform** (formerly Vertex AI) |
+|---|---|---|---|
+| Experiments / registry | Experiments (MLflow), Model Registry | MLflow-compatible, registry | Experiments, Model Registry |
+| Pipelines | SageMaker Pipelines | Azure ML pipelines | Pipelines (Kubeflow format) |
+| Serving | real-time, batch, serverless endpoints | managed online / batch endpoints | online / batch prediction |
+| Monitoring | Model Monitor | model monitoring | Model Monitoring |
+| Edge | IoT Greengrass | IoT Edge | – (own solutions) |
+
+: {.striped}
+
+**Pros:** quick start, no own operations, scaling, security · **Cons:** running costs, vendor lock-in, data in the cloud
+
+::: {.vertiefung}
+The large cloud providers offer MLOps as a **managed platform**: storage, compute, pipelines, registry, serving and monitoring from one source. **Amazon SageMaker AI** (the service's name since December 2024; “Amazon SageMaker” is now the name of the overarching data and AI platform) covers the whole life cycle, including a feature store and labelling (Ground Truth); for edge devices it works together with **AWS IoT Greengrass**. **Azure Machine Learning** uses MLflow as the interface for tracking and registry, offers managed endpoints with traffic splitting for safe rollouts and can bring models to devices via **Azure IoT Edge**. Google's platform was called **Vertex AI** until April 2026; it is now part of the **Gemini Enterprise Agent Platform**, where its features remain available.
+
+There are also platforms that run on several clouds, e.g. **Databricks** (Mosaic AI, with managed MLflow). What matters for the decision: where is the data already? What skills does the team have? May data (e.g. farmers' operational data) go to a particular cloud? How do running costs compare with own operation? Names and features change quickly with all providers – the table is a snapshot (end of 2026); if in doubt, check the current documentation.
+
+**Further learning**
+
+- 🌐 [Amazon SageMaker AI: features](https://docs.aws.amazon.com/sagemaker/latest/dg/whatis-features.html)
+- 🌐 [Azure ML: MLOps – model management, deployment and monitoring](https://learn.microsoft.com/azure/machine-learning/concept-model-management-and-deployment)
+- 🌐 [Google Cloud: Gemini Enterprise Agent Platform (formerly Vertex AI)](https://cloud.google.com/blog/products/ai-machine-learning/introducing-gemini-enterprise-agent-platform)
+:::
+
+## Which solution fits?
+
+| Situation | Sensible start |
+|---|---|
+| Thesis, prototype, small team | **MLflow + DVC** locally or on a server |
+| Data already in AWS / Azure, few operations staff | **SageMaker AI / Azure ML** |
+| Own data centre, many teams, Kubernetes in place | **Kubeflow** (+ MLflow) |
+| Fleet of machines | one of the above **+ OTA solution** (Mender, Greengrass, IoT Edge) |
+
+: {.striped}
+
+::: {.fragment}
+**More important than the tool:** link versions of data, code and model – rollout with fallback – monitoring with clear owners
+:::
+
+::: {.vertiefung}
+There is no “best” MLOps framework – the choice depends on team size, existing infrastructure, data protection requirements and budget. A good path is to **start small**: logging experiments with MLflow and versioning datasets with DVC costs almost nothing and brings order immediately. As the project grows, pipeline orchestration, a registry with an approval process and monitoring are added – self-hosted or as a cloud service.
+
+For machine fleets the edge side is often the hardest part: the cloud platforms typically end at the registry; reliably distributing and monitoring models on hundreds of machines with intermittent connectivity requires dedicated OTA and fleet management. Whatever the tools: the principles of this part – version everything, roll out gradually, keep a fallback, monitor with clear responsibilities – are what matters.
+
+**Further learning**
+
+- 📖 [Kreuzberger et al. (2023)](https://arxiv.org/abs/2205.02302) – section “Technical Components” maps tools to building blocks
+- 🌐 [ZenML: MLOps framework that connects different tools into one stack](https://docs.zenml.io)
+:::
+
+## Deployment at a glance
+
+:::: {.columns}
+::: {.column width="55%"}
+- **The model is only one part**: data, pipelines, serving, monitoring
+- **Version everything**: code, data, experiments, models, environment – linked (lineage)
+- **Architecture** matching the need: batch, online, streaming, edge – often combined
+- **Models age**: data and concept drift
+- **Replace safely**: release package, shadow/canary, OTA with A/B and rollback
+- **Monitoring** on several levels + feedback into training
+:::
+::: {.column width="45%"}
+**Good sources for further learning**
+
+- 📖 [Huyen: Designing Machine Learning Systems](https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/)
+- 📖 [Kreuzberger et al.: MLOps – Overview, Definition, Architecture](https://arxiv.org/abs/2205.02302)
+- 🌐 [Google Cloud: MLOps maturity levels](https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning)
+- 🌐 [MLflow](https://mlflow.org/docs/latest/ml/) · [DVC](https://doc.dvc.org/start) · [Evidently](https://docs.evidentlyai.com)
+:::
+::::
+
+::: {.vertiefung}
+**Self-check** – can you …
+
+1. explain why Sculley et al. speak of “hidden technical debt” in ML systems?
+2. name the building blocks of an MLOps architecture from raw data to monitoring in the right order, with one purpose each?
+3. justify why data, code and model must be versioned **together**, and describe tracing back (lineage)?
+4. choose between batch, online, streaming and edge inference for a given application?
+5. distinguish data drift from concept drift and give an agricultural example of each?
+6. tell shadow mode, canary release, blue/green and A/B test apart?
+7. explain how an OTA update with A/B partitions enables rollback?
+8. recognise a hidden feedback loop in the return channel and avoid it?
+9. classify MLflow, Kubeflow and a cloud platform by purpose?
 :::
 
 ## References {.quellen .scrollable}

@@ -8,7 +8,7 @@ h2.unterkapitel, .unterkapitel > h2 { border: none; border-left: 10px solid #00B
 .quelle { font-size: .85em; color: #666; }
 .chip code { background: #111; color: #8BE9FD; padding: .1em .5em; border-radius: .3em; }
 .nn-widget { margin: 1em 0; }
-.lernziele .nr { color: #00B0F0; font-weight: bold; display: inline-block; width: 2.4em; }
+.lernziele .nr { color: #00B0F0; font-weight: bold; display: inline-block; min-width: 2.4em; padding-right: .3em; }
 .zu-folien { font-size: .95em; margin-bottom: 1.5em; }
 .py-aufgabe .loesung, .py-aufgabe .pruefung { display: none !important; }
 .py-bar { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; flex-wrap: wrap; }
@@ -80,3 +80,57 @@ h2.unterkapitel, .unterkapitel > h2 { border: none; border-left: 10px solid #00B
 .kurs-nav-skript { margin: 0 0 18px; font: 600 14px Arial, sans-serif; }
 .kurs-nav-skript a { color: #0079A8; text-decoration: none; border: 1px solid #bfe5f6; background: #f2fbfe; border-radius: 8px; padding: 4px 12px; display: inline-block; }
 .kurs-nav-skript a:hover { background: #00B0F0; color: #fff; }
+
+/* Quantisierungs-Widget (Kapitel 11, optimierung.js) */
+.nn-widget[data-widget="quantisierung"] { font-size: 15px; }
+.qz-ctrl { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; background: #f4f5f7; border-radius: 8px; padding: 5px 10px; }
+.qz-sl { display: flex; flex-direction: column; font-size: 12.5px; }
+.qz-sl input[type=range] { width: 150px; } .qz-sl select { font-size: 12.5px; }
+.qz-cb { font-size: 12.5px; }
+.qz-plots { display: flex; gap: 16px; justify-content: center; margin-top: 6px; }
+.qz-cap { font-size: 12px; color: #555; }
+.qz-stats { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; font-size: 13.5px; margin-top: 4px; }
+.qz-stats b { color: #c0392b; }
+.qz-note { font-size: 11.5px; color: #777; text-align: center; margin-top: 2px; }
+/* MLOps-Widget (Kapitel 11 Teil B, deployment.js) */
+.nn-widget[data-widget="mlops"] { font-size: 14px; }
+.ml-ctrl { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-end; justify-content: center; background: #f4f5f7; border-radius: 8px; padding: 4px 10px; }
+.ml-sl { display: flex; flex-direction: column; font-size: 12.5px; }
+.ml-sl select { font-size: 13px; }
+.ml-nav { display: flex; gap: 6px; align-items: flex-end; }
+.ml-nav button { font-size: 13px; padding: 2px 10px; border: 1px solid #bbb; border-radius: 6px; background: #fff; cursor: pointer; }
+.ml-nav button:not(:disabled):hover { background: #EAF8FE; }
+.ml-nav input[type=range] { width: 130px; }
+.ml-svg svg { width: 100%; height: auto; display: block; }
+.ml-box { cursor: pointer; }
+.ml-box rect { fill: #fff; stroke: #9aa5b1; stroke-width: 1.5; transition: fill .3s, stroke .3s; }
+.ml-box:hover rect, .ml-box:focus rect { stroke: #00B0F0; stroke-width: 2.5; outline: none; }
+.ml-box:focus { outline: none; }
+.ml-box .ml-t { font: bold 14px Arial, sans-serif; fill: #222; }
+.ml-box .ml-a { font: 12px Arial, sans-serif; fill: #555; }
+.ml-box.tools .ml-a { fill: #6b3fa0; }
+.ml-box.changed .ml-a { fill: #c0392b; font-weight: bold; }
+.ml-box.seen rect { fill: #EAF8FE; }
+.ml-box.cur rect { fill: #FFF1E0; stroke: #E67E22; stroke-width: 3; }
+.ml-box.chosen rect { stroke: #00B0F0; stroke-width: 3.5; }
+.ml-edge { stroke: #999; stroke-width: 2; fill: none; }
+.ml-edge.ml-fb { stroke: #1f9d6b; }
+.ml-edge.ml-ct { stroke: #1f9d6b; stroke-dasharray: 6 4; }
+.ml-elab { font: italic 12px Arial, sans-serif; fill: #1f9d6b; }
+.ml-zone { font: bold 11px Arial, sans-serif; fill: #9aa5b1; letter-spacing: .08em; }
+.ml-dot { fill: #E67E22; opacity: .9; pointer-events: none; }
+.ml-info { display: grid; grid-template-columns: 1fr; gap: 12px; font-size: 13px; line-height: 1.32; min-height: 120px; margin-top: 2px; }
+.ml-info.two { grid-template-columns: 1fr 2fr; }
+.ml-info h4 { margin: 0 0 2px 0; font-size: 14.5px; color: #0d5c85; text-transform: none; }
+.ml-info p { margin: 0 0 2px 0; }
+.ml-story { background: #FFF1E0; border-left: 5px solid #E67E22; border-radius: 6px; padding: 5px 10px; }
+.ml-story h4 { color: #a85a12; }
+.ml-sn { font-size: 11.5px; color: #8a6a4a; }
+.ml-detail { background: #f7f9fb; border-left: 5px solid #00B0F0; border-radius: 6px; padding: 5px 10px; }
+.ml-hint { color: #666; font-style: italic; display: flex; align-items: center; }
+.ml-ohne { color: #8a2c22; }
+.ml-tools span { display: inline-block; margin-right: 12px; color: #6b3fa0; }
+/* Skript: Widgets an die Spaltenbreite anpassen */
+.qz-plots { flex-wrap: wrap; }
+.qz-plots canvas, .qz-plots > div { max-width: 100%; }
+.qz-plots canvas { height: auto; }

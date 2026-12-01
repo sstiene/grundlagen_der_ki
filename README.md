@@ -9,7 +9,7 @@ Folien (reveal.js) und Lernskript werden mit [Quarto](https://quarto.org) aus Ma
 |---|---|---|
 | 6 Modellbewertung | [Deutsch](kapitel06/kapitel06.html) · [English](kapitel06/kapitel06.en.html) | [Deutsch](kapitel06/kapitel06-skript.html) · [English](kapitel06/kapitel06.en-skript.html) |
 | 7 Neuronale Netze | [Deutsch](kapitel07/kapitel07.html) · [English](kapitel07/kapitel07.en.html) | [Deutsch](kapitel07/kapitel07-skript.html) · [English](kapitel07/kapitel07.en-skript.html) |
-| 11 Modelloptimierung und Deployment (Teil A: Optimierung) | [Deutsch](kapitel11/kapitel11.html) · [English](kapitel11/kapitel11.en.html) | [Deutsch](kapitel11/kapitel11-skript.html) · [English](kapitel11/kapitel11.en-skript.html) |
+| 11 Modelloptimierung und Deployment | [Deutsch](kapitel11/kapitel11.html) · [English](kapitel11/kapitel11.en.html) | [Deutsch](kapitel11/kapitel11-skript.html) · [English](kapitel11/kapitel11.en-skript.html) |
 
 Weitere Kapitel folgen.
 

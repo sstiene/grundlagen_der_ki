@@ -396,3 +396,161 @@ def pareto_fig(lang='de', budget=60, figsize=(7.2, 4.2)):
     ax.set_ylabel(_de(lang, 'Recall Unkraut (Validierung)', 'weed recall (validation)'))
     ax.set_title(_de(lang, 'Beispielwerte, schematisch', 'example values, schematic'), fontsize=11, color='#777')
     fig.tight_layout()
+
+
+# ================================================================== Teil B: Deployment
+# ------------------------------------------------------------------ 11.7 Das Modell ist nur ein kleiner Teil (nach Sculley et al. 2015)
+@_show
+def system_fig(lang='de', figsize=(10, 3.4)):
+    fig, ax = plt.subplots(figsize=figsize)
+    ax.set_xlim(0, 22); ax.set_ylim(0, 7.6); ax.axis('off')
+    items = [  # x, y, w, h, Text
+        (0.2, 4.1, 3.6, 3.2, _de(lang, 'Konfiguration', 'configuration')),
+        (0.2, 0.3, 3.6, 3.5, _de(lang, 'Daten-\nsammlung', 'data\ncollection')),
+        (4.1, 4.1, 3.4, 3.2, _de(lang, 'Daten-\nprüfung', 'data\nverification')),
+        (4.1, 0.3, 3.4, 3.5, _de(lang, 'Merkmals-\nextraktion', 'feature\nextraction')),
+        (7.8, 4.1, 3.4, 3.2, _de(lang, 'Ressourcen-\nverwaltung', 'resource\nmanagement')),
+        (11.5, 4.1, 3.6, 3.2, _de(lang, 'Analyse-\nwerkzeuge', 'analysis\ntools')),
+        (11.5, 0.3, 3.6, 3.5, _de(lang, 'Prozess- und\nMetadaten-\nverwaltung', 'process &\nmetadata\nmanagement')),
+        (15.4, 4.1, 3.2, 3.2, _de(lang, 'Serving-\nInfrastruktur', 'serving\ninfrastructure')),
+        (15.4, 0.3, 3.2, 3.5, _de(lang, 'Tests und\nFehlersuche', 'testing &\ndebugging')),
+        (18.9, 0.3, 2.9, 7.0, 'Monitoring'),
+    ]
+    for x, y, w, h, t in items:
+        _box(ax, x, y, w, h, t, '#e8edf3', fs=13, tc='#333', alpha=1, bold=False)
+    _box(ax, 8.6, 1.3, 1.8, 1.5, _de(lang, 'ML-\nCode', 'ML\ncode'), ORANGE, fs=12.5)
+    fig.text(0.5, 0.005, _de(lang, 'schematisch, Flächen nicht maßstäblich – nach Sculley et al. (2015)', 'schematic, areas not to scale – after Sculley et al. (2015)'),
+             ha='center', fontsize=10, color='#777')
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+
+
+# ------------------------------------------------------------------ 11.8 Hybride Architektur Edge + Cloud
+@_show
+def backend_fig(lang='de', figsize=(12, 4.6)):
+    fig, ax = plt.subplots(figsize=figsize)
+    ax.set_xlim(0, 24); ax.set_ylim(0, 9.2); ax.axis('off')
+    # Maschine (Edge)
+    ax.add_patch(FancyBboxPatch((0.2, 0.3), 7.0, 8.4, boxstyle='round,pad=0.02,rounding_size=0.25', fc='#f2fbfe', ec=CYAN, lw=2))
+    ax.text(3.7, 8.25, _de(lang, 'Maschine (Edge)', 'machine (edge)'), ha='center', fontsize=13, fontweight='bold', color='#0d5c85')
+    _box(ax, 0.6, 6.3, 2.4, 1.2, _de(lang, 'Kamera', 'camera'), GREY, fs=11)
+    _box(ax, 3.6, 6.3, 3.2, 1.2, _de(lang, 'Inferenz\nEngine v5', 'inference\nengine v5'), ORANGE, fs=11)
+    _box(ax, 3.6, 4.4, 2.3, 1.1, _de(lang, 'Ventile', 'valves'), GREEN, fs=11)
+    _box(ax, 0.6, 2.4, 2.8, 1.4, _de(lang, 'Puffer:\nBilder, Logs', 'buffer:\nimages, logs'), BLUE, fs=10.5)
+    _box(ax, 3.9, 0.7, 2.9, 1.5, _de(lang, 'Update-Agent\nSlot A | B', 'update agent\nslot A | B'), PURPLE, fs=10.5)
+    _arrow(ax, (3.0, 6.9), (3.6, 6.9)); _arrow(ax, (4.75, 6.3), (4.75, 5.5))
+    _arrow(ax, (4.2, 6.3), (2.2, 3.8), color='#888', lw=1.2, ms=10)
+    _arrow(ax, (6.4, 2.2), (6.4, 6.3), color=PURPLE, lw=1.2, ms=10, style='-|>')
+    # Verbindung
+    ax.add_patch(Rectangle((7.6, 0.3), 2.2, 8.4, fc='#fafafa', ec='none'))
+    ax.text(8.7, 7.9, _de(lang, 'Mobilfunk,\nWLAN am\nHof – oft\nunter-\nbrochen', 'mobile,\nfarm Wi-Fi –\noften\ninter-\nrupted'),
+            ha='center', va='top', fontsize=9.5, color='#666')
+    # Cloud
+    ax.add_patch(FancyBboxPatch((10.2, 0.3), 13.6, 8.4, boxstyle='round,pad=0.02,rounding_size=0.25', fc='#fff8f0', ec=ORANGE, lw=2))
+    ax.text(17.0, 8.25, _de(lang, 'Cloud / Rechenzentrum (Backend)', 'cloud / data centre (backend)'), ha='center', fontsize=13, fontweight='bold', color='#a85a12')
+    _box(ax, 10.6, 5.9, 3.4, 1.5, 'Ingest', BLUE, fs=11)
+    _box(ax, 14.6, 5.9, 3.6, 1.5, _de(lang, 'Data Lake +\nVersionierung', 'data lake +\nversioning'), BLUE, fs=10.5)
+    _box(ax, 18.8, 5.9, 4.6, 1.5, _de(lang, 'Trainings-Pipeline\n+ Tracking', 'training pipeline\n+ tracking'), PURPLE, fs=10.5)
+    _box(ax, 18.8, 3.4, 4.6, 1.5, 'Model Registry', PURPLE, fs=11)
+    _box(ax, 10.6, 3.4, 3.4, 1.5, _de(lang, 'OTA-Server\n(Rollout)', 'OTA server\n(rollout)'), PURPLE, fs=10.5)
+    _box(ax, 14.6, 3.4, 3.6, 1.5, 'Monitoring', GREEN, fs=11)
+    _box(ax, 10.6, 0.8, 3.4, 1.6, _de(lang, 'API-Gateway', 'API gateway'), GREY, fs=11)
+    _box(ax, 14.6, 0.8, 3.6, 1.6, _de(lang, 'Inferenzdienst\n(Container, skaliert)', 'inference service\n(containers, scaled)'), ORANGE, fs=10)
+    _box(ax, 18.8, 0.8, 4.6, 1.6, _de(lang, 'App / Farmmanagement:\nDrohnenbilder, Karten', 'app / farm management:\ndrone images, maps'), CYAN, fs=10)
+    _arrow(ax, (3.4, 3.1), (10.6, 6.6), color=BLUE)
+    ax.text(6.9, 5.35, _de(lang, 'Bilder, Logs', 'images, logs'), fontsize=10, color=BLUE, rotation=25)
+    _arrow(ax, (14.0, 6.65), (14.6, 6.65)); _arrow(ax, (18.2, 6.65), (18.8, 6.65))
+    _arrow(ax, (21.1, 5.9), (21.1, 4.9)); _arrow(ax, (18.8, 4.15), (14.0, 4.6), color=PURPLE, lw=1.2, ms=10)
+    _arrow(ax, (10.6, 4.0), (6.8, 1.6), color=PURPLE)
+    ax.text(8.7, 1.2, _de(lang, 'Modell-\nupdate', 'model\nupdate'), fontsize=10, color=PURPLE, ha='center')
+    _arrow(ax, (16.4, 5.9), (16.4, 4.9), color=GREEN, lw=1.2, ms=10)
+    _arrow(ax, (18.8, 1.6), (18.2, 1.6), style='<|-|>'); _arrow(ax, (14.6, 1.6), (14.0, 1.6), style='<|-|>')
+    _arrow(ax, (19.6, 3.4), (17.6, 2.4), color=PURPLE, lw=1.1, ms=9)
+    fig.tight_layout()
+
+
+# ------------------------------------------------------------------ 11.9 Drift: Eingaben verschieben sich, Qualität sinkt
+@_show
+def drift_fig(lang='de', figsize=(11.5, 3.6)):
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=figsize, gridspec_kw={'width_ratios': [1, 1.35]})
+    x = np.linspace(0, 255, 400)
+    g = lambda m, s: np.exp(-0.5 * ((x - m) / s) ** 2) / s
+    a1.fill_between(x, g(120, 28), color=BLUE, alpha=0.35, label=_de(lang, 'Training (Referenz)', 'training (reference)'))
+    a1.fill_between(x, g(160, 30), color=ORANGE, alpha=0.35, label=_de(lang, 'Betrieb: neue Kamera', 'operation: new camera'))
+    a1.set_xlabel(_de(lang, 'mittlere Bildhelligkeit', 'mean image brightness')); a1.set_yticks([])
+    a1.set_title(_de(lang, 'Datendrift: Eingaben verschieben sich', 'data drift: inputs shift'), fontsize=12.5)
+    a1.legend(frameon=False, fontsize=10, loc='upper left')
+    a1.set_ylim(0, 0.05)
+    t = np.arange(0, 53)
+    r = 0.93 - 0.0035 * np.clip(t - 10, 0, None) - 0.04 * (t >= 30) * (t < 38)
+    r = np.where(t >= 38, 0.935, r)
+    rng = np.random.default_rng(3)
+    a2.plot(t, r + rng.normal(0, 0.004, t.size), color=BLUE, lw=2)
+    a2.axhline(0.85, color=RED, ls='--', lw=1.3); a2.text(52, 0.853, _de(lang, 'Mindestanforderung', 'minimum requirement'), ha='right', fontsize=10, color=RED)
+    a2.axvspan(30, 38, color=ORANGE, alpha=0.13)
+    a2.annotate(_de(lang, 'langsame Drift\n(Saison, Sorten)', 'gradual drift\n(season, varieties)'), xy=(22, 0.886), xytext=(2, 0.80), fontsize=10, arrowprops=dict(arrowstyle='->', color='#555'))
+    a2.text(34, 0.97, _de(lang, 'Alarm →\nNachtraining', 'alert →\nretraining'), ha='center', fontsize=10, color='#a85a12')
+    a2.annotate(_de(lang, 'neues Modell', 'new model'), xy=(39, 0.935), xytext=(42, 0.885), fontsize=10, arrowprops=dict(arrowstyle='->', color='#555'))
+    a2.set_ylim(0.76, 1.0); a2.set_xlabel(_de(lang, 'Wochen im Betrieb', 'weeks in operation'))
+    a2.set_ylabel(_de(lang, 'Recall Unkraut', 'weed recall'))
+    a2.set_title(_de(lang, 'Folge: Qualität sinkt (schematisch)', 'consequence: quality drops (schematic)'), fontsize=12.5)
+    if lang == 'de':
+        a2.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f'{v:.2f}'.replace('.', ',')))
+    fig.tight_layout()
+
+
+# ------------------------------------------------------------------ 11.9 Rollout-Strategien
+@_show
+def rollout_fig(lang='de', figsize=(12, 3.5)):
+    fig, axs = plt.subplots(1, 4, figsize=figsize)
+    old, new = BLUE, ORANGE
+    specs = [
+        (_de(lang, 'Schattenbetrieb', 'shadow mode'), [(1.0, old, 'v5'), ], True, _de(lang, 'v6 rechnet mit,\nentscheidet aber nicht', 'v6 computes alongside\nbut does not decide')),
+        ('Canary', [(0.95, old, 'v5 · 95 %'), (0.05, new, 'v6 · 5 %')], False, _de(lang, 'wenige Maschinen zuerst,\ndann schrittweise mehr', 'a few machines first,\nthen gradually more')),
+        ('Blue/Green', [(1.0, new, 'v6 (green)')], False, _de(lang, 'zwei vollständige Umgebungen,\nUmschalten auf einen Schlag', 'two full environments,\nswitch in one go')),
+        (_de(lang, 'A/B-Test', 'A/B test'), [(0.5, old, 'v5 · 50 %'), (0.5, new, 'v6 · 50 %')], False, _de(lang, 'zufällige Aufteilung,\nstatistischer Vergleich', 'random split,\nstatistical comparison')),
+    ]
+    for ax, (title, parts, shadow, note) in zip(axs, specs):
+        ax.set_xlim(0, 10); ax.set_ylim(0, 10); ax.axis('off')
+        ax.set_title(title, fontsize=13, fontweight='bold')
+        _box(ax, 0.0, 4.2, 2.8, 1.6, _de(lang, 'Anfragen', 'requests'), GREY, fs=9.5)
+        bottom = shadow or title == 'Blue/Green'
+        y, sc = 8.6, (5.4 if bottom else 7.6)
+        for share, c, lab in parts:
+            h = max(1.2, sc * share)
+            _box(ax, 5.6, y - h, 4.2, h - 0.2, lab, c, fs=10.5)
+            _arrow(ax, (2.8, 5.0), (5.6, y - h / 2), lw=0.8 + 4 * share, color=c, ms=12)
+            y -= h + 0.2
+        if shadow:
+            _box(ax, 5.6, 0.4, 4.2, 1.6, _de(lang, 'v6 (Schatten)', 'v6 (shadow)'), new, fs=10.5, alpha=0.45)
+            _arrow(ax, (2.8, 4.5), (5.6, 1.2), color=new, lw=1.2, style='-|>', ms=10)
+        if title == 'Blue/Green':
+            _box(ax, 5.6, 0.1, 4.2, 2.1, _de(lang, 'v5 (blue)\nbereit für\nRückfall', 'v5 (blue)\nready for\nfallback'), old, fs=9, alpha=0.45)
+        ax.text(5, -0.9, note, ha='center', va='top', fontsize=10, color='#444')
+    fig.tight_layout(rect=(0, 0.12, 1, 1))
+
+
+# ------------------------------------------------------------------ 11.9 OTA-Update mit A/B-Partitionen
+@_show
+def ota_fig(lang='de', figsize=(12, 3.0)):
+    fig, ax = plt.subplots(figsize=figsize)
+    ax.set_xlim(0, 25); ax.set_ylim(0, 6); ax.axis('off')
+    steps = [
+        (_de(lang, '1  Herunterladen', '1  download'), _de(lang, 'A: v5 aktiv', 'A: v5 active'), _de(lang, 'B: v6 lädt …', 'B: v6 loading …')),
+        (_de(lang, '2  Prüfen', '2  verify'), _de(lang, 'A: v5 aktiv', 'A: v5 active'), _de(lang, 'B: v6 Signatur ok', 'B: v6 signature ok')),
+        (_de(lang, '3  Umschalten', '3  switch'), 'A: v5', _de(lang, 'B: v6 aktiv', 'B: v6 active')),
+        (_de(lang, '4  Selbsttest', '4  self-test'), 'A: v5', _de(lang, 'B: v6 läuft?', 'B: v6 healthy?')),
+    ]
+    for i, (t, a, b) in enumerate(steps):
+        x = 0.3 + i * 5.0
+        ax.text(x + 2.0, 5.5, t, ha='center', fontsize=12, fontweight='bold')
+        _box(ax, x, 3.3, 4.0, 1.4, a, BLUE, fs=10.5, alpha=0.9 if i < 2 else 0.45)
+        _box(ax, x, 1.6, 4.0, 1.4, b, ORANGE, fs=10.5, alpha=0.45 if i < 2 else 0.9)
+        if i < 3:
+            _arrow(ax, (x + 4.1, 3.15), (x + 4.9, 3.15))
+    _box(ax, 20.6, 3.6, 4.2, 1.5, _de(lang, 'ja → v6 bestätigen', 'yes → commit v6'), GREEN, fs=10.5)
+    _box(ax, 20.6, 1.3, 4.2, 1.5, _de(lang, 'nein → zurück auf v5', 'no → roll back to v5'), RED, fs=10.5)
+    _arrow(ax, (19.4, 3.2), (20.6, 4.3), color=GREEN); _arrow(ax, (19.4, 3.0), (20.6, 2.0), color=RED)
+    ax.text(12.5, 0.55, _de(lang, 'Die laufende Version wird nie überschrieben: Bei Stromausfall oder Fehler bleibt immer eine startfähige Version.',
+                            'The running version is never overwritten: after a power loss or error a bootable version always remains.'),
+            ha='center', fontsize=10.5, color='#444')
+    fig.tight_layout()

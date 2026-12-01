@@ -111,7 +111,11 @@ loss_example(L, figsize=(10, 3.1))
 - Einbinden mit `::: {.nn-widget data-widget="NAME" …}` + `:::`. Registrierte Widgets (`REG` in widgets.js):
   `aktivierung`, `perceptron`, `optimierer`, `nnlab` (NN Lab Mini, nnlab_mini.js; data-Attribute dataset, layers, act, opt,
   lr, noise, batch, wd, train, speed), `schwellwert` (metriken.js, Kap. 6), `quantisierung` (optimierung.js, Kap. 11;
-  data-bits, data-outlier, data-tensor, data-scheme, data-clip).
+  data-bits, data-outlier, data-tensor, data-scheme, data-clip), `mlops` (deployment.js, Kap. 11: MLOps-Datenfluss mit
+  Szenarien; data-szenario = frei | neu | drift | lineage, data-ansicht = fn | os | aws | az).
+- Widget-CSS gehört in `hsos.scss` (Folien) **und** ohne `.reveal`-Präfix in `skript.css` (Lernskript).
+- Lernsession: Widget-Zustand wird über die `input`/`select`/`textarea`-Elemente im Widget gesichert und mit
+  `input`/`change`-Events wiederhergestellt – Zustand also in Formularelementen halten (ggf. `type=hidden`).
 - Neues Widget: reines Vanilla-JS ohne externe Bibliotheken/CDN, zweisprachig über `document.documentElement.lang`,
   in `REG` registrieren, Zustand als Text in `data-ki-state` ablegen (geht an den KI-Tutor), Tastatureingaben mit
   `stopPropagation()` von reveal.js abschirmen. Muss offline und auf GitHub Pages (statisch) funktionieren.

@@ -279,7 +279,8 @@
   const nnlab = r => window.NNLAB_MINI && window.NNLAB_MINI(r);
   const schwellwert = r => window.SCHWELLWERT && window.SCHWELLWERT(r);
   const quantisierung = r => window.QUANTISIERUNG && window.QUANTISIERUNG(r);
-  const REG = { aktivierung, perceptron, optimierer, nnlab, schwellwert, quantisierung };
+  const mlops = r => window.MLOPS && window.MLOPS(r);
+  const REG = { aktivierung, perceptron, optimierer, nnlab, schwellwert, quantisierung, mlops };
   function mount() {
     document.querySelectorAll('.nn-widget[data-widget]').forEach(d => {
       if (d.dataset.mounted) return; d.dataset.mounted = '1';

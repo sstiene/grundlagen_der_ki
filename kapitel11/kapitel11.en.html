@@ -120,7 +120,7 @@
     div.csl-indent {
       margin-left: 2em;
     }  </style>
-  <link rel="stylesheet" href="kapitel11.en_files/libs/revealjs/dist/theme/quarto-5bc057878647d1b5c34b31220746f062.css">
+  <link rel="stylesheet" href="kapitel11.en_files/libs/revealjs/dist/theme/quarto-a3d019fc2068cd67e989386b750731a0.css">
   <link href="kapitel11.en_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="kapitel11.en_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="kapitel11.en_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -243,7 +243,11 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <li><a href="#/sec-tools"><span class="nr">11.4</span>The tool chain</a></li>
 <li><a href="#/sec-hardware"><span class="nr">11.5</span>Hardware for inference</a></li>
 <li><a href="#/sec-messen"><span class="nr">11.6</span>Measuring and deciding</a></li>
-<li><span class="nr">11.7</span><em>Deployment: operation, updates, monitoring – coming soon</em></li>
+<li><a href="#/sec-mlops"><span class="nr">11.7</span>From model to production system</a></li>
+<li><a href="#/sec-backend"><span class="nr">11.8</span>Backend architectures</a></li>
+<li><a href="#/sec-update"><span class="nr">11.9</span>Updating and replacing models</a></li>
+<li><a href="#/sec-monitor"><span class="nr">11.10</span>Monitoring and feedback</a></li>
+<li><a href="#/sec-frameworks"><span class="nr">11.11</span>Frameworks at a glance</a></li>
 </ul>
 </div>
 </section>
@@ -254,7 +258,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="the-time-budget-in-spot-spraying" class="slide level2">
 <h2>The time budget in spot spraying</h2>
 <div class="fig-h260">
-<div id="ecbef3b0" class="cell" data-execution_count="2">
+<div id="8e5cae14" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -344,7 +348,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 </ul>
 </div><div class="column" style="width:60%;">
 <div class="fig-h260">
-<div id="3f6bf20d" class="cell" data-execution_count="3">
+<div id="705317ac" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -602,7 +606,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <h2>Unstructured or structured?</h2>
 <div class="columns">
 <div class="column" style="width:45%;">
-<div id="36424858" class="cell" data-execution_count="7">
+<div id="3f178bdd" class="cell" data-execution_count="7">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -658,7 +662,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="knowledge-distillation" class="slide level2">
 <h2>Knowledge distillation</h2>
 <div class="fig-h260">
-<div id="36732215" class="cell" data-execution_count="8">
+<div id="f23294c7" class="cell" data-execution_count="8">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -754,7 +758,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="what-the-compiler-optimises" class="slide level2">
 <h2>What the compiler optimises</h2>
 <div class="fig-h260">
-<div id="1f31a97b" class="cell" data-execution_count="10">
+<div id="66a3d534" class="cell" data-execution_count="10">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -869,7 +873,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <h2>Compute units compared</h2>
 <div class="columns">
 <div class="column" style="width:45%;">
-<div id="77f4148e" class="cell" data-execution_count="11">
+<div id="39383b6c" class="cell" data-execution_count="11">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -963,7 +967,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 </ul>
 </div><div class="column" style="width:50%;">
 <div class="fig-h300">
-<div id="74af13ae" class="cell" data-execution_count="12">
+<div id="fdd6b080" class="cell" data-execution_count="12">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1012,7 +1016,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 </ul>
 </div><div class="column" style="width:48%;">
 <div class="fig-h300">
-<div id="9d976495" class="cell" data-execution_count="13">
+<div id="bd036ce0" class="cell" data-execution_count="13">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1036,7 +1040,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <h2>Latency or throughput?</h2>
 <div class="columns">
 <div class="column" style="width:50%;">
-<div id="66e8c8fa" class="cell" data-execution_count="14">
+<div id="f7dd0ed5" class="cell" data-execution_count="14">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1066,7 +1070,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <h2>Accuracy versus speed</h2>
 <div class="columns">
 <div class="column" style="width:58%;">
-<div id="ca8f4092" class="cell" data-execution_count="15">
+<div id="8d744414" class="cell" data-execution_count="15">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1132,7 +1136,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <li>📖 <a href="https://arxiv.org/abs/2106.08295">Nagel et al.: Quantization White Paper</a></li>
 <li>🌐 <a href="https://huggingface.co/docs/transformers/quantization/concept_guide">Hugging Face: Quantization concepts</a></li>
 </ul>
-<p><em>Continue with part B: deployment – operation, updates and monitoring (coming soon)</em></p>
+<p><em>Continue with part B: <a href="#/sec-mlops">deployment – operation, updates and monitoring</a></em></p>
 </div></div>
 <div class="vertiefung">
 <p><strong>Self-check</strong> – can you …</p>
@@ -1147,6 +1151,723 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 </ol>
 </div>
 </section>
+<section id="sec-mlops" class="slide level2 unterkapitel">
+<h2>11.7 From model to production system</h2>
+<p>Part B: deployment – data, versions and processes in operation</p>
+</section>
+<section id="the-model-is-only-a-small-part" class="slide level2">
+<h2>The model is only a small part</h2>
+<div class="fig-h300">
+<div id="f7cb83ef" class="cell" data-execution_count="16">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel11.en_files/figure-revealjs/cell-17-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>An AI system in operation consists mostly of <strong>data, infrastructure and operations code</strong> – the actual ML code is small</li>
+<li><strong>MLOps</strong> (<em>machine learning operations</em>): practices and tools to develop and run ML systems <strong>reliably, reproducibly and automatically</strong></li>
+</ul>
+<div class="vertiefung">
+<p>In 2015 a team at Google described why ML systems are so costly to run <span class="citation" data-cites="sculley2015debt">(<a href="#/references" role="doc-biblioref" onclick="">Sculley et al. 2015</a>)</span>: in real systems only a small part of the code is actually machine learning. The rest makes sure that data arrives reliably and is checked, that features are computed, machines are managed, and models are served and monitored. The authors call this <strong>hidden technical debt</strong>: a model is built quickly, but every unclear dependency – on data, configurations or other systems – makes later changes expensive. One principle from the paper: <em>Changing Anything Changes Everything</em> – if one input changes, the behaviour of the whole model can change.</p>
+<p><strong>MLOps</strong> transfers the ideas of DevOps (version control, automated tests, continuous delivery) to ML systems and adds what is new in ML: data and models must be versioned just like code, and a model can get worse in operation without a single line of code having changed. Kreuzberger et al.&nbsp;summarise the principles, components and roles in an overview <span class="citation" data-cites="kreuzberger2023mlops">(<a href="#/references" role="doc-biblioref" onclick="">Kreuzberger et al. 2023</a>)</span>. The figure is a schematic redrawing; the areas are not to scale.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://proceedings.neurips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html">Sculley et al.: “Hidden Technical Debt in Machine Learning Systems” (NeurIPS 2015)</a></li>
+<li>📖 <a href="https://arxiv.org/abs/2205.02302">Kreuzberger, Kühl, Hirschl: “Machine Learning Operations (MLOps): Overview, Definition, and Architecture”</a> – freely available, with reference architecture</li>
+</ul>
+</div>
+</section>
+<section id="interactive-the-path-of-the-data" class="slide level2">
+<h2>Interactive: the path of the data</h2>
+<div class="nl-aufgabe">
+<p><strong>Task:</strong> Click the blocks, then play through the scenarios. In “error in the field”: where would the search break off without data versioning?</p>
+</div>
+<div class="nn-widget" data-widget="mlops" data-szenario="frei">
+
+</div>
+<div class="vertiefung">
+<p>The widget shows the typical building blocks of an MLOps architecture, using spot spraying as the example. The top row is about <strong>data</strong>: it is created on the machines, collected and checked (<em>ingest</em>), stored unchanged, labelled and recorded as a <strong>versioned dataset</strong>. The <strong>feature store</strong> makes sure features are computed identically in training and operation. The bottom row is about the <strong>model</strong>: training with logged experiments, an entry in the <strong>model registry</strong>, optimisation for the target hardware (part A), gradual rollout, operation and <strong>monitoring</strong>. Monitoring closes the loop: it provides new data and can trigger retraining.</p>
+<p>The three scenarios show why the blocks belong together. <strong>Retraining</strong> creates an unbroken chain of versions: data v4 → run #18 → model v6 → rollout. With <strong>drift</strong>, monitoring gives the impulse. When <strong>tracing back</strong>, the chain is followed in reverse – from a wrong decision in the field to the images and labels the model was trained on. This chain is called <strong>lineage</strong>. All numbers in the widget are example values. The tool names are typical representatives, neither a complete list nor a recommendation; features and names change – check the current documentation.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning">Google Cloud: “MLOps: Continuous delivery and automation pipelines in machine learning”</a> – foundational text, largely vendor-neutral</li>
+<li>📖 <a href="https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/">Huyen: “Designing Machine Learning Systems” (O’Reilly 2022)</a> – chapters 7–10: deployment, drift, monitoring, infrastructure</li>
+</ul>
+</div>
+</section>
+<section id="versioning-code-data-and-model" class="slide level2">
+<h2>Versioning: code, data and model</h2>
+<table class="table-striped caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>What?</th>
+<th>Why?</th>
+<th>Tool (example)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Code</strong></td>
+<td>training, preprocessing, evaluation</td>
+<td>Git</td>
+</tr>
+<tr class="even">
+<td><strong>Data</strong></td>
+<td>images, labels, train/test split</td>
+<td>DVC, lakeFS</td>
+</tr>
+<tr class="odd">
+<td><strong>Experiments</strong></td>
+<td>parameters, metrics, files per run</td>
+<td>MLflow Tracking</td>
+</tr>
+<tr class="even">
+<td><strong>Models</strong></td>
+<td>version, lineage, approval, alias “champion”</td>
+<td>model registry</td>
+</tr>
+<tr class="odd">
+<td><strong>Environment</strong></td>
+<td>libraries, drivers, runtime</td>
+<td>containers (Docker)</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p><strong>Goal:</strong> every model in the field can be traced back to <strong>exactly one</strong> code, data and environment version – and rebuilt.</p>
+</div>
+<div class="vertiefung">
+<p>For classic software it is usually enough to version the code. An ML model, however, is the result of <strong>code + data + parameters + environment</strong>. If any of these changes, a different model results. That is why all four are versioned – and linked.</p>
+<p><strong>DVC</strong> (<em>Data Version Control</em>) is an open-source tool that works together with Git: <code>dvc add data/images</code> moves the files into a cache and writes a small <code>.dvc</code> file with a checksum, which is versioned with Git; <code>dvc push</code> uploads the large files to remote storage (e.g.&nbsp;S3, SSH, Azure). <strong>MLflow Tracking</strong> logs parameters, metrics and files for each training run. In the <strong>MLflow Model Registry</strong> every registered model version gets a number; via <strong>aliases</strong> such as <code>champion</code> and <code>challenger</code> operation accesses a version (<code>models:/weeds@champion</code>) without knowing its number. The fixed “stages” used earlier (Staging, Production) have been deprecated since MLflow 2.9. Finally, containers freeze the software environment – so that the model still runs with the same library versions a year from now.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://doc.dvc.org/start">DVC: Get Started</a> – version data in 10 minutes</li>
+<li>🌐 <a href="https://mlflow.org/docs/latest/ml/model-registry">MLflow: Model Registry</a> – versions, aliases, tags</li>
+</ul>
+</div>
+</section>
+<section id="mlops-maturity-levels" class="slide level2">
+<h2>MLOps maturity levels</h2>
+<table class="table-striped caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Level</th>
+<th>Process</th>
+<th>Typical for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>0 – manual</strong></td>
+<td>notebook, training by hand, model handed over as a file</td>
+<td>few models, rare updates</td>
+</tr>
+<tr class="even">
+<td><strong>1 – automated pipeline</strong></td>
+<td>training runs as a pipeline, retraining is automatic (<em>continuous training</em>)</td>
+<td>regular new data</td>
+</tr>
+<tr class="odd">
+<td><strong>2 – CI/CD for pipelines</strong></td>
+<td>changes to the pipeline are tested and deployed automatically</td>
+<td>many models, many teams</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Not every project needs level 2 – but <strong>every</strong> project needs versioning and monitoring</li>
+</ul>
+<div class="vertiefung">
+<p>Google describes three maturity levels <span class="citation" data-cites="google2024mlops">(<a href="#/references" role="doc-biblioref" onclick="">Google Cloud 2024</a>)</span>. At <strong>level 0</strong> everything is manual: a data scientist trains in a notebook, exports the model and hands the file to the team that builds it into the machine software. That works for a prototype – but every update is a small project, and hand-over errors (different preprocessing, wrong file) are common.</p>
+<p>At <strong>level 1</strong> the team no longer ships the model but the <strong>training pipeline</strong>: it fetches the current data version, trains, checks and registers the model automatically – triggered on a schedule, by new data or by a drift alert (<em>continuous training</em>). At <strong>level 2</strong> the pipeline itself is treated like software: every change to the pipeline code goes through automated tests (CI) and is deployed automatically (CD). For a university project or a start-up, level 1 is often the right target.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning">Google Cloud: MLOps levels 0, 1, 2</a> – with an architecture diagram per level</li>
+<li>📖 <a href="https://arxiv.org/abs/2205.02302">Kreuzberger et al.&nbsp;(2023)</a> – roles in an MLOps team: who does what?</li>
+</ul>
+</div>
+</section>
+<section id="sec-backend" class="slide level2 unterkapitel">
+<h2>11.8 Backend architectures</h2>
+<p>How a model answers requests – in the cloud and on the machine</p>
+</section>
+<section id="how-is-a-model-served" class="slide level2">
+<h2>How is a model served?</h2>
+<table class="table-striped caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Pattern</th>
+<th>Process</th>
+<th>Latency</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Batch</strong></td>
+<td>model runs periodically over large amounts of data</td>
+<td>minutes – hours</td>
+<td>drone images after the flight, yield map</td>
+</tr>
+<tr class="even">
+<td><strong>Online service</strong></td>
+<td>REST/gRPC API answers individual requests</td>
+<td>ms – s</td>
+<td>app: photo of a plant → species</td>
+</tr>
+<tr class="odd">
+<td><strong>Streaming</strong></td>
+<td>model continuously processes events from a data stream</td>
+<td>seconds</td>
+<td>sensor data of many machines → fault warning</td>
+</tr>
+<tr class="even">
+<td><strong>Embedded (edge)</strong></td>
+<td>model runs inside the device</td>
+<td>ms, predictable</td>
+<td>spot spraying, steering</td>
+</tr>
+</tbody>
+</table>
+<div class="vertiefung">
+<p>Before choosing an architecture it must be clear <strong>when</strong> a prediction is needed. In <strong>batch inference</strong> the model runs at regular intervals over a whole dataset, for example every night over all drone images of the day; the results are stored and retrieved later. This is simple and cheap, but not suitable for real-time decisions.</p>
+<p>In an <strong>online service</strong> the model sits behind an application programming interface (API). An app sends an image and gets an answer immediately. This requires a server that runs all the time and scales with many requests. <strong>Streaming</strong> lies in between: events (e.g.&nbsp;readings from many machines) flow through a platform such as Apache Kafka, and the model scores them continuously. <strong>Embedded</strong>, the model runs directly on the device – in agricultural engineering this is the rule for anything real-time (see 11.1). A product often combines several patterns: the machine decides locally, and the backend analyses the collected data in batch.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/ch07.html">Huyen (2022), chapter 7: “Model Deployment and Prediction Service”</a> – batch vs.&nbsp;online, edge vs.&nbsp;cloud</li>
+</ul>
+</div>
+</section>
+<section id="edge-and-cloud-together" class="slide level2">
+<h2>Edge and cloud together</h2>
+
+<img data-src="kapitel11.en_files/figure-revealjs/cell-18-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><div class="vertiefung">
+<p>The figure shows a typical <strong>hybrid architecture</strong> for a connected agricultural machine (schematic). The time-critical inference runs on the <strong>machine</strong>: camera → engine → valves, entirely without network. Alongside, the machine buffers images and logs and uploads them whenever a connection is available – in the field the network is often patchy. An <strong>update agent</strong> receives new models and installs them in a fail-safe way (next slides).</p>
+<p>The <strong>backend</strong> (cloud or own data centre) runs the blocks from the widget: ingest, data storage with versioning, training pipeline, registry, monitoring and an <strong>OTA server</strong> that distributes updates to the fleet. For applications without hard real-time requirements – such as analysing drone images in a farm management app – there is an <strong>inference service</strong>: the model runs in containers whose number grows or shrinks automatically with the load (e.g.&nbsp;with Kubernetes); an <strong>API gateway</strong> in front handles authentication, access rights and load balancing. Specialised servers such as NVIDIA Triton (now “Dynamo-Triton”) or KServe serve several models at once, group requests into batches and provide metrics for monitoring.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://kserve.github.io/website/">KServe</a> – open-source model server on Kubernetes</li>
+<li>🌐 <a href="https://developer.nvidia.com/dynamo-triton">NVIDIA Dynamo-Triton (formerly Triton Inference Server)</a></li>
+<li>🌐 <a href="https://docs.aws.amazon.com/greengrass/v2/developerguide/perform-machine-learning-inference.html">AWS IoT Greengrass: ML inference on edge devices</a> – an example of cloud ↔︎ device interplay</li>
+</ul>
+</div>
+</section>
+<section id="building-blocks-of-a-model-service" class="slide level2">
+<h2>Building blocks of a model service</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="" aria-label="1"></a><span class="co"># serve.py – minimal inference service (FastAPI)</span></span>
+<span id="cb5-2"><a href="" aria-label="2"></a><span class="im">from</span> fastapi <span class="im">import</span> FastAPI, UploadFile</span>
+<span id="cb5-3"><a href="" aria-label="3"></a><span class="im">import</span> mlflow</span>
+<span id="cb5-4"><a href="" aria-label="4"></a></span>
+<span id="cb5-5"><a href="" aria-label="5"></a>MODEL_URI <span class="op">=</span> <span class="st">"models:/weeds@champion"</span></span>
+<span id="cb5-6"><a href="" aria-label="6"></a>model <span class="op">=</span> mlflow.pyfunc.load_model(MODEL_URI)</span>
+<span id="cb5-7"><a href="" aria-label="7"></a>app <span class="op">=</span> FastAPI()</span>
+<span id="cb5-8"><a href="" aria-label="8"></a></span>
+<span id="cb5-9"><a href="" aria-label="9"></a><span class="at">@app.post</span>(<span class="st">"/predict"</span>)</span>
+<span id="cb5-10"><a href="" aria-label="10"></a><span class="cf">async</span> <span class="kw">def</span> predict(image: UploadFile):</span>
+<span id="cb5-11"><a href="" aria-label="11"></a>    x <span class="op">=</span> preprocess(<span class="cf">await</span> image.read())</span>
+<span id="cb5-12"><a href="" aria-label="12"></a>    y <span class="op">=</span> model.predict(x)</span>
+<span id="cb5-13"><a href="" aria-label="13"></a>    log_prediction(MODEL_URI, x, y)</span>
+<span id="cb5-14"><a href="" aria-label="14"></a>    <span class="cf">return</span> {<span class="st">"class"</span>: y, <span class="st">"model"</span>: MODEL_URI}</span>
+<span id="cb5-15"><a href="" aria-label="15"></a></span>
+<span id="cb5-16"><a href="" aria-label="16"></a><span class="at">@app.get</span>(<span class="st">"/health"</span>)</span>
+<span id="cb5-17"><a href="" aria-label="17"></a><span class="kw">def</span> health():</span>
+<span id="cb5-18"><a href="" aria-label="18"></a>    <span class="cf">return</span> {<span class="st">"ok"</span>: <span class="va">True</span>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column" style="width:50%;">
+<ul>
+<li>Load the model <strong>by alias</strong> – update without code change</li>
+<li><strong>Preprocessing</strong> belongs to the service and is versioned</li>
+<li><strong>Log</strong>: input, output, model version</li>
+<li><strong>Health check</strong> for the orchestration</li>
+<li>Package in a <strong>container</strong>, start several copies, balance the load</li>
+</ul>
+</div></div>
+<div class="vertiefung">
+<p>The example shows the essential building blocks of an inference service in Python. At start-up the model is loaded from the registry via an <strong>alias</strong> – if <code>champion</code> points to a new version, restarting the service is enough. <strong>Preprocessing</strong> is part of the service and must exactly match the one used in training; otherwise <em>training–serving skew</em> occurs. Every prediction is logged with the <strong>model version</strong> so that it can be analysed and traced later. The <strong>health check</strong> lets an orchestration system such as Kubernetes detect hanging instances and restart them.</p>
+<p>The functions <code>preprocess</code> and <code>log_prediction</code> are only sketched here. In practice, authentication, input validation (image size, format), timeouts and metrics are added. For high load one often uses a specialised model server (Triton, KServe, BentoML) instead of a custom service; it can, for example, group requests into batches automatically (<em>dynamic batching</em>, cf.&nbsp;11.6).</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://fastapi.tiangolo.com/tutorial/">FastAPI: Tutorial</a> – web APIs with Python</li>
+<li>🌐 <a href="https://mlflow.org/docs/latest/ml/deployment/">MLflow: Serving models</a> – including a local model server</li>
+</ul>
+</div>
+</section>
+<section id="sec-update" class="slide level2 unterkapitel">
+<h2>11.9 Updating and replacing models</h2>
+<p>Detect drift, roll out safely, be able to roll back</p>
+</section>
+<section id="why-models-age" class="slide level2">
+<h2>Why models age</h2>
+<div class="fig-h300">
+<div id="3cdba42e" class="cell" data-execution_count="18">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel11.en_files/figure-revealjs/cell-19-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Data drift</strong>: the inputs change – new camera, different light, new varieties, another region</li>
+<li><strong>Concept drift</strong>: the relation input → target changes – e.g.&nbsp;a new weed species, a changed damage threshold</li>
+</ul>
+<div class="vertiefung">
+<p>A model learns a relationship from the training data. In operation it assumes that new data comes from the same distribution – and exactly this assumption erodes over time. With <strong>data drift</strong> (<em>covariate shift</em>) the distribution of the inputs shifts: a new camera generation delivers brighter images, in autumn the sun is lower, a customer uses the machine in a different crop. With <strong>concept drift</strong> the relationship itself changes: a new, previously unknown weed species appears, or domain rules change – then part of what was learned is wrong <span class="citation" data-cites="gama2014drift">(<a href="#/references" role="doc-biblioref" onclick="">Gama et al. 2014</a>)</span>.</p>
+<p>Drift can be <strong>gradual</strong> (season, wear) or <strong>sudden</strong> (camera change, a software update elsewhere). The figure shows both schematically. Important: quality (here recall) can often only be measured with a delay in operation, because the correct answer becomes known later – if at all. That is why the <strong>inputs</strong> and <strong>outputs</strong> of the model are monitored as well: if their distributions change markedly, that is an early warning sign.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://doi.org/10.1145/2523813">Gama et al.: “A Survey on Concept Drift Adaptation” (ACM Computing Surveys 2014)</a></li>
+<li>📖 <a href="https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/ch08.html">Huyen (2022), chapter 8: “Data Distribution Shifts and Monitoring”</a></li>
+</ul>
+</div>
+</section>
+<section id="what-belongs-to-a-model-version" class="slide level2">
+<h2>What belongs to a model version</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<p><strong>Release package “weeds v6”</strong></p>
+<ul>
+<li>weights or <strong>engine per device type</strong> (checksum)</li>
+<li><strong>preprocessing</strong> (image size, normalisation, colour order)</li>
+<li><strong>threshold(s)</strong> and class list</li>
+<li>required <strong>runtime and driver version</strong></li>
+<li>reference to <strong>run, data version, code version</strong></li>
+<li><strong>model card</strong>: purpose, metrics per crop/camera, known limits</li>
+</ul>
+</div><div class="column" style="width:45%;">
+<p><strong>Check compatibility</strong></p>
+<ul>
+<li>Does the engine match the TensorRT/driver version on <strong>this</strong> device?</li>
+<li>Does the rest of the machine software expect the same <strong>classes and outputs</strong>?</li>
+<li>Is there an <strong>older version</strong> on the device as a fallback?</li>
+</ul>
+</div></div>
+<div class="vertiefung">
+<p>A common mistake when replacing models: only the weights file is swapped. But behaviour in the field depends just as much on <strong>preprocessing</strong>, the <strong>threshold</strong> (chapter 6) and the <strong>runtime</strong>. That is why everything that belongs together is bundled into a versioned <strong>release package</strong> – and only the whole package is replaced.</p>
+<p>On machines, <strong>compatibility</strong> comes on top: a TensorRT engine is tied to the device and the TensorRT version (11.4). If the fleet has different hardware or software states, one package per variant is needed – or the engine is built on the device during installation. If a new model changes the classes (e.g.&nbsp;an additional weed species), the software that evaluates the outputs must be adapted too. A <strong>model card</strong> documents purpose, training data, metrics by subgroup and known limits; for high-risk AI systems the EU AI Act requires technical documentation and logging anyway (chapter 12).</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/1810.03993">Mitchell et al.: “Model Cards for Model Reporting” (FAT* 2019)</a></li>
+</ul>
+</div>
+</section>
+<section id="rolling-out-new-models-safely" class="slide level2">
+<h2>Rolling out new models safely</h2>
+<div class="fig-h300">
+<div id="5e39fc95" class="cell" data-execution_count="19">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel11.en_files/figure-revealjs/cell-20-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>Before rollout: <strong>offline comparison</strong> on a fixed test set, latency on the target device</li>
+<li>During rollout: define <strong>abort criteria</strong> – and keep <strong>rollback</strong> possible at all times</li>
+</ul>
+<div class="vertiefung">
+<p>Even a model that is better offline can behave worse in the field – for example because the test set lacks certain situations. That is why models are replaced gradually <span class="citation" data-cites="huyen2022designing">(<a href="#/references" role="doc-biblioref" onclick="">Huyen 2022</a>)</span>. In <strong>shadow mode</strong> (<em>shadow deployment</em>) the new model receives the same inputs as the old one and computes alongside, but only the old one decides. The outputs are compared without any risk – but this needs twice the compute, which is often not possible on an on-board computer.</p>
+<p>In a <strong>canary release</strong> (named after the canary used as an early warning in mines) a small share of machines or requests gets the new version first; if all goes well, the share is increased step by step. With <strong>blue/green</strong> there are two complete environments; traffic is switched in one go and can be switched back just as fast. An <strong>A/B test</strong> splits randomly and compares both versions statistically, e.g.&nbsp;by herbicide use per hectare. In all cases: decide <strong>beforehand</strong> at which values to abort, and keep the old version ready.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/ch09.html">Huyen (2022), chapter 9: “Continual Learning and Test in Production”</a> – shadow, A/B, canary, bandits</li>
+<li>🌐 <a href="https://learn.microsoft.com/azure/machine-learning/how-to-safely-rollout-online-endpoints">Azure ML: safe rollout for online endpoints</a> – traffic splitting and mirroring in practice</li>
+</ul>
+</div>
+</section>
+<section id="updates-to-the-machine-over-the-air" class="slide level2">
+<h2>Updates to the machine: over the air</h2>
+<div class="fig-h260">
+<div id="92123a9d" class="cell" data-execution_count="20">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel11.en_files/figure-revealjs/cell-21-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>A/B partitions</strong>: write the update to the inactive slot, then switch – automatic fallback on failure</li>
+<li>Transfer <strong>signed</strong> and encrypted · roll out in <strong>waves</strong> · only when the machine is <strong>not working</strong></li>
+</ul>
+<div class="vertiefung">
+<p>For machines in the field a model update arrives as an <strong>over-the-air update</strong> (OTA): via mobile network or Wi-Fi at the farm. Nothing may go wrong that disables the machine. The <strong>A/B scheme</strong> has proven itself: the device has two areas (partitions or directories). The running version in A remains untouched; the update is written to B and verified (checksum, digital signature). Only then does the device switch. If the system does not start properly from B or a self-test fails, it automatically switches back to A. For pure model updates the same principle often suffices at file level: place the new package next to the old one, test it, switch the pointer.</p>
+<p>Further rules from practice: install updates only when the machine is stationary (not in the middle of spraying); roll out in <strong>waves</strong> (canary, see above); record the state of every machine centrally; and sign updates cryptographically so that nobody can install foreign models. For connected products the EU Cyber Resilience Act will require secure update mechanisms anyway. Tools such as the open-source project <strong>Mender</strong> or the edge services of the cloud providers (AWS IoT Greengrass, Azure IoT Edge) provide these functions ready-made.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://github.com/mendersoftware/mender">Mender: open-source OTA with A/B partitions and automatic rollback</a></li>
+<li>🌐 <a href="https://mender.io/blog/robust-ota-updates-with-partitions-for-linux-devices">Mender blog: “Robust OTA updates with A/B partitions”</a></li>
+</ul>
+</div>
+</section>
+<section id="sec-monitor" class="slide level2 unterkapitel">
+<h2>11.10 Monitoring and feedback</h2>
+<p>Notice when something goes wrong – and learn from it</p>
+</section>
+<section id="what-to-monitor" class="slide level2">
+<h2>What to monitor?</h2>
+<table class="table-striped caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Level</th>
+<th>Examples</th>
+<th>Available</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>System</strong></td>
+<td>latency (p99), failures, memory, temperature of the on-board computer</td>
+<td>immediately</td>
+</tr>
+<tr class="even">
+<td><strong>Inputs</strong></td>
+<td>brightness, sharpness, share of empty images, feature distributions</td>
+<td>immediately</td>
+</tr>
+<tr class="odd">
+<td><strong>Outputs</strong></td>
+<td>share of “weed”, mean confidence, spray volume per hectare</td>
+<td>immediately</td>
+</tr>
+<tr class="even">
+<td><strong>Quality</strong></td>
+<td>precision, recall against samples checked afterwards</td>
+<td>delayed</td>
+</tr>
+<tr class="odd">
+<td><strong>Business</strong></td>
+<td>herbicide savings, yield, complaints</td>
+<td>strongly delayed</td>
+</tr>
+</tbody>
+</table>
+<div class="vertiefung">
+<p>Monitoring ML systems has several levels. <strong>System metrics</strong> are known from any software: response times, error rates, utilisation. But they say nothing about whether the model still decides <strong>correctly</strong>. Actual quality (precision, recall) can only be measured when the correct answer is known – in spot spraying, for example, through samples that experts check afterwards. That takes time. That is why the distributions of inputs and outputs are watched as <strong>early warning signals</strong> and compared with a reference, usually the training or validation data.</p>
+<p>For the comparison there are statistical tests and distance measures, e.g.&nbsp;the Kolmogorov–Smirnov test or the <em>population stability index</em>. Libraries such as <strong>Evidently</strong> (open source) compute such drift reports directly from two datasets; the cloud platforms have their own monitoring services. Beware of <strong>alert fatigue</strong>: with large amounts of data almost every deviation is “statistically significant”. What makes sense are a few domain-justified indicators with thresholds at which someone actually acts. On machines, data arrives only with a delay – so the machine itself should already aggregate indicators (e.g.&nbsp;mean confidence per field).</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://docs.evidentlyai.com">Evidently: documentation</a> – data drift, data quality and model quality in Python</li>
+<li>📖 <a href="https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/ch08.html">Huyen (2022), chapter 8</a> – monitoring and observability</li>
+</ul>
+</div>
+</section>
+<section id="closing-the-loop-feedback" class="slide level2">
+<h2>Closing the loop: feedback</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<ul>
+<li><strong>Bring data back selectively</strong>: uncertain cases, drift cases, complaints</li>
+<li><strong>Trigger retraining</strong>: on a schedule, on a drift alert or when enough new labels exist</li>
+<li><strong>Fixed test set</strong> stays – plus new subsets for new situations</li>
+<li><strong>Beware of feedback loops</strong>: the model influences the data it later learns from</li>
+</ul>
+</div><div class="column" style="width:45%;">
+<div class="nl-aufgabe">
+<p><strong>Think about it:</strong> The machine only uploads images on which the model detected weeds. What problem arises during retraining? How can it be avoided?</p>
+</div>
+</div></div>
+<div class="vertiefung">
+<p>The return channel from operation to training makes an ML system able to learn. Since labelling is expensive, data is selected deliberately: images on which the model was <strong>uncertain</strong> (confidence close to the threshold), images from situations with <strong>drift</strong>, and cases from <strong>complaints</strong>. This selection strategy is called <em>active learning</em>. <strong>Retraining</strong> is triggered on a schedule (e.g.&nbsp;before each season), by a drift alert or as soon as enough new labels exist. The <strong>fixed test set</strong> stays the same so that versions remain comparable – extended by new subsets for new cameras, crops or regions.</p>
+<p><strong>Hidden feedback loops</strong> are dangerous <span class="citation" data-cites="sculley2015debt">(<a href="#/references" role="doc-biblioref" onclick="">Sculley et al. 2015</a>)</span>: the model influences which data is collected later. If the machine only uploads images on which weeds were <strong>detected</strong>, exactly the missed plants (the false negatives) are missing – the next model never learns them, even though the metrics on the collected data look good. Remedy: additionally upload a <strong>random sample</strong> of all images, independent of the prediction.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://proceedings.neurips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html">Sculley et al.&nbsp;(2015), section 4: “Feedback Loops”</a></li>
+</ul>
+</div>
+</section>
+<section id="sec-frameworks" class="slide level2 unterkapitel">
+<h2>11.11 Frameworks at a glance</h2>
+<p>Open source and commercial platforms</p>
+</section>
+<section id="open-source-mlflow-and-its-neighbours" class="slide level2">
+<h2>Open source: MLflow and its neighbours</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<p><strong>MLflow</strong> (Linux Foundation, Apache 2.0 licence)</p>
+<ul>
+<li><strong>Tracking</strong>: parameters, metrics, files per run</li>
+<li><strong>Model Registry</strong>: versions, aliases, lineage</li>
+<li><strong>Models</strong>: uniform format, local model server</li>
+<li>since MLflow 3 also tools for <strong>LLM applications</strong> (tracing, evaluation, prompt management)</li>
+</ul>
+<p>Runs locally, on your own server or as a managed service</p>
+</div><div class="column" style="width:45%;">
+<p><strong>Typical companions</strong></p>
+<table class="table-striped caption-top">
+<thead>
+<tr class="header">
+<th>Task</th>
+<th>Tool</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Data versioning</td>
+<td>DVC, lakeFS</td>
+</tr>
+<tr class="even">
+<td>Feature store</td>
+<td>Feast</td>
+</tr>
+<tr class="odd">
+<td>Labelling</td>
+<td>Label Studio, CVAT</td>
+</tr>
+<tr class="even">
+<td>Monitoring</td>
+<td>Evidently</td>
+</tr>
+<tr class="odd">
+<td>Orchestration</td>
+<td>Airflow, Prefect</td>
+</tr>
+</tbody>
+</table>
+</div></div>
+<div class="vertiefung">
+<p><strong>MLflow</strong> was developed by Databricks, has been a Linux Foundation project since 2020 and is licensed under Apache 2.0. It is probably the most widely used open-source tool for the core of MLOps: logging experiments, registering and versioning models, packaging models in a uniform format and serving them. Its big advantage is the <strong>easy start</strong>: <code>pip install mlflow</code>, then <code>mlflow.autolog()</code> in the training script – and all runs appear in a web interface. Version 3 (2025) added features for generative AI.</p>
+<p>MLflow does not cover everything. For <strong>data versioning</strong> it is combined with e.g.&nbsp;DVC, for a <strong>feature store</strong> with Feast, for <strong>drift monitoring</strong> with Evidently and for pipeline <strong>orchestration</strong> with Airflow or Prefect. This toolkit is flexible and vendor-independent – but you have to connect and operate the parts yourself. Interestingly, many commercial platforms (Databricks, Azure ML, SageMaker AI) offer MLflow as a managed service or a compatible interface. Starting with MLflow makes switching later easier.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://mlflow.org/docs/latest/ml/">MLflow: documentation and tutorials</a> – getting started in 10 minutes</li>
+<li>🌐 <a href="https://docs.feast.dev">Feast: documentation</a> – feature store with online and offline storage</li>
+<li>🌐 <a href="https://github.com/evidentlyai/evidently">Evidently on GitHub</a></li>
+</ul>
+</div>
+</section>
+<section id="open-source-kubeflow-mlops-on-kubernetes" class="slide level2">
+<h2>Open source: Kubeflow – MLOps on Kubernetes</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<table class="table-striped caption-top">
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Task</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Notebooks</strong></td>
+<td>development environments in the cluster</td>
+</tr>
+<tr class="even">
+<td><strong>Pipelines</strong></td>
+<td>ML workflows as a graph of containers</td>
+</tr>
+<tr class="odd">
+<td><strong>Trainer</strong></td>
+<td>distributed training</td>
+</tr>
+<tr class="even">
+<td><strong>Katib</strong></td>
+<td>hyperparameter search, AutoML</td>
+</tr>
+<tr class="odd">
+<td><strong>Model Registry</strong></td>
+<td>model versions and metadata</td>
+</tr>
+<tr class="even">
+<td><strong>KServe</strong></td>
+<td>scalable model serving</td>
+</tr>
+</tbody>
+</table>
+</div><div class="column" style="width:50%;">
+<ul>
+<li>A toolkit of <strong>Kubernetes-native</strong> components – usable individually or together</li>
+<li>Strong for <strong>scaling</strong>, many teams, own data centre</li>
+<li>Effort: a <strong>Kubernetes cluster</strong> must be operated</li>
+</ul>
+</div></div>
+<div class="vertiefung">
+<p><strong>Kubeflow</strong> is an open-source project (part of the Cloud Native Computing Foundation since 2023) that maps all steps of the ML life cycle onto <strong>Kubernetes</strong>. Each pipeline step runs as a container; Kubernetes distributes the work across the machines in the cluster, starts GPU nodes for training and scales the model servers with the load. The components can also be used individually – <strong>KServe</strong>, for example, is a popular model server even without the rest of Kubeflow.</p>
+<p>Kubeflow pays off if Kubernetes is run anyway, many models and teams work together, or data must not leave the own data centre. For a small team the operational effort is high: a Kubernetes cluster must be set up, secured and maintained. Then a leaner start with MLflow – or a managed platform – is often more sensible. Several commercial offerings use Kubeflow building blocks internally (e.g.&nbsp;Vertex AI Pipelines run pipelines in the Kubeflow Pipelines format).</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://www.kubeflow.org/docs/components/">Kubeflow: components overview</a></li>
+<li>🌐 <a href="https://www.kubeflow.org/docs/components/hub/overview/">Kubeflow Hub: Model Registry</a></li>
+</ul>
+</div>
+</section>
+<section id="commercial-cloud-platforms" class="slide level2">
+<h2>Commercial: cloud platforms</h2>
+<table class="table-striped caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th><strong>Amazon SageMaker AI</strong></th>
+<th><strong>Azure Machine Learning</strong></th>
+<th><strong>Google Agent Platform</strong> (formerly Vertex AI)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Experiments / registry</td>
+<td>Experiments (MLflow), Model Registry</td>
+<td>MLflow-compatible, registry</td>
+<td>Experiments, Model Registry</td>
+</tr>
+<tr class="even">
+<td>Pipelines</td>
+<td>SageMaker Pipelines</td>
+<td>Azure ML pipelines</td>
+<td>Pipelines (Kubeflow format)</td>
+</tr>
+<tr class="odd">
+<td>Serving</td>
+<td>real-time, batch, serverless endpoints</td>
+<td>managed online / batch endpoints</td>
+<td>online / batch prediction</td>
+</tr>
+<tr class="even">
+<td>Monitoring</td>
+<td>Model Monitor</td>
+<td>model monitoring</td>
+<td>Model Monitoring</td>
+</tr>
+<tr class="odd">
+<td>Edge</td>
+<td>IoT Greengrass</td>
+<td>IoT Edge</td>
+<td>– (own solutions)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Pros:</strong> quick start, no own operations, scaling, security · <strong>Cons:</strong> running costs, vendor lock-in, data in the cloud</p>
+<div class="vertiefung">
+<p>The large cloud providers offer MLOps as a <strong>managed platform</strong>: storage, compute, pipelines, registry, serving and monitoring from one source. <strong>Amazon SageMaker AI</strong> (the service’s name since December 2024; “Amazon SageMaker” is now the name of the overarching data and AI platform) covers the whole life cycle, including a feature store and labelling (Ground Truth); for edge devices it works together with <strong>AWS IoT Greengrass</strong>. <strong>Azure Machine Learning</strong> uses MLflow as the interface for tracking and registry, offers managed endpoints with traffic splitting for safe rollouts and can bring models to devices via <strong>Azure IoT Edge</strong>. Google’s platform was called <strong>Vertex AI</strong> until April 2026; it is now part of the <strong>Gemini Enterprise Agent Platform</strong>, where its features remain available.</p>
+<p>There are also platforms that run on several clouds, e.g.&nbsp;<strong>Databricks</strong> (Mosaic AI, with managed MLflow). What matters for the decision: where is the data already? What skills does the team have? May data (e.g.&nbsp;farmers’ operational data) go to a particular cloud? How do running costs compare with own operation? Names and features change quickly with all providers – the table is a snapshot (end of 2026); if in doubt, check the current documentation.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://docs.aws.amazon.com/sagemaker/latest/dg/whatis-features.html">Amazon SageMaker AI: features</a></li>
+<li>🌐 <a href="https://learn.microsoft.com/azure/machine-learning/concept-model-management-and-deployment">Azure ML: MLOps – model management, deployment and monitoring</a></li>
+<li>🌐 <a href="https://cloud.google.com/blog/products/ai-machine-learning/introducing-gemini-enterprise-agent-platform">Google Cloud: Gemini Enterprise Agent Platform (formerly Vertex AI)</a></li>
+</ul>
+</div>
+</section>
+<section id="which-solution-fits" class="slide level2">
+<h2>Which solution fits?</h2>
+<table class="table-striped caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Situation</th>
+<th>Sensible start</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Thesis, prototype, small team</td>
+<td><strong>MLflow + DVC</strong> locally or on a server</td>
+</tr>
+<tr class="even">
+<td>Data already in AWS / Azure, few operations staff</td>
+<td><strong>SageMaker AI / Azure ML</strong></td>
+</tr>
+<tr class="odd">
+<td>Own data centre, many teams, Kubernetes in place</td>
+<td><strong>Kubeflow</strong> (+ MLflow)</td>
+</tr>
+<tr class="even">
+<td>Fleet of machines</td>
+<td>one of the above <strong>+ OTA solution</strong> (Mender, Greengrass, IoT Edge)</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p><strong>More important than the tool:</strong> link versions of data, code and model – rollout with fallback – monitoring with clear owners</p>
+</div>
+<div class="vertiefung">
+<p>There is no “best” MLOps framework – the choice depends on team size, existing infrastructure, data protection requirements and budget. A good path is to <strong>start small</strong>: logging experiments with MLflow and versioning datasets with DVC costs almost nothing and brings order immediately. As the project grows, pipeline orchestration, a registry with an approval process and monitoring are added – self-hosted or as a cloud service.</p>
+<p>For machine fleets the edge side is often the hardest part: the cloud platforms typically end at the registry; reliably distributing and monitoring models on hundreds of machines with intermittent connectivity requires dedicated OTA and fleet management. Whatever the tools: the principles of this part – version everything, roll out gradually, keep a fallback, monitor with clear responsibilities – are what matters.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/2205.02302">Kreuzberger et al.&nbsp;(2023)</a> – section “Technical Components” maps tools to building blocks</li>
+<li>🌐 <a href="https://docs.zenml.io">ZenML: MLOps framework that connects different tools into one stack</a></li>
+</ul>
+</div>
+</section>
+<section id="deployment-at-a-glance" class="slide level2">
+<h2>Deployment at a glance</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<ul>
+<li><strong>The model is only one part</strong>: data, pipelines, serving, monitoring</li>
+<li><strong>Version everything</strong>: code, data, experiments, models, environment – linked (lineage)</li>
+<li><strong>Architecture</strong> matching the need: batch, online, streaming, edge – often combined</li>
+<li><strong>Models age</strong>: data and concept drift</li>
+<li><strong>Replace safely</strong>: release package, shadow/canary, OTA with A/B and rollback</li>
+<li><strong>Monitoring</strong> on several levels + feedback into training</li>
+</ul>
+</div><div class="column" style="width:45%;">
+<p><strong>Good sources for further learning</strong></p>
+<ul>
+<li>📖 <a href="https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/">Huyen: Designing Machine Learning Systems</a></li>
+<li>📖 <a href="https://arxiv.org/abs/2205.02302">Kreuzberger et al.: MLOps – Overview, Definition, Architecture</a></li>
+<li>🌐 <a href="https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning">Google Cloud: MLOps maturity levels</a></li>
+<li>🌐 <a href="https://mlflow.org/docs/latest/ml/">MLflow</a> · <a href="https://doc.dvc.org/start">DVC</a> · <a href="https://docs.evidentlyai.com">Evidently</a></li>
+</ul>
+</div></div>
+<div class="vertiefung">
+<p><strong>Self-check</strong> – can you …</p>
+<ol type="1">
+<li>explain why Sculley et al.&nbsp;speak of “hidden technical debt” in ML systems?</li>
+<li>name the building blocks of an MLOps architecture from raw data to monitoring in the right order, with one purpose each?</li>
+<li>justify why data, code and model must be versioned <strong>together</strong>, and describe tracing back (lineage)?</li>
+<li>choose between batch, online, streaming and edge inference for a given application?</li>
+<li>distinguish data drift from concept drift and give an agricultural example of each?</li>
+<li>tell shadow mode, canary release, blue/green and A/B test apart?</li>
+<li>explain how an OTA update with A/B partitions enables rollback?</li>
+<li>recognise a hidden feedback loop in the return channel and avoid it?</li>
+<li>classify MLflow, Kubeflow and a cloud platform by purpose?</li>
+</ol>
+</div>
+</section>
 <section id="references" class="slide level2 quellen scrollable smaller">
 <h2>References</h2>
 <div id="refs" class="references csl-bib-body hanging-indent" role="list">
@@ -1155,6 +1876,12 @@ Blalock, Davis, Jose Javier Gonzalez Ortiz, Jonathan Frankle, and John Guttag. 2
 </div>
 <div id="ref-frankle2019lottery" class="csl-entry" role="listitem">
 Frankle, Jonathan, and Michael Carbin. 2019. <span>“The Lottery Ticket Hypothesis: Finding Sparse, Trainable Neural Networks.”</span> <em>International Conference on Learning Representations (ICLR)</em>. <a href="https://arxiv.org/abs/1803.03635">https://arxiv.org/abs/1803.03635</a>.
+</div>
+<div id="ref-gama2014drift" class="csl-entry" role="listitem">
+Gama, João, Indrė Žliobaitė, Albert Bifet, Mykola Pechenizkiy, and Abdelhamid Bouchachia. 2014. <span>“A Survey on Concept Drift Adaptation.”</span> <em>ACM Computing Surveys</em> 46 (4): 44:1–37. <a href="https://doi.org/10.1145/2523813">https://doi.org/10.1145/2523813</a>.
+</div>
+<div id="ref-google2024mlops" class="csl-entry" role="listitem">
+Google Cloud. 2024. <em><span>MLOps</span>: Continuous Delivery and Automation Pipelines in Machine Learning</em>. Cloud Architecture Center. <a href="https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning">https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning</a>.
 </div>
 <div id="ref-han2016deepcompression" class="csl-entry" role="listitem">
 Han, Song, Huizi Mao, and William J. Dally. 2016. <span>“Deep Compression: Compressing Deep Neural Networks with Pruning, Trained Quantization and Huffman Coding.”</span> <em>International Conference on Learning Representations (ICLR)</em>. <a href="https://arxiv.org/abs/1510.00149">https://arxiv.org/abs/1510.00149</a>.
@@ -1168,8 +1895,14 @@ Horowitz, Mark. 2014. <span>“Computing’s Energy Problem (and What We Can Do 
 <div id="ref-howard2017mobilenets" class="csl-entry" role="listitem">
 Howard, Andrew G., Menglong Zhu, Bo Chen, et al. 2017. <span>“MobileNets: Efficient Convolutional Neural Networks for Mobile Vision Applications.”</span> <em>arXiv Preprint arXiv:1704.04861</em>. <a href="https://arxiv.org/abs/1704.04861">https://arxiv.org/abs/1704.04861</a>.
 </div>
+<div id="ref-huyen2022designing" class="csl-entry" role="listitem">
+Huyen, Chip. 2022. <em>Designing Machine Learning Systems: An Iterative Process for Production-Ready Applications</em>. O’Reilly Media.
+</div>
 <div id="ref-jacob2018quantization" class="csl-entry" role="listitem">
 Jacob, Benoit, Skirmantas Kligys, Bo Chen, et al. 2018. <span>“Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference.”</span> <em>IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)</em>, 2704–13. <a href="https://arxiv.org/abs/1712.05877">https://arxiv.org/abs/1712.05877</a>.
+</div>
+<div id="ref-kreuzberger2023mlops" class="csl-entry" role="listitem">
+Kreuzberger, Dominik, Niklas Kühl, and Sebastian Hirschl. 2023. <span>“Machine Learning Operations (<span>MLOps</span>): Overview, Definition, and Architecture.”</span> <em>IEEE Access</em> 11: 31866–79. <a href="https://doi.org/10.1109/ACCESS.2023.3262138">https://doi.org/10.1109/ACCESS.2023.3262138</a>.
 </div>
 <div id="ref-nagel2021whitepaper" class="csl-entry" role="listitem">
 Nagel, Markus, Marios Fournarakis, Rana Ali Amjad, Yelysei Bondarenko, Mart van Baalen, and Tijmen Blankevoort. 2021. <span>“A White Paper on Neural Network Quantization.”</span> <em>arXiv Preprint arXiv:2106.08295</em>. <a href="https://arxiv.org/abs/2106.08295">https://arxiv.org/abs/2106.08295</a>.
@@ -1182,6 +1915,9 @@ Raspberry Pi Ltd. 2024. <em><span>Raspberry Pi AI HAT+</span></em>. <a href="htt
 </div>
 <div id="ref-reddi2020mlperf" class="csl-entry" role="listitem">
 <span class="nocase">Reddi, Vijay Janapa et al.</span> 2020. <span>“<span>MLPerf</span> Inference Benchmark.”</span> <em>ACM/IEEE 47th Annual International Symposium on Computer Architecture (ISCA)</em>. <a href="https://arxiv.org/abs/1911.02549">https://arxiv.org/abs/1911.02549</a>.
+</div>
+<div id="ref-sculley2015debt" class="csl-entry" role="listitem">
+Sculley, D., Gary Holt, Daniel Golovin, et al. 2015. <span>“Hidden Technical Debt in Machine Learning Systems.”</span> <em>Advances in Neural Information Processing Systems 28 (NIPS 2015)</em>, 2503–11. <a href="https://proceedings.neurips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html">https://proceedings.neurips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html</a>.
 </div>
 </div>
 
@@ -1405,6 +2141,7 @@ Raspberry Pi Ltd. 2024. <em><span>Raspberry Pi AI HAT+</span></em>. <a href="htt
       });
     </script>
     <script src="optimierung.js"></script>
+    <script src="deployment.js"></script>
     <script src="widgets.js"></script>
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {
