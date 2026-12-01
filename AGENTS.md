@@ -112,10 +112,14 @@ loss_example(L, figsize=(10, 3.1))
   `aktivierung`, `perceptron`, `optimierer`, `nnlab` (NN Lab Mini, nnlab_mini.js; data-Attribute dataset, layers, act, opt,
   lr, noise, batch, wd, train, speed), `schwellwert` (metriken.js, Kap. 6), `quantisierung` (optimierung.js, Kap. 11;
   data-bits, data-outlier, data-tensor, data-scheme, data-clip), `mlops` (deployment.js, Kap. 11: MLOps-Datenfluss mit
-  Szenarien; data-szenario = frei | neu | drift | lineage, data-ansicht = fn | os | aws | az).
+  Szenarien; data-szenario = frei | neu | drift | lineage, data-ansicht = fn | os | aws | az), `sampling`, `rag`, `agent`
+  (llm.js, Kap. 10: Temperatur/Top-p; RAG-Labor mit data-frage, data-methode = vec | bm25 | hyb, data-k; ReAct-Agent mit
+  data-szenario = normal | fehler | inject, data-schutz = 1 | 0).
 - Widget-CSS gehört in `hsos.scss` (Folien) **und** ohne `.reveal`-Präfix in `skript.css` (Lernskript).
 - Lernsession: Widget-Zustand wird über die `input`/`select`/`textarea`-Elemente im Widget gesichert und mit
   `input`/`change`-Events wiederhergestellt – Zustand also in Formularelementen halten (ggf. `type=hidden`).
+- `entwuerfe/`: vorbereitete Inhalte für noch nicht gebaute Kapitel (z. B. `kapitel09-multimodal/` für Kapitel 9) –
+  nicht Teil von `quarto render`, beim Aufbau des Kapitels einbinden.
 - Neues Widget: reines Vanilla-JS ohne externe Bibliotheken/CDN, zweisprachig über `document.documentElement.lang`,
   in `REG` registrieren, Zustand als Text in `data-ki-state` ablegen (geht an den KI-Tutor), Tastatureingaben mit
   `stopPropagation()` von reveal.js abschirmen. Muss offline und auf GitHub Pages (statisch) funktionieren.

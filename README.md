@@ -9,6 +9,7 @@ Folien (reveal.js) und Lernskript werden mit [Quarto](https://quarto.org) aus Ma
 |---|---|---|
 | 6 Modellbewertung | [Deutsch](kapitel06/kapitel06.html) · [English](kapitel06/kapitel06.en.html) | [Deutsch](kapitel06/kapitel06-skript.html) · [English](kapitel06/kapitel06.en-skript.html) |
 | 7 Neuronale Netze | [Deutsch](kapitel07/kapitel07.html) · [English](kapitel07/kapitel07.en.html) | [Deutsch](kapitel07/kapitel07-skript.html) · [English](kapitel07/kapitel07.en-skript.html) |
+| 10 LLMs, RAG und KI-Agenten | [Deutsch](kapitel10/kapitel10.html) · [English](kapitel10/kapitel10.en.html) | [Deutsch](kapitel10/kapitel10-skript.html) · [English](kapitel10/kapitel10.en-skript.html) |
 | 11 Modelloptimierung und Deployment | [Deutsch](kapitel11/kapitel11.html) · [English](kapitel11/kapitel11.en.html) | [Deutsch](kapitel11/kapitel11-skript.html) · [English](kapitel11/kapitel11.en-skript.html) |
 
 Weitere Kapitel folgen.

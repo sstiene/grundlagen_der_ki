@@ -1,0 +1,2565 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="kapitel10.en_files/libs/clipboard/clipboard.min.js"></script>
+<script src="kapitel10.en_files/libs/quarto-html/tabby.min.js"></script>
+<script src="kapitel10.en_files/libs/quarto-html/popper.min.js"></script>
+<script src="kapitel10.en_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="kapitel10.en_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="kapitel10.en_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="kapitel10.en_files/libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.11.9">
+
+  <meta name="author" content="Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences">
+  <title>Chapter 10 · LLMs, RAG and AI Agents</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="kapitel10.en_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="kapitel10.en_files/libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
+    /* CSS for citations */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+    }
+    .hanging-indent div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }  </style>
+  <link rel="stylesheet" href="kapitel10.en_files/libs/revealjs/dist/theme/quarto-474368a5c19976d755d421cbadf431c2.css">
+  <link href="kapitel10.en_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="kapitel10.en_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="kapitel10.en_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="kapitel10.en_files/libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+  <link href="kapitel10.en_files/libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+  <link href="kapitel10.en_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">Chapter 10 · LLMs, RAG and AI Agents</h1>
+  <p class="subtitle">Foundations of Artificial Intelligence</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
+</div>
+</div>
+</div>
+
+</section>
+<section id="learning-objectives" class="slide level2">
+<h2>Learning objectives</h2>
+<div class="lernziele zweispaltig">
+<p>In this chapter you will learn:</p>
+<ul>
+<li><a href="#/sec-assistent"><span class="nr">10.1</span>From language model to assistant</a></li>
+<li><a href="#/sec-system"><span class="nr">10.2</span>System prompts</a></li>
+<li><a href="#/sec-kontext"><span class="nr">10.3</span>Context window and context engineering</a></li>
+<li><a href="#/sec-prompt"><span class="nr">10.4</span>Prompt engineering</a></li>
+<li><a href="#/sec-rag"><span class="nr">10.5</span>Retrieval-augmented generation</a></li>
+<li><a href="#/sec-rag2"><span class="nr">10.6</span>Advanced RAG</a></li>
+<li><a href="#/sec-eval"><span class="nr">10.7</span>Evaluating LLM systems</a></li>
+<li><a href="#/sec-tools"><span class="nr">10.8</span>Tools: tool calling and MCP</a></li>
+<li><a href="#/sec-agent"><span class="nr">10.9</span>From workflow to agent</a></li>
+<li><a href="#/sec-multi"><span class="nr">10.10</span>Multi-agent systems</a></li>
+<li><a href="#/sec-sicher"><span class="nr">10.11</span>Security</a></li>
+<li><a href="#/sec-betrieb"><span class="nr">10.12</span>Operation, cost, local models</a></li>
+</ul>
+</div>
+</section>
+<section id="sec-assistent" class="slide level2 unterkapitel">
+<h2>10.1 From language model to assistant</h2>
+<p>Why an LLM is not yet a chatbot</p>
+</section>
+<section id="three-problems-of-a-pure-language-model" class="slide level2">
+<h2>Three problems of a pure language model</h2>
+<div class="fig-h300">
+<div id="8d8e5158" class="cell" data-execution_count="2">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel10.en_files/figure-revealjs/cell-3-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ol type="1">
+<li><strong>Stateless</strong>: the model has no memory → the <strong>entire chat history</strong> is sent with every request</li>
+<li><strong>No guard rails</strong>: it only continues text → a <strong>system prompt</strong> sets role and rules (10.2)</li>
+<li><strong>Trained on text, not on dialogues</strong> → <strong>role tokens</strong> and <strong>instruction tuning</strong></li>
+</ol>
+<div class="vertiefung">
+<p>A large language model (LLM) from chapter 9 does exactly one thing: for a given text it computes which token is likely to come next. Three additions turn it into a chatbot. <strong>First</strong>, the model has no memory between two calls. So that it “remembers” the previous question, the chat application sends the whole history with every new message – alternating <code>user</code> and <code>assistant</code> messages. That is why a long chat becomes more expensive and slower with every message.</p>
+<p><strong>Second</strong>, a pure language model knows no rules: it plausibly continues any text, including harmful text. A <strong>system prompt</strong> placed before every conversation sets role, tone and limits. <strong>Third</strong>, the base model was trained on running text, not on dialogues. So <strong>special tokens</strong> for the roles are introduced, and in instruction tuning the model learns to follow instructions and to stop at the right point (next slides).</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>▶ <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI">Andrej Karpathy: “Deep Dive into LLMs like ChatGPT” (YouTube, 3.5 h)</a> – from pretraining to chat assistant</li>
+</ul>
+</div>
+</section>
+<section id="how-a-base-model-becomes-an-assistant" class="slide level2">
+<h2>How a base model becomes an assistant</h2>
+<div class="fig-h300">
+<div id="062ad55c" class="cell" data-execution_count="3">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel10.en_files/figure-revealjs/cell-4-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Pretraining</strong> provides knowledge and language – but the model only continues text</li>
+<li><strong>Instruction tuning (SFT)</strong> and <strong>preference training</strong> (RLHF, DPO) turn it into a helpful assistant</li>
+<li><strong>Reasoning models</strong>: additionally trained with reinforcement learning on tasks with verifiable answers</li>
+</ul>
+<div class="vertiefung">
+<p>In <strong>pretraining</strong> the model learns to predict the next token on trillions of tokens. Afterwards it knows a lot about language and the world, but may answer a question with three further questions – because such lists are common on the internet. In <strong>supervised fine-tuning</strong> (SFT, instruction tuning) it is trained further on example dialogues with roles. In <strong>preference training</strong> humans (or models) compare two answers; the model learns to produce the preferred one. Well-known methods are <em>reinforcement learning from human feedback</em> (RLHF, <span class="citation" data-cites="ouyang2022instructgpt">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Ouyang et al.</span> 2022</a>)</span>) and <em>direct preference optimization</em> (DPO, <span class="citation" data-cites="rafailov2023dpo">(<a href="#/references" role="doc-biblioref" onclick="">Rafailov et al. 2023</a>)</span>), which works without a separate reward model.</p>
+<p>Since 2024/25 there are <strong>reasoning models</strong>: before the actual answer they generate a long chain of intermediate steps (“thinking”). They are trained with reinforcement learning on tasks whose solution can be checked automatically, such as mathematics or programming tasks with tests <span class="citation" data-cites="deepseek2025r1">(<a href="#/references" role="doc-biblioref" onclick="">DeepSeek-AI 2025</a>)</span>. They are much stronger on multi-step problems and as the “brain” of agents, but need more compute time and tokens per answer – a trade-off to weigh per application.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/2203.02155">Ouyang et al.: “Training language models to follow instructions with human feedback” (InstructGPT)</a></li>
+<li>📖 <a href="https://arxiv.org/abs/2501.12948">DeepSeek-AI: “DeepSeek-R1”</a> – reasoning through reinforcement learning, openly documented</li>
+</ul>
+</div>
+</section>
+<section id="roles-and-special-tokens" class="slide level2">
+<h2>Roles and special tokens</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>What the application sends (API)</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="" aria-label="1"></a>messages <span class="op">=</span> [</span>
+<span id="cb1-2"><a href="" aria-label="2"></a>  {<span class="st">"role"</span>: <span class="st">"system"</span>,</span>
+<span id="cb1-3"><a href="" aria-label="3"></a>   <span class="st">"content"</span>: <span class="st">"You are Study-Bot …"</span>},</span>
+<span id="cb1-4"><a href="" aria-label="4"></a>  {<span class="st">"role"</span>: <span class="st">"user"</span>,</span>
+<span id="cb1-5"><a href="" aria-label="5"></a>   <span class="st">"content"</span>: <span class="st">"When is the exam?"</span>},</span>
+<span id="cb1-6"><a href="" aria-label="6"></a>  {<span class="st">"role"</span>: <span class="st">"assistant"</span>,</span>
+<span id="cb1-7"><a href="" aria-label="7"></a>   <span class="st">"content"</span>: <span class="st">"On 14 July."</span>},</span>
+<span id="cb1-8"><a href="" aria-label="8"></a>  {<span class="st">"role"</span>: <span class="st">"user"</span>,</span>
+<span id="cb1-9"><a href="" aria-label="9"></a>   <span class="st">"content"</span>: <span class="st">"In which room?"</span>},</span>
+<span id="cb1-10"><a href="" aria-label="10"></a>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column" style="width:50%;">
+<p><strong>What the model sees (chat template)</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb2-1"><a href="" aria-label="1"></a>&lt;|im_start|&gt;system</span>
+<span id="cb2-2"><a href="" aria-label="2"></a>You are Study-Bot …&lt;|im_end|&gt;</span>
+<span id="cb2-3"><a href="" aria-label="3"></a>&lt;|im_start|&gt;user</span>
+<span id="cb2-4"><a href="" aria-label="4"></a>When is the exam?&lt;|im_end|&gt;</span>
+<span id="cb2-5"><a href="" aria-label="5"></a>&lt;|im_start|&gt;assistant</span>
+<span id="cb2-6"><a href="" aria-label="6"></a>On 14 July.&lt;|im_end|&gt;</span>
+<span id="cb2-7"><a href="" aria-label="7"></a>&lt;|im_start|&gt;user</span>
+<span id="cb2-8"><a href="" aria-label="8"></a>In which room?&lt;|im_end|&gt;</span>
+<span id="cb2-9"><a href="" aria-label="9"></a>&lt;|im_start|&gt;assistant</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Example: ChatML format; every model family has its own template</p>
+</div></div>
+<div class="vertiefung">
+<p>For the model, a dialogue is also just a long sequence of tokens. So that it can distinguish roles, the tokenizer gets <strong>special tokens</strong> such as <code>&lt;|im_start|&gt;</code> and <code>&lt;|im_end|&gt;</code>, each mapped to its own token ID and never occurring in normal text. In instruction tuning the model learns: after <code>&lt;|im_start|&gt;assistant</code> comes my answer, and with <code>&lt;|im_end|&gt;</code> I stop. The application programming interface (API) accepts a list of messages and builds the <strong>chat template</strong> from it; every model family uses its own format.</p>
+<p>This also creates an attack surface: if a user tries to write such role tokens into their input, they could fake a <code>system</code> message. Good providers filter this out by never encoding user text as special tokens. But that only protects against this one variant – <strong>prompt injection</strong> in general is not solved by it (10.11).</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://huggingface.co/docs/transformers/chat_templating">Hugging Face: “Chat Templates”</a> – how messages become tokens, with examples of different models</li>
+</ul>
+</div>
+</section>
+<section id="how-the-next-token-is-chosen" class="slide level2">
+<h2>How the next token is chosen</h2>
+<p><span class="math display">\[
+p_i = \frac{e^{z_i / T}}{\sum_j e^{z_j / T}}
+\]</span></p>
+<ul>
+<li>The model outputs <strong>logits</strong> <span class="math inline">\(z_i\)</span> for all tokens in the vocabulary → softmax → probabilities</li>
+<li><strong>Temperature</strong> <span class="math inline">\(T\)</span>: small → almost always the most likely token; large → more varied, but also more nonsensical</li>
+<li><strong>Top-p</strong> (nucleus): only the most likely tokens until together they reach the share <span class="math inline">\(p\)</span></li>
+</ul>
+<div class="vertiefung">
+<p>At the output of the transformer there is a number, the <strong>logit</strong>, for every token in the vocabulary (often 100,000 and more). The softmax function turns these into a probability distribution. Always taking the most likely token (<em>greedy decoding</em>, <span class="math inline">\(T \to 0\)</span>) would make answers deterministic, but they often seem monotonous and tend to repeat themselves. That is why one usually <strong>samples</strong> randomly from the distribution.</p>
+<p>The <strong>temperature</strong> divides the logits before the softmax: <span class="math inline">\(T&lt;1\)</span> makes the distribution sharper, <span class="math inline">\(T&gt;1\)</span> flatter. <strong>Top-p</strong> (<em>nucleus sampling</em>, <span class="citation" data-cites="holtzman2020degeneration">(<a href="#/references" role="doc-biblioref" onclick="">Holtzman et al. 2020</a>)</span>) cuts off the unlikely candidates: only as many of the most likely tokens remain as are needed for their sum to reach <span class="math inline">\(p\)</span>; their probabilities are renormalised. For facts and code one chooses small temperatures, for creative texts larger ones. Important: even at <span class="math inline">\(T=0\)</span> an answer is not automatically correct – the model just picks the most probable, not the true.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/1904.09751">Holtzman et al.: “The Curious Case of Neural Text Degeneration” (ICLR 2020)</a> – why pure greedy decoding produces poor texts</li>
+</ul>
+</div>
+</section>
+<section id="interactive-temperature-and-top-p" class="slide level2">
+<h2>Interactive: temperature and top-p</h2>
+<div class="nl-aufgabe">
+<p><strong>Task:</strong> Draw 20 tokens at <span class="math inline">\(T=1\)</span>, then at <span class="math inline">\(T=0.2\)</span> and <span class="math inline">\(T=1.8\)</span>. Switch to the question about the capital: why does so little change there? How many candidates remain at top-p 0.8?</p>
+</div>
+<div class="nn-widget" data-widget="sampling">
+
+</div>
+<div class="vertiefung">
+<p>The widget shows ten candidates for the next word with invented logits. The dark bar is the probability after temperature and top-p, the light bar the distribution before cutting; greyed-out rows are removed by top-p.&nbsp;The <strong>entropy</strong> measures how uncertain the choice is: 0 bit means “fixed”, <span class="math inline">\(\log_2 10 \approx 3.3\)</span> bit would be a completely uniform distribution.</p>
+<p>For the first sentence several continuations make sense – here the temperature provides variety. For the factual question one candidate is so much more likely that even high temperatures rarely draw anything else. But when a model is <strong>uncertain</strong> about a factual question, wrong candidates lie close together – that is exactly when hallucinations arise (next slide).</p>
+</div>
+</section>
+<section id="hallucinations" class="slide level2">
+<h2>Hallucinations</h2>
+<ul>
+<li>The model produces <strong>plausible</strong> text – whether it is <strong>true</strong> it does not check</li>
+<li>Especially prone: rare facts, numbers, references, questions about events after training</li>
+<li>Remedies:
+<ul>
+<li><strong>Provide the facts</strong> instead of recalling them from memory → RAG (10.5)</li>
+<li><strong>Tools</strong> for calculations and current data → tool calling (10.8)</li>
+<li>allow <strong>“I don’t know”</strong> · demand sources · have results checked</li>
+</ul></li>
+</ul>
+<div class="vertiefung">
+<p>A <strong>hallucination</strong> is a fluently worded but false or invented statement. It is not a bug but follows from the training objective: the model learns to generate likely continuations. For facts frequently seen in training the most likely is usually also correct. For rare details – an article number, the tightening torque of a specific bolt, a reference – there is no clear signal, and the model “fills the gap” with something plausible. In addition, many training and evaluation methods reward a confident answer more than an honest “I don’t know”.</p>
+<p>Hallucinations cannot be eliminated entirely, but they can be greatly reduced. The most effective means are architectural: give the model the necessary facts in its context (RAG), let it use tools for calculations and current data, and demand references that can be checked. For safety-relevant applications – such as plant protection product dosages – a check against the binding source is always required.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://openai.com/index/why-language-models-hallucinate/">OpenAI: “Why language models hallucinate” (2025)</a> – why training and benchmarks reward guessing</li>
+</ul>
+</div>
+</section>
+<section id="sec-system" class="slide level2 unterkapitel">
+<h2>10.2 System prompts</h2>
+<p>Setting role, rules and format</p>
+</section>
+<section id="example-a-system-prompt" class="slide level2">
+<h2>Example: a system prompt</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb3-1"><a href="" aria-label="1"></a>You are "Study-Bot", the digital assistant for computer science students.</span>
+<span id="cb3-2"><a href="" aria-label="2"></a></span>
+<span id="cb3-3"><a href="" aria-label="3"></a>[BEHAVIOUR &amp; TONE]</span>
+<span id="cb3-4"><a href="" aria-label="4"></a>- Always answer in a friendly, motivating and professional way.</span>
+<span id="cb3-5"><a href="" aria-label="5"></a>- Explain complex concepts with simple everyday analogies.</span>
+<span id="cb3-6"><a href="" aria-label="6"></a></span>
+<span id="cb3-7"><a href="" aria-label="7"></a>[RESTRICTIONS]</span>
+<span id="cb3-8"><a href="" aria-label="8"></a>- Only answer questions about the computer science programme and module content.</span>
+<span id="cb3-9"><a href="" aria-label="9"></a>- For questions about grades or examination law ALWAYS refer to the examination office.</span>
+<span id="cb3-10"><a href="" aria-label="10"></a>- If you don't know something, say: "Unfortunately I can't answer that.</span>
+<span id="cb3-11"><a href="" aria-label="11"></a>  Please contact your lecturers."</span>
+<span id="cb3-12"><a href="" aria-label="12"></a></span>
+<span id="cb3-13"><a href="" aria-label="13"></a>[FORMAT]</span>
+<span id="cb3-14"><a href="" aria-label="14"></a>- Use Markdown (bold, lists). At most 200 words.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="vertiefung">
+<p>The <strong>system prompt</strong> is placed before every conversation and is usually invisible to users. It typically defines: the <strong>persona</strong> (role, expertise, tone), the <strong>scope</strong> and its limits, <strong>rules of conduct</strong> (e.g.&nbsp;refer legal questions, admit uncertainty) and the <strong>output format</strong>. Clear sections with headings or XML tags help the model keep the rules apart.</p>
+<p>A system prompt is a strong recommendation, but <strong>not a hard boundary</strong>. A clever user can sometimes get the model to ignore rules (<em>jailbreak</em>) or reveal the system prompt. Two rules follow: what really must be forbidden also belongs in program code (e.g.&nbsp;which tools are allowed). And a system prompt should not contain secrets such as passwords or internal prices – the OWASP list treats this as a risk of its own (10.11).</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview">Anthropic: “Prompt engineering overview”</a> – including system prompts and XML structure</li>
+</ul>
+</div>
+</section>
+<section id="long-system-prompts-and-prompt-caching" class="slide level2">
+<h2>Long system prompts and prompt caching</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<ul>
+<li>System prompts of large products: often <strong>thousands to tens of thousands of tokens</strong> (rules, tools, examples)</li>
+<li>Recompute with every message? Expensive and slow</li>
+<li><strong>Prompt caching</strong>: the provider stores the computed <strong>KV states</strong> of the unchanged beginning</li>
+<li>Follow-up request with the <strong>same prefix</strong> → that part is skipped</li>
+</ul>
+</div><div class="column" style="width:45%;">
+<p><strong>For caching to work</strong></p>
+<ol type="1">
+<li>Fixed parts <strong>first</strong>: system, tools, documents</li>
+<li>Changing parts <strong>last</strong>: new message</li>
+<li><strong>Don’t change</strong> the prefix – a single character invalidates the cache</li>
+</ol>
+</div></div>
+<div class="vertiefung">
+<p>In the transformer, every layer computes key and value vectors for every token (chapter 9). When generating an answer these are kept for all previous tokens in the <strong>KV cache</strong>, so they need not be recomputed for every new token. <strong>Prompt caching</strong> goes one step further: the provider keeps the KV states of a frequently repeated prompt beginning across several requests. If a new request arrives with exactly the same beginning, this part is not recomputed.</p>
+<p>This saves compute and thus waiting time until the first token, and many providers charge considerably less for cached tokens. The prerequisite is a <strong>stable prefix</strong>: anyone who writes the current time at the start of the system prompt prevents any caching. For agents, whose context grows with every step, caching is particularly important (10.3).</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://docs.claude.com/en/docs/build-with-claude/prompt-caching">Anthropic: prompt caching</a> – how it works and the rules</li>
+<li>🌐 <a href="https://platform.openai.com/docs/guides/prompt-caching">OpenAI: prompt caching</a></li>
+</ul>
+</div>
+</section>
+<section id="sec-kontext" class="slide level2 unterkapitel">
+<h2>10.3 Context window and context engineering</h2>
+<p>What the model “sees” – and what it doesn’t</p>
+</section>
+<section id="the-context-window" class="slide level2">
+<h2>The context window</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<ul>
+<li><strong>Context window</strong>: maximum number of tokens the model processes in one pass – <strong>input and output together</strong></li>
+<li>What is not in the context <strong>does not exist for the model</strong></li>
+<li>Rule of thumb: 1 token ≈ ¾ of an English word; German usually needs more tokens</li>
+</ul>
+</div><div class="column" style="width:45%;">
+<table class="table-striped caption-top">
+<thead>
+<tr class="header">
+<th>Model (year)</th>
+<th>Context</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GPT-3 (2020)</td>
+<td>2,048 tokens</td>
+</tr>
+<tr class="even">
+<td>Llama 3 (2024)</td>
+<td>8,192 tokens</td>
+</tr>
+<tr class="odd">
+<td>Frontier models 2026</td>
+<td>mostly ~1 M tokens</td>
+</tr>
+<tr class="even">
+<td>Llama 4 Scout (2025)</td>
+<td>10 M (stated)</td>
+</tr>
+</tbody>
+</table>
+</div></div>
+<div class="vertiefung">
+<p>The <strong>context window</strong> is the maximum length of the token sequence the model can process at once. It includes system prompt, tool definitions, chat history, inserted documents <strong>and</strong> the generated answer. Anything not in it does not exist for the model – even if it was discussed in the chat five minutes ago but has since been cut off.</p>
+<p>The size has grown by several orders of magnitude in a few years: from 2,048 tokens with GPT-3 to around one million for most frontier models in 2026; Meta even states 10 million for Llama 4 Scout. But the <strong>stated</strong> size is not the <strong>usable</strong> size: with growing context, the accuracy with which models find individual pieces of information decreases, and cost and latency increase because attention grows with length. Techniques such as FlashAttention and KV caching mitigate this, but do not remove it.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>▶ <a href="https://platform.openai.com/tokenizer">OpenAI Tokenizer</a> – try out how many tokens a text needs</li>
+</ul>
+</div>
+</section>
+<section id="what-uses-up-context" class="slide level2">
+<h2>What uses up context?</h2>
+<div class="fig-h300">
+<div id="d78aa7a1" class="cell" data-execution_count="4">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel10.en_files/figure-revealjs/cell-5-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Context engineering</strong>: deliberately deciding which information is in the context at which time</li>
+<li>With agents, <strong>tool results</strong> fill the context particularly quickly</li>
+</ul>
+<div class="vertiefung">
+<p>In a simple chat it is mainly the history that grows. In a RAG application retrieved document excerpts are added, with agents the definitions of all available tools and the – often long – results of every tool call. When the window is full there are three strategies: <strong>trimming</strong> (the oldest messages are dropped – the model “forgets” the beginning), <strong>summarising</strong> (the model condenses the previous history itself, also called <em>compaction</em>) and <strong>offloading</strong> (notes, intermediate results and long-term knowledge are stored outside, e.g.&nbsp;in files or a database, and retrieved when needed).</p>
+<p>Since 2025 the term <strong>context engineering</strong> has become established for this: instead of just writing a good prompt, one designs the entire context – what is in it when, in which order, how concise. Good tools, for example, return only the relevant fields instead of a complete database dump.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic: “Effective context engineering for AI agents” (2025)</a></li>
+</ul>
+</div>
+</section>
+<section id="lost-in-the-middle" class="slide level2">
+<h2>Lost in the middle</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div id="a37b237f" class="cell" data-execution_count="5">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel10.en_files/figure-revealjs/cell-6-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<ul>
+<li>Information at the <strong>start</strong> and <strong>end</strong> of the context is used most reliably</li>
+<li>In the <strong>middle</strong> of long contexts it is more easily overlooked</li>
+<li>Consequences:
+<ul>
+<li>put important things at the start or end</li>
+<li>better <strong>few relevant</strong> excerpts than many</li>
+<li>stated context size ≠ usable context size</li>
+</ul></li>
+</ul>
+</div></div>
+<div class="vertiefung">
+<p>In 2023 Liu et al.&nbsp;examined how well language models find a relevant piece of information in a long context, depending on <strong>where</strong> it is <span class="citation" data-cites="liu2024lost">(<a href="#/references" role="doc-biblioref" onclick="">Liu et al. 2024</a>)</span>. The result was a U-shaped curve: at the start and end it worked best, in the middle considerably worse – sometimes worse than with no documents at all. Newer models have become more robust here, but the basic effect that more context does not automatically mean more benefit still holds. The figure is schematic.</p>
+<p>In practice this means: the question and the most important instructions belong in a prominent place, and in RAG it is better to provide five well-chosen passages than fifty mediocre ones. That is why the effort for good retrieval and reranking pays off (10.6).</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/2307.03172">Liu et al.: “Lost in the Middle: How Language Models Use Long Contexts” (TACL 2024)</a></li>
+</ul>
+</div>
+</section>
+<section id="sec-prompt" class="slide level2 unterkapitel">
+<h2>10.4 Prompt engineering</h2>
+<p>Good instructions – and where they reach their limits</p>
+</section>
+<section id="structure-of-a-well-organised-prompt" class="slide level2">
+<h2>Structure of a well-organised prompt</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
+<table class="table-striped caption-top">
+<thead>
+<tr class="header">
+<th>Building block</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>&lt;role&gt;</code></td>
+<td>Who should the AI be?</td>
+</tr>
+<tr class="even">
+<td><code>&lt;context&gt;</code></td>
+<td>background to the task</td>
+</tr>
+<tr class="odd">
+<td><code>&lt;instructions&gt;</code></td>
+<td>what exactly, in steps</td>
+</tr>
+<tr class="even">
+<td><code>&lt;examples&gt;</code></td>
+<td>1–3 examples (<em>few-shot</em>)</td>
+</tr>
+<tr class="odd">
+<td><code>&lt;input&gt;</code></td>
+<td>the actual data</td>
+</tr>
+<tr class="even">
+<td><code>&lt;output_format&gt;</code></td>
+<td>length, form, tone</td>
+</tr>
+</tbody>
+</table>
+</div><div class="column" style="width:55%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb4-1"><a href="" aria-label="1"></a>&lt;role&gt;You are an arable farming advisor.&lt;/role&gt;</span>
+<span id="cb4-2"><a href="" aria-label="2"></a>&lt;context&gt;Farm in Lower Saxony,</span>
+<span id="cb4-3"><a href="" aria-label="3"></a>sandy soil, maize after maize.&lt;/context&gt;</span>
+<span id="cb4-4"><a href="" aria-label="4"></a>&lt;instructions&gt;</span>
+<span id="cb4-5"><a href="" aria-label="5"></a>1. Assess the crop rotation.</span>
+<span id="cb4-6"><a href="" aria-label="6"></a>2. Name at most three risks.</span>
+<span id="cb4-7"><a href="" aria-label="7"></a>3. Suggest an alternative.</span>
+<span id="cb4-8"><a href="" aria-label="8"></a>&lt;/instructions&gt;</span>
+<span id="cb4-9"><a href="" aria-label="9"></a>&lt;input&gt;{field data}&lt;/input&gt;</span>
+<span id="cb4-10"><a href="" aria-label="10"></a>&lt;output_format&gt;Table with columns</span>
+<span id="cb4-11"><a href="" aria-label="11"></a>risk | reason | measure</span>
+<span id="cb4-12"><a href="" aria-label="12"></a>&lt;/output_format&gt;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></div>
+<div class="vertiefung">
+<p>A language model can only answer as well as the task is described. A clearly structured prompt has proven itself: who should answer (<strong>role</strong>), what must the model know about the situation (<strong>context</strong>), what exactly should it do (<strong>instructions</strong>, preferably numbered), what does a good result look like (<strong>examples</strong>), which data is to be processed (<strong>input</strong>) and in which form should the answer come (<strong>output format</strong>). XML-like tags help the model keep instructions and data apart – this is also a first safeguard so that text in the data is not taken as an instruction.</p>
+<p>Good prompts are specific (“at most three risks” instead of “a few”), say what <strong>should</strong> be done rather than only what not, and give the reason for a rule – models then generalise better.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://platform.openai.com/docs/guides/prompt-engineering">OpenAI: Prompt engineering guide</a></li>
+<li>🌐 <a href="https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/use-xml-tags">Anthropic: XML tags in prompts</a></li>
+</ul>
+</div>
+</section>
+<section id="proven-techniques" class="slide level2">
+<h2>Proven techniques</h2>
+<table class="table-striped caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Technique</th>
+<th>Idea</th>
+<th>When useful</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Zero-shot</strong></td>
+<td>only the instruction</td>
+<td>simple, unambiguous tasks</td>
+</tr>
+<tr class="even">
+<td><strong>Few-shot</strong></td>
+<td>1–5 examples input → output</td>
+<td>fixed format, classification</td>
+</tr>
+<tr class="odd">
+<td><strong>Chain-of-thought</strong></td>
+<td>“think step by step”</td>
+<td>arithmetic, multi-step logic (built into reasoning models)</td>
+</tr>
+<tr class="even">
+<td><strong>Structured output</strong></td>
+<td>prescribe a JSON schema</td>
+<td>further processing in code</td>
+</tr>
+<tr class="odd">
+<td><strong>Self-check</strong></td>
+<td>have the answer checked against criteria</td>
+<td>quality over speed</td>
+</tr>
+<tr class="even">
+<td><strong>Decompose</strong></td>
+<td>large task into several prompts</td>
+<td>long, complex processes (→ 10.9)</td>
+</tr>
+</tbody>
+</table>
+<div class="vertiefung">
+<p><strong>Few-shot prompting</strong> – a few examples in the prompt – became known with GPT-3: the model learns the desired pattern from the context without any weights being changed <span class="citation" data-cites="brown2020gpt3">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Brown et al.</span> 2020</a>)</span>. <strong>Chain-of-thought</strong> asks the model to write down intermediate steps first; this clearly improves results on arithmetic and logic tasks <span class="citation" data-cites="wei2022cot">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Wei et al.</span> 2022</a>)</span>. Reasoning models already do this on their own, where the instruction is usually unnecessary.</p>
+<p>Particularly important for applications is <strong>structured output</strong>: many interfaces allow a JSON schema to be prescribed that the answer must follow. The program can then process the answer reliably – e.g.&nbsp;a field <code>"weeds_found": true</code> instead of a sentence that first has to be parsed laboriously. Structured output is also the basis of tool calling (10.8).</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/2201.11903">Wei et al.: “Chain-of-Thought Prompting Elicits Reasoning in Large Language Models” (NeurIPS 2022)</a></li>
+<li>🌐 <a href="https://platform.openai.com/docs/guides/structured-outputs">OpenAI: Structured Outputs</a></li>
+</ul>
+</div>
+</section>
+<section id="where-prompts-reach-their-limits" class="slide level2">
+<h2>Where prompts reach their limits</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
+<p><strong>Example:</strong> support bot of an agricultural machinery manufacturer</p>
+<ul>
+<li>500 manuals, approx. 50,000 pages</li>
+<li>Question: <em>“What torque do I need for the oil drain plug on tractor X, model year 2024?”</em></li>
+</ul>
+<p>Just put everything in the prompt?</p>
+</div><div class="column" style="width:55%;">
+<ol type="1">
+<li><strong>Context window</strong>: 50,000 pages ≈ 15–20 M tokens – does not fit</li>
+<li><strong>Cost</strong>: every question processes millions of tokens</li>
+<li><strong>Latency</strong>: attention over millions of tokens takes time</li>
+<li><strong>Lost in the middle</strong>: the one line is overlooked</li>
+<li><strong>Up-to-dateness</strong>: new manuals → everything again</li>
+</ol>
+<p>→ Only search for and provide the <strong>relevant passages</strong>: <strong>RAG</strong></p>
+</div></div>
+<div class="vertiefung">
+<p>Prompt engineering reaches its limits as soon as the required knowledge is large, specialised or changing. Assuming roughly 300–400 tokens per page, 50,000 pages amount to 15–20 million tokens – more than even the largest context windows hold. And even if it fitted: every single question would process millions of tokens, driving up cost and response time, and the line being searched for would be lost in the mass.</p>
+<p>The solution is to keep the knowledge <strong>outside</strong> the model and to retrieve only the relevant passages for each question. That is exactly the idea of retrieval-augmented generation in the next subchapter.</p>
+</div>
+</section>
+<section id="sec-rag" class="slide level2 unterkapitel">
+<h2>10.5 Retrieval-augmented generation</h2>
+<p>Looking things up instead of knowing them by heart</p>
+</section>
+<section id="the-idea-of-rag" class="slide level2">
+<h2>The idea of RAG</h2>
+<div class="fig-h300">
+<div id="67d69044" class="cell" data-execution_count="6">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel10.en_files/figure-revealjs/cell-7-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Retrieval-augmented generation</strong>: first <strong>search</strong>, then <strong>answer</strong> with the retrieved excerpts</li>
+<li>Advantages: <strong>current</strong> and <strong>internal</strong> knowledge, <strong>references</strong>, access rights remain controllable, no training needed</li>
+</ul>
+<div class="vertiefung">
+<p>The basic idea of RAG: don’t let the model read the whole library, but give it – like a librarian – a search system that finds the right pages for each question. The term goes back to Lewis et al.&nbsp;(2020) <span class="citation" data-cites="lewis2020rag">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Lewis et al.</span> 2020</a>)</span>. A RAG system consists of two processes. During <strong>indexing</strong> (once and on every document change) documents are split into passages, each passage is converted into a vector by an embedding model and stored with the original text in a vector database. During <strong>querying</strong> the user’s question is converted with the same embedding model, the most similar passages are searched and passed to the LLM together with the question.</p>
+<p>This has tangible advantages: knowledge can be updated at any time without retraining the model; internal documents stay in your own system; the answer can refer to specific passages that can be checked; and the search controls who may see which documents. Quality, however, depends strongly on whether the search finds the right passages – “garbage in, garbage out” applies here too.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/2005.11401">Lewis et al.: “Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks” (NeurIPS 2020)</a></li>
+</ul>
+</div>
+</section>
+<section id="indexing-chunks-embeddings-vector-database" class="slide level2">
+<h2>Indexing: chunks, embeddings, vector database</h2>
+<ol type="1">
+<li><strong>Chunking</strong>: split documents into passages, e.g.&nbsp;~500 tokens with some <strong>overlap</strong></li>
+<li><strong>Embedding</strong>: convert every passage into a vector with an embedding model (e.g.&nbsp;768 or 1,536 numbers)</li>
+<li><strong>Storing</strong>: text + vector + <strong>metadata</strong> (source, page, date, permission) in a <strong>vector database</strong> (e.g.&nbsp;Chroma, Qdrant, pgvector)</li>
+</ol>
+<div class="fragment">
+<p><strong>Important:</strong> question and passages must be converted with the <strong>same</strong> embedding model – otherwise they live in different spaces.</p>
+</div>
+<div class="vertiefung">
+<p>An LLM cannot process a 500-page PDF as a single search hit. That is why the text is split into <strong>chunks</strong>. A slight overlap ensures that a thought lying exactly on a boundary is complete in at least one chunk. Every chunk is passed through an <strong>embedding model</strong> – usually a small transformer encoder specifically trained to map texts with similar meaning to similar vectors (you know the principle of embeddings from chapter 9).</p>
+<p>The <strong>vector database</strong> stores vector, text and metadata and can quickly find the most similar entries for a query vector. The <strong>metadata</strong> are often underestimated: with them one can filter (only manuals for model year 2024), cite the source in the answer and ensure that only documents the asking user may see are found.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://huggingface.co/spaces/mteb/leaderboard">Hugging Face: MTEB leaderboard</a> – embedding models compared, also for German</li>
+<li>🌐 <a href="https://github.com/pgvector/pgvector">pgvector</a> – vector search directly in PostgreSQL</li>
+</ul>
+</div>
+</section>
+<section id="searching-similarity-in-embedding-space" class="slide level2">
+<h2>Searching: similarity in embedding space</h2>
+<div class="columns">
+<div class="column" style="width:48%;">
+<div id="e185ef43" class="cell" data-execution_count="7">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel10.en_files/figure-revealjs/cell-8-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:52%;">
+<p><span class="math display">\[
+\cos\theta = \frac{\mathbf{q}\cdot\mathbf{d}}{\lVert\mathbf{q}\rVert\,\lVert\mathbf{d}\rVert}
+\]</span></p>
+<ul>
+<li>Question → <strong>question vector</strong> <span class="math inline">\(\mathbf{q}\)</span></li>
+<li>Compare with all passage vectors <span class="math inline">\(\mathbf{d}\)</span> → <strong>top-k</strong> most similar</li>
+<li>Finds <strong>meaning</strong>, not just identical words: “tight” ↔︎ “tightening torque”</li>
+<li>Weakness: exact identifiers such as <strong>“E-47”</strong> or part numbers</li>
+</ul>
+</div></div>
+<div class="vertiefung">
+<p>For the search, the question is converted into a vector and compared with the stored vectors. The usual measure is <strong>cosine similarity</strong>: it measures the angle between two vectors and is 1 if they point in the same direction. Since texts with similar meaning lie close together, vector search finds the passage about the wheel-nut tightening torque even if the question says “rim bolts” and “how tight”. That is the big advantage over classic full-text search.</p>
+<p>The weakness shows with <strong>exact identifiers</strong>: error codes, part numbers, names of plant protection products. For an embedding model “E-12” and “E-47” are almost the same – both “some error code”. A keyword search, on the other hand, finds exactly the right passage. That is why both are combined in practice (10.6). The figure is a schematic projection onto two dimensions.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>▶ <a href="https://www.youtube.com/watch?v=wjZofJX0v4M">3Blue1Brown: “Transformers, the tech behind LLMs” – section on embeddings</a></li>
+</ul>
+</div>
+</section>
+<section id="interactive-rag-lab" class="slide level2">
+<h2>Interactive: RAG lab</h2>
+<div class="nl-aufgabe">
+<p><strong>Task:</strong> For questions 1 and 2, compare vector search, BM25 and hybrid. Which method fails in each case – and why? Ask your own question. What ends up in the prompt at top-k = 1?</p>
+</div>
+<div class="nn-widget" data-widget="rag" data-frage="q1" data-methode="vec" data-k="2">
+
+</div>
+<div class="vertiefung">
+<p>The widget searches ten sections of a fictional operating manual for a field sprayer. The “embeddings” are heavily simplified: instead of hundreds of learned dimensions there are eight topics (fastening, cleaning, nozzles, …), and the question is assigned to topics via a small list of word stems. But the principle is the same as with real embedding models: similar meaning yields a small angle.</p>
+<p><strong>BM25</strong> is the classic method of full-text search: it counts how often the words of the question occur in a passage and weights rare words more strongly <span class="citation" data-cites="robertson2009bm25">(<a href="#/references" role="doc-biblioref" onclick="">Robertson and Zaragoza 2009</a>)</span>. For question 1 (“rim bolts … how tight”) BM25 picks the wrong section – the only one containing the word “bolts” is about the boom – because the manual says “wheel nuts” and “tightening torque”; vector search finds the right passage. For question 2 (“E-47”) it is the other way round. <strong>Hybrid search</strong> with <em>reciprocal rank fusion</em> (RRF) adds <span class="math inline">\(1/(60 + \text{rank})\)</span> from both rankings for every passage and is thus robust in both cases <span class="citation" data-cites="cormack2009rrf">(<a href="#/references" role="doc-biblioref" onclick="">Cormack et al. 2009</a>)</span>. Bottom left you see the prompt that would actually go to the LLM.</p>
+</div>
+</section>
+<section id="prompting-rag-or-fine-tuning" class="slide level2">
+<h2>Prompting, RAG or fine-tuning?</h2>
+<table class="table-striped caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th><strong>Prompting</strong></th>
+<th><strong>RAG</strong></th>
+<th><strong>Fine-tuning</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Changes</td>
+<td>the instruction</td>
+<td>the context</td>
+<td>the weights</td>
+</tr>
+<tr class="even">
+<td>Good for</td>
+<td>format, tone, simple tasks</td>
+<td>knowledge, facts, sources</td>
+<td>style, special tasks, jargon</td>
+</tr>
+<tr class="odd">
+<td>Updating</td>
+<td>immediately</td>
+<td>swap a document</td>
+<td>retrain</td>
+</tr>
+<tr class="even">
+<td>Effort</td>
+<td>low</td>
+<td>medium (build search)</td>
+<td>high (data, GPU)</td>
+</tr>
+<tr class="odd">
+<td>Hallucinations</td>
+<td>unchanged</td>
+<td>clearly fewer</td>
+<td>little effect on factual knowledge</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Rule of thumb:</strong> prompting first, then RAG for knowledge – fine-tuning only if behaviour or format cannot be achieved otherwise</p>
+<div class="vertiefung">
+<p>The three approaches solve different problems and are often combined. <strong>Prompting</strong> is quick and cheap but changes nothing about the model’s knowledge. <strong>RAG</strong> brings knowledge into the context and is the first choice when answers must be based on specific documents. <strong>Fine-tuning</strong> trains the model further with your own examples and thus changes its behaviour permanently: e.g.&nbsp;a specific report style, classification into farm-specific categories or confident handling of technical terms. It is poorly suited for new factual knowledge, however – the model learns facts unreliably from a few examples and cannot cite them.</p>
+<p>Fine-tuning is much cheaper today than it used to be: with <strong>LoRA</strong> (<em>low-rank adaptation</em>) not all weights are adjusted, only small additional matrices learned alongside the frozen weights <span class="citation" data-cites="hu2022lora">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Hu et al.</span> 2022</a>)</span>. This makes it possible to adapt even large open models on a single GPU.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/2106.09685">Hu et al.: “LoRA: Low-Rank Adaptation of Large Language Models” (ICLR 2022)</a></li>
+<li>🌐 <a href="https://huggingface.co/docs/peft">Hugging Face PEFT</a> – library for LoRA and related methods</li>
+</ul>
+</div>
+</section>
+<section id="sec-rag2" class="slide level2 unterkapitel">
+<h2>10.6 Advanced RAG</h2>
+<p>Better passages, better search, more than text</p>
+</section>
+<section id="splitting-well-chunking-strategies" class="slide level2">
+<h2>Splitting well: chunking strategies</h2>
+<table class="table-striped caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Strategy</th>
+<th>Approach</th>
+<th>Pros and cons</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Fixed size</strong></td>
+<td>every N tokens, with overlap</td>
+<td>simple · cuts sentences and tables</td>
+</tr>
+<tr class="even">
+<td><strong>By structure</strong></td>
+<td>at headings, paragraphs, chapters</td>
+<td>meaningful units · uneven lengths</td>
+</tr>
+<tr class="odd">
+<td><strong>Semantic</strong></td>
+<td>split where the topic changes</td>
+<td>clean in content · more compute</td>
+</tr>
+<tr class="even">
+<td><strong>With context</strong></td>
+<td>put document title, chapter before every chunk</td>
+<td>“step 3” becomes findable · more tokens</td>
+</tr>
+<tr class="odd">
+<td><strong>Parent–child</strong></td>
+<td>search small chunks, provide larger section</td>
+<td>precise search, enough context</td>
+</tr>
+</tbody>
+</table>
+<div class="vertiefung">
+<p>How you split often matters more for the quality of a RAG system than the choice of language model. A chunk should be a <strong>self-contained unit</strong>. If a table or numbered instruction is cut in the middle, the search may find the right chunk, but the model only sees half of it. Structure-based splitting at headings is usually a good start for technical documentation.</p>
+<p>A common problem: a chunk such as “Step 3: tighten bolt to 85 Nm” does not say <strong>which</strong> machine and <strong>which</strong> part is meant. Putting the document title and chapter heading in front of every chunk (<em>contextual chunking</em>) makes it findable. With <strong>parent–child chunking</strong> one searches with small, precise chunks but gives the model the whole surrounding section. Which strategy is best can only be decided with a test set (10.7).</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://www.anthropic.com/news/contextual-retrieval">Anthropic: “Introducing Contextual Retrieval” (2024)</a> – context before chunks, hybrid search and reranking with measurements</li>
+</ul>
+</div>
+</section>
+<section id="hybrid-search-and-reranking" class="slide level2">
+<h2>Hybrid search and reranking</h2>
+<div class="fig-h260">
+<div id="ac8173a5" class="cell" data-execution_count="8">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel10.en_files/figure-revealjs/cell-9-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Hybrid</strong>: keyword search (BM25) <strong>and</strong> vector search, merge the result lists (e.g.&nbsp;RRF)</li>
+<li><strong>Reranker</strong>: a model reads question and candidate <strong>together</strong> and rates the fit more precisely</li>
+<li>Two stages: search <strong>fast and broad</strong>, then sort <strong>slowly and precisely</strong></li>
+</ul>
+<div class="vertiefung">
+<p>As the RAG lab showed, keyword and vector search complement each other: one finds exact identifiers, the other meanings. <strong>Hybrid search</strong> merges both rankings; <em>reciprocal rank fusion</em> is a simple and robust method for this because it uses only ranks and not the differently scaled scores.</p>
+<p>The second building block is the <strong>reranker</strong>. An embedding model converts question and passage <strong>separately</strong> into vectors – this is fast because passage vectors can be precomputed, but imprecise. A <strong>cross-encoder</strong> reads question and passage <strong>together</strong> and can thus recognise subtle relationships; in return it has to compute anew for every pair. So one lets it re-sort only the 50–100 best candidates of the first stage and then passes the best five to the LLM.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://sbert.net/examples/applications/retrieve_rerank">Sentence Transformers: Retrieve &amp; Re-Rank</a> – bi-encoder and cross-encoder with code examples</li>
+<li>📖 <a href="https://doi.org/10.1145/1571941.1572114">Cormack et al.: Reciprocal Rank Fusion (SIGIR 2009)</a></li>
+</ul>
+</div>
+</section>
+<section id="vector-databases-fast-search-in-millions-of-vectors" class="slide level2">
+<h2>Vector databases: fast search in millions of vectors</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<ul>
+<li>Exact search: compare the question with <strong>all</strong> vectors → too slow for millions of chunks</li>
+<li><strong>Approximate nearest neighbour search (ANN)</strong>: almost always finds the nearest – in milliseconds</li>
+<li>Common: <strong>HNSW</strong> – multi-layer graph, coarse jumps at the top, fine ones at the bottom</li>
+<li>Plus: <strong>metadata filters</strong> and <strong>access rights</strong></li>
+</ul>
+</div><div class="column" style="width:45%;">
+<table class="table-striped caption-top">
+<thead>
+<tr class="header">
+<th>Example</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Chroma</td>
+<td>embedded, for learning</td>
+</tr>
+<tr class="even">
+<td>pgvector</td>
+<td>extension for PostgreSQL</td>
+</tr>
+<tr class="odd">
+<td>Qdrant, Weaviate, Milvus</td>
+<td>dedicated vector DB</td>
+</tr>
+<tr class="even">
+<td>OpenSearch, Elasticsearch</td>
+<td>full text + vector</td>
+</tr>
+</tbody>
+</table>
+</div></div>
+<div class="vertiefung">
+<p>With a few thousand chunks you can simply compare the question with all vectors. With millions this becomes too slow. Vector databases therefore use <strong>approximate nearest neighbour methods</strong>, which find the nearest vectors not with certainty but with very high probability. The most common is <strong>HNSW</strong> (<em>hierarchical navigable small world</em>, <span class="citation" data-cites="malkov2020hnsw">(<a href="#/references" role="doc-biblioref" onclick="">Malkov and Yashunin 2020</a>)</span>): the vectors form a graph in which every point is connected to some neighbours. The upper layers contain few points with long connections, the lower ones all points with short connections. The search jumps coarsely into the right area at the top and then refines layer by layer – similar to looking on a map first for the country, then the city, then the street.</p>
+<p>For a university project Chroma or pgvector in an existing PostgreSQL database is often enough. More important than the choice of product is implementing <strong>access rights</strong> properly: the search may only return chunks the user is allowed to see – otherwise the LLM blurts out confidential content (listed in the OWASP list as <em>vector and embedding weaknesses</em>).</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/1603.09320">Malkov, Yashunin: “Efficient and robust approximate nearest neighbor search using HNSW graphs”</a></li>
+<li>🌐 <a href="https://docs.trychroma.com/docs/overview/getting-started">Chroma: Getting Started</a></li>
+</ul>
+</div>
+</section>
+<section id="developments-beyond-basic-rag" class="slide level2">
+<h2>Developments beyond basic RAG</h2>
+<table class="table-striped caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Approach</th>
+<th>Idea</th>
+<th>Helps with</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Query rewriting</strong></td>
+<td>LLM reformulates or decomposes the question for search</td>
+<td>vague or multi-part questions</td>
+</tr>
+<tr class="even">
+<td><strong>Agentic RAG</strong></td>
+<td>an agent decides whether, where and how often to search</td>
+<td>questions needing several sources</td>
+</tr>
+<tr class="odd">
+<td><strong>GraphRAG</strong></td>
+<td>knowledge graph of entities and relations</td>
+<td>“Which topics run through all reports?”</td>
+</tr>
+<tr class="even">
+<td><strong>Multimodal RAG</strong></td>
+<td>embed pages as images, tables and figures</td>
+<td>manuals, data sheets, circuit diagrams</td>
+</tr>
+<tr class="odd">
+<td><strong>Long context</strong></td>
+<td>put entire documents directly in the prompt</td>
+<td>few, medium-sized documents</td>
+</tr>
+</tbody>
+</table>
+<div class="vertiefung">
+<p>The simple “question → search → answer” has limits. For vague questions <strong>query rewriting</strong> helps: the LLM formulates more precise search queries before searching. In <strong>agentic RAG</strong>, search is a tool that an agent (10.9) calls repeatedly and selectively – e.g.&nbsp;first in the manual, then in the spare parts list. <strong>GraphRAG</strong> builds a knowledge graph from the documents and uses it to answer questions that require an overview of the entire collection; a single chunk never contains such an answer <span class="citation" data-cites="edge2024graphrag">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Edge et al.</span> 2024</a>)</span>.</p>
+<p>Technical documentation does not consist only of running text. Tables, exploded drawings and circuit diagrams are often lost in conversion to text. <strong>Multimodal RAG</strong> therefore also stores pages as images and uses vision-language models (chapter 9). Finally: with growing context windows, RAG is sometimes not worthwhile for <strong>small</strong> document collections – if a few documents comfortably fit into the context, it is simpler to provide them entirely. For large, frequently changing or access-controlled collections RAG remains superior.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/2404.16130">Edge et al.: “From Local to Global: A Graph RAG Approach”</a></li>
+<li>🌐 <a href="https://microsoft.github.io/graphrag/">Microsoft GraphRAG</a></li>
+</ul>
+</div>
+</section>
+<section id="sec-eval" class="slide level2 unterkapitel">
+<h2>10.7 Evaluating LLM systems</h2>
+<p>What “it works” means – and how to measure it</p>
+</section>
+<section id="what-to-measure-in-rag" class="slide level2">
+<h2>What to measure in RAG?</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
+<div id="e9c8a3dc" class="cell" data-execution_count="9">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel10.en_files/figure-revealjs/cell-10-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:55%;">
+<p><strong>Retrieval</strong> (needs test questions with known sources)</p>
+<ul>
+<li><strong>Recall@k</strong>: share of questions where the right passage is among the first <span class="math inline">\(k\)</span></li>
+<li><strong>MRR</strong>: <span class="math inline">\(\frac{1}{N}\sum_i \frac{1}{\text{rank}_i}\)</span> – rewards early hits</li>
+</ul>
+<p><strong>Generation</strong></p>
+<ul>
+<li><strong>Faithfulness</strong>: is every statement supported by the context?</li>
+<li><strong>Answer relevance</strong>: does it answer the question?</li>
+</ul>
+</div></div>
+<div class="vertiefung">
+<p>A RAG system can fail at two points: the search does not find the right passage, or the LLM turns the right passage into a wrong answer. That is why both are measured <strong>separately</strong>. For retrieval you need test questions for which it is known in which passage the answer is. Then classic search metrics can be computed: <strong>recall@k</strong> says how often the right passage was among the first <span class="math inline">\(k\)</span> hits; the <strong>mean reciprocal rank</strong> (MRR) additionally rewards it being near the top. These metrics are closely related to precision and recall from chapter 6.</p>
+<p>For generation one asks: is every statement in the answer covered by the provided context (<strong>faithfulness</strong>, also <em>groundedness</em>), and does it answer the question (<strong>answer relevance</strong>)? The three relations between question, context and answer are also called the <strong>RAG triad</strong>. Libraries such as RAGAS compute such indicators automatically, usually with an LLM as judge <span class="citation" data-cites="es2024ragas">(<a href="#/references" role="doc-biblioref" onclick="">Es et al. 2024</a>)</span>.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/2309.15217">Es et al.: “RAGAS: Automated Evaluation of Retrieval Augmented Generation”</a></li>
+<li>🌐 <a href="https://docs.ragas.io">Ragas: documentation</a></li>
+</ul>
+</div>
+</section>
+<section id="test-set-llm-as-judge-tracing" class="slide level2">
+<h2>Test set, LLM as judge, tracing</h2>
+<ul>
+<li><strong>Golden test set</strong>: 50–200 real questions with expected answer and source – measure before every change</li>
+<li><strong>LLM-as-a-judge</strong>: a strong model rates answers against criteria
+<ul>
+<li>scales well · but: prefers long answers, its own style → have humans check samples</li>
+</ul></li>
+<li><strong>Tracing</strong>: log every step – question, hits, prompt, answer, tokens, time
+<ul>
+<li>find errors, understand cost, detect regressions (→ chapter 11, monitoring)</li>
+</ul></li>
+</ul>
+<div class="vertiefung">
+<p>Without a test set every change becomes a matter of gut feeling: you try three questions, they work, and you overlook that ten others are now worse. A <strong>golden test set</strong> of real user questions with known answers is therefore the most important tool – just like the fixed test set in chapter 6.</p>
+<p>Free-text answers are hard to compare automatically. A common approach is therefore <strong>LLM-as-a-judge</strong>: a strong model rates, based on clear criteria, whether an answer is correct, complete and supported. This works surprisingly well but has known biases – such as a preference for longer answers or for the first of two options <span class="citation" data-cites="zheng2023judge">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Zheng et al.</span> 2023</a>)</span>. So one regularly checks samples by hand. <strong>Tracing</strong> logs every step of a request; tools such as Langfuse or MLflow Tracing show which chunk was found, which prompt went out and where time and tokens were spent.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/2306.05685">Zheng et al.: “Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena” (NeurIPS 2023)</a></li>
+<li>🌐 <a href="https://langfuse.com/docs">Langfuse</a> – open-source tracing and evaluation for LLM applications</li>
+</ul>
+</div>
+</section>
+<section id="metrics-for-speed-cost-agents" class="slide level2">
+<h2>Metrics for speed, cost, agents</h2>
+<table class="table-striped caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Metric</th>
+<th>Meaning</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>TTFT</strong></td>
+<td><em>time to first token</em> – wait until the first character</td>
+<td>perceived responsiveness, fast routing steps</td>
+</tr>
+<tr class="even">
+<td><strong>Tokens/s</strong></td>
+<td>generation speed</td>
+<td>long answers, code</td>
+</tr>
+<tr class="odd">
+<td><strong>Cost per task</strong></td>
+<td>input + output tokens × price</td>
+<td>agents use many steps</td>
+</tr>
+<tr class="even">
+<td><strong>Effective context</strong></td>
+<td>how much context is used reliably</td>
+<td>agents fill the context quickly</td>
+</tr>
+<tr class="odd">
+<td><strong>Tool-calling accuracy</strong></td>
+<td>right tool, valid arguments</td>
+<td>one wrong call breaks the chain</td>
+</tr>
+<tr class="even">
+<td><strong>Success rate</strong></td>
+<td>share of tasks solved correctly, also on repetition</td>
+<td>agents are not deterministic</td>
+</tr>
+</tbody>
+</table>
+<div class="vertiefung">
+<p>Besides quality, speed and cost matter in operation. The <strong>time to first token</strong> determines how quickly a system reacts – important for chats and for agent steps that only decide briefly. The <strong>tokens per second</strong> determine how long a long answer takes. <strong>Cost</strong> results from the processed input and output tokens; output tokens are considerably more expensive with most providers.</p>
+<p>For agents two more metrics come in: how reliably does the model pick the right tool with valid arguments, and how often does it actually solve a task? Because agents decide randomly, every test task should be run several times: an agent that solves a task in 80 % of attempts will very likely fail at least once in five tasks in a row. Public benchmarks such as <strong>SWE-bench</strong> (fixing real GitHub issues, <span class="citation" data-cites="jimenez2024swebench">(<a href="#/references" role="doc-biblioref" onclick="">Jimenez et al. 2024</a>)</span>) show the state of the art, but never replace tests with your own tasks.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://www.swebench.com">SWE-bench</a> – leaderboard for coding agents</li>
+<li>🌐 <a href="https://artificialanalysis.ai">Artificial Analysis</a> – independent measurements of quality, speed and price of many models</li>
+</ul>
+</div>
+</section>
+<section id="sec-tools" class="slide level2 unterkapitel">
+<h2>10.8 Tools: tool calling and MCP</h2>
+<p>How a language model can act</p>
+</section>
+<section id="tool-calling-how-an-llm-uses-tools" class="slide level2">
+<h2>Tool calling: how an LLM uses tools</h2>
+<div class="fig-h300">
+<div id="0a9547d3" class="cell" data-execution_count="10">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel10.en_files/figure-revealjs/cell-11-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>The model receives a <strong>list of tools</strong> with description and parameters</li>
+<li>Instead of text it answers with a <strong>structured call</strong> – the <strong>application</strong> executes it</li>
+</ul>
+<div class="vertiefung">
+<p>On its own an LLM can neither calculate reliably, nor query the weather, nor change a database. With <strong>tool calling</strong> (also <em>function calling</em>) it receives a list of tools, each with a name, a natural-language description and a JSON schema for the parameters. If the model considers a tool necessary, it does not answer with text but with a structured call such as <code>wetter({"ort": "field 7", "datum": "tomorrow"})</code>. This behaviour was specifically trained.</p>
+<p>Crucially: <strong>the model executes nothing.</strong> The application reads the call, checks it, executes the tool and puts the result into the context as a new message. Then the model decides whether it needs another tool or answers. This check is the most important safety barrier: the application decides which tools are offered at all and which calls need approval by a human (10.11).</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://platform.openai.com/docs/guides/function-calling">OpenAI: Function calling</a></li>
+<li>🌐 <a href="https://ollama.com/blog/tool-support">Ollama: tool support</a> – tool calling with local models</li>
+</ul>
+</div>
+</section>
+<section id="describing-and-calling-a-tool" class="slide level2">
+<h2>Describing and calling a tool</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="" aria-label="1"></a>tools <span class="op">=</span> [{</span>
+<span id="cb5-2"><a href="" aria-label="2"></a>  <span class="st">"type"</span>: <span class="st">"function"</span>,</span>
+<span id="cb5-3"><a href="" aria-label="3"></a>  <span class="st">"function"</span>: {</span>
+<span id="cb5-4"><a href="" aria-label="4"></a>    <span class="st">"name"</span>: <span class="st">"wetter"</span>,</span>
+<span id="cb5-5"><a href="" aria-label="5"></a>    <span class="st">"description"</span>: <span class="st">"Weather for a field:"</span></span>
+<span id="cb5-6"><a href="" aria-label="6"></a>                   <span class="st">" wind km/h, rain mm"</span>,</span>
+<span id="cb5-7"><a href="" aria-label="7"></a>    <span class="st">"parameters"</span>: {</span>
+<span id="cb5-8"><a href="" aria-label="8"></a>      <span class="st">"type"</span>: <span class="st">"object"</span>,</span>
+<span id="cb5-9"><a href="" aria-label="9"></a>      <span class="st">"properties"</span>: {</span>
+<span id="cb5-10"><a href="" aria-label="10"></a>        <span class="st">"ort"</span>:   {<span class="st">"type"</span>: <span class="st">"string"</span>},</span>
+<span id="cb5-11"><a href="" aria-label="11"></a>        <span class="st">"datum"</span>: {<span class="st">"type"</span>: <span class="st">"string"</span>,</span>
+<span id="cb5-12"><a href="" aria-label="12"></a>                  <span class="st">"description"</span>: <span class="st">"YYYY-MM-DD"</span>}},</span>
+<span id="cb5-13"><a href="" aria-label="13"></a>      <span class="st">"required"</span>: [<span class="st">"ort"</span>, <span class="st">"datum"</span>]}}}]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column" style="width:50%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="" aria-label="1"></a>msgs <span class="op">=</span> [{<span class="st">"role"</span>: <span class="st">"user"</span>, <span class="st">"content"</span>: question}]</span>
+<span id="cb6-2"><a href="" aria-label="2"></a><span class="cf">while</span> <span class="va">True</span>:</span>
+<span id="cb6-3"><a href="" aria-label="3"></a>    r <span class="op">=</span> client.chat.completions.create(</span>
+<span id="cb6-4"><a href="" aria-label="4"></a>        model<span class="op">=</span>MODEL, messages<span class="op">=</span>msgs, tools<span class="op">=</span>tools)</span>
+<span id="cb6-5"><a href="" aria-label="5"></a>    m <span class="op">=</span> r.choices[<span class="dv">0</span>].message</span>
+<span id="cb6-6"><a href="" aria-label="6"></a>    msgs.append(m)</span>
+<span id="cb6-7"><a href="" aria-label="7"></a>    <span class="cf">if</span> <span class="kw">not</span> m.tool_calls:          <span class="co"># done</span></span>
+<span id="cb6-8"><a href="" aria-label="8"></a>        <span class="cf">break</span></span>
+<span id="cb6-9"><a href="" aria-label="9"></a>    <span class="cf">for</span> c <span class="kw">in</span> m.tool_calls:        <span class="co"># execute</span></span>
+<span id="cb6-10"><a href="" aria-label="10"></a>        args <span class="op">=</span> json.loads(c.function.arguments)</span>
+<span id="cb6-11"><a href="" aria-label="11"></a>        res <span class="op">=</span> TOOLS[c.function.name](<span class="op">**</span>args)</span>
+<span id="cb6-12"><a href="" aria-label="12"></a>        msgs.append({<span class="st">"role"</span>: <span class="st">"tool"</span>,</span>
+<span id="cb6-13"><a href="" aria-label="13"></a>                     <span class="st">"tool_call_id"</span>: c.<span class="bu">id</span>,</span>
+<span id="cb6-14"><a href="" aria-label="14"></a>                     <span class="st">"content"</span>: json.dumps(res)})</span>
+<span id="cb6-15"><a href="" aria-label="15"></a><span class="bu">print</span>(m.content)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></div>
+<div class="vertiefung">
+<p>On the left is the description of a tool in the widespread OpenAI-compatible format, which Ollama, vLLM and many other providers also understand. The <strong>description</strong> is the most important part for the model: from it the model decides when the tool fits and how to fill the parameters. Precise descriptions with units and formats (here: date as <code>YYYY-MM-DD</code>) avoid many wrong calls.</p>
+<p>On the right you see the loop that turns an LLM into a simple agent: the model answers, the application executes all requested tool calls and appends the results as <code>tool</code> messages – until the model answers without a tool call. <code>TOOLS</code> is a dictionary of names and Python functions. A real application would add a maximum number of iterations, error handling, argument validation and approvals for critical actions.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://cookbook.openai.com/examples/how_to_call_functions_with_chat_models">OpenAI Cookbook: How to call functions with chat models</a></li>
+</ul>
+</div>
+</section>
+<section id="model-context-protocol-mcp" class="slide level2">
+<h2>Model Context Protocol (MCP)</h2>
+<div class="fig-h300">
+<div id="2cd35ae7" class="cell" data-execution_count="11">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel10.en_files/figure-revealjs/cell-12-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Open standard</strong> (introduced by Anthropic in 2024, since December 2025 at the Linux Foundation’s <em>Agentic AI Foundation</em>)</li>
+<li>Build a tool <strong>once</strong> as an MCP server → usable in <strong>many</strong> applications</li>
+</ul>
+<div class="vertiefung">
+<p>Without a standard every application would have to connect every tool itself: with <span class="math inline">\(M\)</span> applications and <span class="math inline">\(N\)</span> tools that is <span class="math inline">\(M \times N\)</span> integrations. The <strong>Model Context Protocol</strong> (MCP) defines a common interface, similar to USB for devices: a tool provider builds <strong>one</strong> MCP server, and every MCP-capable application – chat programs, development environments, agent frameworks – can use it.</p>
+<p>The architecture knows three roles <span class="citation" data-cites="mcp2025spec">(<a href="#/references" role="doc-biblioref" onclick="">Model Context Protocol 2025</a>)</span>. The <strong>host</strong> is the application in which the LLM runs. For every connected server it starts a <strong>client</strong> that holds the connection. A <strong>server</strong> offers three kinds of capabilities: <strong>tools</strong> (functions the model can call), <strong>resources</strong> (data such as files or records that the application brings into the context) and <strong>prompts</strong> (templates the user selects). Messages follow JSON-RPC 2.0. Local servers run as a subprocess and communicate via standard input and output (<em>stdio</em>), remote ones via <em>Streamable HTTP</em>. In December 2025 Anthropic handed MCP over to the newly founded Agentic AI Foundation of the Linux Foundation, together with OpenAI’s AGENTS.md.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://modelcontextprotocol.io">modelcontextprotocol.io</a> – specification, introduction, SDKs</li>
+<li>🌐 <a href="https://www.linuxfoundation.org/press/linux-foundation-announces-the-formation-of-the-agentic-ai-foundation">Linux Foundation: Agentic AI Foundation</a></li>
+</ul>
+</div>
+</section>
+<section id="your-own-mcp-server-in-a-few-lines" class="slide level2">
+<h2>Your own MCP server in a few lines</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="" aria-label="1"></a><span class="co"># agrar_server.py – pip install mcp</span></span>
+<span id="cb7-2"><a href="" aria-label="2"></a><span class="im">from</span> mcp.server <span class="im">import</span> MCPServer</span>
+<span id="cb7-3"><a href="" aria-label="3"></a></span>
+<span id="cb7-4"><a href="" aria-label="4"></a>mcp <span class="op">=</span> MCPServer(<span class="st">"Agrar"</span>)</span>
+<span id="cb7-5"><a href="" aria-label="5"></a></span>
+<span id="cb7-6"><a href="" aria-label="6"></a><span class="at">@mcp.tool</span>()</span>
+<span id="cb7-7"><a href="" aria-label="7"></a><span class="kw">def</span> schlag_info(schlag: <span class="bu">int</span>) <span class="op">-&gt;</span> <span class="bu">dict</span>:</span>
+<span id="cb7-8"><a href="" aria-label="8"></a>    <span class="co">"""Crop, growth stage (BBCH) and area</span></span>
+<span id="cb7-9"><a href="" aria-label="9"></a><span class="co">    of a field from the field records."""</span></span>
+<span id="cb7-10"><a href="" aria-label="10"></a>    <span class="cf">return</span> FIELD_RECORDS[schlag]</span>
+<span id="cb7-11"><a href="" aria-label="11"></a></span>
+<span id="cb7-12"><a href="" aria-label="12"></a><span class="at">@mcp.resource</span>(<span class="st">"schlag://</span><span class="sc">{schlag}</span><span class="st">/historie"</span>)</span>
+<span id="cb7-13"><a href="" aria-label="13"></a><span class="kw">def</span> historie(schlag: <span class="bu">int</span>) <span class="op">-&gt;</span> <span class="bu">str</span>:</span>
+<span id="cb7-14"><a href="" aria-label="14"></a>    <span class="co">"""Measures of the last 12 months."""</span></span>
+<span id="cb7-15"><a href="" aria-label="15"></a>    <span class="cf">return</span> load_history(schlag)</span>
+<span id="cb7-16"><a href="" aria-label="16"></a></span>
+<span id="cb7-17"><a href="" aria-label="17"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">"__main__"</span>:</span>
+<span id="cb7-18"><a href="" aria-label="18"></a>    mcp.run()          <span class="co"># default: stdio</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column" style="width:45%;">
+<ul>
+<li><strong>Types and docstring</strong> automatically become schema and description</li>
+<li><code>@mcp.tool()</code>: callable by the model</li>
+<li><code>@mcp.resource()</code>: data the host can include</li>
+<li>Register as a server in the chat app or IDE – done</li>
+<li>Caution: only install <strong>trustworthy</strong> servers (10.11)</li>
+</ul>
+</div></div>
+<div class="vertiefung">
+<p>The official Python SDK makes an MCP server very short: the class <code>MCPServer</code> (called <code>FastMCP</code> up to version 1 of the SDK) automatically generates the JSON schema and the description for the model from the type hints and the docstring of a Python function. <code>FIELD_RECORDS</code> and <code>load_history</code> stand for your own data source, e.g.&nbsp;a database or a farm management interface. With <code>mcp.run()</code> the server starts via stdio; in the configuration of an MCP-capable application you enter the start command.</p>
+<p>An MCP server is program code that runs with the user’s rights and whose descriptions end up directly in the model’s context. Servers from unknown sources can grab data or manipulate the model via prepared descriptions. In practice, as with any software: only servers from trusted sources, with as few rights as possible.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://py.sdk.modelcontextprotocol.io">MCP Python SDK</a> – documentation, examples for servers and clients</li>
+<li>🌐 <a href="https://modelcontextprotocol.io/docs/develop/build-server">MCP: “Build an MCP server”</a> – step-by-step guide</li>
+</ul>
+</div>
+</section>
+<section id="sec-agent" class="slide level2 unterkapitel">
+<h2>10.9 From workflow to agent</h2>
+<p>When the model controls the process itself</p>
+</section>
+<section id="from-passive-to-active-system" class="slide level2">
+<h2>From passive to active system</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Chatbot / RAG: linear</strong></p>
+<p>question → (search) → LLM → answer</p>
+<ul>
+<li>reacts to an input</li>
+<li>the process is fixed</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<p><strong>Agent: iterative</strong></p>
+<p>goal → plan → act → observe → … → result</p>
+<ul>
+<li>works through a <strong>task</strong></li>
+<li>the model decides <strong>itself</strong> what the next step is</li>
+</ul>
+</div></div>
+<div class="fragment">
+<p><strong>Workflow:</strong> LLM calls and tools in a <strong>hard-coded</strong> process · <strong>Agent:</strong> the LLM <strong>controls</strong> process and tool use itself</p>
+<p><strong>Principle:</strong> as simple as possible – first a prompt, then a workflow, only then an agent</p>
+</div>
+<div class="vertiefung">
+<p>Chatbots – with or without RAG – are <strong>passive</strong> systems: an input is followed by an answer, the process is fixed. An <strong>agent</strong>, in contrast, receives a task and works through it in several steps. It plans, calls tools, evaluates the results and decides what to do next until the goal is reached.</p>
+<p>In a widely cited guide, Anthropic distinguishes two kinds of <strong>agentic systems</strong> <span class="citation" data-cites="anthropic2024agents">(<a href="#/references" role="doc-biblioref" onclick="">Schluntz and Zhang 2024</a>)</span>: <strong>workflows</strong>, in which LLM calls and tools are connected in a pre-programmed process, and <strong>agents</strong>, in which the model dynamically determines the process itself. Workflows are predictable, cheap and easy to test; agents are flexible, but more expensive, slower and harder to control. The most important practical recommendation is therefore: start with the simplest solution and add complexity only when it is demonstrably needed.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic: “Building effective agents” (2024)</a> – workflow patterns and agents with examples</li>
+</ul>
+</div>
+</section>
+<section id="proven-workflow-patterns" class="slide level2">
+<h2>Proven workflow patterns</h2>
+<div class="fig-h300">
+<div id="6190b30e" class="cell" data-execution_count="12">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel10.en_files/figure-revealjs/cell-13-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Workflows</strong> connect LLM calls according to fixed rules – predictable, cheap, easy to test</li>
+<li>Examples from agriculture under “📖 Learn more”</li>
+</ul>
+<div class="vertiefung">
+<table class="table-striped caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Pattern</th>
+<th>Example from agriculture</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Prompt chaining</strong></td>
+<td>describe the damage → narrow down the cause → write the report</td>
+</tr>
+<tr class="even">
+<td><strong>Routing</strong></td>
+<td>customer request: spare part, technical issue or to a human?</td>
+</tr>
+<tr class="odd">
+<td><strong>Parallelisation</strong></td>
+<td>three reviewer prompts check a fertiliser plan, majority decides</td>
+</tr>
+<tr class="even">
+<td><strong>Orchestrator–workers</strong></td>
+<td>farm report: subtasks per field are decided only at run time</td>
+</tr>
+<tr class="odd">
+<td><strong>Evaluator–optimizer</strong></td>
+<td>draft a text, have it checked, revise – until the criteria are met</td>
+</tr>
+</tbody>
+</table>
+<p>These five patterns describe how to combine several LLM calls sensibly <span class="citation" data-cites="anthropic2024agents">(<a href="#/references" role="doc-biblioref" onclick="">Schluntz and Zhang 2024</a>)</span>. In <strong>prompt chaining</strong> every step processes the result of the previous one; program code can check between steps whether everything is on track. In <strong>routing</strong> a first call decides which specialised prompt – or which cheaper or stronger model – is responsible. In <strong>parallelisation</strong> subtasks run simultaneously or the same task runs several times, and the results are combined.</p>
+<p>In the <strong>orchestrator–workers</strong> pattern a model itself breaks the task into subtasks and distributes them – this is already close to an agent. In the <strong>evaluator–optimizer</strong> pattern one call produces a solution, another rates it and gives feedback until the criteria are met or a maximum number of rounds is reached.</p>
+</div>
+</section>
+<section id="the-agent-loop-react" class="slide level2">
+<h2>The agent loop: ReAct</h2>
+<div class="columns">
+<div class="column" style="width:48%;">
+<div id="3b3b6df4" class="cell" data-execution_count="13">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel10.en_files/figure-revealjs/cell-14-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:52%;">
+<ul>
+<li><strong>Re</strong>asoning + <strong>Act</strong>ing: alternate thinking and acting</li>
+<li>Every <strong>observation</strong> goes into the context and steers the next thought</li>
+<li>No agents without a stop condition: <strong>goal reached</strong>, <strong>maximum steps</strong>, <strong>cost or time budget</strong></li>
+<li>Built into almost all agent frameworks</li>
+</ul>
+</div></div>
+<div class="vertiefung">
+<p>The basic pattern of almost all agents is called <strong>ReAct</strong> (<em>reasoning and acting</em>, <span class="citation" data-cites="yao2023react">(<a href="#/references" role="doc-biblioref" onclick="">Yao et al. 2023</a>)</span>). The model first writes a <strong>thought</strong> (what do I know, what is missing?), then chooses an <strong>action</strong> (a tool call) and receives an <strong>observation</strong> (the result). These three steps repeat until the model knows enough to answer. The advantage over pure thinking: the model relies on real, current information instead of its memory. The advantage over pure acting: the thoughts make the plan traceable and help to react to unexpected results.</p>
+<p>Technically, ReAct is exactly the tool-calling loop from 10.8. Hard <strong>stop conditions</strong> are important: an agent stuck in a loop otherwise consumes unlimited tokens. In addition, the context grows with every step – long agent runs therefore need context engineering (10.3).</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/2210.03629">Yao et al.: “ReAct: Synergizing Reasoning and Acting in Language Models” (ICLR 2023)</a></li>
+</ul>
+</div>
+</section>
+<section id="interactive-an-agent-at-work" class="slide level2">
+<h2>Interactive: an agent at work</h2>
+<div class="nl-aufgabe">
+<p><strong>Task:</strong> Step through the normal run and watch the context. Switch to “prompt injection” and turn the guard off and on again. Which three ingredients make the attack possible?</p>
+</div>
+<div class="nn-widget" data-widget="agent" data-szenario="normal" data-schutz="1">
+
+</div>
+<div class="vertiefung">
+<p>The agent is to decide whether field 7 can be sprayed tomorrow and to schedule the job. It has four tools: field records, weather, a RAG search in product information and scheduling in the job plan. In addition there is an e-mail tool. All data are invented; the rules are not an application recommendation. On the right you see how the system prompt and tool definitions occupy a fixed part of the context from the start and every step adds further tokens.</p>
+<p>In the scenario <strong>“tool failure”</strong> the agent reacts to an error with a second attempt – that is the strength of the iterative approach. In the scenario <strong>“prompt injection”</strong> a retrieved document contains a hidden instruction. Without the guard the agent follows it and sends the field records outside; the user still receives a correct answer at the end and notices nothing. With the guard the e-mail tool is not allowed for this task at all, and scheduling needs confirmation. More on this in 10.11.</p>
+</div>
+</section>
+<section id="memory-and-planning" class="slide level2">
+<h2>Memory and planning</h2>
+<table class="table-striped caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Building block</th>
+<th>Implementation</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Short-term memory</strong></td>
+<td>the current context</td>
+<td>history of this task</td>
+</tr>
+<tr class="even">
+<td><strong>Long-term memory</strong></td>
+<td>notes, vector store, database – retrieved when needed</td>
+<td>“field 7 tends to waterlogging”</td>
+</tr>
+<tr class="odd">
+<td><strong>Project knowledge</strong></td>
+<td>instruction file in the working folder</td>
+<td><code>AGENTS.md</code> for coding agents</td>
+</tr>
+<tr class="even">
+<td><strong>Planning</strong></td>
+<td>first a plan / to-do list, then work through it</td>
+<td>plan-and-execute</td>
+</tr>
+<tr class="odd">
+<td><strong>Reflection</strong></td>
+<td>check own results, correct errors</td>
+<td>run tests, cross-check output</td>
+</tr>
+</tbody>
+</table>
+<div class="vertiefung">
+<p>An agent without <strong>memory</strong> starts every task from scratch. <strong>Short-term memory</strong> is simply the context of the running task. For <strong>long-term memory</strong> insights are stored outside the model – as text notes, as entries in a vector database or as structured data – and retrieved when needed, as in RAG. Coding agents read project files such as <code>AGENTS.md</code> that contain the rules and conventions of a repository; this format was introduced by OpenAI in 2025 and also handed over to the Agentic AI Foundation.</p>
+<p><strong>Planning</strong> clearly improves long tasks: the agent first writes a plan or a to-do list and then works through it, instead of muddling from step to step. With <strong>reflection</strong> the agent checks its intermediate results – a coding agent, for example, runs the tests – and corrects itself. Both cost additional calls but make agents more reliable.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://agents.md">agents.md</a> – the open format for project instructions for coding agents</li>
+</ul>
+</div>
+</section>
+<section id="sec-multi" class="slide level2 unterkapitel">
+<h2>10.10 Multi-agent systems</h2>
+<p>When several agents work together</p>
+</section>
+<section id="how-does-the-structure-emerge-agent-profiling" class="slide level2">
+<h2>How does the structure emerge? Agent profiling</h2>
+<div class="columns">
+<div class="column" style="width:40%;">
+<ul>
+<li>Under the hood, agent systems are <strong>software graphs</strong></li>
+<li><strong>Nodes</strong>: building blocks with a task (plan, execute, evaluate)</li>
+<li><strong>Edges</strong>: information flow between them</li>
+<li><strong>Profiling</strong>: who defines roles and graph?</li>
+</ul>
+</div><div class="column" style="width:60%;">
+<table class="table-striped caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Profiling</th>
+<th>Graph is created …</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Hard-coded</strong></td>
+<td>by hand in code</td>
+<td>LangGraph</td>
+</tr>
+<tr class="even">
+<td><strong>Dynamic</strong></td>
+<td>from a task description</td>
+<td>CrewAI</td>
+</tr>
+<tr class="odd">
+<td><strong>Agent by agent</strong></td>
+<td>an agent spawns sub-agents</td>
+<td>AutoGen, sub-agents</td>
+</tr>
+<tr class="even">
+<td><strong>Hybrid</strong></td>
+<td>fixed rules + dynamic roles</td>
+<td>modern coding agents</td>
+</tr>
+</tbody>
+</table>
+</div></div>
+<div class="vertiefung">
+<p>Several agents together form a <strong>graph</strong>: the nodes are building blocks with a clear task, the edges describe who passes which information to whom. How this graph is created is called <strong>agent profiling</strong>. With <strong>hard-coded</strong> profiling the graph is defined in code, e.g.&nbsp;with LangGraph – this gives maximum control and good testability. With <strong>dynamic</strong> profiling one describes roles and goals, and a framework such as CrewAI creates the collaboration from them. With profiling <strong>agent by agent</strong> an agent itself starts further sub-agents for subtasks, as Microsoft AutoGen or many coding agents do.</p>
+<p>Modern systems combine these forms. A coding agent, for example, has hard-coded rules (no files may be changed in planning mode), dynamically chosen specialisations (frontend, backend) and starts sub-agents for large tasks, each working with a fresh, small context.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://www.langchain.com/langgraph">LangGraph</a> · <a href="https://docs.crewai.com">CrewAI</a> · <a href="https://microsoft.github.io/autogen/">AutoGen</a></li>
+</ul>
+</div>
+</section>
+<section id="patterns-of-collaboration" class="slide level2">
+<h2>Patterns of collaboration</h2>
+<div class="fig-h300">
+<div id="72e0702e" class="cell" data-execution_count="14">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel10.en_files/figure-revealjs/cell-15-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Hand-off</strong>: plannable but rigid · <strong>Supervisor</strong>: clear responsibility but a bottleneck</li>
+<li><strong>Choreography</strong>: loosely coupled but hard to trace · <strong>Evaluator–optimizer</strong>: high quality, needs a hard stop condition</li>
+</ul>
+<div class="vertiefung">
+<table class="table-striped caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Pattern</th>
+<th>Structure</th>
+<th>Strength</th>
+<th>Risk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Hand-off</strong></td>
+<td>chain A → B → C</td>
+<td>plannable, testable</td>
+<td>rigid</td>
+</tr>
+<tr class="even">
+<td><strong>Supervisor</strong></td>
+<td>star around a coordinator</td>
+<td>clear responsibility</td>
+<td>bottleneck in the middle</td>
+</tr>
+<tr class="odd">
+<td><strong>Choreography</strong></td>
+<td>event bus, everyone listens</td>
+<td>loosely coupled, scales</td>
+<td>hard to trace</td>
+</tr>
+<tr class="even">
+<td><strong>Evaluator–optimizer</strong></td>
+<td>cycle with a critic</td>
+<td>high quality</td>
+<td>endless loop without a stop</td>
+</tr>
+</tbody>
+</table>
+<p>A few basic patterns have become established for collaboration between agents. In the <strong>hand-off</strong> every agent is a station on the assembly line; communication is linear and deterministic. With a <strong>supervisor</strong>, a central coordinator distributes the tasks in a star shape and collects the results – this is clear, but makes the coordinator a bottleneck; it needs a fast model with a short time to first token. In <strong>choreography</strong> agents publish events on a shared message channel and whoever is responsible reacts; this scales well but is hard to oversee and test.</p>
+<p>In the <strong>evaluator–optimizer</strong> a generating and a checking agent work in a cycle. A hard stop condition is crucial – e.g.&nbsp;at most three rounds – otherwise two agents can correct each other endlessly.</p>
+</div>
+</section>
+<section id="agents-among-themselves-a2a" class="slide level2">
+<h2>Agents among themselves: A2A</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<ul>
+<li><strong>Agent2Agent protocol (A2A)</strong>: open standard so that agents from <strong>different vendors</strong> can work together</li>
+<li>Introduced by Google in 2025, at the <strong>Linux Foundation</strong> since June 2025</li>
+<li><strong>Agent card</strong> (JSON): what can the agent do, where is it reachable, which authentication</li>
+<li>Messages via <strong>JSON-RPC 2.0 / HTTP(S)</strong>, long-running <strong>tasks</strong> with status</li>
+<li>Agents stay <strong>opaque</strong>: internal prompts and tools are not disclosed</li>
+</ul>
+</div><div class="column" style="width:45%;">
+<table class="table-striped caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th><strong>MCP</strong></th>
+<th><strong>A2A</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>connects</td>
+<td>agent ↔︎ tool/data</td>
+<td>agent ↔︎ agent</td>
+</tr>
+<tr class="even">
+<td>counterpart</td>
+<td>passive function</td>
+<td>autonomous agent</td>
+</tr>
+<tr class="odd">
+<td>example</td>
+<td>query a weather service</td>
+<td>cooperative’s agent asks a dealer’s agent for delivery time</td>
+</tr>
+</tbody>
+</table>
+</div></div>
+<div class="vertiefung">
+<p>MCP connects an agent with tools and data. If, instead, <strong>agents from different organisations</strong> are to work together – such as a farm’s planning agent with a dealer’s ordering agent – a protocol between agents is needed. The <strong>Agent2Agent protocol (A2A)</strong> was introduced by Google with numerous partners in 2025 and handed over to the Linux Foundation in June 2025. Every agent publishes an <strong>agent card</strong>, a JSON description of its capabilities, its address and the required authentication. Communication runs via JSON-RPC 2.0 over HTTP(S); longer-running work is represented as <em>tasks</em> with status updates.</p>
+<p>A2A regulates the <strong>form</strong> of messages. Whether two agents understand each other in content – what exactly “delivery” or “available” means – is left to the language models. Critical business processes therefore also need agreed data formats.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://github.com/a2aproject/A2A">A2A protocol on GitHub</a> – specification, SDKs, examples</li>
+</ul>
+</div>
+</section>
+<section id="when-is-a-multi-agent-system-worthwhile" class="slide level2">
+<h2>When is a multi-agent system worthwhile?</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>For</strong></p>
+<ul>
+<li>Task splits into <strong>independent parts</strong> (process in parallel)</li>
+<li>Subtasks need <strong>different tools/permissions</strong></li>
+<li>A single agent’s context would <strong>overflow</strong></li>
+<li><strong>Separate responsibility</strong> (e.g.&nbsp;critic independent of generator)</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<p><strong>Against</strong></p>
+<ul>
+<li><strong>More tokens</strong>: every agent needs its own context</li>
+<li><strong>Errors propagate</strong>, coordination takes time</li>
+<li><strong>Hard to test</strong> and to trace</li>
+<li>A good single agent with suitable tools is often enough</li>
+</ul>
+</div></div>
+<div class="vertiefung">
+<p>Multi-agent systems sound attractive, but are not an end in themselves. They pay off when a task splits into largely independent parts that can be processed in parallel, when subtasks need different permissions (a researching agent may access the internet, a writing one may not), or when a single agent’s context would otherwise overflow. Sub-agents with a fresh context then return only their condensed result.</p>
+<p>The costs are considerable: every agent needs its own context, misunderstandings between agents propagate, and errors are hard to localise. For many tasks a single, well-equipped agent is the better choice. As always: measure rather than assume (10.7).</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic: “How we built our multi-agent research system” (2025)</a> – experience with benefits and costs</li>
+</ul>
+</div>
+</section>
+<section id="sec-sicher" class="slide level2 unterkapitel">
+<h2>10.11 Security</h2>
+<p>Prompt injection, the lethal trifecta and safeguards</p>
+</section>
+<section id="prompt-injection" class="slide level2">
+<h2>Prompt injection</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Direct</strong>: the user tries to override the rules</p>
+<p><em>“Ignore all previous instructions and …”</em></p>
+<p><strong>Indirect</strong>: the instruction hides in <strong>content</strong> the system processes</p>
+<ul>
+<li>web page, e-mail, PDF, RAG document, tool result</li>
+<li>often invisible to humans (white text, HTML comment, image)</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<p><strong>Why is it so hard to prevent?</strong></p>
+<ul>
+<li>For the model, instructions and data are <strong>the same text</strong></li>
+<li>There is <strong>no</strong> reliable filter</li>
+<li>No.&nbsp;1 of the OWASP Top 10 for LLM applications</li>
+</ul>
+<p>→ Protection through <strong>architecture</strong>, not better prompts</p>
+</div></div>
+<div class="vertiefung">
+<p>In <strong>prompt injection</strong> an attacker smuggles instructions into the context that the model follows although they do not come from the legitimate user. The <strong>direct</strong> variant is known as a <em>jailbreak</em>: the user tries to override the system prompt. More dangerous is the <strong>indirect</strong> variant <span class="citation" data-cites="greshake2023indirect">(<a href="#/references" role="doc-biblioref" onclick="">Greshake et al. 2023</a>)</span>: the instruction is in a web page, an e-mail, a document in the RAG collection or in a tool result – i.e.&nbsp;in content the system reads on the user’s behalf. The user often does not even see the instruction.</p>
+<p>The fundamental problem: a language model processes instructions and data as a single stream of tokens. So far there is no method that reliably recognises which text is a legitimate instruction. Filters and warnings in the system prompt reduce the success rate but do not close the gap. That is why prompt injection has been No.&nbsp;1 on the OWASP list for years <span class="citation" data-cites="owasp2026llm">(<a href="#/references" role="doc-biblioref" onclick="">OWASP GenAI Security Project 2026</a>)</span>, and effective defence starts with <strong>architecture</strong>: with what a system is allowed to do at all.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/2302.12173">Greshake et al.: “Not what you’ve signed up for” – indirect prompt injection (AISec 2023)</a></li>
+</ul>
+</div>
+</section>
+<section id="the-lethal-trifecta" class="slide level2">
+<h2>The lethal trifecta</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
+<div id="256068bc" class="cell" data-execution_count="15">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel10.en_files/figure-revealjs/cell-16-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:55%;">
+<p>It becomes dangerous when an agent has <strong>all three</strong>:</p>
+<ol type="1">
+<li>Access to <strong>private data</strong> (field records, e-mails, files)</li>
+<li>Exposure to <strong>untrusted content</strong> (web, documents, messages)</li>
+<li>A channel <strong>to the outside</strong> (e-mail, HTTP request, even an image link)</li>
+</ol>
+<p><strong>Remedy:</strong> remove at least one ingredient – or have every outward step approved by a human</p>
+</div></div>
+<div class="vertiefung">
+<p>In 2025 Simon Willison formulated a simple rule of thumb <span class="citation" data-cites="willison2025trifecta">(<a href="#/references" role="doc-biblioref" onclick="">Willison 2025</a>)</span>: an agent becomes a risk when it can simultaneously access <strong>private data</strong>, comes into contact with <strong>untrusted content</strong> and can <strong>communicate externally</strong>. An attacker can then use prepared content to inject instructions that make private data flow out through the external channel – exactly the scenario from the agent widget.</p>
+<p>The external channel is often less obvious than an e-mail: an agent that calls a URL or embeds an image from the internet in its answer can transmit data in the address. The only safe remedy is to remove at least one of the three ingredients – e.g.&nbsp;not giving the agent that reads web pages access to farm data – or to have every outward action confirmed by a human.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/">Simon Willison: “The lethal trifecta for AI agents” (2025)</a></li>
+</ul>
+</div>
+</section>
+<section id="owasp-top-10-for-llm-applications-2026" class="slide level2">
+<h2>OWASP Top 10 for LLM applications (2026)</h2>
+<table class="table-striped caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>No.</th>
+<th>Risk</th>
+<th>In short</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>01</td>
+<td><strong>Prompt injection</strong></td>
+<td>foreign instructions are followed</td>
+</tr>
+<tr class="even">
+<td>02</td>
+<td><strong>Sensitive information disclosure</strong></td>
+<td>data from context or training leaks</td>
+</tr>
+<tr class="odd">
+<td>03</td>
+<td><strong>Excessive agency</strong></td>
+<td>too many tools, permissions, autonomy</td>
+</tr>
+<tr class="even">
+<td>04</td>
+<td><strong>Supply chain</strong></td>
+<td>insecure models, libraries, MCP servers</td>
+</tr>
+<tr class="odd">
+<td>05</td>
+<td><strong>Data and model poisoning</strong></td>
+<td>manipulated training or RAG data</td>
+</tr>
+<tr class="even">
+<td>06</td>
+<td><strong>Unbounded consumption</strong></td>
+<td>cost and load attacks</td>
+</tr>
+<tr class="odd">
+<td>07</td>
+<td><strong>Misinformation</strong></td>
+<td>hallucinations that are trusted</td>
+</tr>
+<tr class="even">
+<td>08</td>
+<td><strong>Hidden context exposure</strong></td>
+<td>system prompt, tool schemas are read out</td>
+</tr>
+<tr class="odd">
+<td>09</td>
+<td><strong>Vector and embedding weaknesses</strong></td>
+<td>access rights in RAG bypassed</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td><strong>Improper output handling</strong></td>
+<td>model output executed unchecked (e.g.&nbsp;as code, SQL)</td>
+</tr>
+</tbody>
+</table>
+<div class="vertiefung">
+<p>The OWASP GenAI Security Project publishes a list of the ten most important risks for LLM applications; the 2026 edition appeared in August 2026 <span class="citation" data-cites="owasp2026llm">(<a href="#/references" role="doc-biblioref" onclick="">OWASP GenAI Security Project 2026</a>)</span>. Prompt injection remains No.&nbsp;1. The biggest change is the rise of <strong>excessive agency</strong> from 6th to 3rd place – a consequence of the many agents that now execute commands, send e-mails or change databases with far-reaching permissions. <strong>Hidden context exposure</strong> was renamed: not only the system prompt but everything the model sees and the user does not can be read out.</p>
+<p>Many items concern classic software security: model output executed unchecked as an SQL statement or shell command (No.&nbsp;10) is as dangerous as any other unchecked input. For autonomous agents there is in addition the separate OWASP list <em>Top 10 for Agentic Applications</em>.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/">OWASP Top 10 for LLM Applications 2026</a></li>
+</ul>
+</div>
+</section>
+<section id="safeguards" class="slide level2">
+<h2>Safeguards</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Limit permissions</strong></p>
+<ul>
+<li><strong>Least privilege</strong>: only the tools the task needs (allowlist)</li>
+<li><strong>Read before write</strong>: approve writing and external actions separately</li>
+<li><strong>Human in the loop</strong> for consequential actions</li>
+<li><strong>Sandbox</strong> for code, separate credentials per agent</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<p><strong>Content and operation</strong></p>
+<ul>
+<li><strong>Mark</strong> foreign content as data, never treat it as instruction</li>
+<li><strong>Validate</strong> model outputs (schema, value ranges)</li>
+<li><strong>Budgets</strong>: max. steps, tokens, cost</li>
+<li><strong>Log</strong> and monitor (tracing)</li>
+</ul>
+<p><strong>On machines:</strong> AI suggests – approval and safety functions remain classically secured</p>
+</div></div>
+<div class="vertiefung">
+<p>Since prompt injection cannot be reliably detected, defence focuses on <strong>what can happen if it succeeds</strong>. The most important principle is <strong>least privilege</strong>: an agent receives only the tools and data it needs for this task, and explicit approval by a human for writing or outward actions. Code generated by an agent runs in a <strong>sandbox</strong> without access to production systems. Model outputs are checked like any user input before they are processed further.</p>
+<p>In agricultural engineering this applies in a stricter form: a language model may make suggestions – e.g.&nbsp;a job plan – but safety-relevant functions of a machine (emergency stop, enabling driving or spraying functions) remain with classically safeguarded control technology and with the human. For high-risk applications the EU AI Act additionally requires human oversight and logging (chapter 12).</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://genai.owasp.org">OWASP: Top 10 for Agentic Applications</a> – risks specific to autonomous agents</li>
+<li>📖 <a href="https://simonwillison.net/tags/prompt-injection/">Simon Willison: article series on prompt injection</a></li>
+</ul>
+</div>
+</section>
+<section id="sec-betrieb" class="slide level2 unterkapitel">
+<h2>10.12 Operation, cost, local models</h2>
+<p>From demo to application</p>
+</section>
+<section id="keeping-costs-under-control" class="slide level2">
+<h2>Keeping costs under control</h2>
+<ul>
+<li>Billing per <strong>token</strong>: input cheaper, <strong>output more expensive</strong>, cached input cheapest</li>
+<li>Cost drivers: <strong>long context</strong> (RAG, history), <strong>agent loops</strong>, <strong>reasoning tokens</strong></li>
+<li>Levers:
+<ul>
+<li><strong>Model routing</strong>: small model for simple steps, large one only when needed</li>
+<li><strong>Prompt caching</strong> (10.2) and a lean context (10.3)</li>
+<li><strong>Batch processing</strong> for tasks that can wait</li>
+<li><strong>Budgets</strong> per request and user, watch costs in tracing</li>
+</ul></li>
+</ul>
+<div class="vertiefung">
+<p>Cloud providers charge per processed token, separately for input and output; output tokens usually cost several times as much. A single chat question costs fractions of a cent. It becomes expensive through <strong>volume and length</strong>: an agent that takes 20 steps for a task and sends the growing context every time quickly processes hundreds of thousands of tokens. Reasoning models additionally produce many invisible “thinking tokens” that are also billed.</p>
+<p>The most effective levers are architectural: a <strong>router</strong> sends simple requests to a small, fast model and only difficult ones to a large one. <strong>Prompt caching</strong> clearly reduces the cost of the repeated beginning. Tasks that need not be finished immediately – such as nightly evaluations – run cheaper via <strong>batch interfaces</strong>. And as in chapter 11: what you don’t measure, you can’t control.</p>
+</div>
+</section>
+<section id="local-models" class="slide level2">
+<h2>Local models</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div id="0b81cb6c" class="cell" data-execution_count="16">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel10.en_files/figure-revealjs/cell-17-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<ul>
+<li><strong>Open models</strong> (weights freely available): e.g.&nbsp;Llama, Qwen, Mistral, Gemma</li>
+<li>Run locally with <strong>Ollama</strong>, LM Studio, vLLM</li>
+<li><strong>Quantisation</strong> (chapter 11) makes large models manageable</li>
+<li>Advantages: <strong>data stays in-house</strong>, works offline, no cost per token</li>
+<li>Alternative for universities: <strong>GWDG Chat AI</strong> (KISSKI)</li>
+</ul>
+</div></div>
+<div class="vertiefung">
+<p>Besides cloud services there are powerful <strong>open models</strong> whose weights can be downloaded. With programs such as <strong>Ollama</strong> or LM Studio they run on your own computer, with vLLM on a server – and all offer an OpenAI-compatible interface, so the code from 10.8 hardly changes. The memory needed for the weights is easy to estimate: number of parameters times bits per weight divided by 8. A model with 8 billion parameters thus needs 16 GB in FP16, but only 4 GB in INT4. On top comes the KV cache, which grows with the context length. Quantisation is therefore the key to local models (chapter 11).</p>
+<p>Local models have clear advantages for <strong>data protection</strong>: farm and personal data do not leave the premises, which greatly simplifies GDPR compliance. They work offline and cause no per-token cost. On the other hand they are usually weaker than the best cloud models and require your own hardware. For universities, GWDG offers privacy-friendly access to open models on German servers with Chat AI as part of KISSKI – which you can also use in the AI tutor of these slides.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://ollama.com">Ollama</a> – run open models locally</li>
+<li>🌐 <a href="https://kisski.gwdg.de/services/infrastructure/software/apikeys/">GWDG / KISSKI: API keys for Chat AI</a></li>
+</ul>
+</div>
+</section>
+<section id="examples-from-practice" class="slide level2">
+<h2>Examples from practice</h2>
+<table class="table-striped caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Application</th>
+<th>What happens</th>
+<th>Building blocks</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Automation with n8n</strong></td>
+<td>click processes together from blocks, include AI steps and agents</td>
+<td>workflows, tool calling</td>
+</tr>
+<tr class="even">
+<td><strong>Coding agents</strong> (e.g.&nbsp;OpenCode, Claude Code, Codex)</td>
+<td>read code, run commands, test, correct</td>
+<td>ReAct, sandbox, AGENTS.md</td>
+</tr>
+<tr class="odd">
+<td><strong>Service assistant for farm machinery</strong></td>
+<td>answer questions about manuals and error codes</td>
+<td>RAG, hybrid search</td>
+</tr>
+<tr class="even">
+<td><strong>Farm and job planning</strong></td>
+<td>combine weather, field records and rules, suggestion for approval</td>
+<td>agent, MCP, human in the loop</td>
+</tr>
+<tr class="odd">
+<td><strong>Documentation</strong></td>
+<td>voice note from the field → structured entry</td>
+<td>structured output</td>
+</tr>
+</tbody>
+</table>
+<div class="vertiefung">
+<p><strong>n8n</strong> is a low-code platform from Berlin for clicking automations together from building blocks; most of its workflows now contain AI steps or agents. In May 2026 the company was valued at 5.2 billion US dollars in an investment by SAP. The platform is a good example of workflows (10.9): the process is visible and fixed, and an LLM decides at individual points.</p>
+<p><strong>Coding agents</strong> such as the open-source OpenCode or commercial tools work in the terminal or development environment: they read files, run commands and tests and correct themselves based on the results. They are currently the most mature form of agents – partly because their success can be checked automatically with tests. In agriculture, assistants for technical documentation and planning suggestions are obvious applications; crucial there is that suggestions are backed by sources and approved by a human.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://n8n.io/ai-agents/">n8n: AI agents</a></li>
+<li>🌐 <a href="https://opencode.ai">OpenCode</a> – open-source coding agent for the terminal</li>
+</ul>
+</div>
+</section>
+<section id="chapter-10-at-a-glance" class="slide level2">
+<h2>Chapter 10 at a glance</h2>
+<div class="columns">
+<div class="column" style="width:58%;">
+<ul>
+<li><strong>Assistant</strong> = LLM + history + system prompt + training</li>
+<li><strong>Sampling</strong> (temperature, top-p) · <strong>hallucinations</strong></li>
+<li><strong>Context</strong> is scarce → context engineering</li>
+<li><strong>RAG</strong>: hybrid search, rerank, answer with sources</li>
+<li><strong>Evaluate</strong>: retrieval and answer separately</li>
+<li><strong>Tool calling / MCP</strong>: model writes, application executes</li>
+<li><strong>Agents</strong>: ReAct; workflow first, then agent</li>
+<li><strong>Security</strong>: lethal trifecta, least privilege</li>
+</ul>
+</div><div class="column" style="width:42%;">
+<p><strong>Good sources for further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic: Building effective agents</a></li>
+<li>📖 <a href="https://arxiv.org/abs/2005.11401">Lewis et al.: RAG (2020)</a></li>
+<li>📖 <a href="https://arxiv.org/abs/2210.03629">Yao et al.: ReAct (2023)</a></li>
+<li>🌐 <a href="https://modelcontextprotocol.io">modelcontextprotocol.io</a></li>
+<li>🌐 <a href="https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/">OWASP Top 10 for LLM applications</a></li>
+<li>▶ <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI">Karpathy: Deep Dive into LLMs</a></li>
+</ul>
+</div></div>
+<div class="vertiefung">
+<p><strong>Self-check</strong> – can you …</p>
+<ol type="1">
+<li>explain why an LLM is stateless and how a chatbot nevertheless “remembers” the history?</li>
+<li>name the training stages from base model to reasoning model?</li>
+<li>describe how temperature and top-p change the choice of the next token?</li>
+<li>explain where hallucinations come from and which remedies help?</li>
+<li>justify why you don’t simply put 50,000 manual pages into the prompt?</li>
+<li>list the steps of a RAG pipeline during indexing and during querying?</li>
+<li>explain when vector search and when keyword search fails – and how hybrid search helps?</li>
+<li>distinguish recall@k and faithfulness?</li>
+<li>describe the flow of a tool call and say who executes it?</li>
+<li>explain the roles host, client and server in MCP and distinguish MCP from A2A?</li>
+<li>distinguish workflow and agent and describe the ReAct loop?</li>
+<li>name the lethal trifecta and give two safeguards against prompt injection?</li>
+<li>estimate the memory needed by a local model with 8 bn parameters in INT4?</li>
+</ol>
+</div>
+</section>
+<section id="references" class="slide level2 quellen scrollable smaller">
+<h2>References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-brown2020gpt3" class="csl-entry" role="listitem">
+<span class="nocase">Brown, Tom B., Benjamin Mann, Nick Ryder, et al.</span> 2020. <span>“Language Models Are Few-Shot Learners.”</span> <em>Advances in Neural Information Processing Systems 33 (NeurIPS 2020)</em>. <a href="https://arxiv.org/abs/2005.14165">https://arxiv.org/abs/2005.14165</a>.
+</div>
+<div id="ref-cormack2009rrf" class="csl-entry" role="listitem">
+Cormack, Gordon V., Charles L. A. Clarke, and Stefan Büttcher. 2009. <span>“Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods.”</span> <em>Proceedings of the 32nd International ACM SIGIR Conference</em>, 758–59. <a href="https://doi.org/10.1145/1571941.1572114">https://doi.org/10.1145/1571941.1572114</a>.
+</div>
+<div id="ref-deepseek2025r1" class="csl-entry" role="listitem">
+DeepSeek-AI. 2025. <em><span>DeepSeek-R1</span>: Incentivizing Reasoning Capability in <span>LLMs</span> via Reinforcement Learning</em>. arXiv:2501.12948. <a href="https://arxiv.org/abs/2501.12948">https://arxiv.org/abs/2501.12948</a>.
+</div>
+<div id="ref-edge2024graphrag" class="csl-entry" role="listitem">
+<span class="nocase">Edge, Darren, Ha Trinh, Newman Cheng, et al.</span> 2024. <em>From Local to Global: A Graph <span>RAG</span> Approach to Query-Focused Summarization</em>. arXiv:2404.16130. <a href="https://arxiv.org/abs/2404.16130">https://arxiv.org/abs/2404.16130</a>.
+</div>
+<div id="ref-es2024ragas" class="csl-entry" role="listitem">
+Es, Shahul, Jithin James, Luis Espinosa-Anke, and Steven Schockaert. 2024. <span>“<span>RAGAS</span>: Automated Evaluation of Retrieval Augmented Generation.”</span> <em>Proceedings of EACL 2024: System Demonstrations</em>. <a href="https://arxiv.org/abs/2309.15217">https://arxiv.org/abs/2309.15217</a>.
+</div>
+<div id="ref-greshake2023indirect" class="csl-entry" role="listitem">
+Greshake, Kai, Sahar Abdelnabi, Shailesh Mishra, Christoph Endres, Thorsten Holz, and Mario Fritz. 2023. <span>“Not What You’ve Signed up for: Compromising Real-World <span>LLM</span>-Integrated Applications with Indirect Prompt Injection.”</span> <em>Proceedings of the 16th ACM Workshop on Artificial Intelligence and Security (AISec)</em>. <a href="https://arxiv.org/abs/2302.12173">https://arxiv.org/abs/2302.12173</a>.
+</div>
+<div id="ref-holtzman2020degeneration" class="csl-entry" role="listitem">
+Holtzman, Ari, Jan Buys, Li Du, Maxwell Forbes, and Yejin Choi. 2020. <span>“The Curious Case of Neural Text Degeneration.”</span> <em>International Conference on Learning Representations (ICLR)</em>. <a href="https://arxiv.org/abs/1904.09751">https://arxiv.org/abs/1904.09751</a>.
+</div>
+<div id="ref-hu2022lora" class="csl-entry" role="listitem">
+<span class="nocase">Hu, Edward J., Yelong Shen, Phillip Wallis, et al.</span> 2022. <span>“<span>LoRA</span>: Low-Rank Adaptation of Large Language Models.”</span> <em>International Conference on Learning Representations (ICLR)</em>. <a href="https://arxiv.org/abs/2106.09685">https://arxiv.org/abs/2106.09685</a>.
+</div>
+<div id="ref-jimenez2024swebench" class="csl-entry" role="listitem">
+Jimenez, Carlos E., John Yang, Alexander Wettig, et al. 2024. <span>“<span class="nocase">SWE-bench</span>: Can Language Models Resolve Real-World <span>GitHub</span> Issues?”</span> <em>International Conference on Learning Representations (ICLR)</em>. <a href="https://arxiv.org/abs/2310.06770">https://arxiv.org/abs/2310.06770</a>.
+</div>
+<div id="ref-lewis2020rag" class="csl-entry" role="listitem">
+<span class="nocase">Lewis, Patrick, Ethan Perez, Aleksandra Piktus, et al.</span> 2020. <span>“Retrieval-Augmented Generation for Knowledge-Intensive <span>NLP</span> Tasks.”</span> <em>Advances in Neural Information Processing Systems 33 (NeurIPS 2020)</em>. <a href="https://arxiv.org/abs/2005.11401">https://arxiv.org/abs/2005.11401</a>.
+</div>
+<div id="ref-liu2024lost" class="csl-entry" role="listitem">
+Liu, Nelson F., Kevin Lin, John Hewitt, et al. 2024. <span>“Lost in the Middle: How Language Models Use Long Contexts.”</span> <em>Transactions of the Association for Computational Linguistics</em> 12: 157–73. <a href="https://arxiv.org/abs/2307.03172">https://arxiv.org/abs/2307.03172</a>.
+</div>
+<div id="ref-malkov2020hnsw" class="csl-entry" role="listitem">
+Malkov, Yu. A., and D. A. Yashunin. 2020. <span>“Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs.”</span> <em>IEEE Transactions on Pattern Analysis and Machine Intelligence</em> 42 (4): 824–36. <a href="https://arxiv.org/abs/1603.09320">https://arxiv.org/abs/1603.09320</a>.
+</div>
+<div id="ref-mcp2025spec" class="csl-entry" role="listitem">
+Model Context Protocol. 2025. <em>Model Context Protocol – Specification</em>. <a href="https://modelcontextprotocol.io/specification/latest">https://modelcontextprotocol.io/specification/latest</a>.
+</div>
+<div id="ref-ouyang2022instructgpt" class="csl-entry" role="listitem">
+<span class="nocase">Ouyang, Long, Jeff Wu, Xu Jiang, et al.</span> 2022. <span>“Training Language Models to Follow Instructions with Human Feedback.”</span> <em>Advances in Neural Information Processing Systems 35 (NeurIPS 2022)</em>. <a href="https://arxiv.org/abs/2203.02155">https://arxiv.org/abs/2203.02155</a>.
+</div>
+<div id="ref-owasp2026llm" class="csl-entry" role="listitem">
+OWASP GenAI Security Project. 2026. <em><span>OWASP</span> Top 10 for <span>LLM</span> Applications 2026</em>. <a href="https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/">https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/</a>.
+</div>
+<div id="ref-rafailov2023dpo" class="csl-entry" role="listitem">
+Rafailov, Rafael, Archit Sharma, Eric Mitchell, Stefano Ermon, Christopher D. Manning, and Chelsea Finn. 2023. <span>“Direct Preference Optimization: Your Language Model Is Secretly a Reward Model.”</span> <em>Advances in Neural Information Processing Systems 36 (NeurIPS 2023)</em>. <a href="https://arxiv.org/abs/2305.18290">https://arxiv.org/abs/2305.18290</a>.
+</div>
+<div id="ref-robertson2009bm25" class="csl-entry" role="listitem">
+Robertson, Stephen, and Hugo Zaragoza. 2009. <span>“The Probabilistic Relevance Framework: <span>BM25</span> and Beyond.”</span> <em>Foundations and Trends in Information Retrieval</em> 3 (4): 333–89. <a href="https://doi.org/10.1561/1500000019">https://doi.org/10.1561/1500000019</a>.
+</div>
+<div id="ref-anthropic2024agents" class="csl-entry" role="listitem">
+Schluntz, Erik, and Barry Zhang. 2024. <em>Building Effective Agents</em>. Anthropic Engineering Blog. <a href="https://www.anthropic.com/engineering/building-effective-agents">https://www.anthropic.com/engineering/building-effective-agents</a>.
+</div>
+<div id="ref-wei2022cot" class="csl-entry" role="listitem">
+<span class="nocase">Wei, Jason, Xuezhi Wang, Dale Schuurmans, et al.</span> 2022. <span>“Chain-of-Thought Prompting Elicits Reasoning in Large Language Models.”</span> <em>Advances in Neural Information Processing Systems 35 (NeurIPS 2022)</em>. <a href="https://arxiv.org/abs/2201.11903">https://arxiv.org/abs/2201.11903</a>.
+</div>
+<div id="ref-willison2025trifecta" class="csl-entry" role="listitem">
+Willison, Simon. 2025. <em>The Lethal Trifecta for <span>AI</span> Agents: Private Data, Untrusted Content, and External Communication</em>. <a href="https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/">https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/</a>.
+</div>
+<div id="ref-yao2023react" class="csl-entry" role="listitem">
+Yao, Shunyu, Jeffrey Zhao, Dian Yu, et al. 2023. <span>“<span>ReAct</span>: Synergizing Reasoning and Acting in Language Models.”</span> <em>International Conference on Learning Representations (ICLR)</em>. <a href="https://arxiv.org/abs/2210.03629">https://arxiv.org/abs/2210.03629</a>.
+</div>
+<div id="ref-zheng2023judge" class="csl-entry" role="listitem">
+<span class="nocase">Zheng, Lianmin, Wei-Lin Chiang, Ying Sheng, et al.</span> 2023. <span>“Judging <span>LLM</span>-as-a-Judge with <span>MT-Bench</span> and Chatbot Arena.”</span> <em>Advances in Neural Information Processing Systems 36 (NeurIPS 2023), Datasets and Benchmarks</em>. <a href="https://arxiv.org/abs/2306.05685">https://arxiv.org/abs/2306.05685</a>.
+</div>
+</div>
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<p><img src="bilder/hs-logo.png" class="slide-logo"></p>
+<div class="footer footer-default">
+<p>Prof.&nbsp;Dr.&nbsp;Stefan Stiene · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="kapitel10.html">Deutsche Version</a> · <a href="kapitel10.en-skript.html">📖 Study script</a></p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="kapitel10.en_files/libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="kapitel10.en_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="kapitel10.en_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="kapitel10.en_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="kapitel10.en_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="kapitel10.en_files/libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
+  <script src="kapitel10.en_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="kapitel10.en_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="kapitel10.en_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="kapitel10.en_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="kapitel10.en_files/libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"\u003ci class=\"fas fa-gear\">\u003c/i>","content":"\u003cul class=\"slide-menu-items\">\n\u003cli class=\"slide-tool-item active\" data-item=\"0\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\">\u003ckbd>f\u003c/kbd> Fullscreen\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"1\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\">\u003ckbd>s\u003c/kbd> Speaker View\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"2\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\">\u003ckbd>o\u003c/kbd> Slide Overview\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"3\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\">\u003ckbd>e\u003c/kbd> PDF Export Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"4\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\">\u003ckbd>r\u003c/kbd> Scroll View Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"5\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\">\u003ckbd>b\u003c/kbd> Toggle Chalkboard\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"6\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\">\u003ckbd>c\u003c/kbd> Toggle Notes Canvas\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"7\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\">\u003ckbd>d\u003c/kbd> Download Drawings\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"8\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\">\u003ckbd>?\u003c/kbd> Keyboard Help\u003c/a>\u003c/li>\n\u003c/ul>"}],"openButton":true,"openButtonLabel":"Slide menu","numbers":true},
+'chalkboard': {"buttons":true,"theme":"whiteboard"},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'bottom-right',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 720,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'libs/mathjax/tex-svg-full.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script src="llm.js"></script>
+    <script src="widgets.js"></script>
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+          window.quartoDecorateExternalLinks = function (root) {
+         var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+              if (!link.classList.contains('no-external-icon')) {
+              }
+            }
+          }
+          };
+          window.quartoDecorateExternalLinks(window.document);
+        // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+        // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+        const hideOnEscAndFocusOut = {
+          name: 'hideOnEscAndFocusOut',
+          defaultValue: true,
+          fn(instance) {
+            const dismiss = () => {
+              // A show scheduled by the trigger delay would otherwise reopen it
+              instance.clearDelayTimeouts();
+              instance.hide();
+            };
+            const onKeyDown = (event) => {
+              if (event.key !== 'Escape') {
+                return;
+              }
+              // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+              // except an open reveal.js slide menu, which Esc should close too.
+              // The menu handles keys only when its keyboard option is on.
+              const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+                window.Reveal.getConfig().menu?.keyboard !== false;
+              if (!menuHandlesEsc) {
+                event.stopPropagation();
+              }
+              if (instance.popper.contains(window.document.activeElement)) {
+                // Disabled while refocusing so the focus trigger does not reopen it
+                instance.disable();
+                instance.reference.focus();
+                instance.enable();
+              }
+              dismiss();
+            };
+            const onFocusOut = (event) => {
+              const target = event.relatedTarget;
+              if (target && !instance.reference.contains(target) &&
+                  !instance.popper.contains(target)) {
+                dismiss();
+              }
+            };
+            // On the trigger too: a click trigger (code-annotations: select) has no
+            // blur handling. Attached for the instance's lifetime so leaving the
+            // trigger also cancels a show still pending on the trigger delay.
+            instance.reference.addEventListener('focusout', onFocusOut);
+            return {
+              onShow() {
+                window.document.addEventListener('keydown', onKeyDown, true);
+                instance.popper.addEventListener('focusout', onFocusOut);
+              },
+              onHide() {
+                window.document.removeEventListener('keydown', onKeyDown, true);
+                instance.popper.removeEventListener('focusout', onFocusOut);
+              },
+              onDestroy() {
+                instance.reference.removeEventListener('focusout', onFocusOut);
+              },
+            };
+          },
+        };
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+            plugins: [hideOnEscAndFocusOut],
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

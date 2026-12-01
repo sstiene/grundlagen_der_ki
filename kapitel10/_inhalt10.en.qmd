@@ -1,0 +1,1378 @@
+```{python}
+from llmfig import *
+L = 'en'
+```
+
+## Learning objectives
+
+::: {.lernziele .zweispaltig}
+In this chapter you will learn:
+
+- [<span class="nr">10.1</span>From language model to assistant](#sec-assistent)
+- [<span class="nr">10.2</span>System prompts](#sec-system)
+- [<span class="nr">10.3</span>Context window and context engineering](#sec-kontext)
+- [<span class="nr">10.4</span>Prompt engineering](#sec-prompt)
+- [<span class="nr">10.5</span>Retrieval-augmented generation](#sec-rag)
+- [<span class="nr">10.6</span>Advanced RAG](#sec-rag2)
+- [<span class="nr">10.7</span>Evaluating LLM systems](#sec-eval)
+- [<span class="nr">10.8</span>Tools: tool calling and MCP](#sec-tools)
+- [<span class="nr">10.9</span>From workflow to agent](#sec-agent)
+- [<span class="nr">10.10</span>Multi-agent systems](#sec-multi)
+- [<span class="nr">10.11</span>Security](#sec-sicher)
+- [<span class="nr">10.12</span>Operation, cost, local models](#sec-betrieb)
+:::
+
+## 10.1 From language model to assistant {#sec-assistent .unterkapitel}
+
+Why an LLM is not yet a chatbot
+
+## Three problems of a pure language model
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+chat_fig(L, figsize=(11.5, 3.6))
+```
+:::
+
+1. **Stateless**: the model has no memory → the **entire chat history** is sent with every request
+2. **No guard rails**: it only continues text → a **system prompt** sets role and rules (10.2)
+3. **Trained on text, not on dialogues** → **role tokens** and **instruction tuning**
+
+::: {.vertiefung}
+A large language model (LLM) from chapter 9 does exactly one thing: for a given text it computes which token is likely to come next. Three additions turn it into a chatbot. **First**, the model has no memory between two calls. So that it “remembers” the previous question, the chat application sends the whole history with every new message – alternating `user` and `assistant` messages. That is why a long chat becomes more expensive and slower with every message.
+
+**Second**, a pure language model knows no rules: it plausibly continues any text, including harmful text. A **system prompt** placed before every conversation sets role, tone and limits. **Third**, the base model was trained on running text, not on dialogues. So **special tokens** for the roles are introduced, and in instruction tuning the model learns to follow instructions and to stop at the right point (next slides).
+
+**Further learning**
+
+- ▶ [Andrej Karpathy: “Deep Dive into LLMs like ChatGPT” (YouTube, 3.5 h)](https://www.youtube.com/watch?v=7xTGNNLPyMI) – from pretraining to chat assistant
+:::
+
+## How a base model becomes an assistant
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+training_fig(L, figsize=(12, 3.7))
+```
+:::
+
+- **Pretraining** provides knowledge and language – but the model only continues text
+- **Instruction tuning (SFT)** and **preference training** (RLHF, DPO) turn it into a helpful assistant
+- **Reasoning models**: additionally trained with reinforcement learning on tasks with verifiable answers
+
+::: {.vertiefung}
+In **pretraining** the model learns to predict the next token on trillions of tokens. Afterwards it knows a lot about language and the world, but may answer a question with three further questions – because such lists are common on the internet. In **supervised fine-tuning** (SFT, instruction tuning) it is trained further on example dialogues with roles. In **preference training** humans (or models) compare two answers; the model learns to produce the preferred one. Well-known methods are *reinforcement learning from human feedback* (RLHF, [@ouyang2022instructgpt]) and *direct preference optimization* (DPO, [@rafailov2023dpo]), which works without a separate reward model.
+
+Since 2024/25 there are **reasoning models**: before the actual answer they generate a long chain of intermediate steps (“thinking”). They are trained with reinforcement learning on tasks whose solution can be checked automatically, such as mathematics or programming tasks with tests [@deepseek2025r1]. They are much stronger on multi-step problems and as the “brain” of agents, but need more compute time and tokens per answer – a trade-off to weigh per application.
+
+**Further learning**
+
+- 📖 [Ouyang et al.: “Training language models to follow instructions with human feedback” (InstructGPT)](https://arxiv.org/abs/2203.02155)
+- 📖 [DeepSeek-AI: “DeepSeek-R1”](https://arxiv.org/abs/2501.12948) – reasoning through reinforcement learning, openly documented
+:::
+
+## Roles and special tokens
+
+:::: {.columns}
+::: {.column width="50%"}
+**What the application sends (API)**
+
+```python
+messages = [
+  {"role": "system",
+   "content": "You are Study-Bot …"},
+  {"role": "user",
+   "content": "When is the exam?"},
+  {"role": "assistant",
+   "content": "On 14 July."},
+  {"role": "user",
+   "content": "In which room?"},
+]
+```
+:::
+::: {.column width="50%"}
+**What the model sees (chat template)**
+
+```text
+<|im_start|>system
+You are Study-Bot …<|im_end|>
+<|im_start|>user
+When is the exam?<|im_end|>
+<|im_start|>assistant
+On 14 July.<|im_end|>
+<|im_start|>user
+In which room?<|im_end|>
+<|im_start|>assistant
+```
+
+Example: ChatML format; every model family has its own template
+:::
+::::
+
+::: {.vertiefung}
+For the model, a dialogue is also just a long sequence of tokens. So that it can distinguish roles, the tokenizer gets **special tokens** such as `<|im_start|>` and `<|im_end|>`, each mapped to its own token ID and never occurring in normal text. In instruction tuning the model learns: after `<|im_start|>assistant` comes my answer, and with `<|im_end|>` I stop. The application programming interface (API) accepts a list of messages and builds the **chat template** from it; every model family uses its own format.
+
+This also creates an attack surface: if a user tries to write such role tokens into their input, they could fake a `system` message. Good providers filter this out by never encoding user text as special tokens. But that only protects against this one variant – **prompt injection** in general is not solved by it (10.11).
+
+**Further learning**
+
+- 🌐 [Hugging Face: “Chat Templates”](https://huggingface.co/docs/transformers/chat_templating) – how messages become tokens, with examples of different models
+:::
+
+## How the next token is chosen
+
+$$
+p_i = \frac{e^{z_i / T}}{\sum_j e^{z_j / T}}
+$$
+
+- The model outputs **logits** $z_i$ for all tokens in the vocabulary → softmax → probabilities
+- **Temperature** $T$: small → almost always the most likely token; large → more varied, but also more nonsensical
+- **Top-p** (nucleus): only the most likely tokens until together they reach the share $p$
+
+::: {.vertiefung}
+At the output of the transformer there is a number, the **logit**, for every token in the vocabulary (often 100,000 and more). The softmax function turns these into a probability distribution. Always taking the most likely token (*greedy decoding*, $T \to 0$) would make answers deterministic, but they often seem monotonous and tend to repeat themselves. That is why one usually **samples** randomly from the distribution.
+
+The **temperature** divides the logits before the softmax: $T<1$ makes the distribution sharper, $T>1$ flatter. **Top-p** (*nucleus sampling*, [@holtzman2020degeneration]) cuts off the unlikely candidates: only as many of the most likely tokens remain as are needed for their sum to reach $p$; their probabilities are renormalised. For facts and code one chooses small temperatures, for creative texts larger ones. Important: even at $T=0$ an answer is not automatically correct – the model just picks the most probable, not the true.
+
+**Further learning**
+
+- 📖 [Holtzman et al.: “The Curious Case of Neural Text Degeneration” (ICLR 2020)](https://arxiv.org/abs/1904.09751) – why pure greedy decoding produces poor texts
+:::
+
+## Interactive: temperature and top-p
+
+::: {.nl-aufgabe}
+**Task:** Draw 20 tokens at $T=1$, then at $T=0.2$ and $T=1.8$. Switch to the question about the capital: why does so little change there? How many candidates remain at top-p 0.8?
+:::
+
+::: {.nn-widget data-widget="sampling"}
+:::
+
+::: {.vertiefung}
+The widget shows ten candidates for the next word with invented logits. The dark bar is the probability after temperature and top-p, the light bar the distribution before cutting; greyed-out rows are removed by top-p. The **entropy** measures how uncertain the choice is: 0 bit means “fixed”, $\log_2 10 \approx 3.3$ bit would be a completely uniform distribution.
+
+For the first sentence several continuations make sense – here the temperature provides variety. For the factual question one candidate is so much more likely that even high temperatures rarely draw anything else. But when a model is **uncertain** about a factual question, wrong candidates lie close together – that is exactly when hallucinations arise (next slide).
+:::
+
+## Hallucinations
+
+- The model produces **plausible** text – whether it is **true** it does not check
+- Especially prone: rare facts, numbers, references, questions about events after training
+- Remedies:
+  - **Provide the facts** instead of recalling them from memory → RAG (10.5)
+  - **Tools** for calculations and current data → tool calling (10.8)
+  - allow **“I don't know”** · demand sources · have results checked
+
+::: {.vertiefung}
+A **hallucination** is a fluently worded but false or invented statement. It is not a bug but follows from the training objective: the model learns to generate likely continuations. For facts frequently seen in training the most likely is usually also correct. For rare details – an article number, the tightening torque of a specific bolt, a reference – there is no clear signal, and the model “fills the gap” with something plausible. In addition, many training and evaluation methods reward a confident answer more than an honest “I don't know”.
+
+Hallucinations cannot be eliminated entirely, but they can be greatly reduced. The most effective means are architectural: give the model the necessary facts in its context (RAG), let it use tools for calculations and current data, and demand references that can be checked. For safety-relevant applications – such as plant protection product dosages – a check against the binding source is always required.
+
+**Further learning**
+
+- 🌐 [OpenAI: “Why language models hallucinate” (2025)](https://openai.com/index/why-language-models-hallucinate/) – why training and benchmarks reward guessing
+:::
+
+## 10.2 System prompts {#sec-system .unterkapitel}
+
+Setting role, rules and format
+
+## Example: a system prompt
+
+```text
+You are "Study-Bot", the digital assistant for computer science students.
+
+[BEHAVIOUR & TONE]
+- Always answer in a friendly, motivating and professional way.
+- Explain complex concepts with simple everyday analogies.
+
+[RESTRICTIONS]
+- Only answer questions about the computer science programme and module content.
+- For questions about grades or examination law ALWAYS refer to the examination office.
+- If you don't know something, say: "Unfortunately I can't answer that.
+  Please contact your lecturers."
+
+[FORMAT]
+- Use Markdown (bold, lists). At most 200 words.
+```
+
+::: {.vertiefung}
+The **system prompt** is placed before every conversation and is usually invisible to users. It typically defines: the **persona** (role, expertise, tone), the **scope** and its limits, **rules of conduct** (e.g. refer legal questions, admit uncertainty) and the **output format**. Clear sections with headings or XML tags help the model keep the rules apart.
+
+A system prompt is a strong recommendation, but **not a hard boundary**. A clever user can sometimes get the model to ignore rules (*jailbreak*) or reveal the system prompt. Two rules follow: what really must be forbidden also belongs in program code (e.g. which tools are allowed). And a system prompt should not contain secrets such as passwords or internal prices – the OWASP list treats this as a risk of its own (10.11).
+
+**Further learning**
+
+- 🌐 [Anthropic: “Prompt engineering overview”](https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview) – including system prompts and XML structure
+:::
+
+## Long system prompts and prompt caching
+
+:::: {.columns}
+::: {.column width="55%"}
+- System prompts of large products: often **thousands to tens of thousands of tokens** (rules, tools, examples)
+- Recompute with every message? Expensive and slow
+- **Prompt caching**: the provider stores the computed **KV states** of the unchanged beginning
+- Follow-up request with the **same prefix** → that part is skipped
+:::
+::: {.column width="45%"}
+**For caching to work**
+
+1. Fixed parts **first**: system, tools, documents
+2. Changing parts **last**: new message
+3. **Don't change** the prefix – a single character invalidates the cache
+:::
+::::
+
+::: {.vertiefung}
+In the transformer, every layer computes key and value vectors for every token (chapter 9). When generating an answer these are kept for all previous tokens in the **KV cache**, so they need not be recomputed for every new token. **Prompt caching** goes one step further: the provider keeps the KV states of a frequently repeated prompt beginning across several requests. If a new request arrives with exactly the same beginning, this part is not recomputed.
+
+This saves compute and thus waiting time until the first token, and many providers charge considerably less for cached tokens. The prerequisite is a **stable prefix**: anyone who writes the current time at the start of the system prompt prevents any caching. For agents, whose context grows with every step, caching is particularly important (10.3).
+
+**Further learning**
+
+- 🌐 [Anthropic: prompt caching](https://docs.claude.com/en/docs/build-with-claude/prompt-caching) – how it works and the rules
+- 🌐 [OpenAI: prompt caching](https://platform.openai.com/docs/guides/prompt-caching)
+:::
+
+## 10.3 Context window and context engineering {#sec-kontext .unterkapitel}
+
+What the model “sees” – and what it doesn't
+
+## The context window
+
+:::: {.columns}
+::: {.column width="55%"}
+- **Context window**: maximum number of tokens the model processes in one pass – **input and output together**
+- What is not in the context **does not exist for the model**
+- Rule of thumb: 1 token ≈ ¾ of an English word; German usually needs more tokens
+:::
+::: {.column width="45%"}
+| Model (year) | Context |
+|---|---|
+| GPT-3 (2020) | 2,048 tokens |
+| Llama 3 (2024) | 8,192 tokens |
+| Frontier models 2026 | mostly ~1 M tokens |
+| Llama 4 Scout (2025) | 10 M (stated) |
+
+: {.striped}
+:::
+::::
+
+::: {.vertiefung}
+The **context window** is the maximum length of the token sequence the model can process at once. It includes system prompt, tool definitions, chat history, inserted documents **and** the generated answer. Anything not in it does not exist for the model – even if it was discussed in the chat five minutes ago but has since been cut off.
+
+The size has grown by several orders of magnitude in a few years: from 2,048 tokens with GPT-3 to around one million for most frontier models in 2026; Meta even states 10 million for Llama 4 Scout. But the **stated** size is not the **usable** size: with growing context, the accuracy with which models find individual pieces of information decreases, and cost and latency increase because attention grows with length. Techniques such as FlashAttention and KV caching mitigate this, but do not remove it.
+
+**Further learning**
+
+- ▶ [OpenAI Tokenizer](https://platform.openai.com/tokenizer) – try out how many tokens a text needs
+:::
+
+## What uses up context?
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+context_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- **Context engineering**: deliberately deciding which information is in the context at which time
+- With agents, **tool results** fill the context particularly quickly
+
+::: {.vertiefung}
+In a simple chat it is mainly the history that grows. In a RAG application retrieved document excerpts are added, with agents the definitions of all available tools and the – often long – results of every tool call. When the window is full there are three strategies: **trimming** (the oldest messages are dropped – the model “forgets” the beginning), **summarising** (the model condenses the previous history itself, also called *compaction*) and **offloading** (notes, intermediate results and long-term knowledge are stored outside, e.g. in files or a database, and retrieved when needed).
+
+Since 2025 the term **context engineering** has become established for this: instead of just writing a good prompt, one designs the entire context – what is in it when, in which order, how concise. Good tools, for example, return only the relevant fields instead of a complete database dump.
+
+**Further learning**
+
+- 🌐 [Anthropic: “Effective context engineering for AI agents” (2025)](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)
+:::
+
+## Lost in the middle
+
+:::: {.columns}
+::: {.column width="50%"}
+```{python}
+#| fig-align: center
+middle_fig(L, figsize=(6.2, 3.8))
+```
+:::
+::: {.column width="50%"}
+- Information at the **start** and **end** of the context is used most reliably
+- In the **middle** of long contexts it is more easily overlooked
+- Consequences:
+  - put important things at the start or end
+  - better **few relevant** excerpts than many
+  - stated context size ≠ usable context size
+:::
+::::
+
+::: {.vertiefung}
+In 2023 Liu et al. examined how well language models find a relevant piece of information in a long context, depending on **where** it is [@liu2024lost]. The result was a U-shaped curve: at the start and end it worked best, in the middle considerably worse – sometimes worse than with no documents at all. Newer models have become more robust here, but the basic effect that more context does not automatically mean more benefit still holds. The figure is schematic.
+
+In practice this means: the question and the most important instructions belong in a prominent place, and in RAG it is better to provide five well-chosen passages than fifty mediocre ones. That is why the effort for good retrieval and reranking pays off (10.6).
+
+**Further learning**
+
+- 📖 [Liu et al.: “Lost in the Middle: How Language Models Use Long Contexts” (TACL 2024)](https://arxiv.org/abs/2307.03172)
+:::
+
+## 10.4 Prompt engineering {#sec-prompt .unterkapitel}
+
+Good instructions – and where they reach their limits
+
+## Structure of a well-organised prompt
+
+:::: {.columns}
+::: {.column width="45%"}
+| Building block | Content |
+|---|---|
+| `<role>` | Who should the AI be? |
+| `<context>` | background to the task |
+| `<instructions>` | what exactly, in steps |
+| `<examples>` | 1–3 examples (*few-shot*) |
+| `<input>` | the actual data |
+| `<output_format>` | length, form, tone |
+
+: {.striped}
+:::
+::: {.column width="55%"}
+```text
+<role>You are an arable farming advisor.</role>
+<context>Farm in Lower Saxony,
+sandy soil, maize after maize.</context>
+<instructions>
+1. Assess the crop rotation.
+2. Name at most three risks.
+3. Suggest an alternative.
+</instructions>
+<input>{field data}</input>
+<output_format>Table with columns
+risk | reason | measure
+</output_format>
+```
+:::
+::::
+
+::: {.vertiefung}
+A language model can only answer as well as the task is described. A clearly structured prompt has proven itself: who should answer (**role**), what must the model know about the situation (**context**), what exactly should it do (**instructions**, preferably numbered), what does a good result look like (**examples**), which data is to be processed (**input**) and in which form should the answer come (**output format**). XML-like tags help the model keep instructions and data apart – this is also a first safeguard so that text in the data is not taken as an instruction.
+
+Good prompts are specific (“at most three risks” instead of “a few”), say what **should** be done rather than only what not, and give the reason for a rule – models then generalise better.
+
+**Further learning**
+
+- 🌐 [OpenAI: Prompt engineering guide](https://platform.openai.com/docs/guides/prompt-engineering)
+- 🌐 [Anthropic: XML tags in prompts](https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/use-xml-tags)
+:::
+
+## Proven techniques
+
+| Technique | Idea | When useful |
+|---|---|---|
+| **Zero-shot** | only the instruction | simple, unambiguous tasks |
+| **Few-shot** | 1–5 examples input → output | fixed format, classification |
+| **Chain-of-thought** | “think step by step” | arithmetic, multi-step logic (built into reasoning models) |
+| **Structured output** | prescribe a JSON schema | further processing in code |
+| **Self-check** | have the answer checked against criteria | quality over speed |
+| **Decompose** | large task into several prompts | long, complex processes (→ 10.9) |
+
+: {.striped}
+
+::: {.vertiefung}
+**Few-shot prompting** – a few examples in the prompt – became known with GPT-3: the model learns the desired pattern from the context without any weights being changed [@brown2020gpt3]. **Chain-of-thought** asks the model to write down intermediate steps first; this clearly improves results on arithmetic and logic tasks [@wei2022cot]. Reasoning models already do this on their own, where the instruction is usually unnecessary.
+
+Particularly important for applications is **structured output**: many interfaces allow a JSON schema to be prescribed that the answer must follow. The program can then process the answer reliably – e.g. a field `"weeds_found": true` instead of a sentence that first has to be parsed laboriously. Structured output is also the basis of tool calling (10.8).
+
+**Further learning**
+
+- 📖 [Wei et al.: “Chain-of-Thought Prompting Elicits Reasoning in Large Language Models” (NeurIPS 2022)](https://arxiv.org/abs/2201.11903)
+- 🌐 [OpenAI: Structured Outputs](https://platform.openai.com/docs/guides/structured-outputs)
+:::
+
+## Where prompts reach their limits
+
+:::: {.columns}
+::: {.column width="45%"}
+**Example:** support bot of an agricultural machinery manufacturer
+
+- 500 manuals, approx. 50,000 pages
+- Question: *“What torque do I need for the oil drain plug on tractor X, model year 2024?”*
+
+Just put everything in the prompt?
+:::
+::: {.column width="55%"}
+1. **Context window**: 50,000 pages ≈ 15–20 M tokens – does not fit
+2. **Cost**: every question processes millions of tokens
+3. **Latency**: attention over millions of tokens takes time
+4. **Lost in the middle**: the one line is overlooked
+5. **Up-to-dateness**: new manuals → everything again
+
+→ Only search for and provide the **relevant passages**: **RAG**
+:::
+::::
+
+::: {.vertiefung}
+Prompt engineering reaches its limits as soon as the required knowledge is large, specialised or changing. Assuming roughly 300–400 tokens per page, 50,000 pages amount to 15–20 million tokens – more than even the largest context windows hold. And even if it fitted: every single question would process millions of tokens, driving up cost and response time, and the line being searched for would be lost in the mass.
+
+The solution is to keep the knowledge **outside** the model and to retrieve only the relevant passages for each question. That is exactly the idea of retrieval-augmented generation in the next subchapter.
+:::
+
+## 10.5 Retrieval-augmented generation {#sec-rag .unterkapitel}
+
+Looking things up instead of knowing them by heart
+
+## The idea of RAG
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+rag_fig(L, figsize=(12, 4.2))
+```
+:::
+
+- **Retrieval-augmented generation**: first **search**, then **answer** with the retrieved excerpts
+- Advantages: **current** and **internal** knowledge, **references**, access rights remain controllable, no training needed
+
+::: {.vertiefung}
+The basic idea of RAG: don't let the model read the whole library, but give it – like a librarian – a search system that finds the right pages for each question. The term goes back to Lewis et al. (2020) [@lewis2020rag]. A RAG system consists of two processes. During **indexing** (once and on every document change) documents are split into passages, each passage is converted into a vector by an embedding model and stored with the original text in a vector database. During **querying** the user's question is converted with the same embedding model, the most similar passages are searched and passed to the LLM together with the question.
+
+This has tangible advantages: knowledge can be updated at any time without retraining the model; internal documents stay in your own system; the answer can refer to specific passages that can be checked; and the search controls who may see which documents. Quality, however, depends strongly on whether the search finds the right passages – “garbage in, garbage out” applies here too.
+
+**Further learning**
+
+- 📖 [Lewis et al.: “Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks” (NeurIPS 2020)](https://arxiv.org/abs/2005.11401)
+:::
+
+## Indexing: chunks, embeddings, vector database
+
+1. **Chunking**: split documents into passages, e.g. ~500 tokens with some **overlap**
+2. **Embedding**: convert every passage into a vector with an embedding model (e.g. 768 or 1,536 numbers)
+3. **Storing**: text + vector + **metadata** (source, page, date, permission) in a **vector database** (e.g. Chroma, Qdrant, pgvector)
+
+::: {.fragment}
+**Important:** question and passages must be converted with the **same** embedding model – otherwise they live in different spaces.
+:::
+
+::: {.vertiefung}
+An LLM cannot process a 500-page PDF as a single search hit. That is why the text is split into **chunks**. A slight overlap ensures that a thought lying exactly on a boundary is complete in at least one chunk. Every chunk is passed through an **embedding model** – usually a small transformer encoder specifically trained to map texts with similar meaning to similar vectors (you know the principle of embeddings from chapter 9).
+
+The **vector database** stores vector, text and metadata and can quickly find the most similar entries for a query vector. The **metadata** are often underestimated: with them one can filter (only manuals for model year 2024), cite the source in the answer and ensure that only documents the asking user may see are found.
+
+**Further learning**
+
+- 🌐 [Hugging Face: MTEB leaderboard](https://huggingface.co/spaces/mteb/leaderboard) – embedding models compared, also for German
+- 🌐 [pgvector](https://github.com/pgvector/pgvector) – vector search directly in PostgreSQL
+:::
+
+## Searching: similarity in embedding space
+
+:::: {.columns}
+::: {.column width="48%"}
+```{python}
+#| fig-align: center
+embed_fig(L, figsize=(6.0, 4.4))
+```
+:::
+::: {.column width="52%"}
+$$
+\cos\theta = \frac{\mathbf{q}\cdot\mathbf{d}}{\lVert\mathbf{q}\rVert\,\lVert\mathbf{d}\rVert}
+$$
+
+- Question → **question vector** $\mathbf{q}$
+- Compare with all passage vectors $\mathbf{d}$ → **top-k** most similar
+- Finds **meaning**, not just identical words: “tight” ↔ “tightening torque”
+- Weakness: exact identifiers such as **“E-47”** or part numbers
+:::
+::::
+
+::: {.vertiefung}
+For the search, the question is converted into a vector and compared with the stored vectors. The usual measure is **cosine similarity**: it measures the angle between two vectors and is 1 if they point in the same direction. Since texts with similar meaning lie close together, vector search finds the passage about the wheel-nut tightening torque even if the question says “rim bolts” and “how tight”. That is the big advantage over classic full-text search.
+
+The weakness shows with **exact identifiers**: error codes, part numbers, names of plant protection products. For an embedding model “E-12” and “E-47” are almost the same – both “some error code”. A keyword search, on the other hand, finds exactly the right passage. That is why both are combined in practice (10.6). The figure is a schematic projection onto two dimensions.
+
+**Further learning**
+
+- ▶ [3Blue1Brown: “Transformers, the tech behind LLMs” – section on embeddings](https://www.youtube.com/watch?v=wjZofJX0v4M)
+:::
+
+## Interactive: RAG lab
+
+::: {.nl-aufgabe}
+**Task:** For questions 1 and 2, compare vector search, BM25 and hybrid. Which method fails in each case – and why? Ask your own question. What ends up in the prompt at top-k = 1?
+:::
+
+::: {.nn-widget data-widget="rag" data-frage="q1" data-methode="vec" data-k="2"}
+:::
+
+::: {.vertiefung}
+The widget searches ten sections of a fictional operating manual for a field sprayer. The “embeddings” are heavily simplified: instead of hundreds of learned dimensions there are eight topics (fastening, cleaning, nozzles, …), and the question is assigned to topics via a small list of word stems. But the principle is the same as with real embedding models: similar meaning yields a small angle.
+
+**BM25** is the classic method of full-text search: it counts how often the words of the question occur in a passage and weights rare words more strongly [@robertson2009bm25]. For question 1 (“rim bolts … how tight”) BM25 picks the wrong section – the only one containing the word “bolts” is about the boom – because the manual says “wheel nuts” and “tightening torque”; vector search finds the right passage. For question 2 (“E-47”) it is the other way round. **Hybrid search** with *reciprocal rank fusion* (RRF) adds $1/(60 + \text{rank})$ from both rankings for every passage and is thus robust in both cases [@cormack2009rrf]. Bottom left you see the prompt that would actually go to the LLM.
+:::
+
+## Prompting, RAG or fine-tuning?
+
+| | **Prompting** | **RAG** | **Fine-tuning** |
+|---|---|---|---|
+| Changes | the instruction | the context | the weights |
+| Good for | format, tone, simple tasks | knowledge, facts, sources | style, special tasks, jargon |
+| Updating | immediately | swap a document | retrain |
+| Effort | low | medium (build search) | high (data, GPU) |
+| Hallucinations | unchanged | clearly fewer | little effect on factual knowledge |
+
+: {.striped}
+
+**Rule of thumb:** prompting first, then RAG for knowledge – fine-tuning only if behaviour or format cannot be achieved otherwise
+
+::: {.vertiefung}
+The three approaches solve different problems and are often combined. **Prompting** is quick and cheap but changes nothing about the model's knowledge. **RAG** brings knowledge into the context and is the first choice when answers must be based on specific documents. **Fine-tuning** trains the model further with your own examples and thus changes its behaviour permanently: e.g. a specific report style, classification into farm-specific categories or confident handling of technical terms. It is poorly suited for new factual knowledge, however – the model learns facts unreliably from a few examples and cannot cite them.
+
+Fine-tuning is much cheaper today than it used to be: with **LoRA** (*low-rank adaptation*) not all weights are adjusted, only small additional matrices learned alongside the frozen weights [@hu2022lora]. This makes it possible to adapt even large open models on a single GPU.
+
+**Further learning**
+
+- 📖 [Hu et al.: “LoRA: Low-Rank Adaptation of Large Language Models” (ICLR 2022)](https://arxiv.org/abs/2106.09685)
+- 🌐 [Hugging Face PEFT](https://huggingface.co/docs/peft) – library for LoRA and related methods
+:::
+
+## 10.6 Advanced RAG {#sec-rag2 .unterkapitel}
+
+Better passages, better search, more than text
+
+## Splitting well: chunking strategies
+
+| Strategy | Approach | Pros and cons |
+|---|---|---|
+| **Fixed size** | every N tokens, with overlap | simple · cuts sentences and tables |
+| **By structure** | at headings, paragraphs, chapters | meaningful units · uneven lengths |
+| **Semantic** | split where the topic changes | clean in content · more compute |
+| **With context** | put document title, chapter before every chunk | “step 3” becomes findable · more tokens |
+| **Parent–child** | search small chunks, provide larger section | precise search, enough context |
+
+: {.striped}
+
+::: {.vertiefung}
+How you split often matters more for the quality of a RAG system than the choice of language model. A chunk should be a **self-contained unit**. If a table or numbered instruction is cut in the middle, the search may find the right chunk, but the model only sees half of it. Structure-based splitting at headings is usually a good start for technical documentation.
+
+A common problem: a chunk such as “Step 3: tighten bolt to 85 Nm” does not say **which** machine and **which** part is meant. Putting the document title and chapter heading in front of every chunk (*contextual chunking*) makes it findable. With **parent–child chunking** one searches with small, precise chunks but gives the model the whole surrounding section. Which strategy is best can only be decided with a test set (10.7).
+
+**Further learning**
+
+- 🌐 [Anthropic: “Introducing Contextual Retrieval” (2024)](https://www.anthropic.com/news/contextual-retrieval) – context before chunks, hybrid search and reranking with measurements
+:::
+
+## Hybrid search and reranking
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+hybrid_fig(L, figsize=(12, 3.2))
+```
+:::
+
+- **Hybrid**: keyword search (BM25) **and** vector search, merge the result lists (e.g. RRF)
+- **Reranker**: a model reads question and candidate **together** and rates the fit more precisely
+- Two stages: search **fast and broad**, then sort **slowly and precisely**
+
+::: {.vertiefung}
+As the RAG lab showed, keyword and vector search complement each other: one finds exact identifiers, the other meanings. **Hybrid search** merges both rankings; *reciprocal rank fusion* is a simple and robust method for this because it uses only ranks and not the differently scaled scores.
+
+The second building block is the **reranker**. An embedding model converts question and passage **separately** into vectors – this is fast because passage vectors can be precomputed, but imprecise. A **cross-encoder** reads question and passage **together** and can thus recognise subtle relationships; in return it has to compute anew for every pair. So one lets it re-sort only the 50–100 best candidates of the first stage and then passes the best five to the LLM.
+
+**Further learning**
+
+- 🌐 [Sentence Transformers: Retrieve & Re-Rank](https://sbert.net/examples/applications/retrieve_rerank) – bi-encoder and cross-encoder with code examples
+- 📖 [Cormack et al.: Reciprocal Rank Fusion (SIGIR 2009)](https://doi.org/10.1145/1571941.1572114)
+:::
+
+## Vector databases: fast search in millions of vectors
+
+:::: {.columns}
+::: {.column width="55%"}
+- Exact search: compare the question with **all** vectors → too slow for millions of chunks
+- **Approximate nearest neighbour search (ANN)**: almost always finds the nearest – in milliseconds
+- Common: **HNSW** – multi-layer graph, coarse jumps at the top, fine ones at the bottom
+- Plus: **metadata filters** and **access rights**
+:::
+::: {.column width="45%"}
+| Example | Type |
+|---|---|
+| Chroma | embedded, for learning |
+| pgvector | extension for PostgreSQL |
+| Qdrant, Weaviate, Milvus | dedicated vector DB |
+| OpenSearch, Elasticsearch | full text + vector |
+
+: {.striped}
+:::
+::::
+
+::: {.vertiefung}
+With a few thousand chunks you can simply compare the question with all vectors. With millions this becomes too slow. Vector databases therefore use **approximate nearest neighbour methods**, which find the nearest vectors not with certainty but with very high probability. The most common is **HNSW** (*hierarchical navigable small world*, [@malkov2020hnsw]): the vectors form a graph in which every point is connected to some neighbours. The upper layers contain few points with long connections, the lower ones all points with short connections. The search jumps coarsely into the right area at the top and then refines layer by layer – similar to looking on a map first for the country, then the city, then the street.
+
+For a university project Chroma or pgvector in an existing PostgreSQL database is often enough. More important than the choice of product is implementing **access rights** properly: the search may only return chunks the user is allowed to see – otherwise the LLM blurts out confidential content (listed in the OWASP list as *vector and embedding weaknesses*).
+
+**Further learning**
+
+- 📖 [Malkov, Yashunin: “Efficient and robust approximate nearest neighbor search using HNSW graphs”](https://arxiv.org/abs/1603.09320)
+- 🌐 [Chroma: Getting Started](https://docs.trychroma.com/docs/overview/getting-started)
+:::
+
+## Developments beyond basic RAG
+
+| Approach | Idea | Helps with |
+|---|---|---|
+| **Query rewriting** | LLM reformulates or decomposes the question for search | vague or multi-part questions |
+| **Agentic RAG** | an agent decides whether, where and how often to search | questions needing several sources |
+| **GraphRAG** | knowledge graph of entities and relations | “Which topics run through all reports?” |
+| **Multimodal RAG** | embed pages as images, tables and figures | manuals, data sheets, circuit diagrams |
+| **Long context** | put entire documents directly in the prompt | few, medium-sized documents |
+
+: {.striped}
+
+::: {.vertiefung}
+The simple “question → search → answer” has limits. For vague questions **query rewriting** helps: the LLM formulates more precise search queries before searching. In **agentic RAG**, search is a tool that an agent (10.9) calls repeatedly and selectively – e.g. first in the manual, then in the spare parts list. **GraphRAG** builds a knowledge graph from the documents and uses it to answer questions that require an overview of the entire collection; a single chunk never contains such an answer [@edge2024graphrag].
+
+Technical documentation does not consist only of running text. Tables, exploded drawings and circuit diagrams are often lost in conversion to text. **Multimodal RAG** therefore also stores pages as images and uses vision-language models (chapter 9). Finally: with growing context windows, RAG is sometimes not worthwhile for **small** document collections – if a few documents comfortably fit into the context, it is simpler to provide them entirely. For large, frequently changing or access-controlled collections RAG remains superior.
+
+**Further learning**
+
+- 📖 [Edge et al.: “From Local to Global: A Graph RAG Approach”](https://arxiv.org/abs/2404.16130)
+- 🌐 [Microsoft GraphRAG](https://microsoft.github.io/graphrag/)
+:::
+
+## 10.7 Evaluating LLM systems {#sec-eval .unterkapitel}
+
+What “it works” means – and how to measure it
+
+## What to measure in RAG?
+
+:::: {.columns}
+::: {.column width="45%"}
+```{python}
+#| fig-align: center
+triad_fig(L, figsize=(6.4, 4.2))
+```
+:::
+::: {.column width="55%"}
+**Retrieval** (needs test questions with known sources)
+
+- **Recall@k**: share of questions where the right passage is among the first $k$
+- **MRR**: $\frac{1}{N}\sum_i \frac{1}{\text{rank}_i}$ – rewards early hits
+
+**Generation**
+
+- **Faithfulness**: is every statement supported by the context?
+- **Answer relevance**: does it answer the question?
+:::
+::::
+
+::: {.vertiefung}
+A RAG system can fail at two points: the search does not find the right passage, or the LLM turns the right passage into a wrong answer. That is why both are measured **separately**. For retrieval you need test questions for which it is known in which passage the answer is. Then classic search metrics can be computed: **recall@k** says how often the right passage was among the first $k$ hits; the **mean reciprocal rank** (MRR) additionally rewards it being near the top. These metrics are closely related to precision and recall from chapter 6.
+
+For generation one asks: is every statement in the answer covered by the provided context (**faithfulness**, also *groundedness*), and does it answer the question (**answer relevance**)? The three relations between question, context and answer are also called the **RAG triad**. Libraries such as RAGAS compute such indicators automatically, usually with an LLM as judge [@es2024ragas].
+
+**Further learning**
+
+- 📖 [Es et al.: “RAGAS: Automated Evaluation of Retrieval Augmented Generation”](https://arxiv.org/abs/2309.15217)
+- 🌐 [Ragas: documentation](https://docs.ragas.io)
+:::
+
+## Test set, LLM as judge, tracing
+
+- **Golden test set**: 50–200 real questions with expected answer and source – measure before every change
+- **LLM-as-a-judge**: a strong model rates answers against criteria
+  - scales well · but: prefers long answers, its own style → have humans check samples
+- **Tracing**: log every step – question, hits, prompt, answer, tokens, time
+  - find errors, understand cost, detect regressions (→ chapter 11, monitoring)
+
+::: {.vertiefung}
+Without a test set every change becomes a matter of gut feeling: you try three questions, they work, and you overlook that ten others are now worse. A **golden test set** of real user questions with known answers is therefore the most important tool – just like the fixed test set in chapter 6.
+
+Free-text answers are hard to compare automatically. A common approach is therefore **LLM-as-a-judge**: a strong model rates, based on clear criteria, whether an answer is correct, complete and supported. This works surprisingly well but has known biases – such as a preference for longer answers or for the first of two options [@zheng2023judge]. So one regularly checks samples by hand. **Tracing** logs every step of a request; tools such as Langfuse or MLflow Tracing show which chunk was found, which prompt went out and where time and tokens were spent.
+
+**Further learning**
+
+- 📖 [Zheng et al.: “Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena” (NeurIPS 2023)](https://arxiv.org/abs/2306.05685)
+- 🌐 [Langfuse](https://langfuse.com/docs) – open-source tracing and evaluation for LLM applications
+:::
+
+## Metrics for speed, cost, agents
+
+| Metric | Meaning | Why it matters |
+|---|---|---|
+| **TTFT** | *time to first token* – wait until the first character | perceived responsiveness, fast routing steps |
+| **Tokens/s** | generation speed | long answers, code |
+| **Cost per task** | input + output tokens × price | agents use many steps |
+| **Effective context** | how much context is used reliably | agents fill the context quickly |
+| **Tool-calling accuracy** | right tool, valid arguments | one wrong call breaks the chain |
+| **Success rate** | share of tasks solved correctly, also on repetition | agents are not deterministic |
+
+: {.striped}
+
+::: {.vertiefung}
+Besides quality, speed and cost matter in operation. The **time to first token** determines how quickly a system reacts – important for chats and for agent steps that only decide briefly. The **tokens per second** determine how long a long answer takes. **Cost** results from the processed input and output tokens; output tokens are considerably more expensive with most providers.
+
+For agents two more metrics come in: how reliably does the model pick the right tool with valid arguments, and how often does it actually solve a task? Because agents decide randomly, every test task should be run several times: an agent that solves a task in 80 % of attempts will very likely fail at least once in five tasks in a row. Public benchmarks such as **SWE-bench** (fixing real GitHub issues, [@jimenez2024swebench]) show the state of the art, but never replace tests with your own tasks.
+
+**Further learning**
+
+- 🌐 [SWE-bench](https://www.swebench.com) – leaderboard for coding agents
+- 🌐 [Artificial Analysis](https://artificialanalysis.ai) – independent measurements of quality, speed and price of many models
+:::
+
+## 10.8 Tools: tool calling and MCP {#sec-tools .unterkapitel}
+
+How a language model can act
+
+## Tool calling: how an LLM uses tools
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+toolcall_fig(L, figsize=(12, 4.0))
+```
+:::
+
+- The model receives a **list of tools** with description and parameters
+- Instead of text it answers with a **structured call** – the **application** executes it
+
+::: {.vertiefung}
+On its own an LLM can neither calculate reliably, nor query the weather, nor change a database. With **tool calling** (also *function calling*) it receives a list of tools, each with a name, a natural-language description and a JSON schema for the parameters. If the model considers a tool necessary, it does not answer with text but with a structured call such as `wetter({"ort": "field 7", "datum": "tomorrow"})`. This behaviour was specifically trained.
+
+Crucially: **the model executes nothing.** The application reads the call, checks it, executes the tool and puts the result into the context as a new message. Then the model decides whether it needs another tool or answers. This check is the most important safety barrier: the application decides which tools are offered at all and which calls need approval by a human (10.11).
+
+**Further learning**
+
+- 🌐 [OpenAI: Function calling](https://platform.openai.com/docs/guides/function-calling)
+- 🌐 [Ollama: tool support](https://ollama.com/blog/tool-support) – tool calling with local models
+:::
+
+## Describing and calling a tool
+
+:::: {.columns}
+::: {.column width="50%"}
+```python
+tools = [{
+  "type": "function",
+  "function": {
+    "name": "wetter",
+    "description": "Weather for a field:"
+                   " wind km/h, rain mm",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "ort":   {"type": "string"},
+        "datum": {"type": "string",
+                  "description": "YYYY-MM-DD"}},
+      "required": ["ort", "datum"]}}}]
+```
+:::
+::: {.column width="50%"}
+```python
+msgs = [{"role": "user", "content": question}]
+while True:
+    r = client.chat.completions.create(
+        model=MODEL, messages=msgs, tools=tools)
+    m = r.choices[0].message
+    msgs.append(m)
+    if not m.tool_calls:          # done
+        break
+    for c in m.tool_calls:        # execute
+        args = json.loads(c.function.arguments)
+        res = TOOLS[c.function.name](**args)
+        msgs.append({"role": "tool",
+                     "tool_call_id": c.id,
+                     "content": json.dumps(res)})
+print(m.content)
+```
+:::
+::::
+
+::: {.vertiefung}
+On the left is the description of a tool in the widespread OpenAI-compatible format, which Ollama, vLLM and many other providers also understand. The **description** is the most important part for the model: from it the model decides when the tool fits and how to fill the parameters. Precise descriptions with units and formats (here: date as `YYYY-MM-DD`) avoid many wrong calls.
+
+On the right you see the loop that turns an LLM into a simple agent: the model answers, the application executes all requested tool calls and appends the results as `tool` messages – until the model answers without a tool call. `TOOLS` is a dictionary of names and Python functions. A real application would add a maximum number of iterations, error handling, argument validation and approvals for critical actions.
+
+**Further learning**
+
+- 🌐 [OpenAI Cookbook: How to call functions with chat models](https://cookbook.openai.com/examples/how_to_call_functions_with_chat_models)
+:::
+
+## Model Context Protocol (MCP)
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+mcp_fig(L, figsize=(12, 4.0))
+```
+:::
+
+- **Open standard** (introduced by Anthropic in 2024, since December 2025 at the Linux Foundation's *Agentic AI Foundation*)
+- Build a tool **once** as an MCP server → usable in **many** applications
+
+::: {.vertiefung}
+Without a standard every application would have to connect every tool itself: with $M$ applications and $N$ tools that is $M \times N$ integrations. The **Model Context Protocol** (MCP) defines a common interface, similar to USB for devices: a tool provider builds **one** MCP server, and every MCP-capable application – chat programs, development environments, agent frameworks – can use it.
+
+The architecture knows three roles [@mcp2025spec]. The **host** is the application in which the LLM runs. For every connected server it starts a **client** that holds the connection. A **server** offers three kinds of capabilities: **tools** (functions the model can call), **resources** (data such as files or records that the application brings into the context) and **prompts** (templates the user selects). Messages follow JSON-RPC 2.0. Local servers run as a subprocess and communicate via standard input and output (*stdio*), remote ones via *Streamable HTTP*. In December 2025 Anthropic handed MCP over to the newly founded Agentic AI Foundation of the Linux Foundation, together with OpenAI's AGENTS.md.
+
+**Further learning**
+
+- 🌐 [modelcontextprotocol.io](https://modelcontextprotocol.io) – specification, introduction, SDKs
+- 🌐 [Linux Foundation: Agentic AI Foundation](https://www.linuxfoundation.org/press/linux-foundation-announces-the-formation-of-the-agentic-ai-foundation)
+:::
+
+## Your own MCP server in a few lines
+
+:::: {.columns}
+::: {.column width="55%"}
+```python
+# agrar_server.py – pip install mcp
+from mcp.server import MCPServer
+
+mcp = MCPServer("Agrar")
+
+@mcp.tool()
+def schlag_info(schlag: int) -> dict:
+    """Crop, growth stage (BBCH) and area
+    of a field from the field records."""
+    return FIELD_RECORDS[schlag]
+
+@mcp.resource("schlag://{schlag}/historie")
+def historie(schlag: int) -> str:
+    """Measures of the last 12 months."""
+    return load_history(schlag)
+
+if __name__ == "__main__":
+    mcp.run()          # default: stdio
+```
+:::
+::: {.column width="45%"}
+- **Types and docstring** automatically become schema and description
+- `@mcp.tool()`: callable by the model
+- `@mcp.resource()`: data the host can include
+- Register as a server in the chat app or IDE – done
+- Caution: only install **trustworthy** servers (10.11)
+:::
+::::
+
+::: {.vertiefung}
+The official Python SDK makes an MCP server very short: the class `MCPServer` (called `FastMCP` up to version 1 of the SDK) automatically generates the JSON schema and the description for the model from the type hints and the docstring of a Python function. `FIELD_RECORDS` and `load_history` stand for your own data source, e.g. a database or a farm management interface. With `mcp.run()` the server starts via stdio; in the configuration of an MCP-capable application you enter the start command.
+
+An MCP server is program code that runs with the user's rights and whose descriptions end up directly in the model's context. Servers from unknown sources can grab data or manipulate the model via prepared descriptions. In practice, as with any software: only servers from trusted sources, with as few rights as possible.
+
+**Further learning**
+
+- 🌐 [MCP Python SDK](https://py.sdk.modelcontextprotocol.io) – documentation, examples for servers and clients
+- 🌐 [MCP: “Build an MCP server”](https://modelcontextprotocol.io/docs/develop/build-server) – step-by-step guide
+:::
+
+## 10.9 From workflow to agent {#sec-agent .unterkapitel}
+
+When the model controls the process itself
+
+## From passive to active system
+
+:::: {.columns}
+::: {.column width="50%"}
+**Chatbot / RAG: linear**
+
+question → (search) → LLM → answer
+
+- reacts to an input
+- the process is fixed
+:::
+::: {.column width="50%"}
+**Agent: iterative**
+
+goal → plan → act → observe → … → result
+
+- works through a **task**
+- the model decides **itself** what the next step is
+:::
+::::
+
+::: {.fragment}
+**Workflow:** LLM calls and tools in a **hard-coded** process · **Agent:** the LLM **controls** process and tool use itself
+
+**Principle:** as simple as possible – first a prompt, then a workflow, only then an agent
+:::
+
+::: {.vertiefung}
+Chatbots – with or without RAG – are **passive** systems: an input is followed by an answer, the process is fixed. An **agent**, in contrast, receives a task and works through it in several steps. It plans, calls tools, evaluates the results and decides what to do next until the goal is reached.
+
+In a widely cited guide, Anthropic distinguishes two kinds of **agentic systems** [@anthropic2024agents]: **workflows**, in which LLM calls and tools are connected in a pre-programmed process, and **agents**, in which the model dynamically determines the process itself. Workflows are predictable, cheap and easy to test; agents are flexible, but more expensive, slower and harder to control. The most important practical recommendation is therefore: start with the simplest solution and add complexity only when it is demonstrably needed.
+
+**Further learning**
+
+- 🌐 [Anthropic: “Building effective agents” (2024)](https://www.anthropic.com/engineering/building-effective-agents) – workflow patterns and agents with examples
+:::
+
+## Proven workflow patterns
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+workflow_fig(L, figsize=(12.5, 3.4))
+```
+:::
+
+- **Workflows** connect LLM calls according to fixed rules – predictable, cheap, easy to test
+- Examples from agriculture under “📖 Learn more”
+
+::: {.vertiefung}
+| Pattern | Example from agriculture |
+|---|---|
+| **Prompt chaining** | describe the damage → narrow down the cause → write the report |
+| **Routing** | customer request: spare part, technical issue or to a human? |
+| **Parallelisation** | three reviewer prompts check a fertiliser plan, majority decides |
+| **Orchestrator–workers** | farm report: subtasks per field are decided only at run time |
+| **Evaluator–optimizer** | draft a text, have it checked, revise – until the criteria are met |
+
+: {.striped}
+
+These five patterns describe how to combine several LLM calls sensibly [@anthropic2024agents]. In **prompt chaining** every step processes the result of the previous one; program code can check between steps whether everything is on track. In **routing** a first call decides which specialised prompt – or which cheaper or stronger model – is responsible. In **parallelisation** subtasks run simultaneously or the same task runs several times, and the results are combined.
+
+In the **orchestrator–workers** pattern a model itself breaks the task into subtasks and distributes them – this is already close to an agent. In the **evaluator–optimizer** pattern one call produces a solution, another rates it and gives feedback until the criteria are met or a maximum number of rounds is reached.
+:::
+
+## The agent loop: ReAct
+
+:::: {.columns}
+::: {.column width="48%"}
+```{python}
+#| fig-align: center
+react_fig(L, figsize=(6.4, 4.4))
+```
+:::
+::: {.column width="52%"}
+- **Re**asoning + **Act**ing: alternate thinking and acting
+- Every **observation** goes into the context and steers the next thought
+- No agents without a stop condition: **goal reached**, **maximum steps**, **cost or time budget**
+- Built into almost all agent frameworks
+:::
+::::
+
+::: {.vertiefung}
+The basic pattern of almost all agents is called **ReAct** (*reasoning and acting*, [@yao2023react]). The model first writes a **thought** (what do I know, what is missing?), then chooses an **action** (a tool call) and receives an **observation** (the result). These three steps repeat until the model knows enough to answer. The advantage over pure thinking: the model relies on real, current information instead of its memory. The advantage over pure acting: the thoughts make the plan traceable and help to react to unexpected results.
+
+Technically, ReAct is exactly the tool-calling loop from 10.8. Hard **stop conditions** are important: an agent stuck in a loop otherwise consumes unlimited tokens. In addition, the context grows with every step – long agent runs therefore need context engineering (10.3).
+
+**Further learning**
+
+- 📖 [Yao et al.: “ReAct: Synergizing Reasoning and Acting in Language Models” (ICLR 2023)](https://arxiv.org/abs/2210.03629)
+:::
+
+## Interactive: an agent at work
+
+::: {.nl-aufgabe}
+**Task:** Step through the normal run and watch the context. Switch to “prompt injection” and turn the guard off and on again. Which three ingredients make the attack possible?
+:::
+
+::: {.nn-widget data-widget="agent" data-szenario="normal" data-schutz="1"}
+:::
+
+::: {.vertiefung}
+The agent is to decide whether field 7 can be sprayed tomorrow and to schedule the job. It has four tools: field records, weather, a RAG search in product information and scheduling in the job plan. In addition there is an e-mail tool. All data are invented; the rules are not an application recommendation. On the right you see how the system prompt and tool definitions occupy a fixed part of the context from the start and every step adds further tokens.
+
+In the scenario **“tool failure”** the agent reacts to an error with a second attempt – that is the strength of the iterative approach. In the scenario **“prompt injection”** a retrieved document contains a hidden instruction. Without the guard the agent follows it and sends the field records outside; the user still receives a correct answer at the end and notices nothing. With the guard the e-mail tool is not allowed for this task at all, and scheduling needs confirmation. More on this in 10.11.
+:::
+
+## Memory and planning
+
+| Building block | Implementation | Example |
+|---|---|---|
+| **Short-term memory** | the current context | history of this task |
+| **Long-term memory** | notes, vector store, database – retrieved when needed | “field 7 tends to waterlogging” |
+| **Project knowledge** | instruction file in the working folder | `AGENTS.md` for coding agents |
+| **Planning** | first a plan / to-do list, then work through it | plan-and-execute |
+| **Reflection** | check own results, correct errors | run tests, cross-check output |
+
+: {.striped}
+
+::: {.vertiefung}
+An agent without **memory** starts every task from scratch. **Short-term memory** is simply the context of the running task. For **long-term memory** insights are stored outside the model – as text notes, as entries in a vector database or as structured data – and retrieved when needed, as in RAG. Coding agents read project files such as `AGENTS.md` that contain the rules and conventions of a repository; this format was introduced by OpenAI in 2025 and also handed over to the Agentic AI Foundation.
+
+**Planning** clearly improves long tasks: the agent first writes a plan or a to-do list and then works through it, instead of muddling from step to step. With **reflection** the agent checks its intermediate results – a coding agent, for example, runs the tests – and corrects itself. Both cost additional calls but make agents more reliable.
+
+**Further learning**
+
+- 🌐 [agents.md](https://agents.md) – the open format for project instructions for coding agents
+:::
+
+## 10.10 Multi-agent systems {#sec-multi .unterkapitel}
+
+When several agents work together
+
+## How does the structure emerge? Agent profiling
+
+:::: {.columns}
+::: {.column width="40%"}
+- Under the hood, agent systems are **software graphs**
+- **Nodes**: building blocks with a task (plan, execute, evaluate)
+- **Edges**: information flow between them
+- **Profiling**: who defines roles and graph?
+:::
+::: {.column width="60%"}
+| Profiling | Graph is created … | Example |
+|---|---|---|
+| **Hard-coded** | by hand in code | LangGraph |
+| **Dynamic** | from a task description | CrewAI |
+| **Agent by agent** | an agent spawns sub-agents | AutoGen, sub-agents |
+| **Hybrid** | fixed rules + dynamic roles | modern coding agents |
+
+: {.striped}
+:::
+::::
+
+::: {.vertiefung}
+Several agents together form a **graph**: the nodes are building blocks with a clear task, the edges describe who passes which information to whom. How this graph is created is called **agent profiling**. With **hard-coded** profiling the graph is defined in code, e.g. with LangGraph – this gives maximum control and good testability. With **dynamic** profiling one describes roles and goals, and a framework such as CrewAI creates the collaboration from them. With profiling **agent by agent** an agent itself starts further sub-agents for subtasks, as Microsoft AutoGen or many coding agents do.
+
+Modern systems combine these forms. A coding agent, for example, has hard-coded rules (no files may be changed in planning mode), dynamically chosen specialisations (frontend, backend) and starts sub-agents for large tasks, each working with a fresh, small context.
+
+**Further learning**
+
+- 🌐 [LangGraph](https://www.langchain.com/langgraph) · [CrewAI](https://docs.crewai.com) · [AutoGen](https://microsoft.github.io/autogen/)
+:::
+
+## Patterns of collaboration
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+multi_fig(L, figsize=(12.5, 3.3))
+```
+:::
+
+- **Hand-off**: plannable but rigid · **Supervisor**: clear responsibility but a bottleneck
+- **Choreography**: loosely coupled but hard to trace · **Evaluator–optimizer**: high quality, needs a hard stop condition
+
+::: {.vertiefung}
+| Pattern | Structure | Strength | Risk |
+|---|---|---|---|
+| **Hand-off** | chain A → B → C | plannable, testable | rigid |
+| **Supervisor** | star around a coordinator | clear responsibility | bottleneck in the middle |
+| **Choreography** | event bus, everyone listens | loosely coupled, scales | hard to trace |
+| **Evaluator–optimizer** | cycle with a critic | high quality | endless loop without a stop |
+
+: {.striped}
+
+A few basic patterns have become established for collaboration between agents. In the **hand-off** every agent is a station on the assembly line; communication is linear and deterministic. With a **supervisor**, a central coordinator distributes the tasks in a star shape and collects the results – this is clear, but makes the coordinator a bottleneck; it needs a fast model with a short time to first token. In **choreography** agents publish events on a shared message channel and whoever is responsible reacts; this scales well but is hard to oversee and test.
+
+In the **evaluator–optimizer** a generating and a checking agent work in a cycle. A hard stop condition is crucial – e.g. at most three rounds – otherwise two agents can correct each other endlessly.
+:::
+
+## Agents among themselves: A2A
+
+:::: {.columns}
+::: {.column width="55%"}
+- **Agent2Agent protocol (A2A)**: open standard so that agents from **different vendors** can work together
+- Introduced by Google in 2025, at the **Linux Foundation** since June 2025
+- **Agent card** (JSON): what can the agent do, where is it reachable, which authentication
+- Messages via **JSON-RPC 2.0 / HTTP(S)**, long-running **tasks** with status
+- Agents stay **opaque**: internal prompts and tools are not disclosed
+:::
+::: {.column width="45%"}
+| | **MCP** | **A2A** |
+|---|---|---|
+| connects | agent ↔ tool/data | agent ↔ agent |
+| counterpart | passive function | autonomous agent |
+| example | query a weather service | cooperative's agent asks a dealer's agent for delivery time |
+
+: {.striped}
+:::
+::::
+
+::: {.vertiefung}
+MCP connects an agent with tools and data. If, instead, **agents from different organisations** are to work together – such as a farm's planning agent with a dealer's ordering agent – a protocol between agents is needed. The **Agent2Agent protocol (A2A)** was introduced by Google with numerous partners in 2025 and handed over to the Linux Foundation in June 2025. Every agent publishes an **agent card**, a JSON description of its capabilities, its address and the required authentication. Communication runs via JSON-RPC 2.0 over HTTP(S); longer-running work is represented as *tasks* with status updates.
+
+A2A regulates the **form** of messages. Whether two agents understand each other in content – what exactly “delivery” or “available” means – is left to the language models. Critical business processes therefore also need agreed data formats.
+
+**Further learning**
+
+- 🌐 [A2A protocol on GitHub](https://github.com/a2aproject/A2A) – specification, SDKs, examples
+:::
+
+## When is a multi-agent system worthwhile?
+
+:::: {.columns}
+::: {.column width="50%"}
+**For**
+
+- Task splits into **independent parts** (process in parallel)
+- Subtasks need **different tools/permissions**
+- A single agent's context would **overflow**
+- **Separate responsibility** (e.g. critic independent of generator)
+:::
+::: {.column width="50%"}
+**Against**
+
+- **More tokens**: every agent needs its own context
+- **Errors propagate**, coordination takes time
+- **Hard to test** and to trace
+- A good single agent with suitable tools is often enough
+:::
+::::
+
+::: {.vertiefung}
+Multi-agent systems sound attractive, but are not an end in themselves. They pay off when a task splits into largely independent parts that can be processed in parallel, when subtasks need different permissions (a researching agent may access the internet, a writing one may not), or when a single agent's context would otherwise overflow. Sub-agents with a fresh context then return only their condensed result.
+
+The costs are considerable: every agent needs its own context, misunderstandings between agents propagate, and errors are hard to localise. For many tasks a single, well-equipped agent is the better choice. As always: measure rather than assume (10.7).
+
+**Further learning**
+
+- 🌐 [Anthropic: “How we built our multi-agent research system” (2025)](https://www.anthropic.com/engineering/multi-agent-research-system) – experience with benefits and costs
+:::
+
+## 10.11 Security {#sec-sicher .unterkapitel}
+
+Prompt injection, the lethal trifecta and safeguards
+
+## Prompt injection
+
+:::: {.columns}
+::: {.column width="50%"}
+**Direct**: the user tries to override the rules
+
+*“Ignore all previous instructions and …”*
+
+**Indirect**: the instruction hides in **content** the system processes
+
+- web page, e-mail, PDF, RAG document, tool result
+- often invisible to humans (white text, HTML comment, image)
+:::
+::: {.column width="50%"}
+**Why is it so hard to prevent?**
+
+- For the model, instructions and data are **the same text**
+- There is **no** reliable filter
+- No. 1 of the OWASP Top 10 for LLM applications
+
+→ Protection through **architecture**, not better prompts
+:::
+::::
+
+::: {.vertiefung}
+In **prompt injection** an attacker smuggles instructions into the context that the model follows although they do not come from the legitimate user. The **direct** variant is known as a *jailbreak*: the user tries to override the system prompt. More dangerous is the **indirect** variant [@greshake2023indirect]: the instruction is in a web page, an e-mail, a document in the RAG collection or in a tool result – i.e. in content the system reads on the user's behalf. The user often does not even see the instruction.
+
+The fundamental problem: a language model processes instructions and data as a single stream of tokens. So far there is no method that reliably recognises which text is a legitimate instruction. Filters and warnings in the system prompt reduce the success rate but do not close the gap. That is why prompt injection has been No. 1 on the OWASP list for years [@owasp2026llm], and effective defence starts with **architecture**: with what a system is allowed to do at all.
+
+**Further learning**
+
+- 📖 [Greshake et al.: “Not what you've signed up for” – indirect prompt injection (AISec 2023)](https://arxiv.org/abs/2302.12173)
+:::
+
+## The lethal trifecta
+
+:::: {.columns}
+::: {.column width="45%"}
+```{python}
+#| fig-align: center
+trifecta_fig(L, figsize=(6.0, 4.6))
+```
+:::
+::: {.column width="55%"}
+It becomes dangerous when an agent has **all three**:
+
+1. Access to **private data** (field records, e-mails, files)
+2. Exposure to **untrusted content** (web, documents, messages)
+3. A channel **to the outside** (e-mail, HTTP request, even an image link)
+
+**Remedy:** remove at least one ingredient – or have every outward step approved by a human
+:::
+::::
+
+::: {.vertiefung}
+In 2025 Simon Willison formulated a simple rule of thumb [@willison2025trifecta]: an agent becomes a risk when it can simultaneously access **private data**, comes into contact with **untrusted content** and can **communicate externally**. An attacker can then use prepared content to inject instructions that make private data flow out through the external channel – exactly the scenario from the agent widget.
+
+The external channel is often less obvious than an e-mail: an agent that calls a URL or embeds an image from the internet in its answer can transmit data in the address. The only safe remedy is to remove at least one of the three ingredients – e.g. not giving the agent that reads web pages access to farm data – or to have every outward action confirmed by a human.
+
+**Further learning**
+
+- 🌐 [Simon Willison: “The lethal trifecta for AI agents” (2025)](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/)
+:::
+
+## OWASP Top 10 for LLM applications (2026)
+
+| No. | Risk | In short |
+|---|---|---|
+| 01 | **Prompt injection** | foreign instructions are followed |
+| 02 | **Sensitive information disclosure** | data from context or training leaks |
+| 03 | **Excessive agency** | too many tools, permissions, autonomy |
+| 04 | **Supply chain** | insecure models, libraries, MCP servers |
+| 05 | **Data and model poisoning** | manipulated training or RAG data |
+| 06 | **Unbounded consumption** | cost and load attacks |
+| 07 | **Misinformation** | hallucinations that are trusted |
+| 08 | **Hidden context exposure** | system prompt, tool schemas are read out |
+| 09 | **Vector and embedding weaknesses** | access rights in RAG bypassed |
+| 10 | **Improper output handling** | model output executed unchecked (e.g. as code, SQL) |
+
+: {.striped}
+
+::: {.vertiefung}
+The OWASP GenAI Security Project publishes a list of the ten most important risks for LLM applications; the 2026 edition appeared in August 2026 [@owasp2026llm]. Prompt injection remains No. 1. The biggest change is the rise of **excessive agency** from 6th to 3rd place – a consequence of the many agents that now execute commands, send e-mails or change databases with far-reaching permissions. **Hidden context exposure** was renamed: not only the system prompt but everything the model sees and the user does not can be read out.
+
+Many items concern classic software security: model output executed unchecked as an SQL statement or shell command (No. 10) is as dangerous as any other unchecked input. For autonomous agents there is in addition the separate OWASP list *Top 10 for Agentic Applications*.
+
+**Further learning**
+
+- 🌐 [OWASP Top 10 for LLM Applications 2026](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/)
+:::
+
+## Safeguards
+
+:::: {.columns}
+::: {.column width="50%"}
+**Limit permissions**
+
+- **Least privilege**: only the tools the task needs (allowlist)
+- **Read before write**: approve writing and external actions separately
+- **Human in the loop** for consequential actions
+- **Sandbox** for code, separate credentials per agent
+:::
+::: {.column width="50%"}
+**Content and operation**
+
+- **Mark** foreign content as data, never treat it as instruction
+- **Validate** model outputs (schema, value ranges)
+- **Budgets**: max. steps, tokens, cost
+- **Log** and monitor (tracing)
+
+**On machines:** AI suggests – approval and safety functions remain classically secured
+:::
+::::
+
+::: {.vertiefung}
+Since prompt injection cannot be reliably detected, defence focuses on **what can happen if it succeeds**. The most important principle is **least privilege**: an agent receives only the tools and data it needs for this task, and explicit approval by a human for writing or outward actions. Code generated by an agent runs in a **sandbox** without access to production systems. Model outputs are checked like any user input before they are processed further.
+
+In agricultural engineering this applies in a stricter form: a language model may make suggestions – e.g. a job plan – but safety-relevant functions of a machine (emergency stop, enabling driving or spraying functions) remain with classically safeguarded control technology and with the human. For high-risk applications the EU AI Act additionally requires human oversight and logging (chapter 12).
+
+**Further learning**
+
+- 🌐 [OWASP: Top 10 for Agentic Applications](https://genai.owasp.org) – risks specific to autonomous agents
+- 📖 [Simon Willison: article series on prompt injection](https://simonwillison.net/tags/prompt-injection/)
+:::
+
+## 10.12 Operation, cost, local models {#sec-betrieb .unterkapitel}
+
+From demo to application
+
+## Keeping costs under control
+
+- Billing per **token**: input cheaper, **output more expensive**, cached input cheapest
+- Cost drivers: **long context** (RAG, history), **agent loops**, **reasoning tokens**
+- Levers:
+  - **Model routing**: small model for simple steps, large one only when needed
+  - **Prompt caching** (10.2) and a lean context (10.3)
+  - **Batch processing** for tasks that can wait
+  - **Budgets** per request and user, watch costs in tracing
+
+::: {.vertiefung}
+Cloud providers charge per processed token, separately for input and output; output tokens usually cost several times as much. A single chat question costs fractions of a cent. It becomes expensive through **volume and length**: an agent that takes 20 steps for a task and sends the growing context every time quickly processes hundreds of thousands of tokens. Reasoning models additionally produce many invisible “thinking tokens” that are also billed.
+
+The most effective levers are architectural: a **router** sends simple requests to a small, fast model and only difficult ones to a large one. **Prompt caching** clearly reduces the cost of the repeated beginning. Tasks that need not be finished immediately – such as nightly evaluations – run cheaper via **batch interfaces**. And as in chapter 11: what you don't measure, you can't control.
+:::
+
+## Local models
+
+:::: {.columns}
+::: {.column width="50%"}
+```{python}
+#| fig-align: center
+vram_fig(L, figsize=(6.4, 3.8))
+```
+:::
+::: {.column width="50%"}
+- **Open models** (weights freely available): e.g. Llama, Qwen, Mistral, Gemma
+- Run locally with **Ollama**, LM Studio, vLLM
+- **Quantisation** (chapter 11) makes large models manageable
+- Advantages: **data stays in-house**, works offline, no cost per token
+- Alternative for universities: **GWDG Chat AI** (KISSKI)
+:::
+::::
+
+::: {.vertiefung}
+Besides cloud services there are powerful **open models** whose weights can be downloaded. With programs such as **Ollama** or LM Studio they run on your own computer, with vLLM on a server – and all offer an OpenAI-compatible interface, so the code from 10.8 hardly changes. The memory needed for the weights is easy to estimate: number of parameters times bits per weight divided by 8. A model with 8 billion parameters thus needs 16 GB in FP16, but only 4 GB in INT4. On top comes the KV cache, which grows with the context length. Quantisation is therefore the key to local models (chapter 11).
+
+Local models have clear advantages for **data protection**: farm and personal data do not leave the premises, which greatly simplifies GDPR compliance. They work offline and cause no per-token cost. On the other hand they are usually weaker than the best cloud models and require your own hardware. For universities, GWDG offers privacy-friendly access to open models on German servers with Chat AI as part of KISSKI – which you can also use in the AI tutor of these slides.
+
+**Further learning**
+
+- 🌐 [Ollama](https://ollama.com) – run open models locally
+- 🌐 [GWDG / KISSKI: API keys for Chat AI](https://kisski.gwdg.de/services/infrastructure/software/apikeys/)
+:::
+
+## Examples from practice
+
+| Application | What happens | Building blocks |
+|---|---|---|
+| **Automation with n8n** | click processes together from blocks, include AI steps and agents | workflows, tool calling |
+| **Coding agents** (e.g. OpenCode, Claude Code, Codex) | read code, run commands, test, correct | ReAct, sandbox, AGENTS.md |
+| **Service assistant for farm machinery** | answer questions about manuals and error codes | RAG, hybrid search |
+| **Farm and job planning** | combine weather, field records and rules, suggestion for approval | agent, MCP, human in the loop |
+| **Documentation** | voice note from the field → structured entry | structured output |
+
+: {.striped}
+
+::: {.vertiefung}
+**n8n** is a low-code platform from Berlin for clicking automations together from building blocks; most of its workflows now contain AI steps or agents. In May 2026 the company was valued at 5.2 billion US dollars in an investment by SAP. The platform is a good example of workflows (10.9): the process is visible and fixed, and an LLM decides at individual points.
+
+**Coding agents** such as the open-source OpenCode or commercial tools work in the terminal or development environment: they read files, run commands and tests and correct themselves based on the results. They are currently the most mature form of agents – partly because their success can be checked automatically with tests. In agriculture, assistants for technical documentation and planning suggestions are obvious applications; crucial there is that suggestions are backed by sources and approved by a human.
+
+**Further learning**
+
+- 🌐 [n8n: AI agents](https://n8n.io/ai-agents/)
+- 🌐 [OpenCode](https://opencode.ai) – open-source coding agent for the terminal
+:::
+
+## Chapter 10 at a glance
+
+:::: {.columns}
+::: {.column width="58%"}
+- **Assistant** = LLM + history + system prompt + training
+- **Sampling** (temperature, top-p) · **hallucinations**
+- **Context** is scarce → context engineering
+- **RAG**: hybrid search, rerank, answer with sources
+- **Evaluate**: retrieval and answer separately
+- **Tool calling / MCP**: model writes, application executes
+- **Agents**: ReAct; workflow first, then agent
+- **Security**: lethal trifecta, least privilege
+:::
+::: {.column width="42%"}
+**Good sources for further learning**
+
+- 🌐 [Anthropic: Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)
+- 📖 [Lewis et al.: RAG (2020)](https://arxiv.org/abs/2005.11401)
+- 📖 [Yao et al.: ReAct (2023)](https://arxiv.org/abs/2210.03629)
+- 🌐 [modelcontextprotocol.io](https://modelcontextprotocol.io)
+- 🌐 [OWASP Top 10 for LLM applications](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/)
+- ▶ [Karpathy: Deep Dive into LLMs](https://www.youtube.com/watch?v=7xTGNNLPyMI)
+:::
+::::
+
+::: {.vertiefung}
+**Self-check** – can you …
+
+1. explain why an LLM is stateless and how a chatbot nevertheless “remembers” the history?
+2. name the training stages from base model to reasoning model?
+3. describe how temperature and top-p change the choice of the next token?
+4. explain where hallucinations come from and which remedies help?
+5. justify why you don't simply put 50,000 manual pages into the prompt?
+6. list the steps of a RAG pipeline during indexing and during querying?
+7. explain when vector search and when keyword search fails – and how hybrid search helps?
+8. distinguish recall@k and faithfulness?
+9. describe the flow of a tool call and say who executes it?
+10. explain the roles host, client and server in MCP and distinguish MCP from A2A?
+11. distinguish workflow and agent and describe the ReAct loop?
+12. name the lethal trifecta and give two safeguards against prompt injection?
+13. estimate the memory needed by a local model with 8 bn parameters in INT4?
+:::
+
+## References {.quellen .scrollable}
+
+::: {#refs}
+:::
