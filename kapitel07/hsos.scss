@@ -507,3 +507,24 @@ body.ls-drop::after { content: "📂"; position: fixed; inset: 0; z-index: 99; d
 .ki-row .ki-mic.rec { background: #D62728; color: #fff; border-color: #D62728; animation: kipuls 1s infinite; }
 .ki-row .ki-tts.on { background: #ece6ff; border-color: #6A4FC8; }
 @keyframes kipuls { 50% { opacity: .55; } }
+
+/* Kapitel 2: Modell anpassen, Q-Learning */
+.mf-box { display: flex; gap: 12px; justify-content: center; align-items: flex-start; flex-wrap: wrap; }
+.mf-can, .rl-can { border: 1px solid #ddd; border-radius: 8px; background: #fff; max-width: 100%; }
+.mf-gd { font: 13px Arial, sans-serif; color: #555; margin-right: 4px; }
+.mf-warn { color: #D62728; font-weight: bold; }
+
+/* YouTube-Video (Zwei-Klick-Einbettung) */
+.reveal .yt-video { position: relative; width: 100%; max-width: 680px; aspect-ratio: 16 / 9; margin: 6px auto 30px; }
+.reveal .yt-video.js > p { display: none; }
+.reveal .yt-video iframe { width: 100%; height: 100%; border: 0; border-radius: 10px; }
+.reveal .yt-ph { position: absolute; inset: 0; background: linear-gradient(135deg, #1f2a44, #3b2a6b); color: #fff; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 16px 28px; font-family: Arial, sans-serif; }
+.reveal .yt-ph .yt-play { width: 62px; height: 62px; border-radius: 50%; background: #e62117; display: flex; align-items: center; justify-content: center; font-size: 26px; padding-left: 4px; }
+.reveal .yt-ph h4 { margin: 0; font-size: 22px; color: #fff; text-transform: none; font-family: Arial, sans-serif; }
+.reveal .yt-ph .yt-meta { font-size: 14px; opacity: .85; }
+.reveal .yt-ph small { font-size: 13px; line-height: 1.35; opacity: .85; max-width: 560px; }
+.reveal .yt-ph .yt-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; justify-content: center; font-size: 13px; }
+.reveal .yt-ph button { background: #fff; color: #222; border: 0; border-radius: 18px; padding: 6px 16px; font: bold 14px Arial, sans-serif; cursor: pointer; }
+.reveal .yt-ph a { color: #cfe0ff; }
+.reveal .yt-ph label { font-size: 13px; cursor: pointer; }
+.reveal .yt-video .yt-alt { position: absolute; left: 0; right: 0; bottom: -22px; text-align: center; font-size: 13px; }

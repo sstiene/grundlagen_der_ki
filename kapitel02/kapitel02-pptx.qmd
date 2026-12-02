@@ -1,0 +1,21 @@
+---
+title: "Kapitel 2 · Modellbildung und Maschinelles Lernen"
+subtitle: "Grundlagen der Künstlichen Intelligenz"
+author: "Prof. Dr. Stefan Stiene · Hochschule Osnabrück"
+lang: de
+bibliography: literatur.bib
+online-url: "https://sstiene.github.io/grundlagen_der_ki/kapitel02/kapitel02.html"
+format:
+  pptx:
+    reference-doc: ../tools/hsos-vorlage.pptx
+    fig-format: png
+    fig-dpi: 200
+    output-file: kapitel02.pptx
+    filters: [../tools/pptx.lua]
+execute:
+  echo: false
+---
+
+<!-- PowerPoint-Export, wird von tools/downloads.py gebaut (nicht Teil von „quarto render“) -->
+
+{{< include _inhalt02.de.qmd >}}

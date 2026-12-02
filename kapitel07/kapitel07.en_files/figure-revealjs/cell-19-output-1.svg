@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-02T20:21:25.280565</dc:date>
+    <dc:date>2026-12-02T22:13:29.610240</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -247,7 +247,7 @@ L 192.996957 106.425044
 L 216.88931 106.733883 
 L 251.641822 106.93724 
 L 251.641822 106.93724 
-" clip-path="url(#p85976f05f1)" style="fill: none; stroke: #2f6fdf; stroke-width: 2.5; stroke-linecap: square"/>
+" clip-path="url(#p5576cc17af)" style="fill: none; stroke: #2f6fdf; stroke-width: 2.5; stroke-linecap: square"/>
    </g>
    <g id="line2d_2">
     <path d="M 35.162631 47.983877 
@@ -279,7 +279,7 @@ L 192.996957 97.985203
 L 216.88931 98.294043 
 L 251.641822 98.4974 
 L 251.641822 98.4974 
-" clip-path="url(#p85976f05f1)" style="fill: none; stroke: #e67e22; stroke-width: 2.5; stroke-linecap: square"/>
+" clip-path="url(#p5576cc17af)" style="fill: none; stroke: #e67e22; stroke-width: 2.5; stroke-linecap: square"/>
    </g>
    <g id="patch_3">
     <path d="M 24.338672 183.021328 
@@ -696,7 +696,7 @@ L 475.928504 161.174788
 L 497.648824 161.51262 
 L 504.888931 161.587002 
 L 504.888931 161.587002 
-" clip-path="url(#p113cf43192)" style="fill: none; stroke: #2f6fdf; stroke-width: 2.5; stroke-linecap: square"/>
+" clip-path="url(#pa303da86c8)" style="fill: none; stroke: #2f6fdf; stroke-width: 2.5; stroke-linecap: square"/>
    </g>
    <g id="line2d_6">
     <path d="M 288.409741 15.912483 
@@ -740,7 +740,7 @@ L 475.928504 150.202995
 L 497.648824 150.540827 
 L 504.888931 150.615209 
 L 504.888931 150.615209 
-" clip-path="url(#p113cf43192)" style="fill: none; stroke: #e67e22; stroke-width: 2.5; stroke-linecap: square"/>
+" clip-path="url(#pa303da86c8)" style="fill: none; stroke: #e67e22; stroke-width: 2.5; stroke-linecap: square"/>
    </g>
    <g id="patch_6">
     <path d="M 277.585781 183.021328 
@@ -858,7 +858,7 @@ L 719.763475 178.241172
 L 742.931816 178.526931 
 L 758.13604 178.629555 
 L 758.13604 178.629555 
-" clip-path="url(#p91d8b66acf)" style="fill: none; stroke: #2f6fdf; stroke-width: 2.5; stroke-linecap: square"/>
+" clip-path="url(#pbbc7f9802c)" style="fill: none; stroke: #2f6fdf; stroke-width: 2.5; stroke-linecap: square"/>
    </g>
    <g id="line2d_8">
     <path d="M 541.65685 22.664355 
@@ -906,12 +906,12 @@ L 732.071656 112.773676
 L 747.27588 106.785772 
 L 758.13604 102.38064 
 L 758.13604 102.38064 
-" clip-path="url(#p91d8b66acf)" style="fill: none; stroke: #e67e22; stroke-width: 2.5; stroke-linecap: square"/>
+" clip-path="url(#pbbc7f9802c)" style="fill: none; stroke: #e67e22; stroke-width: 2.5; stroke-linecap: square"/>
    </g>
    <g id="line2d_9">
     <path d="M 628.538131 183.021328 
 L 628.538131 22.664355 
-" clip-path="url(#p91d8b66acf)" style="fill: none; stroke-dasharray: 5.55,2.4; stroke-dashoffset: 0; stroke: #999999; stroke-width: 1.5"/>
+" clip-path="url(#pbbc7f9802c)" style="fill: none; stroke-dasharray: 5.55,2.4; stroke-dashoffset: 0; stroke: #999999; stroke-width: 1.5"/>
    </g>
    <g id="patch_9">
     <path d="M 530.832891 183.021328 
@@ -1023,13 +1023,13 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p85976f05f1">
+  <clipPath id="p5576cc17af">
    <rect x="24.338672" y="22.664355" width="238.127109" height="160.356973"/>
   </clipPath>
-  <clipPath id="p113cf43192">
+  <clipPath id="pa303da86c8">
    <rect x="277.585781" y="22.664355" width="238.127109" height="160.356973"/>
   </clipPath>
-  <clipPath id="p91d8b66acf">
+  <clipPath id="pbbc7f9802c">
    <rect x="530.832891" y="22.664355" width="238.127109" height="160.356973"/>
   </clipPath>
  </defs>

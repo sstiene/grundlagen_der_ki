@@ -1,0 +1,620 @@
+```{python}
+from mlfig import *
+L = 'en'
+```
+
+## Learning objectives
+
+::: {.lernziele .zweispaltig}
+In this chapter you will learn:
+
+- [<span class="nr">2.1</span>What is a model?](#sec-modell)
+- [<span class="nr">2.2</span>From classical to learned models](#sec-lernend)
+- [<span class="nr">2.3</span>Ways of building models](#sec-wege)
+- [<span class="nr">2.4</span>Training and inference](#sec-training)
+- [<span class="nr">2.5</span>Areas of machine learning](#sec-bereiche)
+- [<span class="nr">2.6</span>Reinforcement learning](#sec-rl)
+- [<span class="nr">2.7</span>Notation: data, model, loss](#sec-notation)
+- [<span class="nr">2.8</span>The road to an AI model](#sec-workflow)
+:::
+
+## 2.1 What is a model? {#sec-modell .unterkapitel}
+
+Simplified images of reality
+
+## What is a model?
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+map_models_fig(L, figsize=(12, 3.4))
+```
+:::
+
+- A **model** is a **simplified** description of a part of reality – mathematical or conceptual
+- What a model leaves out depends on its **purpose**: fertilising needs yield zones, the robot needs obstacles
+- "Essentially, all models are wrong, but some are useful." (George Box)
+
+::: {.vertiefung}
+Reality is too complex to describe completely. People therefore build **models**: simplified representations that capture what matters for a question and leave out the rest. A map is a good example. It does not show every blade of grass, only what you need to find your way – and depending on the purpose, very different things. For the same field, a yield zone map is the right model when it comes to fertilising; for a field robot, a grid map that only states where it can drive.
+
+The statistician George Box put this idea in a nutshell: essentially, all models are wrong, but some are useful [@box1987]. No model matches reality exactly; what matters is whether it is good enough for its purpose. That applies to physical formulas just as much as to a neural network. An AI model is therefore nothing mysterious but a model like any other – except that its parameters are determined from data.
+:::
+
+## Types of models
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+model_types_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- **Physical**: equations from natural laws, e.g. the soil water balance
+- **Statistical**: probabilities and distributions, e.g. yield variability
+- **Rule-based**: if-then rules from experts (chapter 1)
+- **Learned**: structure given, **parameters estimated from data** – machine learning
+
+::: {.vertiefung}
+Models can be distinguished by where their knowledge comes from. **Physical models** are based on natural laws: the water balance of a soil follows from precipitation $N$, evapotranspiration $ET$ and drainage $D$; weather and crop growth models are large systems of such equations. **Statistical models** describe chance and variability, for example how much yields fluctuate between years. **Rule-based models** capture experience in if-then rules, like the expert systems from chapter 1.
+
+**Learned models** prescribe a general structure – such as "a straight line" or "a neural network with three layers" – and determine its parameters from example data. The boundaries are fluid: statistical models are also estimated from data, and modern weather and crop models combine physical knowledge with learned components. The less is known about a relationship and the more data is available, the more attractive learned models become.
+:::
+
+## What makes a good model?
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+fit_fig(L, figsize=(12, 3.4))
+```
+:::
+
+- **Approximation**: the model reproduces the known data well
+- **Generalisation**: it also works for **new** cases – that is what counts
+- A model that is too complex memorises the **noise** (overfitting)
+
+::: {.vertiefung}
+A good model meets two requirements. It should **approximate** the known data well, i.e. agree with the observations. Above all, it should **generalise**: predictions for cases it has never seen should also be right. The figure shows yield data from fertiliser trials (black dots) and three models. The straight line is too simple and misses the levelling-off of yield at high fertiliser rates (**underfitting**). The curve on the right hits every training point exactly but swings wildly in between – it has memorised the random noise of the measurements (**overfitting**) and is off for new data (blue circles).
+
+This leads to one of the most important rules of machine learning: a model must never be judged only on the data it was trained on. That is why test data is held back and the error is measured there (chapters 3 and 6). Moreover, the simpler of two similarly good models is often preferable – it is easier to understand and less prone to overfitting.
+:::
+
+## 2.2 From classical to learned models {#sec-lernend .unterkapitel}
+
+A yield model step by step
+
+## What does yield depend on?
+
+:::: {.columns}
+::: {.column width="50%"}
+**Factors influencing wheat yield**
+
+- Nitrogen fertiliser (kg N/ha) – **measurable**
+- Rainfall, temperature – **measurable**
+- Soil quality – **measurable** (soil score)
+- Variety, sowing date – **known**
+- Disease pressure, pests – **hard to measure**
+- Skill of the farm manager – **hardly measurable**
+:::
+::: {.column width="50%"}
+**A simple model**
+
+$$\widehat{\text{yield}} = w \cdot \frac{N}{100} + b$$
+
+- **Structure**: a straight line – our assumption
+- **Parameters** $w$ (slope) and $b$ (intercept): unknown
+- All other influences end up in the **error**
+
+Where do we get $w$ and $b$ from?
+:::
+::::
+
+::: {.vertiefung}
+Suppose a farm wants to know what wheat yield it can expect at a given nitrogen rate. Yield depends on many factors: fertiliser, water and temperature, soil, variety, disease pressure and not least the skill of the farm manager. Some of these can be measured well, others hardly at all. A model has to restrict itself to a few measurable quantities – everything else is treated as random deviation.
+
+A very simple model is a straight line: expected yield increases linearly with fertiliser. This fixes the **structure** of the model; the two **parameters** $w$ and $b$ remain open. A classical approach would be to estimate them from agronomic knowledge. The data-driven approach is to set up trial plots with different fertiliser rates, measure the yields and choose the parameters so that the line fits the measurements as well as possible. We saw on the previous slide that a linear relationship only holds in a limited range – that too is a model assumption that has to be checked.
+:::
+
+## Estimating parameters from data
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+residual_fig(L, figsize=(11, 3.6))
+```
+:::
+
+- **Error** per plot: distance between measurement and line (residual)
+- Wanted: $w, b$ with the smallest **mean squared error** (MSE)
+- For a straight line the optimum can still be **computed directly** (least squares)
+
+::: {.vertiefung}
+For each trial plot we can compare the yield predicted by the line with the measured yield. The difference is called the **residual** (red lines). A good model keeps these errors small overall. It is common to square the errors and average them – the **mean squared error** (MSE). Squaring ensures that positive and negative deviations do not cancel out and that large errors count more.
+
+On the right you can see how the error depends on the slope $w$: it forms a parabola with exactly one minimum. For linear models this minimum can be computed with a closed formula – the **method of least squares**, developed by Gauss and Legendre around 1800. For neural networks with millions of parameters this is no longer possible; there you need a step-by-step method. That is the core of machine learning.
+:::
+
+## The machine learning moment
+
+:::: {.columns}
+::: {.column width="52%"}
+**Machine learning in three building blocks**
+
+1. Choose a **model**: e.g. straight line, decision tree, neural network
+2. Define an **error function**: e.g. mean squared error
+3. **Optimise**: change the parameters step by step so that the error decreases – e.g. **gradient descent**
+:::
+::: {.column width="48%"}
+> "A computer program is said to learn from experience E with respect to some class of tasks T and performance measure P, if its performance at tasks in T, as measured by P, improves with experience E." <br>— Tom Mitchell (1997)
+
+- E: trial data · T: predict yield · P: MSE
+:::
+::::
+
+::: {.vertiefung}
+Machine learning is less a single method than an **approach** to determining models. You decide which kind of model is eligible, define an error function that measures how badly a model fits the example data, and then let an optimisation method adjust the parameters until the error is small. The best-known method is **gradient descent**: it computes in which direction the error decreases most steeply and takes a small step in that direction – again and again (chapter 7).
+
+Tom Mitchell captured this view in an often-quoted definition in 1997: a program learns if it performs a task better with increasing experience, as measured by a fixed performance measure [@mitchell1997]. In our example the trial data is the experience, predicting yield is the task and the mean squared error is the performance measure. On the next slide you can try out how this works.
+
+**Further learning**
+
+- ▶ [3Blue1Brown: "Gradient descent, how neural networks learn"](https://www.3blue1brown.com/lessons/gradient-descent)
+:::
+
+## Interactive: fitting a model to data
+
+::: {.nl-aufgabe}
+**Task:** First fit the line by hand – how small can you make the error? Then run gradient descent. What happens with learning rate 1? Switch to trial B: why does the error stay larger even at the optimum?
+:::
+
+::: {.nn-widget data-widget="modellfit" data-daten="a"}
+:::
+
+::: {.vertiefung}
+The sliders change the two parameters of the line; the red lines show the error for each plot, and the mean squared error is shown below. **Gradient descent** does the same job automatically: it computes how the error changes when $w$ or $b$ is changed slightly and takes a step in the direction in which the error decreases. The **learning rate** determines the step size. If it is too small, it takes a very long time; if it is too large, the method jumps over the minimum and the error even grows. "Least squares" computes the optimum directly.
+
+Trial B goes up to 280 kg N/ha. There yield levels off, which a straight line fundamentally cannot represent – even the best line has a clearly larger error. This is not a problem of optimisation but of the **model structure**: if you choose the wrong type of model, even perfect optimisation will not give you a good model. The data is synthetic and follows a typical saturation curve.
+:::
+
+## 2.3 Ways of building models {#sec-wege .unterkapitel}
+
+Where do structure and parameters come from?
+
+## Structure and parameters
+
+| | Model structure | Parameters | Example |
+|---|---|---|---|
+| **Theory-driven** | from domain knowledge, natural laws | from measurements, literature | soil water balance, crop growth model |
+| **Statistical** | simple, prescribed (e.g. linear) | estimated analytically | yield as a function of fertiliser |
+| **Machine learning** | very flexible (e.g. neural network) | optimised numerically | weed detection in camera images |
+
+: {.striped}
+
+- The less is known about the relationship, the **more flexible** the structure – and the **more data** you need
+
+::: {.vertiefung}
+Every modelling task raises two questions: where does the **structure** of the model come from, i.e. the form of the equations or rules? And how are the **parameters**, the concrete numbers, determined? Roughly three approaches can be distinguished. In the **theory-driven** approach the structure follows from domain knowledge, for example from physical laws; parameters are measured or taken from the literature. In the **statistical** approach you choose a simple structure and estimate a few parameters analytically from data. In **machine learning** the structure is very flexible and often has millions of parameters that are optimised numerically.
+
+Which approach fits depends on the problem. Where good theory exists, it is hard to beat and needs little data. Where nobody can write down the rules – what does a weed look like in a camera image? – a flexible, learned model is often the only way. The price is large amounts of data and models whose inner workings are hard to understand. In practice the approaches are often combined.
+:::
+
+## Programmed or learned?
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+paradigm_fig(L, figsize=(10, 2.83))
+```
+:::
+
+- **Classical**: people write the model as a program, the computer applies it to data
+- **Machine learning**: the computer gets data **and** desired results and produces the model from them
+
+::: {.vertiefung}
+In classical programming, people write down the rules or equations of a model as a program; the computer applies them to new data and returns a result. Machine learning turns this around: the computer gets data together with the desired results, and a learning algorithm produces the model from them. The finished model is then applied to new data just like a classical program.
+
+Weather forecasting is a vivid example. Classical weather models solve the physical equations of the atmosphere on supercomputers. AI weather models instead learn from decades of past weather data how the weather evolves from one point in time to the next – the physics is contained only indirectly in the data. The next slide shows how far this development has come.
+:::
+
+## Example: weather forecasting
+
+:::: {.columns}
+::: {.column width="50%"}
+**Numerical weather prediction (classical)**
+
+- Physical equations of the atmosphere
+- Runs on supercomputers, hours per forecast
+- Steadily improved over decades
+:::
+::: {.column width="50%"}
+**AI weather models (learned)**
+
+- **GraphCast** (2023): learned from 40 years of weather data, 10-day forecast in under 1 minute
+- **ECMWF AIFS**: in operational use since February 2025, alongside the physical model
+- **WeatherNext 2** (Google, 2025): hundreds of possible scenarios
+:::
+::::
+
+- For agriculture, good forecasts matter for **spraying windows, sowing, harvest and frost protection**
+
+::: {.vertiefung}
+Weather forecasting is a prime example of the shift from classical to learned models. Numerical weather prediction has been solving the equations of fluid dynamics and thermodynamics on large computers for decades and has improved steadily. In 2023 Google DeepMind showed with **GraphCast** that a neural network trained on decades of historical ECMWF weather data delivers more accurate 10-day forecasts than the best physical model for most of the quantities examined – in under a minute instead of hours [@lam2023graphcast].
+
+Such models are now in use. The European Centre for Medium-Range Weather Forecasts (ECMWF) has been running its AI model **AIFS** operationally alongside the physical model since 25 February 2025 [@ecmwf2025aifs]; at the end of 2025 Google presented **WeatherNext 2**, which computes hundreds of possible weather trajectories [@weathernext2025]. Notably, the AI models learn from data prepared with the help of the physical models. Theory and learning complement each other. For farms, what counts in the end is whether the forecast for the next spraying window or harvest date is right.
+
+**Further learning**
+
+- 🌐 [ECMWF: "ECMWF's AI forecasts become operational" (2025)](https://www.ecmwf.int/node/29308)
+- 📖 [Lam et al.: "Learning skillful medium-range global weather forecasting" (Science 2023)](https://doi.org/10.1126/science.adi2336)
+:::
+
+## 2.4 Training and inference {#sec-training .unterkapitel}
+
+Two phases of a learning system
+
+## Two phases
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+phases_fig(L, figsize=(9.5, 2.7))
+```
+:::
+
+- **Training**: the learning algorithm determines the parameters from example data – costly, usually once
+- **Inference**: the finished model makes predictions for new data – fast, as often as needed
+
+::: {.vertiefung}
+A learning system goes through two phases. In the **training phase** a learning algorithm receives example data with the associated results, here plots with measured yield, and determines the parameters of the model from them. For large models this can take days or weeks on many graphics processors. In the **inference phase** the finished model is used: it receives new inputs, such as the planned fertiliser rate for another field, and returns a prediction. This usually takes a fraction of a second.
+
+The separation has practical consequences. Training often takes place on large servers, whereas inference runs directly on the tractor, the camera or the smartphone (chapter 11). And a model usually does not keep learning after training: if conditions change, it has to be retrained with new data.
+:::
+
+## What follows from this paradigm shift?
+
+- Instead of **designing** a model, you have to provide **data with results**
+- Models can be built even without deep domain knowledge – **if the data is there**
+- Learning is **optimisation**: the error on the training data is minimised
+- The learned model often **cannot be explained** – unlike a hand-written one
+- The **quality of the data** determines the quality of the model
+
+::: {.vertiefung}
+Machine learning shifts the work. Instead of designing a descriptive model from domain knowledge, data has to be collected together with the correct results – often the main part of the work (chapter 3). This opens up new possibilities: even someone who cannot express a relationship in equations can train a model for it, provided enough good examples are available.
+
+But it also brings risks. A learning algorithm minimises the error on the training data – whether the model also works on new data has to be checked separately (chapter 6). A learned model with millions of parameters cannot be read like a formula or a rule; you cannot tell *why* it makes a decision (chapter 8 shows methods for looking inside). And it inherits all the gaps and biases of its data.
+:::
+
+## A model is only as good as its data
+
+:::: {.columns}
+::: {.column width="50%"}
+**Trained with …**
+
+- images from spring in sunshine
+- only one maize variety
+- fields from one region
+- weeds at the cotyledon stage
+:::
+::: {.column width="50%"}
+**… fails with …**
+
+- rain, backlight, dusk
+- a variety with a different leaf colour
+- other soils and weed species
+- larger, overlapping plants
+:::
+::::
+
+- Machine learning is **not magic** but statistics on data: what is not in the data, the model cannot know
+
+::: {.vertiefung}
+A learned model only knows the world that appears in its training data. A weed detection system trained only on images from sunny spring days may fail in rain or backlight; one that has only seen one maize variety may become uncertain with a variety with a different leaf shape. The model does not necessarily report that it is uncertain – it simply gives wrong answers.
+
+This problem is called **distribution shift**: the data in operation differs from the training data. It is one of the most common reasons why AI systems work worse in the field than in the lab; chapter 8 shows this with the PlantVillage dataset, chapter 11 describes how to monitor it in operation. The most important countermeasure starts with the data: it should cover the conditions under which the model will later work (chapter 3).
+:::
+
+## 2.5 Areas of machine learning {#sec-bereiche .unterkapitel}
+
+Supervised, unsupervised, reinforcement
+
+## Overview
+
+::: {.fig-h340}
+```{python}
+#| fig-align: center
+ml_tree_fig(L, figsize=(10, 3.17))
+```
+:::
+
+- Distinguished by the **kind of feedback** during learning
+- **Supervised**: correct answer known · **unsupervised**: no answer · **reinforcement**: only a reward
+
+::: {.vertiefung}
+Machine learning methods can be grouped by the feedback the learning algorithm receives. In **supervised learning** the correct answer, the **label**, is known for every example: for each image patch we know whether it shows maize or a weed, for each plot the measured yield. If the answer is a category, this is called **classification**; if it is a number, **regression** (chapter 5). Most current applications, including the neural networks in chapters 7 to 9, learn in a supervised way.
+
+In **unsupervised learning** there are no labels; the method is supposed to find structure in the data, such as groups of cows with similar movement patterns or unusual sensor readings (chapter 4). In **reinforcement learning** there are neither examples nor labels, only a reward for actions – the topic of the next section.
+:::
+
+## Supervised or unsupervised?
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+sup_unsup_fig(L, figsize=(12, 3.6))
+```
+:::
+
+- **Unsupervised**: finds groups, but not what they **mean**
+- **Supervised**: learns a boundary between known classes – needs **labels**
+
+::: {.vertiefung}
+The figure shows the same dataset twice. Each point is a plant described by two features, such as leaf width and greenness. An **unsupervised** method such as clustering finds three groups in the data without being told what to look for. What the groups mean – perhaps two growth stages of maize and one weed species – has to be judged by a human afterwards.
+
+A **supervised** method gets the label "maize" or "weed" for each plant and learns a boundary between the classes. This lets it classify new plants directly. The price is the labels: someone has to annotate thousands of examples by hand, which is expensive and requires expertise (chapter 3). Notably, the two groups on the left belong to the same class here – the structure in the data does not have to match the classes we are interested in.
+:::
+
+## Hybrid forms
+
+:::: {.columns}
+::: {.column width="50%"}
+**Semi-supervised learning**
+
+- Few labelled, many unlabelled examples
+- Example: 500 annotated and 50,000 unannotated field images
+
+**Self-supervised learning**
+
+- The data provides its own labels
+- Example: language models predict the **next word** (chapters 9, 10)
+:::
+::: {.column width="50%"}
+**Transfer learning**
+
+- A pre-trained model is adapted to a new task (chapter 8)
+
+**Foundation models**
+
+- Large, pre-trained in a self-supervised way, then adapted to many tasks
+- Examples: GPT, Gemini, Claude, Llama; image models such as SAM
+:::
+::::
+
+::: {.vertiefung}
+The three areas are a useful basic classification, but in practice there are many hybrid forms. In **semi-supervised learning** you have a few labelled and very many unlabelled examples – typical in agriculture, where cameras quickly record thousands of images but annotation takes time. In **self-supervised learning** the labels are generated from the data itself. The most important example is language models: they learn to predict the next word in huge amounts of text; the correct word is right there in the text (chapters 9 and 10).
+
+This is how **foundation models** are created: pre-trained on very large amounts of data and then adapted to specific tasks with few examples. This **transfer learning** is the norm today: hardly anyone trains an image model for weed detection from scratch; instead a pre-trained model is adapted (chapter 8).
+:::
+
+## 2.6 Reinforcement learning {#sec-rl .unterkapitel}
+
+Learning by trial and reward
+
+## Learning from rewards
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+rl_loop_fig(L, figsize=(9.5, 2.7))
+```
+:::
+
+- An **agent** tries out actions and receives a **reward** – not a correct answer
+- Goal: a **policy** that maximises the sum of rewards in the long run
+- Like dog training: good behaviour is rewarded – the dog figures out what was meant
+
+::: {.vertiefung}
+In **reinforcement learning** (RL) an agent learns by trial and error. It is in a state, chooses an action, and the environment responds with a new state and a **reward** – a number that can be positive or negative. Nobody tells the agent which action would have been right; it only learns how good the outcome was, often only many steps later. From this it learns a **policy** that determines which action to choose in which state in order to maximise the sum of all future rewards [@sutton2018].
+
+This is reminiscent of dog training: you reward the desired behaviour, and the dog works out what led to it. RL is particularly suited to problems where it is easy to say whether an outcome was good or bad but not how to achieve it – for example in games, robot control or setting up irrigation. The agent from chapter 1 thus gets a way to improve its own behaviour.
+
+**Further learning**
+
+- 📖 [Sutton & Barto: *Reinforcement Learning: An Introduction*, 2nd ed. (free online)](http://incompleteideas.net/book/the-book-2nd.html)
+:::
+
+## Video: learning to play hide and seek
+
+::: {.yt-video data-video="kopoLzvh5jY" data-title="OpenAI: Multi-Agent Hide and Seek" data-kanal="OpenAI, 2019" data-dauer="3 min" data-inhalt="Two teams of agents play hide and seek; the only reward is winning or losing. Over millions of rounds six strategies emerge: running away, building shelters from boxes, using ramps, locking away ramps, box surfing, securing boxes."}
+[▶ Watch on YouTube: "Multi-Agent Hide and Seek" (OpenAI, 2019)](https://www.youtube.com/watch?v=kopoLzvh5jY)
+:::
+
+- The only reward: **winning or losing** – no instructions on how to achieve it
+- After millions of rounds **six strategies** emerge – including some nobody had anticipated
+
+::: {.vertiefung}
+The video shows an experiment by OpenAI from 2019 [@baker2020hide]. Two teams of agents play hide and seek in a simulated world with boxes and ramps. The hiders are rewarded if none of them is seen, the seekers if they see a hider. That is all: nobody tells the agents to move boxes, use ramps or cooperate. Both teams learn simultaneously with reinforcement learning and play millions of rounds against each other.
+
+The result is an arms race in six phases: the seekers learn to chase, the hiders build a shelter from boxes, the seekers use ramps to get over the walls, the hiders lock the ramps away beforehand – and finally the seekers discover that they can "surf" on a box, a loophole in the physics simulation the developers had not expected. Every new strategy of one team puts pressure on the other to adapt (*autocurriculum*). The experiment vividly shows how complex behaviour can emerge from a simple reward – and why with reinforcement learning you have to look closely at what the agent actually optimises. The video is only loaded from YouTube after a click.
+
+**Further learning**
+
+- 🌐 [OpenAI: "Emergent tool use from multi-agent interaction" (blog post with more videos)](https://openai.com/index/emergent-tool-use)
+- 📖 [Baker et al.: "Emergent Tool Use From Multi-Agent Autocurricula" (ICLR 2020)](https://arxiv.org/abs/1909.07528)
+:::
+
+## Interactive: a robot learns the way
+
+::: {.nl-aufgabe}
+**Task:** Run single episodes and watch how the values spread backwards from the goal. After how many episodes does the policy find the shortest path? What happens with exploration ε = 0? And with discount γ = 0.5?
+:::
+
+::: {.nn-widget data-widget="rl"}
+:::
+
+::: {.vertiefung}
+The robot starts at the farm and should reach the charging station. Each step costs one point, the wet hollow costs five, the charging station brings 20 points. At first the robot does not know the map and wanders around randomly. It uses **Q-learning**: for each cell and each direction it estimates how much reward it can still expect in total and improves this estimate a little after every step. The colour shows the learned value of a cell, the arrow the direction that is best according to current knowledge. The dashed line is the path of the last episode.
+
+Three parameters control learning. **Exploration** ε specifies how often the robot tries a random direction instead of following the best one so far – without exploration it may never find better paths. The **learning rate** α determines how strongly new experience changes the estimate. The **discount** γ determines how much later rewards count; if it is small, the detour to the distant charging station is hardly worthwhile. Real problems have far more states; there a neural network replaces the table (*deep RL*).
+:::
+
+## Reinforcement learning in practice
+
+| Application | What is rewarded? |
+|---|---|
+| **AlphaGo** (2016) | winning at Go – learning from self-play |
+| **Robots at DFKI** (2017) | signals from the human **EEG** when the robot does something wrong |
+| **Language models (RLHF)** | ratings by people: which answer is more helpful? |
+| **Agriculture** (research) | yield with little water, energy in the greenhouse, the robot's route |
+
+: {.striped}
+
+- Difficult: **defining the reward correctly**, many trials needed → often first in **simulation**
+
+::: {.vertiefung}
+Reinforcement learning became famous through games: **AlphaGo** improved through millions of games against itself [@silver2016alphago]. In robotics RL is attractive because many movements are hard to program. An example from DFKI in Bremen: a robot learned to interpret a person's gestures correctly by using their brain signals – when the EEG detects an error signal (*error-related potential*) because the robot does something wrong, this acts as a negative reward [@kim2017errp]. Language assistants are also refined with RL: people rate answers, and the model learns to give better-rated answers (*reinforcement learning from human feedback*, RLHF) [@ouyang2022instructgpt].
+
+In agriculture RL is being researched for irrigation and fertilisation strategies, greenhouse climate control and robot path planning, among other things; it is still rare in practical use. The reasons are typical: an agent needs very many trials, and in a real field one episode takes a whole season. That is why training usually takes place in simulations and the result is then transferred (*sim-to-real*). In addition, the reward has to be chosen carefully: an agent optimises exactly what is rewarded – not necessarily what was meant.
+:::
+
+## 2.7 Notation: data, model, loss {#sec-notation .unterkapitel}
+
+The language of the following chapters
+
+## Data points, features, labels
+
+::: {.fig-h340}
+```{python}
+#| fig-align: center
+notation_fig(L, figsize=(12, 3.8))
+```
+:::
+
+- **Features** $\mathbf{x}$: what we measure · **label** $y$: what we want to predict
+- Index $i$ counts the **data points** ($m$ of them), index $j$ the **features** ($n$ of them)
+
+::: {.vertiefung}
+To talk precisely about machine learning in the following chapters, we introduce a uniform notation; it follows the textbook by Alexander Jung [@jung2022]. A **data point** is a single observation, here a trial plot. It is described by **features** that we can measure, such as fertiliser, rainfall and soil quality. We collect the features in a vector $\mathbf{x} = (x_1, \dots, x_n)$. The quantity we want to predict is the **label** $y$, here the yield.
+
+A **dataset** $\mathcal{D}$ consists of $m$ data points. We write the $i$-th data point with a superscript index in parentheses: $\mathbf{x}^{(i)}$ and $y^{(i)}$. The $j$-th feature of this data point is $x_j^{(i)}$. You can think of the dataset as a table: each row is a data point, each column a feature, the last column the label. For images the features are the brightness values of the pixels – a colour image with 224 × 224 pixels has more than 150,000 features.
+
+**Further learning**
+
+- 📖 [Jung: *Machine Learning: The Basics* (free on arXiv)](https://arxiv.org/abs/1805.05052)
+:::
+
+## Hypothesis and hypothesis space
+
+:::: {.columns}
+::: {.column width="50%"}
+**Hypothesis** $h$: a function that makes a prediction from the features
+
+$$\hat{y} = h(\mathbf{x})$$
+
+Example: $h(\mathbf{x}) = w \cdot x_1 + b$ with $w = 2.6$, $b = 5.2$
+:::
+::: {.column width="50%"}
+**Hypothesis space** $\mathcal{H}$ (the **model**): all hypotheses that are considered
+
+$$\mathcal{H} = \{\, h(\mathbf{x}) = w \cdot x_1 + b \;:\; w, b \in \mathbb{R} \,\}$$
+
+- Learning = selecting the **best** hypothesis from $\mathcal{H}$
+:::
+::::
+
+::: {.vertiefung}
+A **hypothesis** $h$ is a function that returns a prediction $\hat{y}$ for the label from the features $\mathbf{x}$ of a data point. A specific straight line with fixed values for $w$ and $b$ is a hypothesis. The term is deliberate: like a scientific hypothesis, it is a conjecture about a relationship that is tested and refined against data.
+
+The **hypothesis space** $\mathcal{H}$ is the set of all hypotheses that the learning algorithm considers – in machine learning parlance often simply the **model**. For linear regression these are all straight lines, for a neural network all functions that can be represented with its architecture and arbitrary weights. Learning means selecting from this space the hypothesis that best fits the data. If the space is too small, it contains no good hypothesis (underfitting); if it is too large, it is easy to find one that only knows the training data by heart (overfitting).
+:::
+
+## Loss function and empirical risk
+
+:::: {.columns}
+::: {.column width="50%"}
+**Loss** for one data point – e.g. squared error:
+
+$$L\big((\mathbf{x}, y), h\big) = \big(y - h(\mathbf{x})\big)^2$$
+
+**Empirical risk**: average loss on the dataset
+
+$$\hat{L}(h) = \frac{1}{m} \sum_{i=1}^{m} L\big((\mathbf{x}^{(i)}, y^{(i)}), h\big)$$
+:::
+::: {.column width="50%"}
+**Learning = empirical risk minimisation**
+
+$$\hat{h} = \arg\min_{h \in \mathcal{H}} \hat{L}(h)$$
+
+**Three components** of every ML method:
+
+1. **Data** $\mathcal{D}$
+2. **Model** $\mathcal{H}$
+3. **Loss** $L$
+:::
+::::
+
+::: {.vertiefung}
+How well a hypothesis fits a data point is measured by the **loss function** $L$. For regression problems the **squared error** is the most common; for classification there are other losses (chapters 5 and 7). Averaging the loss over all data points of the training dataset gives the **empirical risk** – exactly the mean squared error you minimised in the widget.
+
+Many learning methods can thus be reduced to a common formula: find the hypothesis in the hypothesis space with the smallest empirical risk (*empirical risk minimisation*). Alexander Jung describes every machine learning method as a combination of three components: **data**, **model** and **loss** [@jung2022]. Linear regression, decision trees and neural networks differ mainly in the model and the loss, not in the basic principle. The caveat from 2.1 remains important: the empirical risk measures performance on the known data. How well the model generalises is only shown by the error on new data.
+:::
+
+## 2.8 The road to an AI model {#sec-workflow .unterkapitel}
+
+Steps of an ML project
+
+## From the problem to a deployed model
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+workflow_fig(L, figsize=(10, 2.83))
+```
+:::
+
+- Most of the work is often **not in training** but in understanding the problem and the data
+- The process is a **cycle**: insights from evaluation and operation lead back to the start
+
+::: {.vertiefung}
+An AI model is created in several steps that follow established process models such as **CRISP-DM** [@chapman2000crisp]. It starts with **understanding the problem**: which decision should be supported, what accuracy is needed, what does an error cost? For weed detection, a missed weed is something different from a maize plant sprayed by mistake. Then **data is collected and prepared** – annotated, cleaned, split (chapter 3). This is followed by **model selection** and **training** (chapters 4, 5 and 7 to 10) and a careful **evaluation** on data the model does not yet know (chapter 6).
+
+Only then is the model **deployed** – on a server, in the tractor or on the camera – and **monitored** in operation (chapter 11). The process is not a straight road but a cycle: an evaluation reveals weaknesses that require new data; in operation conditions change and the model has to be retrained. In practice, most of the work often goes into understanding the problem and the data, not into the actual training.
+:::
+
+## Chapter 2 at a glance
+
+:::: {.columns}
+::: {.column width="62%"}
+- **Model**: simplified description of reality for a purpose
+- **Good model**: approximates **and generalises**
+- **Machine learning**: model + error function + optimisation
+- **Training** (determine parameters) and **inference** (predict)
+- **Supervised**, **unsupervised**, **reinforcement** – plus hybrid forms
+- **Notation**: $\mathbf{x}^{(i)}$, $y^{(i)}$, hypothesis $h$, space $\mathcal{H}$, loss $L$
+- **Workflow**: problem → data → model → training → evaluation → deployment
+:::
+::: {.column width="38%"}
+**Good resources for further learning**
+
+- 📖 [Jung: ML – The Basics](https://arxiv.org/abs/1805.05052)
+- 📖 [Sutton & Barto: RL](http://incompleteideas.net/book/the-book-2nd.html)
+- ▶ [3Blue1Brown: gradient descent](https://www.3blue1brown.com/lessons/gradient-descent)
+- 🌐 [ECMWF: AI weather model](https://www.ecmwf.int/node/29308)
+:::
+::::
+
+::: {.vertiefung}
+**Self-check** – can you …
+
+1. explain what a model is and show with an example why a model depends on its purpose?
+2. distinguish physical, statistical, rule-based and learned models?
+3. explain approximation and generalisation and show underfitting and overfitting in a sketch?
+4. name the structure and parameters of a yield model?
+5. explain what the mean squared error measures?
+6. describe the three building blocks of machine learning (model, error function, optimisation)?
+7. explain what the learning rate does in gradient descent and what happens if it is too large?
+8. outline the difference between classical programming and machine learning?
+9. distinguish the training and inference phases?
+10. explain why a model is only as good as its data and give an example of distribution shift?
+11. distinguish supervised, unsupervised and reinforcement learning and give an agricultural example of each?
+12. distinguish classification and regression?
+13. explain what self-supervised learning is and where it is used?
+14. explain the terms agent, action, state, reward and policy?
+15. explain the notation $\mathbf{x}^{(i)}$, $x_j^{(i)}$, $y^{(i)}$, $h$, $\mathcal{H}$ and $L$?
+16. name the steps of an ML project in the right order?
+:::
+
+## References {.quellen .scrollable}
+
+::: {#refs}
+:::

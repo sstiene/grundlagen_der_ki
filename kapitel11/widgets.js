@@ -284,9 +284,10 @@
   const seq = n => r => window.SEQWIDGETS && window.SEQWIDGETS[n](r);
   const cnn = n => r => window.CNNWIDGETS && window.CNNWIDGETS[n](r);
   const ki = n => r => window.KIWIDGETS && window.KIWIDGETS[n](r);
+  const ml = n => r => window.MLWIDGETS && window.MLWIDGETS[n](r);
   const REG = { aktivierung, perceptron, optimierer, nnlab, schwellwert, quantisierung, mlops, sampling: llm('sampling'), rag: llm('rag'), agent: llm('agent'),
     gedaechtnis: seq('gedaechtnis'), embedding: seq('embedding'), attention: seq('attention'), faltung: cnn('faltung'), cnnform: cnn('cnnform'),
-    regeln: ki('regeln'), suche: ki('suche') };
+    regeln: ki('regeln'), suche: ki('suche'), modellfit: ml('modellfit'), rl: ml('rl') };
   function mount() {
     document.querySelectorAll('.nn-widget[data-widget]').forEach(d => {
       if (d.dataset.mounted) return; d.dataset.mounted = '1';
@@ -628,7 +629,7 @@
       `# ${document.title}`,
       lz && `## ${DE ? 'Lernziele des Kapitels' : 'Chapter learning objectives'}\n${lz}`,
       uk && `## ${DE ? 'Aktuelles Unterkapitel' : 'Current section'}: ${uk}`,
-      `## ${DE ? 'Aktuelle Folie' : 'Current slide'} (${i + 1}/${all.length}): ${title(s)}\n${plain(s, '.vertiefung, aside.notes, .uk-inhalt, h2, .py-aufgabe, .nn-widget')}`,
+      `## ${DE ? 'Aktuelle Folie' : 'Current slide'} (${i + 1}/${all.length}): ${title(s)}\n${plain(s, '.vertiefung, aside.notes, .uk-inhalt, h2, .py-aufgabe, .nn-widget, .yt-video')}`,
       s.hasAttribute('data-background-iframe') && (DE ? 'Die Folie zeigt eine interaktive Animation: ' : 'The slide shows an interactive animation: ') + title(s),
       v && `## ${DE ? 'Erklärtext und Quellen zur Folie' : 'Explanation and sources for the slide'}\n${plain(v)}`,
       ...[...s.querySelectorAll('[data-ki-state]')].map(x => `## ${DE ? 'Interaktives Element auf der Folie – aktueller Zustand' : 'Interactive element on the slide – current state'}\n${x.dataset.kiState}`),
@@ -727,7 +728,7 @@
       sc.onload = done; sc.onerror = () => { IDX = []; res(IDX); }; document.head.append(sc);
     });
   }
-  const norm = x => (x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/[zk]/g, 'c');
+  const norm = x => (x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/[zk]/g, 'c').replace(/-/g, '');
   const STOP = new Set((DE ? 'zeig zeige zeigen mir mich uns bitte die der das den dem des ein eine einen einer eines wo wird werden wurde ist sind gehe geh spring springe zur zum zu folie folien seite kapitel bei welche welcher welches was wie auf und oder mit von fur fuer uber ueber eingefuhrt eingefuehrt erklart erklaert behandelt vorgestellt erste ersten kommt kommen thema finde oeffne offne kannst du ich mochte moechte will sehen noch einmal mal nochmal hin dorthin bring'
     : 'show me us please the a an of where is are was were go to jump slide slides page chapter which what how and or with from about introduced explained covered first find open can you i want would like see that this again take').split(' ').map(norm));
   const terms = q => [...new Set(norm(q).split(/[^a-z0-9]+/).filter(w => w.length > 2 && !STOP.has(w)).map(w => w.slice(0, Math.max(4, Math.min(7, w.length - 1)))))];
@@ -735,8 +736,8 @@
     const T = terms(q); if (!T.length || !IDX || !IDX.length) return [];
     const hits = [];
     IDX.forEach(e => {
-      const t = norm(e.t), u = norm(e.u), x = norm(e.x); let sc = 0, all = true;
-      T.forEach(w => { const m = (t.includes(w) ? 6 : 0) + (u.includes(w) ? 2 : 0) + (x.includes(w) ? 1 : 0); if (!m) all = false; sc += m; });
+      const t = norm(e.t), u = norm(e.u), x = norm(e.x), v = norm(e.v); let sc = 0, all = true;
+      T.forEach(w => { const m = (t.includes(w) ? 6 : 0) + (u.includes(w) ? 2 : 0) + (x.includes(w) ? 1 : 0) + (v.includes(w) ? 0.5 : 0); if (!m) all = false; sc += m; });
       if (sc) hits.push({ e, s: sc + (all && T.length > 1 ? 3 : 0) + (e.k === KAP ? 0.5 : 0) });
     });
     return hits.sort((a, b) => b.s - a.s || a.e.k.localeCompare(b.e.k) || a.e.n - b.e.n).slice(0, max || 8);
@@ -1518,4 +1519,64 @@ def _figs():
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   }
+})();
+
+/* ----------------------------------------------------------------------------------------------
+ * ▶ YouTube-Videos datenschutzfreundlich einbetten (Zwei-Klick-Lösung)
+ *   ::: {.yt-video data-video="ID" data-title="Titel" data-kanal="Kanal" data-dauer="3 min" data-start="0"
+ *        data-inhalt="kurze Beschreibung für den KI-Tutor"}
+ *   [▶ Video auf YouTube ansehen](https://www.youtube.com/watch?v=ID)      ← Fallback (PDF/PPTX/ohne JS)
+ *   :::
+ *   Erst nach Klick wird der Player von youtube-nocookie.com geladen; vorher gehen keine Daten an Google.
+ *   Zustimmung kann für die Sitzung gemerkt werden (sessionStorage 'ytOk').
+ * ---------------------------------------------------------------------------------------------- */
+(function () {
+  const DE = (document.documentElement.lang || 'de').startsWith('de');
+  const T = DE ? { load: '▶ Video laden', remember: 'für diese Sitzung merken', open: 'auf YouTube öffnen ↗',
+      note: 'Beim Laden wird ein Video von YouTube (Google) abgespielt. Dabei werden Daten wie Ihre IP-Adresse an Google übertragen. Bis Sie klicken, wird nichts von YouTube geladen.',
+      state: 'Video auf der Folie', alt: 'Video startet nicht? Auf YouTube ansehen ↗', fileBtn: '▶ Auf YouTube ansehen',
+      fileNote: 'Diese Seite ist als lokale Datei geöffnet. YouTube spielt eingebettete Videos nur auf einer Webseite ab (z. B. in der Online-Version auf GitHub Pages) – hier öffnet sich das Video in einem neuen Tab.' }
+    : { load: '▶ Load video', remember: 'remember for this session', open: 'open on YouTube ↗',
+      note: 'Loading plays a video from YouTube (Google). Data such as your IP address is transmitted to Google. Nothing is loaded from YouTube until you click.',
+      state: 'Video on the slide', alt: 'Video does not start? Watch on YouTube ↗', fileBtn: '▶ Watch on YouTube',
+      fileNote: 'This page is opened as a local file. YouTube only plays embedded videos on a web page (e.g. in the online version on GitHub Pages) – here the video opens in a new tab.' };
+  const LOKAL = location.protocol === 'file:';   // ohne Webserver sendet der Browser keinen Referer -> YouTube-Fehler 153
+  const esc = x => String(x || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  let ok = false; try { ok = sessionStorage.getItem('ytOk') === '1'; } catch (e) {}
+  function load(box, play) {
+    if (box.dataset.loaded) return; box.dataset.loaded = '1';
+    const id = encodeURIComponent(box.dataset.video), st = parseInt(box.dataset.start || '0', 10);
+    const f = document.createElement('iframe');
+    f.src = `https://www.youtube-nocookie.com/embed/${id}?rel=0&enablejsapi=1${st ? '&start=' + st : ''}${play ? '&autoplay=1' : ''}`;
+    f.title = box.dataset.title || 'YouTube'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    const ph = box.querySelector('.yt-ph'); if (ph) ph.replaceWith(f); else box.prepend(f);
+    const alt = document.createElement('a'); alt.className = 'yt-alt'; alt.href = `https://www.youtube.com/watch?v=${id}${st ? '&t=' + st + 's' : ''}`;
+    alt.target = '_blank'; alt.rel = 'noopener'; alt.textContent = T.alt; box.append(alt);
+  }
+  function setup() {
+    document.querySelectorAll('.yt-video').forEach(box => {
+      if (box.querySelector('.yt-ph, iframe')) return;
+      box.classList.add('js');
+      const url = `https://www.youtube.com/watch?v=${encodeURIComponent(box.dataset.video)}`;
+      const meta = [box.dataset.kanal, box.dataset.dauer].filter(Boolean).join(' · ');
+      const ph = document.createElement('div'); ph.className = 'yt-ph';
+      ph.innerHTML = `<div class="yt-play">▶</div><h4>${esc(box.dataset.title)}</h4>${meta ? `<div class="yt-meta">${esc(meta)}</div>` : ''}
+        <small>${LOKAL ? T.fileNote : T.note}</small><div class="yt-row"><button type="button">${LOKAL ? T.fileBtn : T.load}</button>
+        ${LOKAL ? '' : `<label><input type="checkbox"> ${T.remember}</label><a href="${url}" target="_blank" rel="noopener">${T.open}</a>`}</div>`;
+      ph.addEventListener('keydown', e => e.stopPropagation());
+      ph.querySelector('button').onclick = () => {
+        if (LOKAL) { window.open(url, '_blank', 'noopener'); return; }
+        if (ph.querySelector('input').checked) { ok = true; try { sessionStorage.setItem('ytOk', '1'); } catch (e) {} }
+        load(box, true);
+      };
+      box.prepend(ph);
+      box.setAttribute('data-ki-state', `${T.state}: „${box.dataset.title || ''}“ (${meta || 'YouTube'}, ${url})` + (box.dataset.inhalt ? ` – ${box.dataset.inhalt}` : ''));
+    });
+    const showCurrent = () => { if (!ok || LOKAL || !window.Reveal) return; const s = Reveal.getCurrentSlide(); if (s) s.querySelectorAll('.yt-video').forEach(b => load(b, false)); };
+    if (window.Reveal && Reveal.isReady && Reveal.isReady()) { Reveal.on('slidechanged', showCurrent); showCurrent(); }
+    else if (!window.Reveal && ok && !LOKAL) document.querySelectorAll('.yt-video').forEach(b => load(b, false));
+  }
+  const go = () => { if (window.Reveal && Reveal.isReady && !Reveal.isReady()) return setTimeout(go, 100); setup(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();

@@ -8,7 +8,7 @@ and to jump there. Run after `quarto render` of any chapter:
 
 Reads kapitelNN/kapitelNN.html and kapitelNN/kapitelNN.en.html, writes ./folienindex.js
 (window.FOLIENINDEX = {de: [...], en: [...]}). Each entry: k (chapter), n (slide number, 1-based),
-id (slide id = URL hash), t (title), u (section title), x (slide text without the "learn more" box, shortened).
+id (slide id = URL hash), t (title), u (section title), x (slide text without the "learn more" box, shortened), v (key terms in bold/italics from the "learn more" text).
 """
 import json
 import re
@@ -18,6 +18,7 @@ from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parent.parent
 MAX_TEXT = 260
+MAX_V = 220
 
 
 def clean(s):
@@ -34,6 +35,8 @@ def slides(html_file):
         title = clean(h.get_text()) if h else ''
         if 'unterkapitel' in (sec.get('class') or []):
             section = title
+        v = sec.select_one('.vertiefung')
+        vtext = ' · '.join(dict.fromkeys(clean(b.get_text(' ')) for b in v.select('strong, em')))[:MAX_V] if v else ''   # key terms of the "learn more" text
         for drop in sec.select('.vertiefung, aside.notes, script, style, .cell-code, mjx-container, .uk-inhalt'):
             drop.decompose()
         if h:
@@ -41,7 +44,7 @@ def slides(html_file):
         text = clean(sec.get_text(' '))
         if title in ('Quellen', 'References'):
             text = ''
-        out.append({'n': i, 'id': sec.get('id') or '', 't': title, 'u': section, 'x': text[:MAX_TEXT]})
+        out.append({'n': i, 'id': sec.get('id') or '', 't': title, 'u': section, 'x': text[:MAX_TEXT], 'v': vtext})
     return out
 
 

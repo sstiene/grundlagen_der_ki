@@ -31,8 +31,8 @@ kapitelNN/            one self-contained Quarto project per chapter
   kapitelNN-skript.qmd / kapitelNN.en-skript.qmd   study-notes wrappers (embed-resources)
   kapitelNN-pptx.qmd / kapitelNN.en-pptx.qmd       PowerPoint wrappers (only for tools/downloads.py)
   _inhalt[NN].de.qmd / _inhalt[NN].en.qmd          THE CONTENT – work here
-  *fig.py             Python code for all figures (kifig.py, nnfig.py, evalfig.py, cnnfig.py, seqfig.py, llmfig.py, optfig.py …), language via L = 'de'/'en'
-  widgets.js, widgets.html, nnlab_mini.js, metriken.js, ki.js, cnn.js, seq.js, llm.js, optimierung.js, deployment.js   interactive elements
+  *fig.py             Python code for all figures (kifig.py, mlfig.py, nnfig.py, evalfig.py, cnnfig.py, seqfig.py, llmfig.py, optfig.py …), language via L = 'de'/'en'
+  widgets.js, widgets.html, nnlab_mini.js, metriken.js, ki.js, ml.js, cnn.js, seq.js, llm.js, optimierung.js, deployment.js   interactive elements
   hsos.scss, skript.css   layout of slides / study notes
   literatur.bib        references (cite with @key)
   libs/mathjax/        local MathJax (do not replace with a CDN)
@@ -130,8 +130,17 @@ loss_example(L, figsize=(10, 3.1))
   nachbarn | analogie, data-wort; attention weights with data-satz = 0 | 1 | 2, data-kopf = bezug | vorher | satz | mittel,
   data-maske = voll | kausal), `regeln`, `suche` (ki.js, ch. 1: forward-chaining expert system with base facts as
   checkboxes and step-by-step derivation; grid path search for a field robot with data-algo = bfs | dfs | ucs | greedy | astar,
-  clickable obstacles and wet cells).
+  clickable obstacles and wet cells), `modellfit`, `rl` (ml.js, ch. 2: fit a line to synthetic N-fertiliser/yield data by
+  hand, by gradient descent or by least squares, data-daten = a | b; Q-learning grid world, state = hidden JSON log of episode
+  batches that is replayed with a seeded RNG).
 - Widget CSS goes into `hsos.scss` (slides) **and**, without the `.reveal` prefix, into `skript.css` (study notes).
+- **YouTube videos** only as two-click embeds (privacy: nothing is loaded from Google before the click):
+  `::: {.yt-video data-video="ID" data-title="…" data-kanal="channel, year" data-dauer="3 min" data-inhalt="summary for the AI tutor"}`
+  with a fallback link `[▶ Video auf YouTube ansehen](https://www.youtube.com/watch?v=ID)` inside the div (used in PDF/PPTX
+  and without JavaScript). After the click the player loads from youtube-nocookie.com; consent can be remembered for the
+  session (`sessionStorage` `ytOk`). Only embed videos from the rights holder's official channel. Code at the end of widgets.js.
+  YouTube requires an HTTP Referer for embeds (otherwise error 153): pages opened as local files (`file://`) send none, so
+  there the button opens the video in a new tab. To test embeds locally, use a web server (`python -m http.server`).
 - Learning session: widget state is saved via the `input`/`select`/`textarea` elements inside the widget and restored
   with `input`/`change` events – so keep state in form elements (`type=hidden` if necessary).
 - New widget: plain vanilla JS without external libraries/CDN, bilingual via `document.documentElement.lang`,

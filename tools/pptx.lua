@@ -1,6 +1,7 @@
 -- Lua-Filter für den PowerPoint-Export (format: pptx)
 --  * „📖 Mehr dazu“ (.vertiefung) -> Sprechernotizen
 --  * interaktive Widgets / Animationen -> Hinweis mit Link auf genau diese Folie online
+--  * YouTube-Videos (.yt-video) -> Link auf das Video
 --  * reveal-spezifische Hüllen (.fragment, .fig-h…, …) werden entfernt, der Inhalt bleibt
 local DE, ONLINE, aktuell = true, '', ''
 
@@ -19,6 +20,7 @@ local inner = {
       return pandoc.Div(pandoc.List({ head }) .. d.content, pandoc.Attr('', { 'notes' }))
     end
     if c:includes('nn-widget') then return hinweis() end
+    if c:includes('yt-video') then return d.content end   -- eingebettetes Video -> nur der Link
     if c:includes('quelle') then   -- Quellenzeile -> Sprechernotizen (sonst eigene Folie ohne Titel)
       return pandoc.Div(pandoc.List({ pandoc.Para({ pandoc.Strong({ pandoc.Str(DE and 'Quelle:' or 'Source:') }) }) }) .. d.content, pandoc.Attr('', { 'notes' }))
     end

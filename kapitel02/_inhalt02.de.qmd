@@ -1,0 +1,620 @@
+```{python}
+from mlfig import *
+L = 'de'
+```
+
+## Lernziele
+
+::: {.lernziele .zweispaltig}
+In diesem Kapitel lernen Sie:
+
+- [<span class="nr">2.1</span>Was ist ein Modell?](#sec-modell)
+- [<span class="nr">2.2</span>Vom klassischen zum lernenden Modell](#sec-lernend)
+- [<span class="nr">2.3</span>Wege zur Modellbildung](#sec-wege)
+- [<span class="nr">2.4</span>Training und Inferenz](#sec-training)
+- [<span class="nr">2.5</span>Bereiche des Maschinellen Lernens](#sec-bereiche)
+- [<span class="nr">2.6</span>Bestärkendes Lernen](#sec-rl)
+- [<span class="nr">2.7</span>Notation: Daten, Modell, Verlust](#sec-notation)
+- [<span class="nr">2.8</span>Der Weg zum KI-Modell](#sec-workflow)
+:::
+
+## 2.1 Was ist ein Modell? {#sec-modell .unterkapitel}
+
+Vereinfachte Abbilder der Realität
+
+## Was ist ein Modell?
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+map_models_fig(L, figsize=(12, 3.4))
+```
+:::
+
+- Ein **Modell** ist eine **vereinfachte** Beschreibung eines Ausschnitts der Realität – mathematisch oder konzeptionell
+- Was ein Modell weglässt, hängt vom **Zweck** ab: Düngung braucht Ertragszonen, der Roboter Hindernisse
+- „Im Grunde sind alle Modelle falsch, aber manche sind nützlich.“ (George Box)
+
+::: {.vertiefung}
+Die Realität ist zu komplex, um sie vollständig zu beschreiben. Menschen bilden deshalb **Modelle**: vereinfachte Darstellungen, die das für eine Frage Wesentliche erfassen und den Rest weglassen. Eine Landkarte ist ein gutes Beispiel. Sie zeigt nicht jeden Halm, sondern nur, was man zur Orientierung braucht – und je nach Zweck ganz unterschiedliche Dinge. Für denselben Schlag ist eine Ertragszonenkarte das richtige Modell, wenn es um die Düngung geht; für einen Feldroboter eine Rasterkarte, in der nur steht, wo er fahren kann.
+
+Der Statistiker George Box hat diesen Gedanken zugespitzt: Im Grunde sind alle Modelle falsch, aber manche sind nützlich [@box1987]. Kein Modell stimmt exakt mit der Wirklichkeit überein; entscheidend ist, ob es für seinen Zweck gut genug ist. Das gilt für physikalische Formeln ebenso wie für ein neuronales Netz. Ein KI-Modell ist also nichts Geheimnisvolles, sondern ein Modell wie andere auch – nur dass seine Parameter aus Daten bestimmt werden.
+:::
+
+## Arten von Modellen
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+model_types_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- **Physikalisch**: Gleichungen aus Naturgesetzen, z. B. Wasserbilanz des Bodens
+- **Statistisch**: Wahrscheinlichkeiten und Verteilungen, z. B. Ertragsschwankung
+- **Regelbasiert**: Wenn-dann-Regeln von Fachleuten (Kapitel 1)
+- **Lernend**: Struktur vorgegeben, **Parameter aus Daten** geschätzt – Maschinelles Lernen
+
+::: {.vertiefung}
+Modelle lassen sich danach unterscheiden, woher ihr Wissen stammt. **Physikalische Modelle** beruhen auf Naturgesetzen: Die Wasserbilanz eines Bodens ergibt sich aus Niederschlag $N$, Verdunstung $ET$ und Versickerung $D$; Wetter- und Pflanzenwachstumsmodelle sind große Systeme solcher Gleichungen. **Statistische Modelle** beschreiben Zufall und Schwankung, etwa wie stark Erträge zwischen Jahren streuen. **Regelbasierte Modelle** fassen Erfahrungswissen in Wenn-dann-Regeln, wie die Expertensysteme aus Kapitel 1.
+
+**Lernende Modelle** geben eine allgemeine Struktur vor – etwa „eine Gerade“ oder „ein neuronales Netz mit drei Schichten“ – und bestimmen deren Parameter aus Beispieldaten. Die Grenzen sind fließend: Auch statistische Modelle werden aus Daten geschätzt, und moderne Wetter- und Pflanzenmodelle kombinieren physikalisches Wissen mit gelernten Bausteinen. Je weniger man über einen Zusammenhang weiß und je mehr Daten man hat, desto attraktiver werden lernende Modelle.
+:::
+
+## Was ist ein gutes Modell?
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+fit_fig(L, figsize=(12, 3.4))
+```
+:::
+
+- **Approximation**: Das Modell gibt die bekannten Daten gut wieder
+- **Generalisierung**: Es funktioniert auch für **neue** Fälle – darauf kommt es an
+- Ein zu komplexes Modell lernt das **Rauschen** auswendig (Überanpassung)
+
+::: {.vertiefung}
+Ein gutes Modell erfüllt zwei Anforderungen. Es soll die bekannten Daten gut **approximieren**, also mit den Beobachtungen übereinstimmen. Vor allem aber soll es **generalisieren**: Vorhersagen für Fälle, die es noch nie gesehen hat, sollen ebenfalls stimmen. Die Abbildung zeigt Ertragsdaten aus Düngungsversuchen (schwarze Punkte) und drei Modelle. Die Gerade ist zu einfach und verfehlt die Sättigung des Ertrags bei hoher Düngung (**Unteranpassung**). Die Kurve rechts trifft jeden Trainingspunkt exakt, schwingt dazwischen aber wild hin und her – sie hat das zufällige Rauschen der Messungen auswendig gelernt (**Überanpassung**) und liegt bei neuen Daten (blaue Kreise) daneben.
+
+Daraus folgt eine der wichtigsten Regeln des Maschinellen Lernens: Ein Modell darf nie nur an den Daten beurteilt werden, mit denen es trainiert wurde. Man hält deshalb Testdaten zurück und misst den Fehler dort (Kapitel 3 und 6). Oft ist zudem das einfachere von zwei ähnlich guten Modellen vorzuziehen – es ist leichter zu verstehen und neigt weniger zur Überanpassung.
+:::
+
+## 2.2 Vom klassischen zum lernenden Modell {#sec-lernend .unterkapitel}
+
+Ein Ertragsmodell Schritt für Schritt
+
+## Wovon hängt der Ertrag ab?
+
+:::: {.columns}
+::: {.column width="50%"}
+**Einflussgrößen auf den Weizenertrag**
+
+- Stickstoffdüngung (kg N/ha) – **messbar**
+- Niederschlag, Temperatur – **messbar**
+- Bodengüte – **messbar** (Bodenpunkte)
+- Sorte, Saattermin – **bekannt**
+- Krankheitsdruck, Schädlinge – **schwer messbar**
+- Können der Betriebsleitung – **kaum messbar**
+:::
+::: {.column width="50%"}
+**Ein einfaches Modell**
+
+$$\widehat{\text{Ertrag}} = w \cdot \frac{N}{100} + b$$
+
+- **Struktur**: eine Gerade – unsere Annahme
+- **Parameter** $w$ (Steigung) und $b$ (Achsenabschnitt): unbekannt
+- Alle anderen Einflüsse landen im **Fehler**
+
+Woher bekommen wir $w$ und $b$?
+:::
+::::
+
+::: {.vertiefung}
+Angenommen, ein Betrieb möchte wissen, welchen Weizenertrag er bei einer bestimmten Stickstoffdüngung erwarten kann. Der Ertrag hängt von vielen Größen ab: von Düngung, Wasser und Temperatur, vom Boden, von der Sorte, vom Krankheitsdruck und nicht zuletzt vom Können der Betriebsleitung. Manche dieser Größen lassen sich gut messen, andere kaum. Ein Modell muss sich auf wenige, messbare Größen beschränken – alles andere wird als zufällige Abweichung behandelt.
+
+Ein sehr einfaches Modell ist eine Gerade: Der erwartete Ertrag steigt linear mit der Düngung. Damit haben wir die **Struktur** des Modells festgelegt; offen sind die beiden **Parameter** $w$ und $b$. Ein klassischer Weg wäre, sie aus agronomischem Wissen abzuschätzen. Der datengetriebene Weg ist, Versuchsparzellen mit unterschiedlicher Düngung anzulegen, die Erträge zu messen und die Parameter so zu wählen, dass die Gerade möglichst gut zu den Messungen passt. Dass ein linearer Zusammenhang nur in einem begrenzten Bereich gilt, haben wir auf der vorigen Folie gesehen – auch das ist eine Modellannahme, die man prüfen muss.
+:::
+
+## Parameter aus Daten schätzen
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+residual_fig(L, figsize=(11, 3.6))
+```
+:::
+
+- **Fehler** je Parzelle: Abstand zwischen Messung und Gerade (Residuum)
+- Gesucht: $w, b$ mit dem kleinsten **mittleren quadratischen Fehler** (MSE)
+- Für die Gerade lässt sich das Optimum noch **direkt ausrechnen** (Methode der kleinsten Quadrate)
+
+::: {.vertiefung}
+Für jede Versuchsparzelle können wir vergleichen, welchen Ertrag die Gerade vorhersagt und welcher gemessen wurde. Die Differenz heißt **Residuum** (rote Linien). Ein gutes Modell macht diese Fehler insgesamt möglichst klein. Üblich ist, die Fehler zu quadrieren und zu mitteln – der **mittlere quadratische Fehler** (*mean squared error*, MSE). Das Quadrieren sorgt dafür, dass sich positive und negative Abweichungen nicht aufheben und große Fehler stärker zählen.
+
+Rechts ist zu sehen, wie der Fehler von der Steigung $w$ abhängt: Er bildet eine Parabel mit genau einem Minimum. Für lineare Modelle kann man dieses Minimum mit einer geschlossenen Formel berechnen – die **Methode der kleinsten Quadrate**, die Gauß und Legendre schon um 1800 entwickelt haben. Bei neuronalen Netzen mit Millionen von Parametern geht das nicht mehr; dort braucht man ein schrittweises Verfahren. Genau das ist der Kern des Maschinellen Lernens.
+:::
+
+## Der Machine-Learning-Moment
+
+:::: {.columns}
+::: {.column width="52%"}
+**Maschinelles Lernen in drei Bausteinen**
+
+1. **Modell** wählen: z. B. Gerade, Entscheidungsbaum, neuronales Netz
+2. **Fehlerfunktion** festlegen: z. B. mittlerer quadratischer Fehler
+3. **Optimieren**: Parameter schrittweise so verändern, dass der Fehler sinkt – z. B. **Gradientenabstieg**
+:::
+::: {.column width="48%"}
+> „Ein Programm lernt aus Erfahrung E in Bezug auf eine Aufgabe T und ein Leistungsmaß P, wenn seine Leistung bei T, gemessen mit P, mit der Erfahrung E besser wird.“ <br>— Tom Mitchell (1997), übersetzt
+
+- E: Versuchsdaten · T: Ertrag vorhersagen · P: MSE
+:::
+::::
+
+::: {.vertiefung}
+Maschinelles Lernen ist weniger ein einzelnes Verfahren als eine **Herangehensweise**, Modelle zu bestimmen. Man legt fest, welche Art von Modell in Frage kommt, definiert eine Fehlerfunktion, die misst, wie schlecht ein Modell zu den Beispieldaten passt, und lässt dann ein Optimierungsverfahren die Parameter so lange anpassen, bis der Fehler klein ist. Das bekannteste Verfahren ist der **Gradientenabstieg**: Er berechnet, in welche Richtung sich der Fehler am stärksten verringert, und macht einen kleinen Schritt in diese Richtung – immer wieder (Kapitel 7).
+
+Tom Mitchell hat diese Sicht 1997 in eine oft zitierte Definition gefasst: Ein Programm lernt, wenn es eine Aufgabe mit zunehmender Erfahrung besser erledigt, gemessen an einem festgelegten Leistungsmaß [@mitchell1997]. Für unser Beispiel sind die Versuchsdaten die Erfahrung, die Ertragsvorhersage die Aufgabe und der mittlere quadratische Fehler das Leistungsmaß. Auf der nächsten Folie können Sie selbst ausprobieren, wie das funktioniert.
+
+**Weiterlernen**
+
+- ▶ [3Blue1Brown: „Gradient descent, how neural networks learn“](https://www.3blue1brown.com/lessons/gradient-descent)
+:::
+
+## Interaktiv: ein Modell an Daten anpassen
+
+::: {.nl-aufgabe}
+**Aufgabe:** Passen Sie die Gerade zuerst von Hand an – wie klein bekommen Sie den Fehler? Lassen Sie dann den Gradientenabstieg laufen. Was passiert bei Lernrate 1? Wechseln Sie zu Versuch B: Warum bleibt der Fehler selbst im Optimum größer?
+:::
+
+::: {.nn-widget data-widget="modellfit" data-daten="a"}
+:::
+
+::: {.vertiefung}
+Mit den Schiebereglern verändern Sie die beiden Parameter der Geraden; die roten Linien zeigen die Fehler je Parzelle, darunter steht der mittlere quadratische Fehler. Der **Gradientenabstieg** übernimmt dieselbe Aufgabe automatisch: Er berechnet, wie sich der Fehler ändert, wenn man $w$ oder $b$ ein wenig verändert, und geht einen Schritt in die Richtung, in der der Fehler sinkt. Die **Lernrate** bestimmt die Schrittweite. Ist sie zu klein, dauert es sehr lange; ist sie zu groß, springt das Verfahren über das Minimum hinweg und der Fehler wächst sogar. „Kleinste Quadrate“ berechnet das Optimum direkt.
+
+Versuch B reicht bis 280 kg N/ha. Dort flacht der Ertrag ab, eine Gerade kann das grundsätzlich nicht abbilden – selbst die beste Gerade hat einen deutlich größeren Fehler. Das ist kein Problem der Optimierung, sondern der **Modellstruktur**: Wer den falschen Modelltyp wählt, bekommt auch mit perfekter Optimierung kein gutes Modell. Die Daten sind synthetisch und folgen einer typischen Sättigungskurve.
+:::
+
+## 2.3 Wege zur Modellbildung {#sec-wege .unterkapitel}
+
+Woher kommen Struktur und Parameter?
+
+## Struktur und Parameter
+
+| | Struktur des Modells | Parameter | Beispiel |
+|---|---|---|---|
+| **Theoriegetrieben** | aus Fachwissen, Naturgesetzen | aus Messungen, Literatur | Wasserbilanz des Bodens, Pflanzenwachstumsmodell |
+| **Statistisch** | einfach, vorgegeben (z. B. linear) | analytisch geschätzt | Ertrag in Abhängigkeit von der Düngung |
+| **Maschinelles Lernen** | sehr flexibel (z. B. neuronales Netz) | numerisch optimiert | Unkrauterkennung im Kamerabild |
+
+: {.striped}
+
+- Je weniger Wissen über den Zusammenhang, desto **flexibler** die Struktur – und desto **mehr Daten** braucht man
+
+::: {.vertiefung}
+Bei jeder Modellbildung stellen sich zwei Fragen: Woher kommt die **Struktur** des Modells, also die Form der Gleichungen oder Regeln? Und wie bestimmt man die **Parameter**, also die konkreten Zahlenwerte? Grob lassen sich drei Wege unterscheiden. Beim **theoriegetriebenen** Weg folgt die Struktur aus Fachwissen, etwa aus physikalischen Gesetzen; Parameter werden gemessen oder aus der Literatur übernommen. Beim **statistischen** Weg wählt man eine einfache Struktur und schätzt wenige Parameter analytisch aus Daten. Beim **Maschinellen Lernen** ist die Struktur sehr flexibel und hat oft Millionen von Parametern, die numerisch optimiert werden.
+
+Welcher Weg passt, hängt vom Problem ab. Wo es gute Theorie gibt, ist sie schwer zu schlagen und braucht wenige Daten. Wo niemand die Regeln aufschreiben kann – wie sieht Unkraut im Kamerabild aus? –, ist ein flexibles, gelerntes Modell oft der einzige Weg. Der Preis sind große Datenmengen und Modelle, deren Innenleben schwer zu verstehen ist. In der Praxis werden die Wege häufig kombiniert.
+:::
+
+## Klassisch programmiert oder gelernt?
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+paradigm_fig(L, figsize=(10, 2.83))
+```
+:::
+
+- **Klassisch**: Menschen schreiben das Modell als Programm, der Rechner wendet es auf Daten an
+- **Maschinelles Lernen**: Der Rechner bekommt Daten **und** gewünschte Ergebnisse und erzeugt daraus das Modell
+
+::: {.vertiefung}
+In der klassischen Programmierung schreiben Menschen die Regeln oder Gleichungen eines Modells als Programm auf; der Rechner wendet sie auf neue Daten an und liefert ein Ergebnis. Beim Maschinellen Lernen dreht sich das um: Der Rechner bekommt Daten zusammen mit den gewünschten Ergebnissen, und ein Lernverfahren erzeugt daraus das Modell. Das fertige Modell wird anschließend wie ein klassisches Programm auf neue Daten angewendet.
+
+Ein anschauliches Beispiel ist die Wettervorhersage. Klassische Wettermodelle lösen die physikalischen Gleichungen der Atmosphäre auf Supercomputern. KI-Wettermodelle lernen stattdessen aus Jahrzehnten vergangener Wetterdaten, wie sich das Wetter von einem Zeitpunkt zum nächsten entwickelt – die Physik steckt nur indirekt in den Daten. Die nächste Folie zeigt, wie weit diese Entwicklung inzwischen ist.
+:::
+
+## Beispiel: Wettervorhersage
+
+:::: {.columns}
+::: {.column width="50%"}
+**Numerische Wettervorhersage (klassisch)**
+
+- Physikalische Gleichungen der Atmosphäre
+- Läuft auf Supercomputern, Stunden je Vorhersage
+- Seit Jahrzehnten stetig verbessert
+:::
+::: {.column width="50%"}
+**KI-Wettermodelle (gelernt)**
+
+- **GraphCast** (2023): aus 40 Jahren Wetterdaten gelernt, 10-Tage-Vorhersage in unter 1 Minute
+- **ECMWF AIFS**: seit Februar 2025 im operativen Betrieb, neben dem physikalischen Modell
+- **WeatherNext 2** (Google, 2025): Hunderte mögliche Szenarien
+:::
+::::
+
+- Für die Landwirtschaft zählen gute Vorhersagen für **Spritzfenster, Aussaat, Ernte und Frostschutz**
+
+::: {.vertiefung}
+Die Wettervorhersage ist ein Paradebeispiel für den Wechsel vom klassischen zum gelernten Modell. Die numerische Wettervorhersage löst seit Jahrzehnten die Gleichungen der Strömungs- und Thermodynamik auf großen Rechnern und ist dabei stetig besser geworden. 2023 zeigte Google DeepMind mit **GraphCast**, dass ein neuronales Netz, trainiert auf Jahrzehnte historischer Wetterdaten des ECMWF, bei den meisten untersuchten Größen genauere 10-Tage-Vorhersagen liefert als das beste physikalische Modell – und das in unter einer Minute statt in Stunden [@lam2023graphcast].
+
+Inzwischen sind solche Modelle im Einsatz. Das Europäische Zentrum für mittelfristige Wettervorhersage (ECMWF) betreibt sein KI-Modell **AIFS** seit dem 25. Februar 2025 operativ neben dem physikalischen Modell [@ecmwf2025aifs]; Google hat Ende 2025 **WeatherNext 2** vorgestellt, das Hunderte möglicher Wetterverläufe berechnet [@weathernext2025]. Bemerkenswert: Die KI-Modelle lernen aus Daten, die mit Hilfe der physikalischen Modelle aufbereitet wurden. Theorie und Lernen ergänzen sich also. Für Betriebe zählt am Ende, ob die Vorhersage für das nächste Spritzfenster oder den Erntetermin stimmt.
+
+**Weiterlernen**
+
+- 🌐 [ECMWF: „ECMWF's AI forecasts become operational“ (2025)](https://www.ecmwf.int/node/29308)
+- 📖 [Lam et al.: „Learning skillful medium-range global weather forecasting“ (Science 2023)](https://doi.org/10.1126/science.adi2336)
+:::
+
+## 2.4 Training und Inferenz {#sec-training .unterkapitel}
+
+Zwei Phasen eines lernenden Systems
+
+## Zwei Phasen
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+phases_fig(L, figsize=(9.5, 2.7))
+```
+:::
+
+- **Training**: Das Lernverfahren bestimmt die Parameter aus Beispieldaten – aufwendig, meist einmalig
+- **Inferenz**: Das fertige Modell macht Vorhersagen für neue Daten – schnell, beliebig oft
+
+::: {.vertiefung}
+Ein lernendes System durchläuft zwei Phasen. In der **Trainingsphase** bekommt ein Lernverfahren Beispieldaten mit den zugehörigen Ergebnissen, hier Parzellen mit gemessenem Ertrag, und bestimmt daraus die Parameter des Modells. Das kann bei großen Modellen Tage oder Wochen auf vielen Grafikprozessoren dauern. In der **Inferenzphase** wird das fertige Modell eingesetzt: Es bekommt neue Eingaben, etwa die geplante Düngung für einen anderen Schlag, und liefert eine Vorhersage. Das geht meist in Sekundenbruchteilen.
+
+Die Trennung hat praktische Folgen. Das Training findet oft auf großen Servern statt, die Inferenz dagegen direkt auf dem Traktor, der Kamera oder dem Smartphone (Kapitel 11). Und ein Modell lernt nach dem Training in der Regel nicht weiter: Ändern sich die Bedingungen, muss man es mit neuen Daten erneut trainieren.
+:::
+
+## Was folgt aus diesem Paradigmenwechsel?
+
+- Statt ein Modell zu **entwerfen**, muss man **Daten mit Ergebnissen** bereitstellen
+- Auch ohne tiefes Fachwissen lassen sich Modelle bauen – **wenn die Daten da sind**
+- Lernen ist **Optimierung**: Der Fehler auf den Trainingsdaten wird minimiert
+- Das gelernte Modell lässt sich oft **nicht erklären** – anders als ein handgeschriebenes
+- Die **Qualität der Daten** bestimmt die Qualität des Modells
+
+::: {.vertiefung}
+Maschinelles Lernen verschiebt die Arbeit. Statt ein beschreibendes Modell aus Fachwissen zu entwerfen, müssen Daten zusammen mit den richtigen Ergebnissen gesammelt werden – oft die eigentliche Hauptarbeit (Kapitel 3). Das öffnet neue Möglichkeiten: Auch wer einen Zusammenhang nicht in Gleichungen fassen kann, kann ein Modell dafür trainieren, sofern genügend gute Beispiele vorhanden sind.
+
+Damit gehen aber auch Risiken einher. Ein Lernverfahren minimiert den Fehler auf den Trainingsdaten – ob das Modell auch auf neuen Daten funktioniert, muss gesondert geprüft werden (Kapitel 6). Ein gelerntes Modell mit Millionen Parametern lässt sich zudem nicht so lesen wie eine Formel oder eine Regel; man sieht ihm nicht an, *warum* es eine Entscheidung trifft (Kapitel 8 zeigt Methoden, um hineinzuschauen). Und es übernimmt alle Lücken und Verzerrungen seiner Daten.
+:::
+
+## Ein Modell ist nur so gut wie seine Daten
+
+:::: {.columns}
+::: {.column width="50%"}
+**Trainiert mit …**
+
+- Bildern aus dem Frühjahr bei Sonne
+- nur einer Maissorte
+- Feldern aus einer Region
+- Unkräutern im Keimblattstadium
+:::
+::: {.column width="50%"}
+**… versagt bei …**
+
+- Regen, Gegenlicht, Abenddämmerung
+- einer Sorte mit anderer Blattfarbe
+- anderen Böden und Unkrautarten
+- größeren, sich überlappenden Pflanzen
+:::
+::::
+
+- Maschinelles Lernen ist **keine Magie**, sondern Statistik auf Daten: Was nicht in den Daten ist, kann das Modell nicht wissen
+
+::: {.vertiefung}
+Ein gelerntes Modell kennt nur die Welt, die in seinen Trainingsdaten vorkommt. Ein Unkrauterkennungssystem, das nur mit Bildern aus sonnigen Frühjahrstagen trainiert wurde, kann bei Regen oder Gegenlicht versagen; eines, das nur eine Maissorte gesehen hat, kann bei einer Sorte mit anderer Blattform unsicher werden. Das Modell meldet dabei nicht unbedingt, dass es unsicher ist – es liefert einfach falsche Antworten.
+
+Dieses Problem heißt **Verteilungsverschiebung** (*distribution shift*): Die Daten im Einsatz unterscheiden sich von den Trainingsdaten. Es ist eine der häufigsten Ursachen dafür, dass KI-Systeme im Feld schlechter funktionieren als im Labor; Kapitel 8 zeigt das am Beispiel des Datensatzes PlantVillage, Kapitel 11 beschreibt, wie man es im Betrieb überwacht. Die wichtigste Gegenmaßnahme beginnt bei den Daten: Sie sollten die Bedingungen abdecken, unter denen das Modell später arbeiten soll (Kapitel 3).
+:::
+
+## 2.5 Bereiche des Maschinellen Lernens {#sec-bereiche .unterkapitel}
+
+Überwacht, unüberwacht, bestärkend
+
+## Überblick
+
+::: {.fig-h340}
+```{python}
+#| fig-align: center
+ml_tree_fig(L, figsize=(10, 3.17))
+```
+:::
+
+- Unterscheidung nach der **Art der Rückmeldung** beim Lernen
+- **Überwacht**: richtige Antwort bekannt · **unüberwacht**: keine Antwort · **bestärkend**: nur Belohnung
+
+::: {.vertiefung}
+Die Verfahren des Maschinellen Lernens lassen sich danach einteilen, welche Rückmeldung das Lernverfahren bekommt. Beim **überwachten Lernen** (*supervised learning*) gibt es zu jedem Beispiel die richtige Antwort, das **Label**: Zu jedem Bildausschnitt ist bekannt, ob er Mais oder Unkraut zeigt, zu jeder Parzelle der gemessene Ertrag. Ist die Antwort eine Kategorie, spricht man von **Klassifikation**, ist sie eine Zahl, von **Regression** (Kapitel 5). Die meisten heutigen Anwendungen, auch die neuronalen Netze der Kapitel 7 bis 9, lernen überwacht.
+
+Beim **unüberwachten Lernen** gibt es keine Labels; das Verfahren soll Strukturen in den Daten finden, etwa Gruppen von Kühen mit ähnlichem Bewegungsmuster oder ungewöhnliche Sensorwerte (Kapitel 4). Beim **bestärkenden Lernen** (*reinforcement learning*) gibt es weder Beispiele noch Labels, sondern nur eine Belohnung für Handlungen – Thema des nächsten Unterkapitels.
+:::
+
+## Überwacht oder unüberwacht?
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+sup_unsup_fig(L, figsize=(12, 3.6))
+```
+:::
+
+- **Unüberwacht**: findet Gruppen, aber nicht, was sie **bedeuten**
+- **Überwacht**: lernt eine Grenze zwischen bekannten Klassen – braucht **Labels**
+
+::: {.vertiefung}
+Die Abbildung zeigt denselben Datensatz zweimal. Jeder Punkt ist eine Pflanze, beschrieben durch zwei Merkmale, etwa Blattbreite und Grünwert. Ein **unüberwachtes** Verfahren wie das Clustering findet in den Daten drei Gruppen, ohne dass ihm jemand gesagt hat, was es suchen soll. Was die Gruppen bedeuten – vielleicht zwei Wachstumsstadien von Mais und eine Unkrautart –, muss anschließend ein Mensch beurteilen.
+
+Ein **überwachtes** Verfahren bekommt zu jeder Pflanze das Label „Mais“ oder „Unkraut“ und lernt eine Grenze zwischen den Klassen. Damit kann es neue Pflanzen direkt einordnen. Der Preis sind die Labels: Jemand muss Tausende von Beispielen von Hand beschriften, was teuer ist und Fachwissen erfordert (Kapitel 3). Bemerkenswert: Die beiden linken Gruppen gehören hier zur selben Klasse – die Struktur in den Daten muss nicht mit den Klassen übereinstimmen, die uns interessieren.
+:::
+
+## Mischformen
+
+:::: {.columns}
+::: {.column width="50%"}
+**Teilüberwachtes Lernen**
+
+- Wenige gelabelte, viele ungelabelte Beispiele
+- Beispiel: 500 beschriftete und 50 000 unbeschriftete Feldbilder
+
+**Selbstüberwachtes Lernen**
+
+- Die Daten liefern ihre Labels selbst
+- Beispiel: Sprachmodelle sagen das **nächste Wort** voraus (Kapitel 9, 10)
+:::
+::: {.column width="50%"}
+**Transfer Learning**
+
+- Ein vortrainiertes Modell wird an eine neue Aufgabe angepasst (Kapitel 8)
+
+**Basismodelle (*Foundation Models*)**
+
+- Groß, selbstüberwacht vortrainiert, dann für viele Aufgaben angepasst
+- Beispiele: GPT, Gemini, Claude, Llama; Bildmodelle wie SAM
+:::
+::::
+
+::: {.vertiefung}
+Die drei Bereiche sind eine nützliche Grundeinteilung, in der Praxis gibt es aber viele Mischformen. Beim **teilüberwachten Lernen** hat man wenige gelabelte und sehr viele ungelabelte Daten – typisch für die Landwirtschaft, wo Kameras schnell Tausende Bilder aufnehmen, das Beschriften aber Zeit kostet. Beim **selbstüberwachten Lernen** erzeugt man die Labels aus den Daten selbst. Das wichtigste Beispiel sind Sprachmodelle: Sie lernen, in riesigen Textmengen das jeweils nächste Wort vorherzusagen; das richtige Wort steht ja im Text (Kapitel 9 und 10).
+
+Auf diese Weise entstehen **Basismodelle** (*foundation models*), die auf sehr großen Datenmengen vortrainiert und anschließend mit wenigen Beispielen an konkrete Aufgaben angepasst werden. Dieses **Transfer Learning** ist heute der Normalfall: Kaum jemand trainiert ein Bildmodell für die Unkrauterkennung von Grund auf, sondern passt ein vortrainiertes Modell an (Kapitel 8).
+:::
+
+## 2.6 Bestärkendes Lernen {#sec-rl .unterkapitel}
+
+Lernen durch Versuch und Belohnung
+
+## Lernen durch Belohnung
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+rl_loop_fig(L, figsize=(9.5, 2.7))
+```
+:::
+
+- Ein **Agent** probiert Aktionen aus und bekommt eine **Belohnung** – keine richtige Antwort
+- Ziel: eine **Strategie** (*policy*), die die Summe der Belohnungen auf Dauer maximiert
+- Wie beim Hundetraining: Gutes Verhalten wird belohnt – der Hund findet selbst heraus, was gemeint ist
+
+::: {.vertiefung}
+Beim **bestärkenden Lernen** (*reinforcement learning*, RL) lernt ein Agent durch Ausprobieren. Er befindet sich in einem Zustand, wählt eine Aktion, die Umgebung reagiert mit einem neuen Zustand und einer **Belohnung** – einer Zahl, die positiv oder negativ sein kann. Niemand sagt dem Agenten, welche Aktion richtig gewesen wäre; er erfährt nur, wie gut das Ergebnis war, oft erst viele Schritte später. Daraus lernt er eine **Strategie**, die festlegt, welche Aktion er in welchem Zustand wählt, um die Summe aller künftigen Belohnungen zu maximieren [@sutton2018].
+
+Das erinnert an Hundetraining: Man belohnt gewünschtes Verhalten, und der Hund findet selbst heraus, was dazu geführt hat. RL eignet sich besonders für Probleme, bei denen man leicht sagen kann, ob ein Ergebnis gut oder schlecht war, aber nicht, wie man es erreicht – etwa bei Spielen, bei der Steuerung von Robotern oder beim Einstellen einer Bewässerung. Der Agent aus Kapitel 1 bekommt damit eine Möglichkeit, sein Verhalten selbst zu verbessern.
+
+**Weiterlernen**
+
+- 📖 [Sutton & Barto: *Reinforcement Learning: An Introduction*, 2. Aufl. (frei online)](http://incompleteideas.net/book/the-book-2nd.html)
+:::
+
+## Video: Verstecken spielen lernen
+
+::: {.yt-video data-video="kopoLzvh5jY" data-title="OpenAI: Multi-Agent Hide and Seek" data-kanal="OpenAI, 2019" data-dauer="3 min" data-inhalt="Zwei Teams von Agenten spielen Verstecken; einzige Belohnung ist Gewinnen oder Verlieren. Über Millionen Runden entstehen sechs Strategien: weglaufen, Unterschlupf aus Kisten bauen, Rampen nutzen, Rampen wegsperren, auf Kisten surfen, Kisten sichern."}
+[▶ Video auf YouTube ansehen: „Multi-Agent Hide and Seek“ (OpenAI, 2019)](https://www.youtube.com/watch?v=kopoLzvh5jY)
+:::
+
+- Einzige Belohnung: **gewinnen oder verlieren** – keine Anleitung, wie man das schafft
+- Nach Millionen Runden entstehen **sechs Strategien** – auch solche, die niemand vorgesehen hatte
+
+::: {.vertiefung}
+Das Video zeigt ein Experiment von OpenAI aus dem Jahr 2019 [@baker2020hide]. Zwei Teams von Agenten spielen in einer simulierten Welt mit Kisten und Rampen Verstecken. Die Verstecker bekommen eine Belohnung, wenn keiner von ihnen gesehen wird, die Sucher, wenn sie einen Verstecker sehen. Mehr gibt es nicht: Niemand sagt den Agenten, dass sie Kisten verschieben, Rampen benutzen oder zusammenarbeiten sollen. Beide Teams lernen gleichzeitig mit bestärkendem Lernen und spielen dabei Millionen Runden gegeneinander.
+
+Das Ergebnis ist ein Wettrüsten in sechs Phasen: Die Sucher lernen zu jagen, die Verstecker bauen sich aus Kisten einen Unterschlupf, die Sucher benutzen Rampen, um über die Wände zu kommen, die Verstecker sperren die Rampen vorher weg – und schließlich entdecken die Sucher, dass sie auf einer Kiste „surfen“ können, eine Lücke in der Physiksimulation, mit der die Entwickler nicht gerechnet hatten. Jede neue Strategie des einen Teams erzeugt Druck auf das andere, sich anzupassen (*Autocurriculum*). Das Experiment zeigt anschaulich, wie aus einer einfachen Belohnung komplexes Verhalten entstehen kann – und warum man bei bestärkendem Lernen genau hinsehen muss, was der Agent tatsächlich optimiert. Das Video wird erst nach einem Klick von YouTube geladen.
+
+**Weiterlernen**
+
+- 🌐 [OpenAI: „Emergent tool use from multi-agent interaction“ (Blogbeitrag mit weiteren Videos)](https://openai.com/index/emergent-tool-use)
+- 📖 [Baker et al.: „Emergent Tool Use From Multi-Agent Autocurricula“ (ICLR 2020)](https://arxiv.org/abs/1909.07528)
+:::
+
+## Interaktiv: ein Roboter lernt den Weg
+
+::: {.nl-aufgabe}
+**Aufgabe:** Starten Sie einzelne Episoden und beobachten Sie, wie sich die Werte vom Ziel aus rückwärts ausbreiten. Ab wie vielen Episoden findet die Strategie den kürzesten Weg? Was passiert mit Erkundung ε = 0? Und mit Weitblick γ = 0,5?
+:::
+
+::: {.nn-widget data-widget="rl"}
+:::
+
+::: {.vertiefung}
+Der Roboter startet am Hof und soll zur Ladestation. Jeder Schritt kostet einen Punkt, die nasse Senke kostet fünf, die Ladestation bringt 20 Punkte. Am Anfang kennt der Roboter die Karte nicht und irrt zufällig umher. Er verwendet **Q-Learning**: Für jedes Feld und jede Richtung schätzt er, wie viel Belohnung er insgesamt noch erwarten kann, und verbessert diese Schätzung nach jedem Schritt ein wenig. Die Farbe zeigt den gelernten Wert eines Feldes, der Pfeil die Richtung, die nach heutigem Wissen am besten ist. Die gestrichelte Linie ist der Weg der letzten Episode.
+
+Drei Parameter steuern das Lernen. Die **Erkundung** ε gibt an, wie oft der Roboter eine zufällige Richtung ausprobiert, statt der bisher besten zu folgen – ohne Erkundung findet er bessere Wege womöglich nie. Die **Lernrate** α bestimmt, wie stark neue Erfahrungen die Schätzung verändern. Der **Weitblick** γ (Diskontfaktor) legt fest, wie viel spätere Belohnungen zählen; ist er klein, lohnt sich der Umweg zur fernen Ladestation kaum. Echte Probleme haben viel mehr Zustände; dort ersetzt ein neuronales Netz die Tabelle (*Deep RL*).
+:::
+
+## Bestärkendes Lernen in der Praxis
+
+| Anwendung | Was wird belohnt? |
+|---|---|
+| **AlphaGo** (2016) | Sieg im Go-Spiel – Lernen aus Selbstspiel |
+| **Roboter am DFKI** (2017) | Signale aus dem **EEG** des Menschen, wenn der Roboter etwas falsch macht |
+| **Sprachmodelle (RLHF)** | Bewertungen von Menschen: Welche Antwort ist hilfreicher? |
+| **Landwirtschaft** (Forschung) | Ertrag bei wenig Wasser, Energie im Gewächshaus, Fahrweg des Roboters |
+
+: {.striped}
+
+- Schwierig: **Belohnung richtig definieren**, viele Versuche nötig → oft erst in der **Simulation**
+
+::: {.vertiefung}
+Bekannt wurde bestärkendes Lernen durch Spiele: **AlphaGo** verbesserte sich durch Millionen Partien gegen sich selbst [@silver2016alphago]. In der Robotik ist RL attraktiv, weil sich viele Bewegungen schwer programmieren lassen. Ein Beispiel vom DFKI in Bremen: Ein Roboter lernte, Gesten eines Menschen richtig zu deuten, indem er dessen Hirnströme nutzte – erkennt das EEG ein Fehlersignal (*error-related potential*), weil der Roboter etwas Falsches tut, wirkt das als negative Belohnung [@kim2017errp]. Auch Sprachassistenten werden mit RL verfeinert: Menschen bewerten Antworten, und das Modell lernt, besser bewertete Antworten zu geben (*reinforcement learning from human feedback*, RLHF) [@ouyang2022instructgpt].
+
+In der Landwirtschaft wird RL unter anderem für Bewässerungs- und Düngestrategien, die Klimasteuerung von Gewächshäusern und die Bahnplanung von Robotern erforscht; im Praxiseinsatz ist es noch selten. Die Gründe sind typisch: Ein Agent braucht sehr viele Versuche, und im echten Feld dauert eine Episode eine ganze Saison. Deshalb trainiert man meist in Simulationen und überträgt das Ergebnis dann (*sim-to-real*). Außerdem muss die Belohnung sorgfältig gewählt werden: Ein Agent optimiert genau das, was belohnt wird – nicht unbedingt das, was gemeint war.
+:::
+
+## 2.7 Notation: Daten, Modell, Verlust {#sec-notation .unterkapitel}
+
+Die Sprache der folgenden Kapitel
+
+## Datenpunkte, Merkmale, Labels
+
+::: {.fig-h340}
+```{python}
+#| fig-align: center
+notation_fig(L, figsize=(12, 3.8))
+```
+:::
+
+- **Merkmale** (*features*) $\mathbf{x}$: was wir messen · **Label** $y$: was wir vorhersagen wollen
+- Index $i$ zählt die **Datenpunkte** ($m$ Stück), Index $j$ die **Merkmale** ($n$ Stück)
+
+::: {.vertiefung}
+Damit wir in den folgenden Kapiteln präzise über Maschinelles Lernen sprechen können, führen wir eine einheitliche Notation ein; sie folgt dem Lehrbuch von Alexander Jung [@jung2022]. Ein **Datenpunkt** ist eine einzelne Beobachtung, hier eine Versuchsparzelle. Er wird durch **Merkmale** (*features*) beschrieben, die wir messen können, etwa Düngung, Niederschlag und Bodengüte. Die Merkmale fassen wir in einem Vektor $\mathbf{x} = (x_1, \dots, x_n)$ zusammen. Die Größe, die wir vorhersagen wollen, ist das **Label** $y$, hier der Ertrag.
+
+Ein **Datensatz** $\mathcal{D}$ besteht aus $m$ Datenpunkten. Den $i$-ten Datenpunkt schreiben wir mit hochgestelltem Index in Klammern: $\mathbf{x}^{(i)}$ und $y^{(i)}$. Das $j$-te Merkmal dieses Datenpunkts ist $x_j^{(i)}$. Man kann sich den Datensatz als Tabelle vorstellen: Jede Zeile ist ein Datenpunkt, jede Spalte ein Merkmal, die letzte Spalte das Label. Bei Bildern sind die Merkmale die Helligkeitswerte der Pixel – ein Farbbild mit 224 × 224 Pixeln hat über 150 000 Merkmale.
+
+**Weiterlernen**
+
+- 📖 [Jung: *Machine Learning: The Basics* (frei auf arXiv)](https://arxiv.org/abs/1805.05052)
+:::
+
+## Hypothese und Hypothesenraum
+
+:::: {.columns}
+::: {.column width="50%"}
+**Hypothese** $h$: eine Funktion, die aus den Merkmalen eine Vorhersage macht
+
+$$\hat{y} = h(\mathbf{x})$$
+
+Beispiel: $h(\mathbf{x}) = w \cdot x_1 + b$ mit $w = 2{,}6$, $b = 5{,}2$
+:::
+::: {.column width="50%"}
+**Hypothesenraum** $\mathcal{H}$ (das **Modell**): alle Hypothesen, die in Frage kommen
+
+$$\mathcal{H} = \{\, h(\mathbf{x}) = w \cdot x_1 + b \;:\; w, b \in \mathbb{R} \,\}$$
+
+- Lernen = die **beste** Hypothese aus $\mathcal{H}$ auswählen
+:::
+::::
+
+::: {.vertiefung}
+Eine **Hypothese** $h$ ist eine Funktion, die zu den Merkmalen $\mathbf{x}$ eines Datenpunkts eine Vorhersage $\hat{y}$ für das Label liefert. Eine konkrete Gerade mit festen Werten für $w$ und $b$ ist eine Hypothese. Der Begriff ist bewusst gewählt: Wie eine wissenschaftliche Hypothese ist sie eine Vermutung über einen Zusammenhang, die an Daten geprüft und verbessert wird.
+
+Der **Hypothesenraum** $\mathcal{H}$ ist die Menge aller Hypothesen, die das Lernverfahren in Betracht zieht – im Sprachgebrauch des Maschinellen Lernens oft einfach das **Modell**. Für die lineare Regression sind das alle Geraden, für ein neuronales Netz alle Funktionen, die sich mit seiner Architektur und beliebigen Gewichten darstellen lassen. Lernen heißt, aus diesem Raum die Hypothese auszuwählen, die am besten zu den Daten passt. Ist der Raum zu klein, enthält er keine gute Hypothese (Unteranpassung); ist er zu groß, findet man leicht eine, die nur die Trainingsdaten auswendig kennt (Überanpassung).
+:::
+
+## Verlustfunktion und empirisches Risiko
+
+:::: {.columns}
+::: {.column width="50%"}
+**Verlust** (*loss*) für einen Datenpunkt – z. B. quadratischer Fehler:
+
+$$L\big((\mathbf{x}, y), h\big) = \big(y - h(\mathbf{x})\big)^2$$
+
+**Empirisches Risiko**: mittlerer Verlust auf dem Datensatz
+
+$$\hat{L}(h) = \frac{1}{m} \sum_{i=1}^{m} L\big((\mathbf{x}^{(i)}, y^{(i)}), h\big)$$
+:::
+::: {.column width="50%"}
+**Lernen = empirische Risikominimierung**
+
+$$\hat{h} = \arg\min_{h \in \mathcal{H}} \hat{L}(h)$$
+
+**Drei Bausteine** jedes ML-Verfahrens:
+
+1. **Daten** $\mathcal{D}$
+2. **Modell** $\mathcal{H}$
+3. **Verlust** $L$
+:::
+::::
+
+::: {.vertiefung}
+Wie gut eine Hypothese zu einem Datenpunkt passt, misst die **Verlustfunktion** $L$. Für Regressionsprobleme ist der **quadratische Fehler** am gebräuchlichsten, für Klassifikationen gibt es andere Verluste (Kapitel 5 und 7). Mittelt man den Verlust über alle Datenpunkte des Trainingsdatensatzes, erhält man das **empirische Risiko** – genau den mittleren quadratischen Fehler, den Sie im Widget minimiert haben.
+
+Viele Lernverfahren lassen sich damit auf eine gemeinsame Formel bringen: Suche im Hypothesenraum die Hypothese mit dem kleinsten empirischen Risiko (*empirical risk minimization*). Alexander Jung beschreibt jedes Verfahren des Maschinellen Lernens als Kombination aus drei Bausteinen: **Daten**, **Modell** und **Verlust** [@jung2022]. Lineare Regression, Entscheidungsbäume und neuronale Netze unterscheiden sich vor allem im Modell und im Verlust, nicht im Grundprinzip. Wichtig bleibt die Einschränkung von 2.1: Das empirische Risiko misst die Leistung auf den bekannten Daten. Wie gut das Modell generalisiert, zeigt erst der Fehler auf neuen Daten.
+:::
+
+## 2.8 Der Weg zum KI-Modell {#sec-workflow .unterkapitel}
+
+Arbeitsschritte eines ML-Projekts
+
+## Vom Problem zum Modell im Einsatz
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+workflow_fig(L, figsize=(10, 2.83))
+```
+:::
+
+- Die meiste Arbeit steckt oft **nicht im Training**, sondern in Problemverständnis und Daten
+- Der Ablauf ist ein **Kreislauf**: Erkenntnisse aus Bewertung und Einsatz führen zurück
+
+::: {.vertiefung}
+Ein KI-Modell entsteht in mehreren Schritten, die sich an bewährten Vorgehensmodellen wie **CRISP-DM** orientieren [@chapman2000crisp]. Am Anfang steht das **Problemverständnis**: Welche Entscheidung soll unterstützt werden, welche Genauigkeit ist nötig, was kostet ein Fehler? Für eine Unkrauterkennung ist ein übersehenes Unkraut etwas anderes als eine fälschlich gespritzte Maispflanze. Dann werden **Daten gesammelt und aufbereitet** – beschriften, bereinigen, aufteilen (Kapitel 3). Es folgen **Modellwahl** und **Training** (Kapitel 4, 5 und 7 bis 10) sowie eine sorgfältige **Bewertung** auf Daten, die das Modell noch nicht kennt (Kapitel 6).
+
+Erst dann wird das Modell **eingesetzt** – auf einem Server, im Traktor oder auf der Kamera – und im Betrieb **überwacht** (Kapitel 11). Der Ablauf ist kein gerader Weg, sondern ein Kreislauf: Eine Bewertung zeigt Schwächen, die neue Daten erfordern; im Einsatz ändern sich die Bedingungen, und das Modell muss nachtrainiert werden. In der Praxis entfällt oft der größte Teil der Arbeit auf Problemverständnis und Daten, nicht auf das eigentliche Training.
+:::
+
+## Kapitel 2 auf einen Blick
+
+:::: {.columns}
+::: {.column width="62%"}
+- **Modell**: vereinfachte Beschreibung der Realität für einen Zweck
+- **Gutes Modell**: approximiert **und generalisiert**
+- **Maschinelles Lernen**: Modell + Fehlerfunktion + Optimierung
+- **Training** (Parameter bestimmen) und **Inferenz** (vorhersagen)
+- **Überwacht**, **unüberwacht**, **bestärkend** – plus Mischformen
+- **Notation**: $\mathbf{x}^{(i)}$, $y^{(i)}$, Hypothese $h$, Raum $\mathcal{H}$, Verlust $L$
+- **Workflow**: Problem → Daten → Modell → Training → Bewertung → Einsatz
+:::
+::: {.column width="38%"}
+**Gute Quellen zum Weiterlernen**
+
+- 📖 [Jung: ML – The Basics](https://arxiv.org/abs/1805.05052)
+- 📖 [Sutton & Barto: RL](http://incompleteideas.net/book/the-book-2nd.html)
+- ▶ [3Blue1Brown: Gradientenabstieg](https://www.3blue1brown.com/lessons/gradient-descent)
+- 🌐 [ECMWF: KI-Wettermodell](https://www.ecmwf.int/node/29308)
+:::
+::::
+
+::: {.vertiefung}
+**Zur Selbstkontrolle** – können Sie …
+
+1. erklären, was ein Modell ist, und an einem Beispiel zeigen, warum ein Modell vom Zweck abhängt?
+2. physikalische, statistische, regelbasierte und lernende Modelle unterscheiden?
+3. Approximation und Generalisierung erklären und Unter- und Überanpassung an einer Skizze zeigen?
+4. für ein Ertragsmodell Struktur und Parameter benennen?
+5. erklären, was der mittlere quadratische Fehler misst?
+6. die drei Bausteine des Maschinellen Lernens (Modell, Fehlerfunktion, Optimierung) beschreiben?
+7. erklären, was die Lernrate beim Gradientenabstieg bewirkt und was bei einer zu großen Lernrate passiert?
+8. den Unterschied zwischen klassischer Programmierung und Maschinellem Lernen skizzieren?
+9. Trainings- und Inferenzphase unterscheiden?
+10. erklären, warum ein Modell nur so gut ist wie seine Daten, und ein Beispiel für eine Verteilungsverschiebung nennen?
+11. überwachtes, unüberwachtes und bestärkendes Lernen unterscheiden und je ein landwirtschaftliches Beispiel nennen?
+12. Klassifikation und Regression unterscheiden?
+13. erklären, was selbstüberwachtes Lernen ist und wo es eingesetzt wird?
+14. die Begriffe Agent, Aktion, Zustand, Belohnung und Strategie erklären?
+15. die Notation $\mathbf{x}^{(i)}$, $x_j^{(i)}$, $y^{(i)}$, $h$, $\mathcal{H}$ und $L$ erklären?
+16. die Arbeitsschritte eines ML-Projekts in der richtigen Reihenfolge nennen?
+:::
+
+## Quellen {.quellen .scrollable}
+
+::: {#refs}
+:::
