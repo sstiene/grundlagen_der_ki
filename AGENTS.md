@@ -141,6 +141,9 @@ loss_example(L, figsize=(10, 3.1))
   own server); settings and keys only in localStorage (`kiCfg`). Guide: AI-TUTOR.md.
 - **Navigation bottom left**: 🏠 course overview (`../index.html`), ▦ chapter overview (learning objectives slide);
   in the study notes “← All chapters”.
+- **Slides ↔ study notes**: on the slides, the footer link “📖 Lernskript / Study script” jumps to the current slide in the
+  study notes; in the study notes, every section has a small “🎞 Folie n / Slide n” link to the slide. This relies on slides and
+  study notes having the same section IDs (both are built from the same `_inhalt*` file) – do not give slides IDs that differ.
 - **💾 Learning session / 📝 Notes** (footer bottom left, notes also key **W**): notes per slide, AI history, widget state
   (all `input`/`select` in the widget, generic), ticked self-check questions (list “Zur Selbstkontrolle”/“Self-check”
   in “Mehr dazu”) and drawings of the chalkboard plugin are saved/loaded as a JSON file (format `grundlagen-ki-lernsession`,

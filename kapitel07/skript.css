@@ -80,6 +80,12 @@ h2.unterkapitel, .unterkapitel > h2 { border: none; border-left: 10px solid #00B
 .kurs-nav-skript { margin: 0 0 18px; font: 600 14px Arial, sans-serif; }
 .kurs-nav-skript a { color: #0079A8; text-decoration: none; border: 1px solid #bfe5f6; background: #f2fbfe; border-radius: 8px; padding: 4px 12px; display: inline-block; }
 .kurs-nav-skript a:hover { background: #00B0F0; color: #fff; }
+section.level2 { position: relative; }
+section.level2:has(> .zur-folie) > h2 { padding-right: 96px; }
+.zur-folie { position: absolute; right: 0; top: 8px; z-index: 1; font: 600 12px Arial, sans-serif; color: #0079A8; text-decoration: none;
+  border: 1px solid #bfe5f6; background: #f2fbfe; border-radius: 6px; padding: 2px 8px; white-space: nowrap; }
+a.zur-folie:hover { background: #00B0F0; color: #fff; }
+@media print { .zur-folie { display: none; } }
 
 /* Quantisierungs-Widget (Kapitel 11, optimierung.js) */
 .nn-widget[data-widget="quantisierung"] { font-size: 15px; }

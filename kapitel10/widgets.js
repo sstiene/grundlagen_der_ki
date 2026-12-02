@@ -921,24 +921,45 @@ def _figs():
 
 /* ----------------------------------------------------------------------------------------------
  * 🏠 Navigation unten links: zurück zur Übersicht aller Kapitel und zur Kapitelübersicht (Lernziele).
- *    Im Lernskript: kleine Leiste oben mit „Alle Kapitel“.
+ *    Im Lernskript: kleine Leiste oben mit „Alle Kapitel“ und je Abschnitt ein Link „🎞 Folie n“ zur Folie.
+ *    In den Folien springt der Fußzeilen-Link „📖 Lernskript“ an die Stelle der aktuellen Folie.
  * ---------------------------------------------------------------------------------------------- */
 (function () {
   const DE = (document.documentElement.lang || 'de').startsWith('de');
   const HOME = window.KURS_HOME || '../index.html';
-  const T = DE ? { home: 'Alle Kapitel (Kursübersicht)', kap: 'Kapitelübersicht (Lernziele)', skript: '← Alle Kapitel' }
-               : { home: 'All chapters (course overview)', kap: 'Chapter overview (learning objectives)', skript: '← All chapters' };
+  const T = DE ? { home: 'Alle Kapitel (Kursübersicht)', kap: 'Kapitelübersicht (Lernziele)', skript: '← Alle Kapitel',
+                   folie: 'Folie', folieT: 'Diese Stelle in den Folien öffnen', skriptT: 'Diese Folie im Lernskript lesen' }
+               : { home: 'All chapters (course overview)', kap: 'Chapter overview (learning objectives)', skript: '← All chapters',
+                   folie: 'Slide', folieT: 'Open this part in the slides', skriptT: 'Read this slide in the study script' };
   const I_HOME = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>';
   const I_KAP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>';
   if (!document.querySelector('.reveal')) {               // Lernskript
     const go = () => { if (document.querySelector('.kurs-nav-skript')) return;
       const d = document.createElement('nav'); d.className = 'kurs-nav-skript';
       d.innerHTML = `<a href="${HOME}">${T.skript}</a>`; const h = document.getElementById('title-block-header'); if (h) h.prepend(d); else document.body.prepend(d); };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+    // Je Folie (Abschnitt h2) ein kleiner Link „🎞 Folie n“ direkt zur passenden Folie (gleiche IDs in Folien und Skript)
+    const folien = () => {
+      const deck = location.pathname.split('/').pop().replace(/-skript\.html$/, '.html');
+      const secs = [...document.querySelectorAll('main section.level2[id], #quarto-content section.level2[id]')]
+        .filter((x, i, a) => a.indexOf(x) === i && !/^(quellen|references)/.test(x.id));
+      secs.forEach((sec, i) => {
+        const h = sec.querySelector(':scope > h2'); if (!h || sec.querySelector(':scope > .zur-folie')) return;
+        const a = document.createElement('a'); a.className = 'zur-folie'; a.href = `${deck}#/${sec.id}`;
+        a.textContent = `🎞 ${T.folie} ${i + 2}`; a.title = T.folieT; sec.insertBefore(a, h);
+      });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { go(); folien(); }); else { go(); folien(); }
     return;
   }
+  // Fußzeilen-Link „📖 Lernskript“ springt an die Stelle der aktuellen Folie
+  const skriptLink = () => {
+    const a = document.querySelector('.reveal .footer a[href*="-skript.html"]'); if (!a) return;
+    const base = a.getAttribute('href').split('#')[0], s = Reveal.getCurrentSlide();
+    a.href = s && s.id && s.id !== 'title-slide' ? `${base}#${s.id}` : base; a.title = T.skriptT;
+  };
   function init() {
     if (!window.Reveal || !Reveal.isReady()) return setTimeout(init, 100);
+    skriptLink(); Reveal.on('slidechanged', skriptLink);
     const ziel = () => document.getElementById('lernziele') || document.getElementById('learning-objectives') ||
       Reveal.getSlides().find(s => /^(Lernziele|Learning objectives)/i.test((s.querySelector('h2') || {}).textContent || '')) || Reveal.getSlides()[0];
     const nav = document.createElement('div'); nav.className = 'kurs-nav';
