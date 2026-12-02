@@ -15,6 +15,24 @@ There are two routes:
 
 > **Important:** A subscription such as ChatGPT Plus, Claude Pro or Google AI Pro does **not** include an API key. If you have a subscription, use Route A.
 
+## Navigating and voice
+
+The tutor can also move through the course for you:
+
+- **“Show me the slide on …”** (German: „Zeig mir die Folie zu …“) searches all chapters. Without a direct connection
+  (Route B) a keyword search over the slide titles and texts is used: a clear hit in the current chapter is shown
+  directly, otherwise a list of matching slides appears. With a direct connection the AI receives the best search hits and
+  chooses the slide; the page jumps there, and a **↩ back** button returns you to where you were. Slides in other chapters
+  appear as a button – one click opens the chapter at that slide.
+- **“next slide”** / **“previous slide”** (German: „nächste Folie“ / „vorige Folie“) work without any AI.
+- **🎤 Voice input:** click the microphone, speak your question, it is sent automatically when you stop speaking.
+  Speech recognition is done by your browser (Chrome, Edge, Safari; not Firefox). Chrome and Edge send the recording to
+  Google or Microsoft servers for this, Safari possibly to Apple – not to the university. The panel shows this note before
+  the first use. Alternatively, use your operating system's dictation in the input field.
+- **🔊 Read aloud:** reads the answers aloud with your system's voices (runs locally in the browser). Click again to switch off.
+
+Route A (copy the prompt) cannot control the slides, because the answer is given in another tab.
+
 ## Route A – copy the prompt and open the web chat
 
 1. Open the panel (🤖 or **K**) and optionally type your question.

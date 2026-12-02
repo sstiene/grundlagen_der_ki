@@ -414,7 +414,7 @@
   const DE = (document.documentElement.lang || 'de').startsWith('de');
   const A = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t || u.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a>`;
   const TX = DE ? {
-    btn: '🤖 KI fragen', title: 'KI-Tutor', ctx: 'Kontext', ph: 'Frage zu dieser Folie …', send: 'Fragen', reset: 'Neues Gespräch',
+    btn: '🤖 KI fragen', title: 'KI-Tutor', ctx: 'Kontext', ph: 'Frage zu dieser Folie … oder: „Zeig mir die Folie zu …“', send: 'Fragen', reset: 'Neues Gespräch',
     copied: 'Prompt mit Folienkontext kopiert ✓ – im neuen Tab mit <b>Strg+V</b> (Mac: <b>⌘+V</b>) einfügen und absenden.',
     copiedOnly: 'Prompt mit Folienkontext kopiert ✓ – in ein KI-Werkzeug Ihrer Wahl einfügen.',
     web: 'Ohne Einrichtung – Prompt kopieren & öffnen in:', webOnly: '📋 nur kopieren',
@@ -428,9 +428,18 @@
              'Nicht auf gemeinsam genutzten Rechnern speichern; bei kostenpflichtigen Anbietern ein Ausgabelimit setzen.',
     note: 'KI kann Fehler machen – prüfen Sie Antworten mit der Folie und den verlinkten Quellen.',
     first: 'Noch keine Direktverbindung eingerichtet. <b>Am schnellsten:</b> unten auf <b>ChatGPT</b>, <b>Claude</b>, <b>Gemini</b> oder <b>GWDG Chat AI</b> klicken – der Prompt mit Folienkontext wird kopiert, Sie fügen ihn dort ein. ' +
-           '<b>Direkt hier im Panel</b> antworten lassen: über ⚙ einen Anbieter einrichten (z. B. kostenlos mit Ollama oder GWDG).',
+           '<b>Direkt hier im Panel</b> antworten lassen: über ⚙ einen Anbieter einrichten (z. B. kostenlos mit Ollama oder GWDG).<br>' +
+           '<b>Ohne Einrichtung</b> geht schon: „Zeig mir die Folie zu …“ (sucht in allen Kapiteln), „nächste Folie“, „vorige Folie“ – auch per 🎤.',
     quick: ['Erklär mir diese Folie einfacher.', 'Gib mir ein Beispiel aus der Landwirtschaft.', 'Stell mir drei Kontrollfragen zu dieser Folie (ohne Lösungen).', 'Wie hängt das mit dem Rest des Kapitels zusammen?'],
     question: 'Meine Frage: ',
+    micT: 'Spracheingabe (Mikrofon)', ttsT: 'Antworten vorlesen',
+    v: { privacy: '🎤 <b>Spracheingabe:</b> Die Erkennung übernimmt Ihr Browser. Chrome und Edge schicken die Aufnahme dafür an Server von Google bzw. Microsoft, Safari ggf. an Apple – nicht an die Hochschule. Wer das nicht möchte, tippt die Frage.',
+         ok: 'Verstanden – Mikrofon starten', no: 'Ihr Browser unterstützt keine Spracheingabe (geht in Chrome, Edge und Safari). Tipp: Die Diktierfunktion des Betriebssystems funktioniert im Eingabefeld auch.',
+         denied: 'Kein Zugriff auf das Mikrofon – bitte in den Browser-Einstellungen für diese Seite erlauben.', err: 'Spracherkennung fehlgeschlagen: ', listen: '🎤 Ich höre zu …' },
+    nav: { none: 'Dazu habe ich keine passende Folie gefunden.', list: 'Passende Folien:', here: 'Gezeigt:', other: 'Diese Folie ist in einem anderen Kapitel:',
+           back: '↩ zurück zu Folie', next: 'Nächste Folie', prev: 'Vorige Folie', noIdx: 'Der Folienindex ist nicht verfügbar.' },
+    navSys: 'Foliensteuerung: Du kannst die Folien steuern. Bittet der Nutzer darum, eine Folie zu zeigen, zu öffnen oder dorthin zu gehen, antworte mit einem kurzen Satz und schreibe ans Ende genau einen Befehl der Form [[gehe:KK/ID]]. ' +
+            'Verweist du in einer Erklärung auf eine andere Folie, kannst du [[folie:KK/ID]] als Link einfügen. Verwende nur Einträge aus der folgenden Liste (Suchtreffer zur Frage; KK = Kapitel). Passt keiner, sag das und erfinde keine ID.',
     e: {
       net: 'Der Server ist nicht erreichbar oder lässt keine Aufrufe aus dem Browser zu (CORS).',
       netLocal: 'Läuft der lokale Server? Ist der Browser-Zugriff erlaubt (Ollama: <code>OLLAMA_ORIGINS=*</code>, LM Studio: „Enable CORS“)? Hat der Browser nach Zugriff auf das lokale Netzwerk gefragt → erlauben.',
@@ -443,7 +452,7 @@
          'Verweise auf Folien bzw. die verlinkten Quellen, wenn es passt. Bei Übungs- oder Prüfungsaufgaben gib gestufte Hinweise statt fertiger Lösungen. ' +
          'Wenn eine Frage nichts mit dem Kursinhalt zu tun hat, sag das freundlich. Erfinde keine Quellen. Formeln in LaTeX zwischen $…$.'
   } : {
-    btn: '🤖 Ask AI', title: 'AI tutor', ctx: 'Context', ph: 'Question about this slide …', send: 'Ask', reset: 'New conversation',
+    btn: '🤖 Ask AI', title: 'AI tutor', ctx: 'Context', ph: 'Question about this slide … or: “Show me the slide on …”', send: 'Ask', reset: 'New conversation',
     copied: 'Prompt with slide context copied ✓ – paste it in the new tab with <b>Ctrl+V</b> (Mac: <b>⌘+V</b>) and send.',
     copiedOnly: 'Prompt with slide context copied ✓ – paste it into an AI tool of your choice.',
     web: 'No setup – copy prompt & open in:', webOnly: '📋 copy only',
@@ -457,9 +466,18 @@
              'Do not store it on shared computers; set a spending limit with paid providers.',
     note: 'AI can make mistakes – check answers against the slide and the linked sources.',
     first: 'No direct connection set up yet. <b>Quickest:</b> click <b>ChatGPT</b>, <b>Claude</b>, <b>Gemini</b> or <b>GWDG Chat AI</b> below – the prompt with slide context is copied and you paste it there. ' +
-           '<b>To get answers right here in the panel</b>, set up a provider via ⚙ (e.g. free with Ollama or GWDG).',
+           '<b>To get answers right here in the panel</b>, set up a provider via ⚙ (e.g. free with Ollama or GWDG).<br>' +
+           '<b>Works without setup:</b> “Show me the slide on …” (searches all chapters), “next slide”, “previous slide” – also via 🎤.',
     quick: ['Explain this slide in simpler terms.', 'Give me an example from agriculture.', 'Ask me three check questions about this slide (no solutions).', 'How does this relate to the rest of the chapter?'],
     question: 'My question: ',
+    micT: 'Voice input (microphone)', ttsT: 'Read answers aloud',
+    v: { privacy: '🎤 <b>Voice input:</b> recognition is done by your browser. Chrome and Edge send the recording to Google or Microsoft servers, Safari possibly to Apple – not to the university. If you prefer not to, just type your question.',
+         ok: 'Understood – start microphone', no: 'Your browser does not support voice input (works in Chrome, Edge and Safari). Tip: your operating system\'s dictation also works in the input field.',
+         denied: 'No access to the microphone – please allow it for this page in your browser settings.', err: 'Speech recognition failed: ', listen: '🎤 Listening …' },
+    nav: { none: 'I could not find a matching slide.', list: 'Matching slides:', here: 'Shown:', other: 'This slide is in another chapter:',
+           back: '↩ back to slide', next: 'Next slide', prev: 'Previous slide', noIdx: 'The slide index is not available.' },
+    navSys: 'Slide control: you can control the slides. If the user asks to show, open or go to a slide, reply with one short sentence and end with exactly one command of the form [[gehe:KK/ID]]. ' +
+            'If you refer to another slide in an explanation, you may insert [[folie:KK/ID]] as a link. Only use entries from the following list (search hits for the question; KK = chapter). If none fits, say so and never invent an ID.',
     e: {
       net: 'The server cannot be reached or does not allow calls from the browser (CORS).',
       netLocal: 'Is the local server running? Is browser access allowed (Ollama: <code>OLLAMA_ORIGINS=*</code>, LM Studio: “Enable CORS”)? If the browser asked for access to the local network → allow it.',
@@ -624,7 +642,7 @@
     ].filter(Boolean);
     return parts.join('\n\n');
   }
-  function md(t) {                 // kleines Markdown-Rendering für die Antworten
+  function md(t, done = true) {    // kleines Markdown-Rendering für die Antworten
     const esc = x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;');
     let h = esc(t).replace(/```(\w*)\n([\s\S]*?)```/g, (m, l, c) => `<pre><code>${c}</code></pre>`);
     h = h.replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|\s)\*([^*\n]+)\*/g, '$1<i>$2</i>');
@@ -632,6 +650,7 @@
     h = h.replace(/(?:^|\n)((?:[-*] .*(?:\n|$))+)/g, (m, b) => '\n<ul>' + b.trim().split('\n').map(l => `<li>${l.replace(/^[-*] /, '')}</li>`).join('') + '</ul>\n');
     h = h.replace(/(?:^|\n)((?:\d+\. .*(?:\n|$))+)/g, (m, b) => '\n<ol>' + b.trim().split('\n').map(l => `<li>${l.replace(/^\d+\. /, '')}</li>`).join('') + '</ol>\n');
     h = h.replace(/\$\$([\s\S]+?)\$\$/g, '\\[$1\\]').replace(/\$([^$\n]+?)\$/g, '\\($1\\)');   // MathJax-Standardbegrenzer
+    h = markers(h, done);
     return h.split(/\n{2,}/).map(p => /^\s*<(ul|ol|pre|h4)/.test(p) ? p : `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
   }
 
@@ -694,6 +713,56 @@
     return m;
   }
 
+
+  /* ---------- Foliensteuerung: Suchindex aller Kapitel (folienindex.js, erzeugt von tools/folienindex.py) ---------- */
+  const KAP = (location.pathname.match(/kapitel(\d\d)/) || [])[1] || '';
+  const escH = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  let IDX = null;
+  function loadIndex() {
+    if (IDX) return Promise.resolve(IDX);
+    return new Promise(res => {
+      const done = () => { const a = window.FOLIENINDEX; IDX = a ? (a[DE ? 'de' : 'en'] || []) : []; res(IDX); };
+      if (window.FOLIENINDEX) return done();
+      const sc = document.createElement('script'); sc.src = new URL('../folienindex.js', location.href).href;
+      sc.onload = done; sc.onerror = () => { IDX = []; res(IDX); }; document.head.append(sc);
+    });
+  }
+  const norm = x => (x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/[zk]/g, 'c');
+  const STOP = new Set((DE ? 'zeig zeige zeigen mir mich uns bitte die der das den dem des ein eine einen einer eines wo wird werden wurde ist sind gehe geh spring springe zur zum zu folie folien seite kapitel bei welche welcher welches was wie auf und oder mit von fur fuer uber ueber eingefuhrt eingefuehrt erklart erklaert behandelt vorgestellt erste ersten kommt kommen thema finde oeffne offne kannst du ich mochte moechte will sehen noch einmal mal nochmal hin dorthin bring'
+    : 'show me us please the a an of where is are was were go to jump slide slides page chapter which what how and or with from about introduced explained covered first find open can you i want would like see that this again take').split(' ').map(norm));
+  const terms = q => [...new Set(norm(q).split(/[^a-z0-9]+/).filter(w => w.length > 2 && !STOP.has(w)).map(w => w.slice(0, Math.max(4, Math.min(7, w.length - 1)))))];
+  function search(q, max) {
+    const T = terms(q); if (!T.length || !IDX || !IDX.length) return [];
+    const hits = [];
+    IDX.forEach(e => {
+      const t = norm(e.t), u = norm(e.u), x = norm(e.x); let sc = 0, all = true;
+      T.forEach(w => { const m = (t.includes(w) ? 6 : 0) + (u.includes(w) ? 2 : 0) + (x.includes(w) ? 1 : 0); if (!m) all = false; sc += m; });
+      if (sc) hits.push({ e, s: sc + (all && T.length > 1 ? 3 : 0) + (e.k === KAP ? 0.5 : 0) });
+    });
+    return hits.sort((a, b) => b.s - a.s || a.e.k.localeCompare(b.e.k) || a.e.n - b.e.n).slice(0, max || 8);
+  }
+  const byId = (k, id) => (IDX || []).find(e => e.k === k && e.id === id);
+  const label = e => `${DE ? 'Kap.' : 'Ch.'} ${+e.k} · ${DE ? 'Folie' : 'slide'} ${e.n}: ${e.t}`;
+  const goBtn = (k, id) => { const e = byId(k, id); return e ? `<button type="button" class="ki-go" data-k="${k}" data-id="${escH(id)}">▶ ${escH(label(e))}</button>` : ''; };
+  const chapterUrl = (k, id) => new URL(`../kapitel${k}/kapitel${k}${DE ? '' : '.en'}.html#/${id}`, location.href).href;
+  function markers(h, done) {        // [[gehe:KK/ID]] und [[folie:KK/ID]] → Knöpfe (nur IDs aus dem Index)
+    h = h.replace(/\[\[(?:gehe|folie):\s*(\d\d)\/([\w.-]+)\s*\]\]/g, (m, k, id) => goBtn(k, id));
+    return done ? h : h.replace(/\[\[[^\]]*$/, '');
+  }
+  const firstGo = t => { const m = /\[\[gehe:\s*(\d\d)\/([\w.-]+)\s*\]\]/.exec(t || ''); return m && byId(m[1], m[2]) ? byId(m[1], m[2]) : null; };
+
+  /* ---------- Sprache: Vorlesen (speechSynthesis) und Spracheingabe (SpeechRecognition) ---------- */
+  const synth = window.speechSynthesis;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const stopSpeak = () => { try { if (synth) synth.cancel(); } catch (e) {} };
+  function speak(t) {
+    if (!saved.tts || !synth || !t) return;
+    const x = t.replace(/\[\[[^\]]*\]\]/g, '').replace(/```[\s\S]*?```/g, DE ? ' (Codebeispiel im Panel) ' : ' (code example in the panel) ')
+      .replace(/\$\$?([^$]+?)\$\$?/g, (m, f) => /\\/.test(f) ? (DE ? ' (Formel) ' : ' (formula) ') : f)
+      .replace(/<[^>]+>/g, ' ').replace(/[*#`>_|]/g, '').replace(/\n+/g, '. ');
+    stopSpeak(); const u = new SpeechSynthesisUtterance(x); u.lang = DE ? 'de-DE' : 'en-US'; synth.speak(u);
+  }
+
   function init() {
     if (!window.Reveal || !Reveal.isReady()) return setTimeout(init, 100);
     const btn = document.createElement('button'); btn.className = 'ki-btn'; btn.textContent = TX.btn; btn.dataset.icon = '🤖'; btn.title = TX.btn;
@@ -703,6 +772,8 @@
       <div class="ki-chat"><div class="ki-quick"></div><div class="ki-log"></div>
         <form class="ki-form"><textarea rows="2" placeholder="${TX.ph}"></textarea>
           <div class="ki-row"><button type="submit" class="ki-send">${TX.send}</button>
+          <button type="button" class="ki-mic" title="${TX.micT}" aria-label="${TX.micT}">🎤</button>
+          <button type="button" class="ki-tts" title="${TX.ttsT}" aria-label="${TX.ttsT}">🔊</button>
           <button type="button" class="ki-reset">${TX.reset}</button><button type="button" class="ki-gear" title="${TX.settings}">⚙ ${TX.settings}</button></div></form></div>
       <div class="ki-set" hidden><h4>⚙ ${TX.settings}</h4>
         <label>${TX.prov}<select class="ki-prov">${Object.keys(PROV).map(k => `<option value="${k}">${PROV[k].name}</option>`).join('')}</select></label>
@@ -762,7 +833,70 @@
       } catch (e) { st.innerHTML = `<div class="ki-err">${explain(e, f)}</div>`; }
     };
 
-    $('.ki-reset').onclick = () => { history = []; log.innerHTML = ''; };
+    $('.ki-reset').onclick = () => { history = []; log.innerHTML = ''; stopSpeak(); };
+
+    /* Sprache */
+    const ttsBtn = $('.ki-tts'), micBtn = $('.ki-mic');
+    const ttsShow = () => { ttsBtn.classList.toggle('on', !!saved.tts); ttsBtn.hidden = !synth; };
+    ttsBtn.onclick = () => { saved.tts = !saved.tts; persist(); ttsShow(); if (!saved.tts) stopSpeak(); };
+    ttsShow();
+    let rec = null, voiceOk = !!(store && store.getItem('kiVoiceOk'));
+    function mic() {
+      if (!SR) { add('ki-info', TX.v.no); return; }
+      if (rec) { rec.stop(); return; }
+      if (!voiceOk) {
+        const d = add('ki-info', TX.v.privacy + ` <button type="button" class="ki-vok">${TX.v.ok}</button>`);
+        d.querySelector('.ki-vok').onclick = () => { voiceOk = true; if (store) store.setItem('kiVoiceOk', '1'); d.remove(); mic(); };
+        return;
+      }
+      rec = new SR(); rec.lang = DE ? 'de-DE' : 'en-US'; rec.interimResults = true; rec.continuous = false;
+      let fin = ''; const old = ta.placeholder; ta.placeholder = TX.v.listen;
+      rec.onresult = ev => { let t = ''; for (const r of ev.results) t += r[0].transcript; ta.value = t; if (ev.results[ev.results.length - 1].isFinal) fin = t; };
+      rec.onerror = ev => { if (/not-allowed|service-not-allowed/.test(ev.error)) add('ki-info', TX.v.denied); else if (!/no-speech|aborted/.test(ev.error)) add('ki-info', TX.v.err + ev.error); };
+      rec.onend = () => { micBtn.classList.remove('rec'); ta.placeholder = old; rec = null; if (fin.trim()) ask(fin.trim()); };
+      stopSpeak(); micBtn.classList.add('rec');
+      try { rec.start(); } catch (e) { micBtn.classList.remove('rec'); rec = null; }
+    }
+    micBtn.onclick = mic;
+
+    /* Foliensteuerung: Knöpfe im Verlauf */
+    function goSlide(e, quiet) {
+      if (e.k !== KAP) { const d = add('ki-info', `${TX.nav.other} ` + goBtn(e.k, e.id)); return d; }
+      const all = Reveal.getSlides(), i = all.findIndex(x => x.id === e.id); if (i < 0) return;
+      const from = all.indexOf(Reveal.getCurrentSlide());
+      if (i !== from) {
+        Reveal.slide(i);
+        add('ki-info', `${TX.nav.here} ${escH(label(e))} <button type="button" class="ki-go" data-back="${from}">${TX.nav.back} ${from + 1}</button>`);
+      }
+      if (!quiet) speak(e.t);
+    }
+    log.addEventListener('click', ev => {
+      const b = ev.target.closest('.ki-go'); if (!b) return;
+      if (b.dataset.back !== undefined) { Reveal.slide(+b.dataset.back); return; }
+      const e = byId(b.dataset.k, b.dataset.id); if (!e) return;
+      if (e.k === KAP) goSlide(e, true); else location.href = chapterUrl(e.k, e.id);
+    });
+    const NEXT = DE ? /^(nächste|naechste|weiter|vor)( folie)?[.!]?$/i : /^(next|forward)( slide)?[.!]?$/i;
+    const PREV = DE ? /^(vorige|vorherige|zurück|zurueck|eine zurück)( folie)?[.!]?$/i : /^(previous|back|go back)( slide)?[.!]?$/i;
+    const NAV = DE ? /^(zeig|geh|spring|wo\b|öffne|oeffne|finde|bring)|\bfolien?\b/i : /^(show|go\b|jump|where|open|find|take me)|\bslides?\b/i;
+    function command(q) {               // einfache Befehle ohne KI
+      if (NEXT.test(q.trim())) { add('ki-q', escH(q)); Reveal.next(); add('ki-info', '→ ' + TX.nav.next); return true; }
+      if (PREV.test(q.trim())) { add('ki-q', escH(q)); Reveal.prev(); add('ki-info', '← ' + TX.nav.prev); return true; }
+      return false;
+    }
+    function localNav(q, hits) {       // ohne eingerichtete KI: Stichwortsuche im Folienindex
+      add('ki-q', escH(q));
+      if (!IDX || !IDX.length) { add('ki-info', TX.nav.noIdx); return; }
+      if (!hits.length) { add('ki-info', TX.nav.none); speak(TX.nav.none); return; }
+      if (hits[0].e.k === KAP && (hits.length === 1 || hits[0].s > hits[1].s)) { goSlide(hits[0].e); return; }
+      add('ki-info', `${TX.nav.list}<br>` + hits.slice(0, 5).map(h => goBtn(h.e.k, h.e.id)).join('<br>'));
+    }
+    function navCtx(hits) {
+      const cur = Reveal.getCurrentSlide();
+      return hits.length ? `\n\n## ${TX.navSys}\n${DE ? 'Aktuelle Folie' : 'Current slide'}: ${KAP}/${cur.id}\n` +
+        hits.map(h => `- ${h.e.k}/${h.e.id} – ${label(h.e)}${h.e.u && h.e.u !== h.e.t ? ` (${h.e.u})` : ''}`).join('\n') : '';
+    }
+    loadIndex();
     // Lernsession: gespeicherten Verlauf wieder anzeigen (Ereignis aus dem Session-Modul)
     document.addEventListener('lernsession:ki-restore', ev => {
       history = []; log.innerHTML = '';
@@ -792,13 +926,22 @@
     }
     function add(cls, html) { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; log.append(d); log.scrollTop = log.scrollHeight; return d; }
     async function ask(q) {
-      if (busy) return; busy = true; ta.value = '';
+      if (busy) return; stopSpeak();
+      if (command(q)) { ta.value = ''; return; }
+      busy = true; ta.value = '';
+      await loadIndex();
+      const hits = search(q);
+      if (!saved.provider && NAV.test(q)) { localNav(q, hits); busy = false; return; }
       add('ki-q', q.replace(/</g, '&lt;'));
       const out = add('ki-a', '<span class="ki-dots">…</span>');
-      const msgs = [{ role: 'system', content: TX.sys + '\n\n' + context() }, ...history, { role: 'user', content: q }];
+      const msgs = [{ role: 'system', content: TX.sys + '\n\n' + context() + navCtx(hits) }, ...history, { role: 'user', content: q }];
       const c = cfg();
       try {
-        const text = await chat(c, msgs, t => { out.innerHTML = md(t); log.scrollTop = log.scrollHeight; });
+        const text = await chat(c, msgs, t => { out.innerHTML = md(t, false); log.scrollTop = log.scrollHeight; });
+        out.innerHTML = md(text);
+        const target = firstGo(text);
+        if (target) goSlide(target, true);
+        speak(text);
         history.push({ role: 'user', content: q }, { role: 'assistant', content: text });
         if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([out]).catch(() => {});
         const sl = Reveal.getCurrentSlide();

@@ -55,6 +55,7 @@ Regenerate them after changing the slides:
 pip install playwright python-pptx && playwright install chromium   # once
 cd kapitel07 && quarto render && cd ..                              # build slides
 python tools/downloads.py kapitel07                                 # PDF + PPTX (DE/EN)
+python tools/folienindex.py                                         # slide search index for the AI tutor
 ```
 
 The PDF is printed from the HTML slides. Quarto generates the PowerPoint file from the same sources
