@@ -1,0 +1,21 @@
+---
+title: "Chapter 1 · What is artificial intelligence?"
+subtitle: "Foundations of Artificial Intelligence"
+author: "Prof. Dr. Stefan Stiene · Osnabrück University of Applied Sciences"
+lang: en
+bibliography: literatur.bib
+online-url: "https://sstiene.github.io/grundlagen_der_ki/kapitel01/kapitel01.en.html"
+format:
+  pptx:
+    reference-doc: ../tools/hsos-vorlage.pptx
+    fig-format: png
+    fig-dpi: 200
+    output-file: kapitel01.en.pptx
+    filters: [../tools/pptx.lua]
+execute:
+  echo: false
+---
+
+<!-- PowerPoint-Export, wird von tools/downloads.py gebaut (nicht Teil von „quarto render“) -->
+
+{{< include _inhalt01.en.qmd >}}

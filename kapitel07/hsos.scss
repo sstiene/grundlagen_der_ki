@@ -241,6 +241,8 @@ $body-color: #111;
 
 .reveal .fig-h200 .cell-output-display img { max-height: 200px; }
 .reveal .fig-h220 .cell-output-display img { max-height: 220px; }
+.reveal .fig-h340 .cell-output-display img { max-height: 340px; }
+.reveal .fig-h380 .cell-output-display img { max-height: 380px; }
 .ki-set .ki-row { flex-wrap: wrap; }
 .ki-info b { font-weight: bold; }
 // 🏠 Kurs-Navigation unten links (neben Menü und Tafel)
@@ -337,6 +339,44 @@ body.ls-drop::after { content: "📂"; position: fixed; inset: 0; z-index: 99; d
 .ml-hint { color: #666; font-style: italic; display: flex; align-items: center; }
 .ml-ohne { color: #8a2c22; }
 .ml-tools span { display: inline-block; margin-right: 12px; color: #6b3fa0; }
+// KI-Grundlagen-Widgets (Kapitel 1, ki.js): regeln, suche
+.rg-box { display: grid; grid-template-columns: 0.9fr 1.35fr 1fr; gap: 14px; font-size: 13.5px; align-items: start; }
+.rg-col > b { display: block; margin-bottom: 4px; font-size: 14px; }
+.rg-f { display: block; margin: 3px 0; cursor: pointer; line-height: 1.3; }
+.rg-r { padding: 2px 6px; border-left: 3px solid #ddd; margin: 2px 0; line-height: 1.3; font-size: 12.5px; color: #666; }
+.rg-r i { font-style: normal; } .rg-r i.w { color: #1f9d6b; font-weight: bold; } .rg-r u { text-decoration: none; font-weight: bold; color: #333; }
+.rg-r.ok { border-left-color: #1f9d6b; background: #eef8f2; color: #333; } .rg-r.next { border-left-color: #E67E22; background: #fff4e8; color: #333; }
+.rg-d { background: #eef8f2; border-radius: 6px; padding: 3px 8px; margin: 3px 0; }
+.rg-d span { display: block; font-weight: bold; } .rg-d small { color: #555; font-size: 11.5px; }
+.rg-d.end { background: #fde9d8; border: 1px solid #E67E22; }
+.sc-box { display: flex; justify-content: center; }
+.sc-can { width: 544px; max-width: 100%; height: auto; border-radius: 6px; cursor: pointer; }
+.sc-note { text-align: center; }
+.reveal .nn-widget[data-widget="regeln"], .reveal .nn-widget[data-widget="suche"] { font-size: 14px; text-align: left; }
+// CNN-Widgets (Kapitel 8, cnn.js): faltung, cnnform
+.cv-box { display: flex; gap: 16px; justify-content: center; align-items: flex-start; }
+.cv-col { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13.5px; }
+.cv-can { width: 220px; height: 220px; image-rendering: pixelated; border: 1px solid #ccc; border-radius: 4px; }
+.cv-click { cursor: crosshair; }
+.cv-mid { justify-content: center; min-width: 150px; }
+.cv-kern { display: grid; grid-template-columns: repeat(3, 44px); gap: 3px; }
+.cv-kern input { width: 44px; font-size: 13px; text-align: center; padding: 2px; border: 1px solid #bbb; border-radius: 4px; }
+.cv-size { font-size: 13px; text-align: center; margin-top: 6px; } .cv-size b { color: #c0392b; } .cv-size small { color: #777; }
+.cv-info { max-width: 300px; font-size: 14px; }
+.cv-t { border-collapse: collapse; margin: 4px 0; } .cv-t td { border: 1px solid #ddd; padding: 1px 6px; font-size: 12.5px; text-align: center; font-variant-numeric: tabular-nums; }
+.cv-sum { font-size: 12.5px; line-height: 1.45; word-break: break-word; } .cv-sum b { color: #c0392b; }
+.cf-box { display: flex; gap: 18px; justify-content: center; align-items: flex-start; }
+.cf-t, .cf-r { border-collapse: collapse; font-size: 14.5px; }
+.cf-t th, .cf-r th { font-weight: bold; text-align: left; padding: 2px 8px; border-bottom: 2px solid #999; font-size: 13px; }
+.cf-t td, .cf-r td { padding: 2px 8px; border-bottom: 1px solid #e3e3e3; }
+.cf-t select { font-size: 13px; }
+.cf-r td:nth-child(n+2) { font-variant-numeric: tabular-nums; text-align: right; }
+.cf-err { color: #c0392b; font-weight: bold; }
+.reveal .nn-widget .cf-box > *, .reveal .nn-widget .cv-box > * { flex: 0 0 auto; }
+.reveal .nn-widget .cf-t, .reveal .nn-widget .cf-r, .reveal .nn-widget .cv-t { width: auto; margin: 0; }
+.reveal .nn-widget .cf-t th, .reveal .nn-widget .cf-t td, .reveal .nn-widget .cf-r th, .reveal .nn-widget .cf-r td { font-size: 14px; padding: 2px 8px; line-height: 1.35; }
+.reveal .nn-widget .cv-t td { font-size: 12.5px; padding: 1px 6px; }
+.reveal .nn-widget[data-widget="faltung"], .reveal .nn-widget[data-widget="cnnform"] { font-size: 14px; text-align: left; }
 // Sequenz-Widgets (Kapitel 9, seq.js): gedaechtnis, embedding, attention
 .gd-svg { max-width: 760px; margin: 0 auto; }
 .gd-plot { width: 100%; height: auto; display: block; }

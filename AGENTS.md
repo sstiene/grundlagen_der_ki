@@ -29,8 +29,8 @@ kapitelNN/            one self-contained Quarto project per chapter
   kapitelNN-skript.qmd / kapitelNN.en-skript.qmd   study-notes wrappers (embed-resources)
   kapitelNN-pptx.qmd / kapitelNN.en-pptx.qmd       PowerPoint wrappers (only for tools/downloads.py)
   _inhalt[NN].de.qmd / _inhalt[NN].en.qmd          THE CONTENT – work here
-  *fig.py             Python code for all figures (nnfig.py, evalfig.py, seqfig.py, llmfig.py, optfig.py …), language via L = 'de'/'en'
-  widgets.js, widgets.html, nnlab_mini.js, metriken.js, seq.js, llm.js, optimierung.js, deployment.js   interactive elements
+  *fig.py             Python code for all figures (kifig.py, nnfig.py, evalfig.py, cnnfig.py, seqfig.py, llmfig.py, optfig.py …), language via L = 'de'/'en'
+  widgets.js, widgets.html, nnlab_mini.js, metriken.js, ki.js, cnn.js, seq.js, llm.js, optimierung.js, deployment.js   interactive elements
   hsos.scss, skript.css   layout of slides / study notes
   literatur.bib        references (cite with @key)
   libs/mathjax/        local MathJax (do not replace with a CDN)
@@ -117,14 +117,18 @@ loss_example(L, figsize=(10, 3.1))
 
 - Embed with `::: {.nn-widget data-widget="NAME" …}` + `:::`. Registered widgets (`REG` in widgets.js):
   `aktivierung`, `perceptron`, `optimierer`, `nnlab` (NN Lab Mini, nnlab_mini.js; data attributes dataset, layers, act, opt,
-  lr, noise, batch, wd, train, speed), `schwellwert` (metriken.js, ch. 6), `quantisierung` (optimierung.js, ch. 11;
+  lr, noise, batch, wd, train, speed), `schwellwert` (metriken.js, ch. 6), `faltung` (cnn.js, ch. 8: 3×3 convolution on a generated image; data-bild = pflanze | reihen | kante,
+  data-filter = id | blur | schaerfen | sobelx | sobely | laplace | eigen), `cnnform` (cnn.js, ch. 8: output shapes, parameters and
+  receptive field of a small CNN; data-groesse, data-kanaele, data-kopf = gap | flat, data-klassen), `quantisierung` (optimierung.js, ch. 11;
   data-bits, data-outlier, data-tensor, data-scheme, data-clip), `mlops` (deployment.js, ch. 11: MLOps data flow with
   scenarios; data-szenario = frei | neu | drift | lineage, data-ansicht = fn | os | aws | az), `sampling`, `rag`, `agent`
   (llm.js, ch. 10: temperature/top-p; RAG lab with data-frage, data-methode = vec | bm25 | hyb, data-k; ReAct agent with
   data-szenario = normal | fehler | inject, data-schutz = 1 | 0), `gedaechtnis`, `embedding`, `attention` (seq.js, ch. 9:
   RNN vs. LSTM memory with data-modell = rnn | lstm, data-w, data-f, data-tag; toy embedding space with data-modus =
   nachbarn | analogie, data-wort; attention weights with data-satz = 0 | 1 | 2, data-kopf = bezug | vorher | satz | mittel,
-  data-maske = voll | kausal).
+  data-maske = voll | kausal), `regeln`, `suche` (ki.js, ch. 1: forward-chaining expert system with base facts as
+  checkboxes and step-by-step derivation; grid path search for a field robot with data-algo = bfs | dfs | ucs | greedy | astar,
+  clickable obstacles and wet cells).
 - Widget CSS goes into `hsos.scss` (slides) **and**, without the `.reveal` prefix, into `skript.css` (study notes).
 - Learning session: widget state is saved via the `input`/`select`/`textarea` elements inside the widget and restored
   with `input`/`change` events – so keep state in form elements (`type=hidden` if necessary).

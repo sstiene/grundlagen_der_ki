@@ -1,0 +1,735 @@
+```{python}
+from kifig import *
+L = 'en'
+```
+
+## Learning objectives
+
+::: {.lernziele .zweispaltig}
+In this chapter you will learn:
+
+- [<span class="nr">1.1</span>AI between cinema and everyday life](#sec-alltag)
+- [<span class="nr">1.2</span>What is AI?](#sec-definition)
+- [<span class="nr">1.3</span>Weak and strong AI](#sec-staerke)
+- [<span class="nr">1.4</span>A short history of AI](#sec-geschichte)
+- [<span class="nr">1.5</span>Subfields of AI](#sec-teilgebiete)
+- [<span class="nr">1.6</span>Logic and expert systems](#sec-logik)
+- [<span class="nr">1.7</span>Representing knowledge and reasoning](#sec-wissen)
+- [<span class="nr">1.8</span>Problem solving by search](#sec-suche)
+- [<span class="nr">1.9</span>Planning](#sec-planung)
+- [<span class="nr">1.10</span>Why machine learning now?](#sec-ml)
+- [<span class="nr">1.11</span>AI in agriculture](#sec-agrar)
+:::
+
+## 1.1 AI between cinema and everyday life {#sec-alltag .unterkapitel}
+
+What picture do we have of AI?
+
+## What does the cinema say?
+
+| Film | Year | AI | How AI is portrayed |
+|---|---|---|---|
+| 2001: A Space Odyssey | 1968 | HAL 9000 | on-board computer that turns against the crew |
+| The Terminator | 1984 | Skynet | military system that fights humanity |
+| The Matrix | 1999 | the machines | simulate a fake world for humans |
+| WALL·E | 2008 | WALL·E | friendly clean-up robot |
+| Her | 2013 | Samantha | voice assistant a man falls in love with |
+| Ex Machina | 2014 | Ava | humanoid robot that deceives its creator |
+
+: {.striped}
+
+- Films almost always show **strong AI** with a will of its own – usually **threatening**
+- Real AI is (so far) something quite different: **tools for specific tasks**
+
+::: {.vertiefung}
+Our picture of artificial intelligence is strongly shaped by films. There, AI is almost always a machine with consciousness, its own goals and often a human shape, which either threatens (HAL 9000, Skynet) or seduces (Samantha, Ava). Such stories matter because they raise questions of control, responsibility and the relationship between humans and machines. But they have little to do with what AI systems actually are and can do today.
+
+The AI this course is about is less spectacular and very real: programs that find weeds in images, predict yields, summarise texts or steer a robot across a field. They have no consciousness and no intentions of their own – but they can be very capable at their task and still make mistakes you need to know about. **Discussion question:** Which AI applications have you already used today without noticing?
+
+**Further learning**
+
+- 🌐 [Elements of AI](https://www.elementsofai.com/) – free online course by the University of Helsinki
+:::
+
+## AI in everyday life – and on the farm
+
+:::: {.columns}
+::: {.column width="50%"}
+**In everyday life**
+
+- Spam filters and fraud detection
+- Navigation with traffic forecasts
+- Face unlock on smartphones
+- Translation and voice input
+- Recommendations (films, products)
+- Chatbots and writing assistants
+:::
+::: {.column width="50%"}
+**In agriculture**
+
+- Camera-based **spot spraying**
+- Autonomous field robots with camera navigation
+- Milking robots, animal health from sensor data
+- Yield and disease forecasts
+- Crop scoring and plant counting with drones
+- Advice via chatbot (chapter 10)
+:::
+::::
+
+::: {.vertiefung}
+AI is built into many systems we use every day without being called that: the spam filter learns from millions of labelled e-mails, navigation predicts traffic jams from movement data, the smartphone recognises faces and speech. Agriculture is similar. Camera systems on field sprayers detect weeds and switch on individual nozzles only where needed – the example that accompanies us through the whole course (chapters 6 to 8). Autonomous field robots use cameras to follow crop rows, milking robots and barn sensors flag unusual behaviour of individual animals, and weather, soil and satellite data feed yield and disease forecasts.
+
+What these applications have in common is that each solves **one clearly defined task**. That is exactly what separates real AI from the film version – and exactly why it pays to understand the methods: only if you know how a system arrives at its results can you judge when to trust it.
+:::
+
+## 1.2 What is AI? {#sec-definition .unterkapitel}
+
+Definitions, perspectives and the agent
+
+## Definitions
+
+> "Artificial intelligence is the property of an IT system to exhibit 'human-like', intelligent behaviour." <br>— Bitkom and DFKI (2017), translated
+
+- **1955**: John McCarthy coins the term in the proposal for the **Dartmouth workshop**: describe every feature of intelligence so precisely that a machine can simulate it
+- **EU AI Act (2024)**: an *AI system* is a machine-based system that, with some degree of **autonomy**, **infers from its inputs** how to generate **outputs** – predictions, content, recommendations or decisions
+- There is **no generally accepted definition** – partly because "intelligence" itself is hard to pin down
+
+::: {.vertiefung}
+The term *artificial intelligence* comes from the proposal for a summer workshop at Dartmouth College in 1956, written in 1955 by John McCarthy, Marvin Minsky, Nathaniel Rochester and Claude Shannon [@mccarthy1955dartmouth]. They assumed that every aspect of learning and intelligence can be described so precisely that a machine can reproduce it – and were optimistic about making major progress in a single summer. That confidence proved premature; the term stayed.
+
+To this day there is no generally accepted definition. Many definitions refer to human behaviour ("human-like"), others to the outcome. Legally, the definition in the **EU AI Act** of 2024 is particularly important [@euaiact2024]: it focuses on a system *inferring* from inputs how to generate outputs that can influence its environment – which covers machine learning as well as knowledge-based methods, but not simple, fixed rules. Chapter 12 discusses what this means legally.
+
+**Further learning**
+
+- 📖 [McCarthy et al.: "A Proposal for the Dartmouth Summer Research Project on Artificial Intelligence" (1955)](https://doi.org/10.1609/aimag.v27i4.1904)
+- 📖 [Bitkom & DFKI: "Künstliche Intelligenz – Wirtschaftliche Bedeutung, gesellschaftliche Herausforderungen, menschliche Verantwortung" (2017, German)](https://www.dfki.de/fileadmin/user_upload/import/9744_171012-KI-Gipfelpapier-online.pdf)
+- 📖 [Regulation (EU) 2024/1689 (AI Act), Art. 3 Definitions](https://eur-lex.europa.eu/eli/reg/2024/1689/oj)
+:::
+
+## Four perspectives on AI
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+approaches_fig(L, figsize=(11, 3.8))
+```
+:::
+
+- Should AI think and act **like a human** – or **as well as possible** (rationally)?
+- Dominant today: the **rational agent** that strives for the best possible outcome in its environment
+
+::: {.vertiefung}
+The standard textbook by Russell and Norvig sorts the many definitions along two axes [@russell2021aima]: is it about **thinking** or **acting**, and is the yardstick the **human** or an ideal, **rational** standard? This gives four perspectives. Reproducing human thinking means cognitive modelling, a field between AI and psychology. Imitating human behaviour leads to the Turing test (1.3). Aiming for correct thinking means using logic (1.6).
+
+Most work today follows the fourth perspective, the **rational agent**: a system should act in its environment so as to achieve its goal as well as possible – whether it does so "like a human" is secondary. A weed detection system should make as few errors as possible, not appear human. This perspective is practical because it can be measured (chapter 6), and it covers logic, search and machine learning alike.
+
+**Further learning**
+
+- 📖 [Russell & Norvig: *Artificial Intelligence: A Modern Approach*, 4th ed. – companion site](https://aima.cs.berkeley.edu/)
+:::
+
+## The rational agent
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+agent_fig(L, figsize=(12, 3.6))
+```
+:::
+
+- **Agent**: perceives its environment through **sensors** and acts on it through **actuators**
+- **Rational**: chooses the action that, given its knowledge, **best achieves the goal**
+- A field robot is an agent – and so is a chatbot with tools (chapter 10)
+
+::: {.vertiefung}
+An **agent** is anything that perceives its environment through sensors and acts on it through actuators. For a field robot the sensors are cameras, GNSS receivers and soil sensors; the actuators are steering, drive, spray nozzles or a hoe. In between lies the actual "intelligence": deriving a decision from the perceptions. An agent is called **rational** if it always chooses the action that, given its current knowledge, is expected to be most successful – measured against a given **goal** or performance measure.
+
+This framework is very general and therefore useful. It fits a thermostat as well as an autonomous vehicle or an AI agent that uses tools to complete a task (chapter 10). It also shows where problems arise: sensors can be incomplete or faulty, the environment can change, and the goal has to be stated correctly. A spraying robot whose only goal is "remove weeds" would not spare the crop.
+
+**Further learning**
+
+- 📖 [Russell & Norvig: *Artificial Intelligence: A Modern Approach*, ch. 2 "Intelligent Agents"](https://aima.cs.berkeley.edu/)
+:::
+
+## 1.3 Weak and strong AI {#sec-staerke .unterkapitel}
+
+How intelligent is AI?
+
+## Weak, general and super AI
+
+::: {.fig-h220}
+```{python}
+#| fig-align: center
+types_fig(L, figsize=(12, 3.0))
+```
+:::
+
+- **Weak (narrow) AI**: solves **one** task, often better than humans – all current systems
+- **Strong / general AI (AGI)**: can do any intellectual task a human can – not achieved so far
+- Strong AI in the philosophical sense: with **consciousness** – whether that is possible is open
+
+::: {.vertiefung}
+A rough distinction is made between **weak** (or narrow) AI, built for a specific task, and **strong** or **general** AI (*artificial general intelligence*, AGI), which could handle any intellectual task a human can. All systems in use today are weak AI: a chess program beats every grandmaster but cannot recognise weeds, and vice versa. **Superintelligence** refers to a hypothetical AI that surpasses humans in every domain; debates about it also touch on the idea of a "technological singularity".
+
+Large language models have blurred this distinction: they can write texts, generate code, translate and answer questions from many fields. Whether that already counts as "general" intelligence is disputed – they still make fundamental errors, have no lasting memory and do not learn from experience the way humans do (chapter 10). Some companies explicitly name AGI as their goal; many researchers consider the term too vague to measure. The philosophical notion of strong AI goes further still: a machine that actually *understands* and has consciousness.
+
+**Further learning**
+
+- 📖 [Russell & Norvig: *Artificial Intelligence: A Modern Approach*, ch. 28 "Philosophy, Ethics, and Safety of AI"](https://aima.cs.berkeley.edu/)
+:::
+
+## The Turing test
+
+::: {.fig-h220}
+```{python}
+#| fig-align: center
+turing_fig(L, figsize=(10, 3.2))
+```
+:::
+
+- **Alan Turing (1950)**: instead of "Can a machine think?" ask: can it behave **indistinguishably** from a human in conversation?
+- **2025**: in a Turing test with a persona prompt, GPT-4.5 was judged to be the human **73 %** of the time
+- Passing the test shows **human-like behaviour** – it says little about understanding
+
+::: {.vertiefung}
+In his 1950 paper "Computing Machinery and Intelligence", Alan Turing replaced the hard-to-answer question "Can machines think?" with a game he called the *imitation game* [@turing1950]: a person chats by text with a human and a machine at the same time and has to work out which is which. If they cannot do so reliably, the machine behaves like a human in conversation. Turing predicted that machines would play the game fairly well around the year 2000.
+
+For decades no system passed a serious Turing test; simple chatbots like ELIZA (1966) seemed human only in narrowly limited situations. In 2025, Jones and Bergen reported a pre-registered three-party test: when prompted to adopt a human persona, GPT-4.5 was judged to be the human 73 % of the time – more often than the actual humans [@jones2025turing]. Above all, this shows how well language models imitate human conversational patterns. Whether they *understand* anything is not answered by the test – and that is exactly the objection in the next section.
+
+**Further learning**
+
+- 📖 [Turing: "Computing Machinery and Intelligence" (Mind 1950)](https://doi.org/10.1093/mind/LIX.236.433)
+- 📖 [Jones & Bergen: "Large Language Models Pass the Turing Test" (2025)](https://arxiv.org/abs/2503.23674)
+:::
+
+## The Chinese room
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+room_fig(L, figsize=(10, 3.6))
+```
+:::
+
+- **John Searle (1980):** processing symbols by rules (**syntax**) does not mean **understanding** them (**semantics**)
+- So behaviour alone does not prove understanding
+- **Discussion:** Does this also apply to a large language model?
+
+::: {.vertiefung}
+In 1980, John Searle used the thought experiment of the **Chinese room** to argue that a computer program cannot have understanding merely by processing symbols [@searle1980minds]. The person in the room only follows rules that turn strings of characters into other strings; from outside it looks as if they understand Chinese, but in fact they do not understand a word. A program that passes the Turing test would accordingly be just a very good imitation.
+
+The argument is still disputed. A well-known reply is that not the person but the whole system of person, rule book and room understands Chinese. Others argue that understanding requires grounding in perception and action – for example in a robot. For large language models the question is very topical again: they process tokens according to learned statistical patterns (chapter 9). In practice, another question is often more important: are the answers **reliable** enough for the task? That can be measured (chapters 6 and 10); understanding cannot.
+
+**Further learning**
+
+- 📖 [Searle: "Minds, brains, and programs" (Behavioral and Brain Sciences 1980)](https://doi.org/10.1017/S0140525X00005756)
+- 🌐 [Stanford Encyclopedia of Philosophy: "The Chinese Room Argument"](https://plato.stanford.edu/entries/chinese-room/)
+:::
+
+## 1.4 A short history of AI {#sec-geschichte .unterkapitel}
+
+AI is not new
+
+## Timeline
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+timeline_fig(L, figsize=(12, 3.9))
+```
+:::
+
+- Two traditions from the start: **symbolic** (rules, logic) and **learning** (neural networks)
+- Phases of high expectations alternate with **AI winters** (less money, less interest)
+- **Deep learning** has dominated since 2012, **generative AI** since 2022
+- Today both strands are converging: **neuro-symbolic AI**
+
+::: {.vertiefung}
+The history of AI begins long before the term. In 1943 Warren McCulloch and Walter Pitts described a mathematical model of a neuron, in 1950 Turing presented his test, and in 1956 the Dartmouth workshop gave the field its name. Frank Rosenblatt's **perceptron** (1958) could learn simple patterns from examples (chapter 7), and Joseph Weizenbaum's **ELIZA** (1966) seemed to hold conversations. From the outset there were two directions: **symbolic** AI, which captures knowledge in rules and logic, and **learning** AI, which derives behaviour from data.
+
+Great promises were followed by disappointment. After early systems failed on real problems and criticism such as the Lighthill report in the UK (1973) called funding into question, the first **AI winter** began. In the 1980s **expert systems** brought a new boom, until it became clear how laborious and inflexible their rule bases were – the second winter followed. Meanwhile, backpropagation became popular in 1986. Spectacular successes such as **Deep Blue** (1997) and **Watson** (2011) still relied mainly on search and classical methods. **AlexNet** (2012) marked the breakthrough of deep learning, the **Transformer** (2017) and **ChatGPT** (2022) that of language models. Meanwhile the two strands are converging – **neuro-symbolic AI** combines learned pattern recognition with search, rules and logic. AlphaGo already combined neural networks with tree search; AlphaProof (2024) generates mathematical proofs with a language model and has every step checked by a formal proof system; language models that call tools, databases and knowledge graphs (chapter 10) follow the same idea. The 2024 Nobel Prizes in physics and chemistry went to foundations of neural networks (Hopfield, Hinton) and to AlphaFold (Hassabis, Jumper) and protein design (Baker).
+
+**Further learning**
+
+- 📖 [Russell & Norvig: *Artificial Intelligence: A Modern Approach*, section 1.3 "The History of Artificial Intelligence"](https://aima.cs.berkeley.edu/)
+- 🌐 [Google DeepMind: AlphaProof and AlphaGeometry 2 at the 2024 Mathematical Olympiad](https://deepmind.google/discover/blog/ai-solves-imo-problems-at-silver-medal-level/) – an example of neuro-symbolic AI
+:::
+
+## Chess, quiz and Go
+
+| System | Year | Achievement | How? |
+|---|---|---|---|
+| **Deep Blue** (IBM) | 1997 | beats world chess champion Kasparov | search: ~200 million positions/s + hand-crafted evaluation |
+| **Watson** (IBM) | 2011 | wins *Jeopardy!* against the best players | language processing, search in text sources, many components |
+| **AlphaGo** (DeepMind) | 2016 | beats Go professional Lee Sedol 4:1 | neural networks + search, learning from games and self-play |
+
+: {.striped}
+
+- **Discussion:** Which problem was harder? Why is a chess program still not strong AI?
+
+::: {.vertiefung}
+Games were long the touchstone of AI because rules and success are clearly defined. **Deep Blue** defeated Garry Kasparov in 1997 with special hardware that searched about 200 million positions per second and an evaluation function developed with grandmasters [@campbell2002deepblue] – a triumph of search (1.8), not of learning. **Watson** won the quiz show *Jeopardy!* in 2011, where questions are posed in natural, often cryptic language [@ferrucci2010watson]. In some respects that was harder than chess, because language is ambiguous and the required knowledge is hidden in texts.
+
+**AlphaGo** beat the Go professional Lee Sedol in 2016 [@silver2016alphago]. Go has so many possible positions that pure search is not enough; AlphaGo combined neural networks that evaluate positions and suggest promising moves with a targeted search, and learned from self-play. All three systems have one thing in common: they are superhuman at their task and useless outside it – weak AI in the sense of 1.3. Watson was later marketed as a product for medicine and other fields but fell short of expectations there – a good example that success under laboratory conditions does not automatically carry over into practice.
+
+**Further learning**
+
+- 📖 [Campbell, Hoane, Hsu: "Deep Blue" (Artificial Intelligence 2002)](https://doi.org/10.1016/S0004-3702(01)00129-1)
+- 📖 [Silver et al.: "Mastering the game of Go with deep neural networks and tree search" (Nature 2016)](https://doi.org/10.1038/nature16961)
+:::
+
+## 1.5 Subfields of AI {#sec-teilgebiete .unterkapitel}
+
+A map for this course
+
+## AI, machine learning, deep learning
+
+::: {.fig-h340}
+```{python}
+#| fig-align: center
+venn_fig(L, figsize=(12, 3.9))
+```
+:::
+
+- **Machine learning** is a subfield of AI, **deep learning** a subfield of that
+- **Symbolic AI** (logic, knowledge, search, planning) also belongs to AI – topic of this chapter
+- From chapter 2 on, this course focuses on **machine learning**
+
+::: {.vertiefung}
+The terms are often used interchangeably, but they are nested. **Artificial intelligence** is the umbrella. A large part of it is **machine learning** (ML): methods that derive their behaviour from data instead of having it programmed – from linear regression through decision trees to neural networks (chapters 2 to 6). **Deep learning** means machine learning with deep neural networks (chapters 7 to 9), and **generative AI** with large language models is in turn part of that (chapter 10).
+
+Alongside it there is **symbolic AI**, which represents knowledge explicitly in rules, logic and structures and derives solutions with search and inference. It is not obsolete: route planning, timetable and production planning, configurators and checking systems still rely on it. Cutting across this classification are application areas such as computer vision, natural language processing and robotics, which use methods from all areas.
+
+**Further learning**
+
+- 🌐 [Elements of AI, chapter 1 "What is AI?"](https://www.elementsofai.com/)
+:::
+
+## Symbolic or learning?
+
+| | Symbolic AI | Machine learning |
+|---|---|---|
+| Knowledge comes from … | **experts** (rules, models) | **data** (examples) |
+| Representation | symbols, logic, graphs – **readable** | numbers, weights – often a **black box** |
+| Strengths | traceable, exact, little data needed | learns patterns nobody can put into words |
+| Weaknesses | laborious to build, rigid when the unexpected happens | needs lots of data, can be wrong without noticing |
+| Example | crop protection rule set, route planning | weed detection in camera images |
+
+: {.striped}
+
+- Modern systems **combine** both (e.g. learned detection, rule-based decision)
+
+::: {.vertiefung}
+The two great traditions have complementary strengths. Symbolic systems are traceable: every conclusion can be traced back to the rules, and they need no training data. On the other hand, someone has to formulate the knowledge, and they fail in situations nobody thought of. Learning systems find patterns no human could write down as a rule – what does blackgrass look like at the cotyledon stage? – but they need many examples and deliver their results without justification.
+
+In practice the two are often combined. A spot-spraying system detects weeds with a learned model (chapter 8) but decides according to fixed rules whether spraying is allowed at all (distance to water bodies, wind, approved products). Large language models are combined with tools, databases and rules (chapter 10). Research on a tighter integration of both worlds runs under the heading *neuro-symbolic AI*.
+:::
+
+## 1.6 Logic and expert systems {#sec-logik .unterkapitel}
+
+Knowledge as rules
+
+## Symbolic AI
+
+- Works with **human-readable symbols**: concepts, rules, facts
+- Also called **GOFAI** (*Good Old-Fashioned AI*, John Haugeland) – dominant from the 1950s into the 1990s
+- Core idea: intelligence = **symbol processing according to rules**
+- Criticism: works well in **small, clearly bounded worlds**, poorly with uncertainty, perception and common-sense knowledge
+
+::: {.vertiefung}
+**Symbolic AI** assumes that intelligent behaviour arises from processing symbols according to rules – much like a person reasoning with concepts and logical conclusions. The philosopher John Haugeland called this approach *Good Old-Fashioned Artificial Intelligence* (GOFAI); it shaped AI research from the 1950s into the 1990s. Typical tools are formal logic, rule systems, knowledge graphs, search and planning.
+
+Its limits became apparent early on: symbolic systems work well in small, clearly bounded worlds such as chess or configuration tasks, but poorly with noisy sensor data, uncertainty and the vast common-sense knowledge that humans use as a matter of course. What a "leaf" is can hardly be captured in rules that work for every camera image. Nevertheless, symbolic methods are still used wherever knowledge can be clearly formulated and traceability matters.
+:::
+
+## Propositional and predicate logic
+
+:::: {.columns}
+::: {.column width="50%"}
+**Propositional logic**: whole statements, true or false
+
+$$\text{wet} \rightarrow \neg\, \text{passable}$$
+$$\text{wet}$$
+$$\overline{\;\therefore\ \neg\, \text{passable}\;}$$
+
+*Modus ponens*: from $A \rightarrow B$ and $A$ follows $B$
+:::
+::: {.column width="50%"}
+**Predicate logic**: objects, properties, relations
+
+$$\forall x\; \big(\text{GrassWeed}(x) \rightarrow \text{Weed}(x)\big)$$
+$$\text{GrassWeed}(\text{Blackgrass})$$
+$$\overline{\;\therefore\ \text{Weed}(\text{Blackgrass})\;}$$
+
+Quantifiers: $\forall$ "for all", $\exists$ "there exists"
+:::
+::::
+
+::: {.vertiefung}
+In **propositional logic** the building blocks are whole statements such as "the soil is wet", which are true or false. They are combined with connectives such as "and" ($\land$), "or" ($\lor$), "not" ($\neg$) and "if – then" ($\rightarrow$). The most important inference rule is *modus ponens*: if "if wet, then not passable" holds and "wet" holds, then "not passable" holds. A computer can draw such conclusions completely mechanically.
+
+**Predicate logic** (first order) can do more: it talks about objects (*blackgrass*, *field 12*), their properties (*GrassWeed(x)*) and relations (*growsOn(x, y)*), and has quantifiers for "all" and "there exists". This allows general knowledge to be stated compactly: every grass weed is a weed. The price is that reasoning becomes more expensive; for full predicate logic there is no procedure that decides every question in finite time. Practical systems therefore use restricted forms, such as rules in Prolog (next slide) or description logics in ontologies (1.7).
+
+**Further learning**
+
+- 📖 [Russell & Norvig: *Artificial Intelligence: A Modern Approach*, ch. 7–9 (logic and inference)](https://aima.cs.berkeley.edu/)
+:::
+
+## Expert systems and Prolog
+
+:::: {.columns}
+::: {.column width="52%"}
+```prolog
+% Facts
+grass_weed(blackgrass).
+found(blackgrass, field12).
+acts_against(herbicide_a, grass_weed).
+
+% Rules
+weed(X) :- grass_weed(X).
+suitable(H, F) :- found(W, F), grass_weed(W),
+                  acts_against(H, grass_weed).
+
+% Query
+?- suitable(H, field12).
+H = herbicide_a.
+```
+:::
+::: {.column width="48%"}
+- **Expert system**: knowledge base (facts + rules) + **inference engine** + explanation component
+- 1970s/80s: **MYCIN** (infections), **XCON** (computer configuration)
+- **Prolog**: logic programming language – you describe **what** holds, not **how** to compute
+- Today: rule sets in checking and configuration systems
+:::
+::::
+
+::: {.vertiefung}
+**Expert systems** were meant to store the knowledge of human experts in a knowledge base of facts and if-then rules. An **inference engine** applies the rules to draw new conclusions, and an explanation component can show which rules led to a result. Well-known examples are MYCIN from Stanford, which suggested antibiotic therapies for infections in the 1970s, and XCON, which the company DEC used in the 1980s to configure computer systems. The experience was sobering: extracting knowledge from experts and keeping a growing rule base consistent was very laborious – the so-called *knowledge acquisition bottleneck*.
+
+**Prolog** (1972) is a programming language in which you write down facts and rules and then pose queries; the system searches for solutions on its own. The example on the left finds out which product is suitable for field 12. Prolog is still used in language processing, for rule checking and in teaching; parts of IBM's Watson also used Prolog to analyse questions. You can try the example directly in your browser.
+
+**Further learning**
+
+- 🌐 [SWISH – SWI-Prolog in the browser](https://swish.swi-prolog.org/)
+:::
+
+## 1.7 Representing knowledge and reasoning {#sec-wissen .unterkapitel}
+
+Ontologies, knowledge graphs, inference
+
+## Ontologies and knowledge graphs
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+kg_fig(L, figsize=(12, 3.9))
+```
+:::
+
+- **Ontology** (top): concepts of a domain and their relations – machine-readable
+- **Knowledge graph** (bottom): concrete facts as nodes and edges
+- **Reasoning** (orange): deriving **implicit** knowledge from explicit knowledge
+- Example **AGROVOC** (FAO): over 40,000 agricultural concepts in over 40 languages
+
+::: {.vertiefung}
+An **ontology** describes the concepts of a domain formally: which **concepts** exist (crop plant, cereal, weed, grass weed, herbicide), how they are related (a cereal *is a* crop plant) and which **axioms** always apply (every grass weed is a weed). A **knowledge graph** holds the concrete facts: **instances** of these concepts (wheat, black-grass, herbicide A, field 12) and their relations as nodes and edges (wheat is grown on field 12, black-grass was found there). The ontology thus provides the vocabulary and rules, the knowledge graph the data. Web search engines use large knowledge graphs to answer questions about people or places directly.
+
+**Reasoning** means deriving new knowledge from what is explicitly stored. In the example, nowhere does it say that herbicide A is suitable for field 12; but it follows from "blackgrass was found on field 12", "blackgrass is a grass weed" and "herbicide A acts against grass weeds". In agriculture, the FAO's **AGROVOC** is an important vocabulary: over 40,000 concepts in over 40 languages, used to describe data and publications consistently. Knowledge graphs are seeing a renaissance with language models because they provide verified knowledge an LLM can draw on (chapter 10).
+
+**Further learning**
+
+- 🌐 [AGROVOC – the FAO's multilingual agricultural thesaurus](https://www.fao.org/agrovoc/)
+:::
+
+## Interactive: rule-based reasoning
+
+::: {.nl-aufgabe}
+**Task:** Derive step by step what the system recommends. Then tick "soil is waterlogged" – what changes? When does the system recommend herbicide B? Find a situation in which **no** recommendation results.
+:::
+
+::: {.nn-widget data-widget="regeln"}
+:::
+
+::: {.vertiefung}
+The widget is a small expert system with **forward chaining**: it checks in turn which rule is applicable (all conditions met), adds its conclusion to the known facts and starts again until no rule yields anything new. Conditions marked green are fulfilled; the orange rule fires next. On the right, each derived fact is shown with its **justification** – exactly the explanation capability that characterises expert systems.
+
+Two peculiarities are worth noting. Conditions such as "not wet" hold as long as "wet" is not known as a fact – the so-called **closed-world assumption**: what is not known is taken to be false. That is practical but can lead to wrong conclusions if a sensor fails. And the system is only as good as its rules: anything not formulated as a rule, e.g. buffer zones to water bodies, is not taken into account. The rules here are heavily simplified and are not crop protection advice.
+:::
+
+## 1.8 Problem solving by search {#sec-suche .unterkapitel}
+
+Finding the best way
+
+## Search problems
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+searchtree_fig(L, figsize=(12, 3.8))
+```
+:::
+
+- **States**, **actions**, **initial state**, **goal**, **cost** per action
+- Solution = **sequence of actions** from start to goal, ideally with **minimum cost**
+- Search algorithms traverse the **search tree** in different orders
+
+::: {.vertiefung}
+Many tasks can be formulated as a **search problem**: there are **states** (where is the robot?), **actions** that lead from one state to another (move to the neighbouring cell), an **initial state**, a **goal** and a **cost** for each action (kilometres, time, diesel). We look for a sequence of actions from start to goal, usually one with the lowest possible total cost. Route planning, field path planning, timetables, puzzles and games can all be described this way.
+
+A search algorithm builds a **search tree** starting from the initial state: each node is a path leading to a state. In the example there are several ways to the goal, two of them with 7 km. The crucial question is the order in which nodes are examined (*expanded*): it determines whether an algorithm finds a solution at all, whether it finds the best one, and how much computing time and memory it needs. Because the number of paths usually grows exponentially with depth, this is the central question of search.
+
+**Further learning**
+
+- 📖 [Russell & Norvig: *Artificial Intelligence: A Modern Approach*, ch. 3 "Solving Problems by Searching"](https://aima.cs.berkeley.edu/)
+:::
+
+## Uninformed and informed search
+
+| Algorithm | Expands next … | Finds shortest / cheapest path? |
+|---|---|---|
+| **Breadth-first search** | the **oldest** node (layer by layer) | shortest (fewest steps) |
+| **Depth-first search** | the **newest** node (depth first) | no, but little memory |
+| **Dijkstra** (uniform cost) | the one with the **lowest cost so far** $g$ | cheapest |
+| **Greedy** | the one **estimated** to be closest to the goal ($h$) | no, but often fast |
+| **A\*** | the one with smallest $f = g + h$ | cheapest, if $h$ never overestimates |
+
+: {.striped}
+
+- **Heuristic** $h$: estimate of the remaining cost, e.g. straight-line or Manhattan distance
+- Effort often grows **exponentially** with depth → good heuristics save an enormous amount
+
+::: {.vertiefung}
+**Uninformed** algorithms know only the problem description. **Breadth-first search** examines all paths with one step, then all with two, and so on, and thus finds the path with the fewest steps; but it needs a lot of memory. **Depth-first search** follows one path as far as possible and only backtracks at a dead end – economical, but the solution it finds is often far from optimal. **Dijkstra's** algorithm (uniform-cost search) takes different costs into account and finds the cheapest path.
+
+**Informed** algorithms additionally use a **heuristic** $h$, an estimate of how far it is from a state to the goal. **A\*** [@hart1968astar] always picks the node with the smallest $f = g + h$, combining cost so far and estimated remaining cost. If the heuristic never overestimates the true remaining cost (is *admissible*), A\* is guaranteed to find the cheapest path and usually examines far fewer nodes than Dijkstra. This idea is used in navigation devices, computer games and robot path planning. How fast the effort grows is described with big-O notation: with branching factor $b$ and solution depth $d$, breadth-first search examines $O(b^d)$ nodes in the worst case.
+
+**Further learning**
+
+- 🌐 [Red Blob Games: "Introduction to the A\* Algorithm"](https://www.redblobgames.com/pathfinding/a-star/introduction.html) – excellent interactive explanation
+- 📖 [Hart, Nilsson, Raphael: "A Formal Basis for the Heuristic Determination of Minimum Cost Paths" (1968)](https://doi.org/10.1109/TSSC.1968.300136)
+:::
+
+## Interactive: path search for a field robot
+
+::: {.nl-aufgabe}
+**Task:** Compare breadth-first search, Dijkstra and A\*: how many cells are examined, how expensive is the path? Why does breadth-first search drive through the wet hollow? Play the process with ▶. Rearrange the hedge so that there is no path any more.
+:::
+
+::: {.nn-widget data-widget="suche" data-algo="bfs"}
+:::
+
+::: {.vertiefung}
+The map shows a farmyard (green) and a goal on a distant field (red). Brown cells are obstacles such as ditches or hedges; blue cells are a wet hollow that costs five times as much to cross as a normal cell. The robot can move in four directions. Cells already examined are shaded blue (the darker, the later), and the current *frontier* – the cells that come next – is outlined in orange. At the end, the path found appears in red.
+
+**Breadth-first search** finds a path with the fewest cells but ignores costs and therefore drives through the hollow. **Dijkstra** finds the cheapest path but examines almost the whole map to do so. **A\*** with the Manhattan distance as heuristic finds the same cheapest path and examines considerably fewer cells. **Greedy** is fastest but yields a more expensive path, and **depth-first search** wanders around for a long time. Real path planning for field robots works with finer maps, vehicle kinematics and headland turns, but rests on the same ideas.
+:::
+
+## 1.9 Planning {#sec-planung .unterkapitel}
+
+Which actions in which order?
+
+## Planning: states, actions, goals
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+plan_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- State as a **set of facts**, actions with **preconditions** and **effects**
+- Wanted: a **sequence of actions** from the initial to the goal state
+- Planners search the state space – with **domain-independent** heuristics
+
+::: {.vertiefung}
+**Planning** is a special form of search. A state is described not as a location but as a **set of facts** ("robot at farmyard", "tank empty", "field 12 untreated"). Each **action** has **preconditions** that must hold (spraying requires a full tank and being on the field) and **effects** that add or remove facts. We look for a sequence of actions that transforms the initial state into a state in which the goal holds. This description goes back to the STRIPS system of 1971 [@fikes1971strips].
+
+The advantage: you only describe the actions and the goal; a general **planner** finds the plan itself – even for combinations nobody thought of, such as two fields, two products and a limited tank. Planners are used in logistics, space missions, robot control and production planning. With AI agents based on language models (chapter 10) the topic is topical again: there too, a system has to decide which tools to call in which order.
+:::
+
+## Planning language PDDL
+
+:::: {.columns}
+::: {.column width="55%"}
+```lisp
+(:action spray
+  :parameters (?r - robot ?f - field)
+  :precondition (and (at ?r ?f)
+                     (tank-full ?r)
+                     (untreated ?f))
+  :effect (and (treated ?f)
+               (not (untreated ?f))
+               (not (tank-full ?r))))
+```
+:::
+::: {.column width="45%"}
+- **PDDL** (*Planning Domain Definition Language*, 1998): de facto standard for planning problems
+- **Domain**: types, predicates, actions
+- **Problem**: objects, initial state, goal
+- A planner (e.g. Fast Downward) generates the plan
+:::
+::::
+
+::: {.vertiefung}
+To make planners interchangeable, planning problems are described in the **Planning Domain Definition Language** (PDDL), introduced in 1998 for the International Planning Competition [@mcdermott1998pddl]. A PDDL description has two parts: the **domain** specifies which kinds of objects exist, which properties (predicates) they can have and which actions are possible. The **problem** names the concrete objects (robot r1, fields f12 and f14), the initial state and the goal.
+
+The action on the left says: a robot can spray a field if it is there, the tank is full and the field is still untreated; afterwards the field is treated and the tank is empty. Together with actions for driving and refilling, a planner independently finds plans like the one in the figure on the previous slide. With the online editor at planning.domains you can write your own domains and have them solved.
+
+**Further learning**
+
+- 🌐 [Planning.wiki – introduction to PDDL](https://planning.wiki/)
+- 🌐 [planning.domains – online editor and planner for PDDL](https://editor.planning.domains/)
+:::
+
+## 1.10 Why machine learning now? {#sec-ml .unterkapitel}
+
+When rules reach their limits
+
+## Write rules or learn from data?
+
+:::: {.columns}
+::: {.column width="50%"}
+**Attempt: detect weeds by rule**
+
+- "green and small" → young maize too
+- "narrow leaves" → cereals, grasses too
+- light, shadow, occlusion, growth stages …
+- → **hundreds of exceptions**, never complete
+:::
+::: {.column width="50%"}
+**Machine learning**
+
+- Thousands of **example images** labelled "maize" / "weed"
+- The algorithm **learns the distinction itself**
+- New situation → **more examples** instead of new rules
+- Price: data, compute, validation (chapter 6)
+:::
+::::
+
+::: {.vertiefung}
+For many tasks humans solve effortlessly, no complete set of rules can be written down. Anyone trying to detect weeds in camera images by rule quickly ends up with hundreds of exceptions: young maize is also small and green, grass weeds look like cereals, shadows and backlight change the colours, and every growth stage looks different. Humans learn this distinction from experience, not from rules.
+
+**Machine learning** transfers exactly that to the computer: you provide many examples with the correct answer, and a learning algorithm fits a model so that it explains the examples as well as possible and generalises to new cases (chapter 2). If the task changes, you collect new examples instead of rewriting rules. This requires data, compute and careful validation of whether what was learned really holds – topics of the following chapters.
+:::
+
+## Data, compute, algorithms
+
+::: {.fig-h380}
+```{python}
+#| fig-align: center
+drivers_fig(L, figsize=(12, 3.6))
+```
+:::
+
+- Neural networks have existed since the 1950s – only the **combination** of data, compute and algorithms made them superior from 2012 on
+
+::: {.vertiefung}
+Neural networks have existed since the 1950s. That they have only dominated AI since around 2012 is due to three developments coming together. **Data**: digitalisation, the internet and smartphones have produced huge amounts of images, texts and sensor data; datasets such as ImageNet with over a million labelled images made training large networks possible in the first place (chapter 8). **Compute**: graphics processors, originally developed for computer games, can compute the matrix multiplications of neural networks massively in parallel.
+
+An analysis by Sevilla and colleagues shows how fast the compute for training notable models has grown: until about 2010 it doubled roughly every 20 months, in step with general chip development; since then roughly every 6 months [@sevilla2022compute]. Add to that **algorithmic progress** – better activation functions, regularisation, architectures – and freely available software with which anyone can train a neural network in a few lines today. That is why this course, too, focuses on machine learning from chapter 2 on.
+
+**Further learning**
+
+- 📖 [Sevilla et al.: "Compute Trends Across Three Eras of Machine Learning" (2022)](https://arxiv.org/abs/2202.05924)
+:::
+
+## 1.11 AI in agriculture {#sec-agrar .unterkapitel}
+
+Perceive, decide, act – in the field and in the barn
+
+## Applications along the agent
+
+| | Task | Examples | Chapter |
+|---|---|---|---|
+| **Perceive** | detect, measure, count | weeds in camera images, diseases, plant counts, animal behaviour | 6–8 |
+| **Predict** | estimate the future | yield, disease pressure, soil moisture, harvest date | 3–5, 9 |
+| **Decide** | derive measures | fertilising, spraying, irrigation, scheduling | 1, 10 |
+| **Act** | execute autonomously | field robots, spot spraying, milking robots | 8, 11 |
+| **Advise** | make knowledge accessible | chatbots for manuals and advisory services | 10 |
+
+: {.striped}
+
+- Many systems **combine** learned perception with rules, search and planning
+
+::: {.vertiefung}
+With the agent from 1.2, AI applications in agriculture can be neatly organised. In **perceiving**, models detect weeds, diseases, pests, plants or animal behaviour in images and sensor data – mostly with deep learning (chapters 7 and 8). In **predicting**, models estimate yields, disease pressure or the best harvest date from weather, soil and satellite data. In **deciding**, measures are derived from this, with rules, optimisation and legal requirements playing a large role. In **acting**, machines and robots carry out the decision autonomously, and language models make expert knowledge accessible.
+
+**Combining** approaches is typical: a field robot detects plants with a CNN, plans its route with A\*-like methods, checks regulations via rules and is controlled by a planning or agent layer. The column on the right shows in which chapters of this course the respective methods are covered.
+:::
+
+## Opportunities and limits
+
+:::: {.columns}
+::: {.column width="50%"}
+**Opportunities**
+
+- less crop protection product and fertiliser through **site-specific and single-plant treatment**
+- relief for **labour shortages** and monotonous work
+- earlier detection of **diseases** in plants and animals
+- better **documentation** and decisions
+:::
+::: {.column width="50%"}
+**Limits and questions**
+
+- models fail under **new conditions** (chapters 6, 8)
+- **Data**: who owns it, who may use it?
+- **Liability and safety** of autonomous machines
+- **Cost**, dependence on vendors, access for small farms
+- → chapter 12: AI and society
+:::
+::::
+
+::: {.vertiefung}
+AI can help tackle some of the major challenges in agriculture: getting by with less crop protection product and fertiliser, protecting soils and biodiversity, compensating for labour shortages and caring for animals better. Camera-based spraying systems can save a large part of the product, depending on weed density, because they spray only where weeds actually grow. Sensors and image analysis detect diseases earlier than a person could on an inspection round.
+
+At the same time there are real limits and open questions. Models trained under certain conditions can fail elsewhere – as the PlantVillage example in chapter 8 shows. Who owns the data that machines generate in the field, and who may use it? Who is liable if an autonomous robot causes damage? And can smaller farms afford the technology, or does it reinforce concentration? Chapter 12 deals with these questions. For the following chapters: whoever understands the methods can better judge their possibilities and limits.
+:::
+
+## Chapter 1 at a glance
+
+:::: {.columns}
+::: {.column width="64%"}
+- **AI**: no single definition · EU: system infers outputs from inputs
+- **Rational agent**: perceive → decide → act
+- **Weak AI** today · AGI disputed · **Turing test**, Chinese room
+- **History**: symbolic + learning → neuro-symbolic
+- **AI ⊃ ML ⊃ deep learning ⊃ generative AI**
+- **Symbolic AI**: logic, knowledge graphs, **search** (A\*), **planning**
+- **ML** dominant today: data + compute + algorithms
+:::
+::: {.column width="36%"}
+**Good resources for further learning**
+
+- 📖 [Russell & Norvig: AIMA](https://aima.cs.berkeley.edu/)
+- 🌐 [Elements of AI](https://www.elementsofai.com/)
+- 🌐 [Red Blob Games: A\*](https://www.redblobgames.com/pathfinding/a-star/introduction.html)
+- 🌐 [SWISH (Prolog in the browser)](https://swish.swi-prolog.org/)
+- 📖 [Turing (1950)](https://doi.org/10.1093/mind/LIX.236.433)
+- 🌐 [AGROVOC](https://www.fao.org/agrovoc/)
+:::
+::::
+
+::: {.vertiefung}
+**Self-check** – can you …
+
+1. name two definitions of AI and explain why there is no single one?
+2. distinguish the four perspectives according to Russell and Norvig?
+3. describe a field robot as an agent with sensors, actuators and a goal?
+4. distinguish weak and strong or general AI and give an example of weak AI?
+5. describe how the Turing test works and explain what passing it says – and what it does not?
+6. summarise the Chinese room argument?
+7. name three milestones in the history of AI and explain what an AI winter is?
+8. explain the relationship between AI, machine learning and deep learning?
+9. contrast the strengths and weaknesses of symbolic and learning approaches?
+10. write down an inference with modus ponens in propositional logic?
+11. explain what an ontology is and what reasoning means?
+12. describe a routing problem as a search problem with states, actions, goal and cost?
+13. explain why A\* with an admissible heuristic finds the cheapest path and often examines fewer nodes than Dijkstra?
+14. describe what a PDDL action with preconditions and effects is?
+15. give three reasons why machine learning has been so successful since about 2012?
+:::
+
+## References {.quellen .scrollable}
+
+::: {#refs}
+:::

@@ -1,0 +1,735 @@
+```{python}
+from kifig import *
+L = 'de'
+```
+
+## Lernziele
+
+::: {.lernziele .zweispaltig}
+In diesem Kapitel lernen Sie:
+
+- [<span class="nr">1.1</span>KI zwischen Kino und Alltag](#sec-alltag)
+- [<span class="nr">1.2</span>Was ist KI?](#sec-definition)
+- [<span class="nr">1.3</span>Schwache und starke KI](#sec-staerke)
+- [<span class="nr">1.4</span>Eine kurze Geschichte der KI](#sec-geschichte)
+- [<span class="nr">1.5</span>Teilgebiete der KI](#sec-teilgebiete)
+- [<span class="nr">1.6</span>Logik und Expertensysteme](#sec-logik)
+- [<span class="nr">1.7</span>Wissen darstellen und schließen](#sec-wissen)
+- [<span class="nr">1.8</span>Problemlösen durch Suche](#sec-suche)
+- [<span class="nr">1.9</span>Planung](#sec-planung)
+- [<span class="nr">1.10</span>Warum jetzt Maschinelles Lernen?](#sec-ml)
+- [<span class="nr">1.11</span>KI in der Landwirtschaft](#sec-agrar)
+:::
+
+## 1.1 KI zwischen Kino und Alltag {#sec-alltag .unterkapitel}
+
+Welches Bild haben wir von KI?
+
+## Was sagt das Kino?
+
+| Film | Jahr | KI | Bild der KI |
+|---|---|---|---|
+| 2001: Odyssee im Weltraum | 1968 | HAL 9000 | Bordcomputer, der sich gegen die Crew wendet |
+| Terminator | 1984 | Skynet | Militärsystem, das die Menschheit bekämpft |
+| Matrix | 1999 | die Maschinen | simulieren den Menschen eine Scheinwelt |
+| WALL·E | 2008 | WALL·E | freundlicher Aufräumroboter |
+| Her | 2013 | Samantha | Sprachassistentin, in die sich ein Mensch verliebt |
+| Ex Machina | 2014 | Ava | humanoider Roboter, der seinen Schöpfer täuscht |
+
+: {.striped}
+
+- Das Kino zeigt fast immer **starke KI** mit eigenem Willen – meist **bedrohlich**
+- Reale KI ist (bisher) etwas ganz anderes: **Werkzeuge für bestimmte Aufgaben**
+
+::: {.vertiefung}
+Unser Bild von Künstlicher Intelligenz ist stark von Filmen geprägt. Dort ist KI fast immer eine Maschine mit Bewusstsein, eigenen Zielen und oft menschlicher Gestalt, die entweder bedroht (HAL 9000, Skynet) oder verführt (Samantha, Ava). Solche Geschichten sind wichtig, weil sie Fragen nach Kontrolle, Verantwortung und dem Verhältnis von Mensch und Maschine stellen. Sie haben aber wenig mit dem zu tun, was KI-Systeme heute tatsächlich sind und können.
+
+Die KI, um die es in dieser Vorlesung geht, ist weniger spektakulär und dafür sehr real: Programme, die in Bildern Unkraut finden, Erträge vorhersagen, Texte zusammenfassen oder einen Roboter über ein Feld steuern. Sie haben kein Bewusstsein und keine eigenen Absichten – aber sie können in ihrer Aufgabe sehr leistungsfähig sein und dabei auch Fehler machen, die man kennen muss. **Diskussionsfrage:** Welche KI-Anwendungen haben Sie heute schon genutzt, ohne es zu merken?
+
+**Weiterlernen**
+
+- 🌐 [Elements of AI](https://www.elementsofai.com/) – kostenloser Online-Kurs der Universität Helsinki, auch auf Deutsch
+:::
+
+## KI im Alltag – und auf dem Hof
+
+:::: {.columns}
+::: {.column width="50%"}
+**Im Alltag**
+
+- Spamfilter und Betrugserkennung
+- Navigation mit Stauprognose
+- Gesichtsentsperrung am Smartphone
+- Übersetzung und Spracheingabe
+- Empfehlungen (Filme, Produkte)
+- Chatbots und Schreibassistenten
+:::
+::: {.column width="50%"}
+**In der Landwirtschaft**
+
+- Kamerabasierte Teilflächenspritzung (**Spot Spraying**)
+- Autonome Feldroboter mit Kamera-Navigation
+- Melkroboter, Tiergesundheit aus Sensordaten
+- Ertrags- und Krankheitsprognosen
+- Bonitur und Pflanzenzählung mit Drohnen
+- Beratung per Chatbot (Kapitel 10)
+:::
+::::
+
+::: {.vertiefung}
+KI steckt in vielen Systemen, die wir täglich nutzen, ohne dass sie so heißen: Der Spamfilter lernt aus Millionen markierter Mails, die Navigation sagt Staus aus Bewegungsdaten voraus, das Smartphone erkennt Gesichter und Sprache. In der Landwirtschaft ist es ähnlich. Kamerasysteme an Feldspritzen erkennen Unkraut und schalten einzelne Düsen nur dort ein, wo es nötig ist – das Beispiel, das uns durch die ganze Vorlesung begleitet (Kapitel 6 bis 8). Autonome Feldroboter orientieren sich mit Kameras an den Pflanzenreihen, Melkroboter und Sensoren im Stall erkennen Auffälligkeiten bei einzelnen Tieren, und aus Wetter-, Boden- und Satellitendaten entstehen Ertrags- und Krankheitsprognosen.
+
+Gemeinsam ist diesen Anwendungen, dass sie jeweils **eine klar umrissene Aufgabe** lösen. Genau das unterscheidet reale KI von der Filmversion – und genau dafür lohnt es sich, die Verfahren zu verstehen: Nur wer weiß, wie ein System zu seinen Ergebnissen kommt, kann einschätzen, wann man ihm vertrauen kann.
+:::
+
+## 1.2 Was ist KI? {#sec-definition .unterkapitel}
+
+Definitionen, Sichtweisen und der Agent
+
+## Definitionen
+
+> „Künstliche Intelligenz ist die Eigenschaft eines IT-Systems, ‚menschenähnliche', intelligente Verhaltensweisen zu zeigen.“ <br>— Bitkom und DFKI (2017)
+
+- **1955**: John McCarthy prägt den Begriff im Antrag zum **Dartmouth-Workshop**: jede Eigenschaft der Intelligenz so genau beschreiben, dass eine Maschine sie simulieren kann
+- **EU-KI-Verordnung (2024)**: ein *KI-System* ist ein maschinengestütztes System, das mit einem gewissen Grad an **Autonomie** aus seinen **Eingaben ableitet**, wie es **Ausgaben** erzeugt – Vorhersagen, Inhalte, Empfehlungen oder Entscheidungen
+- Es gibt **keine allgemein anerkannte Definition** – auch, weil „Intelligenz“ selbst schwer zu fassen ist
+
+::: {.vertiefung}
+Der Begriff *Artificial Intelligence* stammt aus dem Antrag für einen Sommer-Workshop am Dartmouth College 1956, den John McCarthy, Marvin Minsky, Nathaniel Rochester und Claude Shannon 1955 schrieben [@mccarthy1955dartmouth]. Sie gingen von der Annahme aus, dass sich jeder Aspekt des Lernens und der Intelligenz so genau beschreiben lässt, dass eine Maschine ihn nachbilden kann – und waren optimistisch, in einem Sommer große Fortschritte zu machen. Diese Zuversicht hat sich als verfrüht erwiesen, der Begriff ist geblieben.
+
+Eine allgemein anerkannte Definition gibt es bis heute nicht. Viele Definitionen beziehen sich auf menschliches Verhalten („menschenähnlich“), andere auf das Ergebnis. Rechtlich besonders wichtig ist die Definition der **EU-KI-Verordnung** (AI Act) von 2024 [@euaiact2024]: Sie stellt darauf ab, dass ein System aus Eingaben *ableitet*, wie es Ausgaben erzeugt, die seine Umgebung beeinflussen können – das umfasst maschinelles Lernen ebenso wie wissensbasierte Verfahren, nicht aber einfache, fest programmierte Regeln. Was das rechtlich bedeutet, behandelt Kapitel 12.
+
+**Weiterlernen**
+
+- 📖 [McCarthy et al.: „A Proposal for the Dartmouth Summer Research Project on Artificial Intelligence“ (1955)](https://doi.org/10.1609/aimag.v27i4.1904)
+- 📖 [Bitkom & DFKI: „Künstliche Intelligenz – Wirtschaftliche Bedeutung, gesellschaftliche Herausforderungen, menschliche Verantwortung“ (2017)](https://www.dfki.de/fileadmin/user_upload/import/9744_171012-KI-Gipfelpapier-online.pdf)
+- 📖 [Verordnung (EU) 2024/1689 (KI-Verordnung), Art. 3 Begriffsbestimmungen](https://eur-lex.europa.eu/eli/reg/2024/1689/oj)
+:::
+
+## Vier Sichtweisen auf KI
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+approaches_fig(L, figsize=(11, 3.8))
+```
+:::
+
+- Soll KI **wie ein Mensch** denken und handeln – oder **möglichst gut** (rational)?
+- Heute vorherrschend: der **rationale Agent**, der in seiner Umgebung das bestmögliche Ergebnis anstrebt
+
+::: {.vertiefung}
+Das Standardlehrbuch von Russell und Norvig ordnet die vielen Definitionen in zwei Achsen [@russell2021aima]: Geht es ums **Denken** oder ums **Handeln**, und ist der Maßstab der **Mensch** oder ein idealer, **rationaler** Maßstab? Daraus ergeben sich vier Sichtweisen. Wer menschliches Denken nachbilden will, betreibt kognitive Modellierung, ein Forschungsfeld zwischen KI und Psychologie. Wer menschliches Handeln nachahmen will, landet beim Turing-Test (1.3). Wer korrektes Denken anstrebt, nutzt Logik (1.6).
+
+Die meisten heutigen Arbeiten folgen der vierten Sichtweise, dem **rationalen Agenten**: Ein System soll in seiner Umgebung so handeln, dass es sein Ziel bestmöglich erreicht – ob es dabei „wie ein Mensch“ vorgeht, ist zweitrangig. Ein Unkrauterkennungssystem soll möglichst wenige Fehler machen, nicht menschlich wirken. Diese Sichtweise ist praktisch, weil man sie messen kann (Kapitel 6), und sie umfasst Logik, Suche und maschinelles Lernen gleichermaßen.
+
+**Weiterlernen**
+
+- 📖 [Russell & Norvig: *Artificial Intelligence: A Modern Approach*, 4. Aufl. – Begleitseite](https://aima.cs.berkeley.edu/)
+:::
+
+## Der rationale Agent
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+agent_fig(L, figsize=(12, 3.6))
+```
+:::
+
+- **Agent**: nimmt seine Umgebung über **Sensoren** wahr und wirkt über **Aktoren** auf sie ein
+- **Rational**: wählt die Aktion, die nach seinem Wissen das **Ziel am besten** erreicht
+- Ein Feldroboter ist ein Agent – ebenso ein Chatbot mit Werkzeugen (Kapitel 10)
+
+::: {.vertiefung}
+Ein **Agent** ist alles, was seine Umgebung über Sensoren wahrnimmt und über Aktoren auf sie einwirkt. Bei einem Feldroboter sind die Sensoren Kameras, GNSS-Empfänger und Bodensensoren, die Aktoren Lenkung, Antrieb, Spritzdüsen oder eine Hacke. Dazwischen liegt die eigentliche „Intelligenz“: aus den Wahrnehmungen eine Entscheidung ableiten. Ein Agent heißt **rational**, wenn er stets die Aktion wählt, die nach seinem aktuellen Wissen den besten Erfolg erwarten lässt – gemessen an einem vorgegebenen **Ziel** oder einer Bewertungsfunktion.
+
+Dieser Rahmen ist sehr allgemein und deshalb nützlich. Er passt auf einen Thermostat ebenso wie auf ein autonomes Fahrzeug oder einen KI-Agenten, der mit Werkzeugen eine Aufgabe erledigt (Kapitel 10). Er macht auch deutlich, wo Probleme entstehen: Sensoren können unvollständig oder gestört sein, die Umgebung kann sich ändern, und das Ziel muss richtig formuliert sein. Ein Spritzroboter, dessen Ziel nur „Unkraut entfernen“ lautet, würde die Kultur nicht schonen.
+
+**Weiterlernen**
+
+- 📖 [Russell & Norvig: *Artificial Intelligence: A Modern Approach*, Kap. 2 „Intelligent Agents“](https://aima.cs.berkeley.edu/)
+:::
+
+## 1.3 Schwache und starke KI {#sec-staerke .unterkapitel}
+
+Wie intelligent ist KI?
+
+## Schwache, allgemeine und Super-KI
+
+::: {.fig-h220}
+```{python}
+#| fig-align: center
+types_fig(L, figsize=(12, 3.0))
+```
+:::
+
+- **Schwache (enge) KI**: löst **eine** Aufgabe, oft besser als der Mensch – alle heutigen Systeme
+- **Starke / allgemeine KI (AGI)**: kann jede geistige Aufgabe, die ein Mensch kann – bisher nicht erreicht
+- Starke KI im philosophischen Sinn: mit **Bewusstsein** – ob das möglich ist, ist offen
+
+::: {.vertiefung}
+Man unterscheidet grob zwischen **schwacher** (oder enger) KI, die für eine bestimmte Aufgabe gebaut ist, und **starker** oder **allgemeiner** KI (*Artificial General Intelligence*, AGI), die jede geistige Aufgabe bewältigen könnte, die ein Mensch bewältigt. Alle heute eingesetzten Systeme sind schwache KI: Ein Schachprogramm schlägt jeden Großmeister, kann aber kein Unkraut erkennen, und umgekehrt. Mit **Superintelligenz** ist eine hypothetische KI gemeint, die den Menschen in allen Bereichen übertrifft; Debatten darüber berühren auch die Idee einer „technologischen Singularität“.
+
+Große Sprachmodelle haben diese Einteilung unschärfer gemacht: Sie können Texte schreiben, Code erzeugen, übersetzen und Fragen aus vielen Fachgebieten beantworten. Ob das schon „allgemeine“ Intelligenz ist, ist umstritten – sie machen weiterhin grundlegende Fehler, haben kein dauerhaftes Gedächtnis und lernen nicht aus Erfahrung wie ein Mensch (Kapitel 10). Einige Unternehmen erklären AGI ausdrücklich zu ihrem Ziel; viele Forschende halten den Begriff für zu unscharf, um ihn zu messen. Der philosophische Begriff der starken KI zielt noch weiter: auf eine Maschine, die tatsächlich *versteht* und ein Bewusstsein hat.
+
+**Weiterlernen**
+
+- 📖 [Russell & Norvig: *Artificial Intelligence: A Modern Approach*, Kap. 28 „Philosophy, Ethics, and Safety of AI“](https://aima.cs.berkeley.edu/)
+:::
+
+## Der Turing-Test
+
+::: {.fig-h220}
+```{python}
+#| fig-align: center
+turing_fig(L, figsize=(10, 3.2))
+```
+:::
+
+- **Alan Turing (1950)**: Statt „Kann eine Maschine denken?“ fragen: Kann sie sich im Gespräch **nicht unterscheidbar** von einem Menschen verhalten?
+- **2025**: GPT-4.5 wurde in einem Turing-Test mit Persona-Vorgabe in **73 %** der Fälle für den Menschen gehalten
+- Besteht ein System den Test, zeigt es **menschenähnliches Verhalten** – über Verstehen sagt das wenig
+
+::: {.vertiefung}
+In seinem Aufsatz „Computing Machinery and Intelligence“ ersetzte Alan Turing 1950 die schwer zu beantwortende Frage „Können Maschinen denken?“ durch ein Spiel, das er *Imitation Game* nannte [@turing1950]: Eine Person unterhält sich per Text gleichzeitig mit einem Menschen und einer Maschine und soll herausfinden, wer wer ist. Gelingt das nicht zuverlässig, verhält sich die Maschine im Gespräch wie ein Mensch. Turing sagte voraus, dass Maschinen das Spiel etwa um das Jahr 2000 recht gut spielen würden.
+
+Jahrzehntelang bestand kein System einen ernsthaften Turing-Test; einfache Chatbots wie ELIZA (1966) wirkten nur in eng begrenzten Situationen menschlich. 2025 berichteten Jones und Bergen von einem vorregistrierten Test mit drei Parteien: GPT-4.5 wurde, wenn es eine menschliche Persona spielen sollte, in 73 % der Fälle für den Menschen gehalten – häufiger als die echten Menschen [@jones2025turing]. Das zeigt vor allem, wie gut Sprachmodelle menschliche Gesprächsmuster nachahmen. Ob sie dabei etwas *verstehen*, beantwortet der Test nicht – und genau das ist der Einwand des nächsten Abschnitts.
+
+**Weiterlernen**
+
+- 📖 [Turing: „Computing Machinery and Intelligence“ (Mind 1950)](https://doi.org/10.1093/mind/LIX.236.433)
+- 📖 [Jones & Bergen: „Large Language Models Pass the Turing Test“ (2025)](https://arxiv.org/abs/2503.23674)
+:::
+
+## Das chinesische Zimmer
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+room_fig(L, figsize=(10, 3.6))
+```
+:::
+
+- **John Searle (1980):** Wer Symbole nur nach Regeln verarbeitet (**Syntax**), **versteht** sie deshalb nicht (**Semantik**)
+- Verhalten allein beweist also kein Verstehen
+- **Diskussion:** Gilt das auch für ein großes Sprachmodell?
+
+::: {.vertiefung}
+John Searle hat 1980 mit dem Gedankenexperiment des **chinesischen Zimmers** argumentiert, dass ein Computerprogramm allein durch die Verarbeitung von Symbolen kein Verständnis haben kann [@searle1980minds]. Der Mensch im Zimmer befolgt nur Regeln, die Zeichenfolgen in andere Zeichenfolgen übersetzen; von außen sieht es aus, als verstehe er Chinesisch, tatsächlich versteht er kein Wort. Ein Programm, das den Turing-Test besteht, wäre demnach nur eine sehr gute Imitation.
+
+Das Argument ist bis heute umstritten. Eine bekannte Erwiderung lautet, nicht der Mensch, sondern das ganze System aus Mensch, Regelbuch und Zimmer verstehe Chinesisch. Andere argumentieren, Verstehen setze eine Verankerung in Wahrnehmung und Handeln voraus – etwa bei einem Roboter. Für große Sprachmodelle ist die Frage wieder sehr aktuell: Sie verarbeiten Token nach gelernten statistischen Mustern (Kapitel 9). Für die Praxis ist eine andere Frage oft wichtiger: Sind die Antworten **verlässlich** genug für die Aufgabe? Das lässt sich messen (Kapitel 6 und 10), Verstehen nicht.
+
+**Weiterlernen**
+
+- 📖 [Searle: „Minds, brains, and programs“ (Behavioral and Brain Sciences 1980)](https://doi.org/10.1017/S0140525X00005756)
+- 🌐 [Stanford Encyclopedia of Philosophy: „The Chinese Room Argument“](https://plato.stanford.edu/entries/chinese-room/)
+:::
+
+## 1.4 Eine kurze Geschichte der KI {#sec-geschichte .unterkapitel}
+
+KI ist nicht neu
+
+## Zeitleiste
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+timeline_fig(L, figsize=(12, 3.9))
+```
+:::
+
+- Zwei Traditionen von Anfang an: **symbolisch** (Regeln, Logik) und **lernend** (neuronale Netze)
+- Phasen großer Erwartungen wechseln mit **KI-Wintern** (weniger Geld, weniger Interesse)
+- Seit 2012 dominiert das **Deep Learning**, seit 2022 die **generative KI**
+- Heute wachsen beide Stränge zusammen: **neuro-symbolische KI**
+
+::: {.vertiefung}
+Die Geschichte der KI beginnt lange vor dem Begriff. 1943 beschrieben Warren McCulloch und Walter Pitts ein mathematisches Modell eines Neurons, 1950 stellte Turing seinen Test vor, 1956 gab der Dartmouth-Workshop dem Fach seinen Namen. Frank Rosenblatts **Perceptron** (1958) konnte einfache Muster aus Beispielen lernen (Kapitel 7), Joseph Weizenbaums **ELIZA** (1966) führte scheinbar Gespräche. Von Anfang an gab es zwei Richtungen: die **symbolische** KI, die Wissen in Regeln und Logik fasst, und die **lernende**, die Verhalten aus Daten gewinnt.
+
+Auf große Versprechen folgten Enttäuschungen. Nachdem die frühen Systeme an realen Problemen scheiterten und Kritik wie der Lighthill-Bericht in Großbritannien (1973) die Förderung infrage stellte, begann der erste **KI-Winter**. In den 1980ern brachten **Expertensysteme** einen neuen Boom, bis sich zeigte, wie aufwendig und unflexibel ihre Regelbasen waren – der zweite Winter folgte. Parallel wurde 1986 Backpropagation populär. Spektakuläre Erfolge wie **Deep Blue** (1997) und **Watson** (2011) beruhten noch überwiegend auf Suche und klassischen Verfahren. Mit **AlexNet** (2012) begann der Durchbruch des Deep Learning, mit dem **Transformer** (2017) und **ChatGPT** (2022) der der Sprachmodelle. Inzwischen wachsen die beiden Stränge zusammen – die **neuro-symbolische KI** verbindet gelernte Mustererkennung mit Suche, Regeln und Logik. Schon AlphaGo kombinierte neuronale Netze mit Baumsuche; AlphaProof (2024) erzeugt mathematische Beweise mit einem Sprachmodell und lässt jeden Schritt von einem formalen Beweissystem prüfen; Sprachmodelle, die Werkzeuge, Datenbanken und Wissensgraphen aufrufen (Kapitel 10), folgen derselben Idee. Die Physik- und Chemie-Nobelpreise 2024 gingen an Grundlagen neuronaler Netze (Hopfield, Hinton) und an AlphaFold (Hassabis, Jumper) sowie Proteindesign (Baker).
+
+**Weiterlernen**
+
+- 📖 [Russell & Norvig: *Artificial Intelligence: A Modern Approach*, Abschnitt 1.3 „The History of Artificial Intelligence“](https://aima.cs.berkeley.edu/)
+- 🌐 [Google DeepMind: AlphaProof und AlphaGeometry 2 bei der Mathematik-Olympiade 2024](https://deepmind.google/discover/blog/ai-solves-imo-problems-at-silver-medal-level/) – Beispiel für neuro-symbolische KI
+:::
+
+## Schach, Quiz und Go
+
+| System | Jahr | Erfolg | Wie? |
+|---|---|---|---|
+| **Deep Blue** (IBM) | 1997 | schlägt Schachweltmeister Kasparow | Suche: ~200 Mio. Stellungen/s + handgebaute Bewertung |
+| **Watson** (IBM) | 2011 | gewinnt *Jeopardy!* gegen die besten Spieler | Sprachverarbeitung, Suche in Textquellen, viele Teilverfahren |
+| **AlphaGo** (DeepMind) | 2016 | schlägt Go-Profi Lee Sedol 4:1 | neuronale Netze + Suche, Lernen aus Partien und Selbstspiel |
+
+: {.striped}
+
+- **Diskussion:** Welches Problem war schwieriger? Warum ist ein Schachprogramm trotzdem keine starke KI?
+
+::: {.vertiefung}
+Spiele waren lange der Prüfstein der KI, weil Regeln und Erfolg klar definiert sind. **Deep Blue** besiegte 1997 Garri Kasparow mit spezieller Hardware, die rund 200 Millionen Stellungen pro Sekunde durchsuchte, und einer von Großmeistern mitentwickelten Bewertungsfunktion [@campbell2002deepblue] – ein Triumph der Suche (1.8), nicht des Lernens. **Watson** gewann 2011 die Quizshow *Jeopardy!*, bei der Fragen in natürlicher, oft verklausulierter Sprache gestellt werden [@ferrucci2010watson]. Das war in mancher Hinsicht schwieriger als Schach, weil Sprache mehrdeutig ist und das nötige Wissen in Texten steckt.
+
+**AlphaGo** schlug 2016 den Go-Profi Lee Sedol [@silver2016alphago]. Go hat so viele mögliche Stellungen, dass reine Suche nicht genügt; AlphaGo kombinierte neuronale Netze, die Stellungen bewerten und vielversprechende Züge vorschlagen, mit einer gezielten Suche und lernte aus Selbstspiel. Allen drei Systemen ist gemeinsam: Sie sind in ihrer Aufgabe übermenschlich und außerhalb davon nutzlos – schwache KI im Sinne von 1.3. Watson wurde später als Produkt für Medizin und andere Bereiche vermarktet, blieb dort aber hinter den Erwartungen zurück; ein gutes Beispiel dafür, dass ein Erfolg unter Laborbedingungen sich nicht automatisch in die Praxis überträgt.
+
+**Weiterlernen**
+
+- 📖 [Campbell, Hoane, Hsu: „Deep Blue“ (Artificial Intelligence 2002)](https://doi.org/10.1016/S0004-3702(01)00129-1)
+- 📖 [Silver et al.: „Mastering the game of Go with deep neural networks and tree search“ (Nature 2016)](https://doi.org/10.1038/nature16961)
+:::
+
+## 1.5 Teilgebiete der KI {#sec-teilgebiete .unterkapitel}
+
+Eine Landkarte für diese Vorlesung
+
+## KI, Maschinelles Lernen, Deep Learning
+
+::: {.fig-h340}
+```{python}
+#| fig-align: center
+venn_fig(L, figsize=(12, 3.9))
+```
+:::
+
+- **Maschinelles Lernen** ist ein Teilgebiet der KI, **Deep Learning** ein Teilgebiet davon
+- **Symbolische KI** (Logik, Wissen, Suche, Planung) ist auch KI – Thema dieses Kapitels
+- Diese Vorlesung konzentriert sich ab Kapitel 2 auf **maschinelles Lernen**
+
+::: {.vertiefung}
+Die Begriffe werden oft durcheinander verwendet, sind aber ineinander geschachtelt. **Künstliche Intelligenz** ist das Oberthema. Ein großer Teil davon ist das **maschinelle Lernen** (ML): Verfahren, die ihr Verhalten aus Daten ableiten, statt es ausprogrammiert zu bekommen – von der linearen Regression über Entscheidungsbäume bis zu neuronalen Netzen (Kapitel 2 bis 6). **Deep Learning** bezeichnet maschinelles Lernen mit tiefen neuronalen Netzen (Kapitel 7 bis 9), und die **generative KI** mit großen Sprachmodellen ist wiederum ein Teil davon (Kapitel 10).
+
+Daneben gibt es die **symbolische KI**, die Wissen explizit in Regeln, Logik und Strukturen darstellt und daraus mit Such- und Schlussverfahren Lösungen ableitet. Sie ist nicht veraltet: Routenplanung, Fahrplan- und Produktionsplanung, Konfiguratoren oder Prüfsysteme beruhen bis heute darauf. Quer zu dieser Einteilung liegen Anwendungsfelder wie Bildverarbeitung, Sprachverarbeitung oder Robotik, die Verfahren aus allen Bereichen nutzen.
+
+**Weiterlernen**
+
+- 🌐 [Elements of AI, Kapitel 1 „What is AI?“](https://www.elementsofai.com/)
+:::
+
+## Symbolisch oder lernend?
+
+| | Symbolische KI | Maschinelles Lernen |
+|---|---|---|
+| Wissen kommt aus … | **Fachleuten** (Regeln, Modelle) | **Daten** (Beispiele) |
+| Darstellung | Symbole, Logik, Graphen – **lesbar** | Zahlen, Gewichte – oft **Blackbox** |
+| Stärken | nachvollziehbar, exakt, wenig Daten nötig | lernt Muster, die niemand formulieren kann |
+| Schwächen | aufwendig zu bauen, starr bei Unvorhergesehenem | braucht viele Daten, kann unbemerkt falsch liegen |
+| Beispiel | Pflanzenschutz-Regelwerk, Routenplanung | Unkrauterkennung im Kamerabild |
+
+: {.striped}
+
+- Moderne Systeme **kombinieren** beides (z. B. Erkennung lernen, Entscheidung nach Regeln)
+
+::: {.vertiefung}
+Die beiden großen Traditionen haben komplementäre Stärken. Symbolische Systeme sind nachvollziehbar: Man kann jede Schlussfolgerung bis zu den Regeln zurückverfolgen, und sie brauchen keine Trainingsdaten. Dafür muss jemand das Wissen formulieren, und bei Situationen, an die niemand gedacht hat, versagen sie. Lernende Systeme finden Muster, die kein Mensch als Regel aufschreiben könnte – wie sieht ein Ackerfuchsschwanz im Keimblattstadium aus? –, brauchen dafür aber viele Beispiele und liefern ihre Ergebnisse ohne Begründung.
+
+In der Praxis werden beide oft verbunden. Ein Spot-Spraying-System erkennt Unkraut mit einem gelernten Modell (Kapitel 8), entscheidet aber nach festen Regeln, ob überhaupt gespritzt werden darf (Abstand zu Gewässern, Wind, zugelassene Mittel). Große Sprachmodelle werden mit Werkzeugen, Datenbanken und Regeln kombiniert (Kapitel 10). Unter dem Stichwort *neurosymbolische KI* wird an einer engeren Verbindung beider Welten geforscht.
+:::
+
+## 1.6 Logik und Expertensysteme {#sec-logik .unterkapitel}
+
+Wissen als Regeln
+
+## Symbolische KI
+
+- Arbeitet mit **für Menschen lesbaren Symbolen**: Begriffe, Regeln, Fakten
+- Auch **GOFAI** genannt (*Good Old-Fashioned AI*, John Haugeland) – vorherrschend von den 1950ern bis in die 1990er
+- Grundidee: Intelligenz = **Symbolverarbeitung nach Regeln**
+- Kritik: funktioniert gut in **kleinen, klar abgegrenzten Welten**, schlecht mit Unsicherheit, Wahrnehmung und Alltagswissen
+
+::: {.vertiefung}
+Die **symbolische KI** geht davon aus, dass intelligentes Verhalten durch die Verarbeitung von Symbolen nach Regeln entsteht – ähnlich wie ein Mensch, der mit Begriffen und logischen Schlüssen argumentiert. Der Philosoph John Haugeland nannte diesen Ansatz *Good Old-Fashioned Artificial Intelligence* (GOFAI); er prägte die KI-Forschung von den 1950er- bis in die 1990er-Jahre. Typische Werkzeuge sind formale Logik, Regelsysteme, Wissensgraphen, Suche und Planung.
+
+Die Grenzen zeigten sich früh: Symbolische Systeme funktionieren gut in kleinen, klar abgegrenzten Welten wie Schach oder Konfigurationsaufgaben, aber schlecht mit verrauschten Sensordaten, Unsicherheit und dem riesigen Alltagswissen, das Menschen ganz selbstverständlich nutzen. Was ein „Blatt“ ist, lässt sich kaum in Regeln fassen, die für jedes Kamerabild funktionieren. Dennoch sind symbolische Verfahren dort, wo Wissen klar formulierbar ist und Nachvollziehbarkeit zählt, bis heute im Einsatz.
+:::
+
+## Aussagen- und Prädikatenlogik
+
+:::: {.columns}
+::: {.column width="50%"}
+**Aussagenlogik**: ganze Aussagen, wahr oder falsch
+
+$$\text{nass} \rightarrow \neg\, \text{befahrbar}$$
+$$\text{nass}$$
+$$\overline{\;\therefore\ \neg\, \text{befahrbar}\;}$$
+
+*Modus ponens*: aus $A \rightarrow B$ und $A$ folgt $B$
+:::
+::: {.column width="50%"}
+**Prädikatenlogik**: Objekte, Eigenschaften, Beziehungen
+
+$$\forall x\; \big(\text{Schadgras}(x) \rightarrow \text{Unkraut}(x)\big)$$
+$$\text{Schadgras}(\text{Ackerfuchsschwanz})$$
+$$\overline{\;\therefore\ \text{Unkraut}(\text{Ackerfuchsschwanz})\;}$$
+
+Quantoren: $\forall$ „für alle“, $\exists$ „es gibt“
+:::
+::::
+
+::: {.vertiefung}
+In der **Aussagenlogik** sind die Grundbausteine ganze Aussagen wie „der Boden ist nass“, die wahr oder falsch sind. Sie werden mit Verknüpfungen wie „und“ ($\land$), „oder“ ($\lor$), „nicht“ ($\neg$) und „wenn – dann“ ($\rightarrow$) kombiniert. Die wichtigste Schlussregel ist der *Modus ponens*: Wenn „wenn nass, dann nicht befahrbar“ gilt und „nass“ gilt, dann gilt „nicht befahrbar“. Ein Rechner kann solche Schlüsse vollständig mechanisch ziehen.
+
+Die **Prädikatenlogik** (erster Stufe) kann mehr: Sie spricht über Objekte (*Ackerfuchsschwanz*, *Schlag 12*), deren Eigenschaften (*Schadgras(x)*) und Beziehungen (*wächstAuf(x, y)*) und hat Quantoren für „alle“ und „es gibt“. Damit lässt sich allgemeines Wissen kompakt formulieren: Jedes Schadgras ist ein Unkraut. Der Preis ist, dass das Schließen aufwendiger wird; für die volle Prädikatenlogik gibt es kein Verfahren, das jede Frage in endlicher Zeit entscheidet. Praktische Systeme verwenden deshalb eingeschränkte Formen, etwa Regeln in Prolog (nächste Folie) oder Beschreibungslogiken in Ontologien (1.7).
+
+**Weiterlernen**
+
+- 📖 [Russell & Norvig: *Artificial Intelligence: A Modern Approach*, Kap. 7–9 (Logik und Inferenz)](https://aima.cs.berkeley.edu/)
+:::
+
+## Expertensysteme und Prolog
+
+:::: {.columns}
+::: {.column width="52%"}
+```prolog
+% Fakten
+schadgras(ackerfuchsschwanz).
+gefunden(ackerfuchsschwanz, schlag12).
+wirkt_gegen(herbizid_a, schadgras).
+
+% Regeln
+unkraut(X) :- schadgras(X).
+geeignet(M, S) :- gefunden(U, S), schadgras(U),
+                  wirkt_gegen(M, schadgras).
+
+% Anfrage
+?- geeignet(M, schlag12).
+M = herbizid_a.
+```
+:::
+::: {.column width="48%"}
+- **Expertensystem**: Wissensbasis (Fakten + Regeln) + **Inferenzmaschine** + Erklärungskomponente
+- 1970er/80er: **MYCIN** (Infektionen), **XCON** (Konfiguration von Rechnern)
+- **Prolog**: Logik-Programmiersprache – man beschreibt **was** gilt, nicht **wie** gerechnet wird
+- Heute: Regelwerke in Prüf- und Konfigurationssystemen
+:::
+::::
+
+::: {.vertiefung}
+**Expertensysteme** sollten das Wissen menschlicher Fachleute in einer Wissensbasis aus Fakten und Wenn-dann-Regeln speichern. Eine **Inferenzmaschine** wendet die Regeln an, um neue Schlüsse zu ziehen, und eine Erklärungskomponente kann zeigen, welche Regeln zu einem Ergebnis geführt haben. Bekannte Beispiele sind MYCIN aus Stanford, das in den 1970ern Antibiotika-Therapien für Infektionen vorschlug, und XCON, mit dem die Firma DEC in den 1980ern Rechnersysteme konfigurierte. Die Erfahrung war ernüchternd: Das Wissen aus Fachleuten herauszuholen und eine wachsende Regelbasis widerspruchsfrei zu pflegen, war sehr aufwendig – der sogenannte *Flaschenhals der Wissensakquisition*.
+
+**Prolog** (1972) ist eine Programmiersprache, in der man Fakten und Regeln hinschreibt und dann Anfragen stellt; das System sucht selbstständig nach Lösungen. Das Beispiel links findet heraus, welches Mittel für Schlag 12 in Frage kommt. Prolog wird bis heute in der Sprachverarbeitung, für Regelprüfungen und in der Lehre genutzt; auch Teile von IBMs Watson verwendeten Prolog für die Analyse von Fragen. Sie können das Beispiel direkt im Browser ausprobieren.
+
+**Weiterlernen**
+
+- 🌐 [SWISH – SWI-Prolog im Browser](https://swish.swi-prolog.org/)
+:::
+
+## 1.7 Wissen darstellen und schließen {#sec-wissen .unterkapitel}
+
+Ontologien, Wissensgraphen, Inferenz
+
+## Ontologien und Wissensgraphen
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+kg_fig(L, figsize=(12, 3.9))
+```
+:::
+
+- **Ontologie** (oben): Begriffe eines Fachgebiets und ihre Beziehungen – maschinenlesbar
+- **Wissensgraph** (unten): konkrete Fakten als Knoten und Kanten
+- **Schließen** (orange): aus explizitem Wissen **implizites** Wissen ableiten
+- Beispiel **AGROVOC** (FAO): über 40 000 Agrarbegriffe in über 40 Sprachen
+
+::: {.vertiefung}
+Eine **Ontologie** beschreibt die Begriffe eines Fachgebiets formal: welche **Konzepte** es gibt (Kulturpflanze, Getreide, Unkraut, Schadgras, Herbizid), wie sie zusammenhängen (Getreide *ist eine* Kulturpflanze) und welche **Axiome** immer gelten (jedes Schadgras ist ein Unkraut). Ein **Wissensgraph** enthält die konkreten Fakten: **Instanzen** dieser Konzepte (Weizen, Ackerfuchsschwanz, Herbizid A, Schlag 12) und ihre Beziehungen als Knoten und Kanten (auf Schlag 12 wird Weizen angebaut, dort wurde Ackerfuchsschwanz gefunden). Die Ontologie liefert also das Vokabular und die Regeln, der Wissensgraph die Daten. Internetsuchmaschinen nutzen große Wissensgraphen, um Fragen nach Personen oder Orten direkt zu beantworten.
+
+**Schließen** bedeutet, aus dem ausdrücklich gespeicherten Wissen neues abzuleiten. Im Beispiel steht nirgends, dass Herbizid A für Schlag 12 in Frage kommt; es folgt aber aus „auf Schlag 12 wurde Ackerfuchsschwanz gefunden“, „Ackerfuchsschwanz ist ein Schadgras“ und „Herbizid A wirkt gegen Schadgras“. In der Landwirtschaft ist **AGROVOC** der FAO ein wichtiger Wortschatz: über 40 000 Konzepte in über 40 Sprachen, mit denen Daten und Publikationen einheitlich beschrieben werden. Wissensgraphen erleben mit Sprachmodellen eine Renaissance, weil sie geprüftes Wissen liefern, auf das ein LLM zugreifen kann (Kapitel 10).
+
+**Weiterlernen**
+
+- 🌐 [AGROVOC – mehrsprachiger Agrar-Thesaurus der FAO](https://www.fao.org/agrovoc/)
+:::
+
+## Interaktiv: Regelbasiertes Schließen
+
+::: {.nl-aufgabe}
+**Aufgabe:** Leiten Sie Schritt für Schritt ab, was das System empfiehlt. Haken Sie dann „Boden ist wassergesättigt“ an – was ändert sich? Wann empfiehlt das System Herbizid B? Finden Sie eine Situation, in der **keine** Empfehlung entsteht.
+:::
+
+::: {.nn-widget data-widget="regeln"}
+:::
+
+::: {.vertiefung}
+Das Widget ist ein kleines Expertensystem mit **Vorwärtsverkettung**: Es prüft der Reihe nach, welche Regel anwendbar ist (alle Bedingungen erfüllt), fügt deren Folgerung zu den bekannten Fakten hinzu und beginnt von vorn, bis keine Regel mehr etwas Neues liefert. Grün markierte Bedingungen sind erfüllt, die orange Regel feuert als nächste. Rechts steht zu jedem abgeleiteten Fakt die **Begründung** – genau die Erklärungsfähigkeit, die Expertensysteme auszeichnet.
+
+Zwei Eigenheiten lohnt es zu bemerken. Bedingungen wie „nicht nass“ gelten, solange „nass“ nicht als Fakt bekannt ist – die sogenannte **Annahme der geschlossenen Welt**: Was nicht bekannt ist, gilt als falsch. Das ist praktisch, kann aber zu falschen Schlüssen führen, wenn ein Sensor ausfällt. Und das System ist nur so gut wie seine Regeln: Was nicht als Regel formuliert ist, z. B. Abstandsauflagen zu Gewässern, berücksichtigt es nicht. Die Regeln hier sind stark vereinfacht und keine Pflanzenschutzempfehlung.
+:::
+
+## 1.8 Problemlösen durch Suche {#sec-suche .unterkapitel}
+
+Den besten Weg finden
+
+## Suchprobleme
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+searchtree_fig(L, figsize=(12, 3.8))
+```
+:::
+
+- **Zustände**, **Aktionen**, **Startzustand**, **Ziel**, **Kosten** je Aktion
+- Lösung = **Folge von Aktionen** vom Start zum Ziel, möglichst mit **minimalen Kosten**
+- Suchverfahren durchlaufen den **Suchbaum** in unterschiedlicher Reihenfolge
+
+::: {.vertiefung}
+Viele Aufgaben lassen sich als **Suchproblem** formulieren: Es gibt **Zustände** (wo steht der Roboter?), **Aktionen**, die von einem Zustand in einen anderen führen (zum Nachbarfeld fahren), einen **Startzustand**, ein **Ziel** und **Kosten** für jede Aktion (Kilometer, Zeit, Diesel). Gesucht ist eine Folge von Aktionen vom Start zum Ziel, meist eine mit möglichst geringen Gesamtkosten. Routenplanung, Fahrspurplanung auf dem Feld, Stundenpläne, Puzzles und Spiele lassen sich so beschreiben.
+
+Ein Suchverfahren baut ausgehend vom Start einen **Suchbaum** auf: Jeder Knoten ist ein Weg, der bis zu einem Zustand führt. Im Beispiel gibt es mehrere Wege zum Ziel, zwei davon mit 7 km. Entscheidend ist die Reihenfolge, in der Knoten untersucht (*expandiert*) werden: Sie bestimmt, ob ein Verfahren überhaupt eine Lösung findet, ob es die beste findet und wie viel Rechenzeit und Speicher es braucht. Weil die Zahl der Wege mit der Tiefe meist exponentiell wächst, ist das die zentrale Frage der Suche.
+
+**Weiterlernen**
+
+- 📖 [Russell & Norvig: *Artificial Intelligence: A Modern Approach*, Kap. 3 „Solving Problems by Searching“](https://aima.cs.berkeley.edu/)
+:::
+
+## Uninformierte und informierte Suche
+
+| Verfahren | Wählt als Nächstes … | Findet kürzesten / billigsten Weg? |
+|---|---|---|
+| **Breitensuche** | den **ältesten** Knoten (Schicht für Schicht) | kürzesten (wenigste Schritte) |
+| **Tiefensuche** | den **neuesten** Knoten (erst in die Tiefe) | nein, aber wenig Speicher |
+| **Dijkstra** (uniforme Kosten) | den mit den **kleinsten bisherigen Kosten** $g$ | billigsten |
+| **Greedy** | den, der **laut Schätzung** dem Ziel am nächsten ist ($h$) | nein, aber oft schnell |
+| **A\*** | den mit kleinstem $f = g + h$ | billigsten, wenn $h$ nie überschätzt |
+
+: {.striped}
+
+- **Heuristik** $h$: Schätzung der Restkosten, z. B. Luftlinie oder Manhattan-Distanz
+- Aufwand wächst oft **exponentiell** mit der Tiefe → gute Heuristiken sparen enorm viel
+
+::: {.vertiefung}
+**Uninformierte** Verfahren kennen nur die Problembeschreibung. Die **Breitensuche** untersucht alle Wege mit einem Schritt, dann alle mit zwei usw. und findet so den Weg mit den wenigsten Schritten; sie braucht aber viel Speicher. Die **Tiefensuche** folgt einem Weg so weit wie möglich und geht erst bei einer Sackgasse zurück – sparsam, aber die gefundene Lösung ist oft weit vom Optimum entfernt. Das Verfahren von **Dijkstra** (uniforme Kostensuche) berücksichtigt unterschiedliche Kosten und findet den billigsten Weg.
+
+**Informierte** Verfahren nutzen zusätzlich eine **Heuristik** $h$, eine Schätzung, wie weit es von einem Zustand noch bis zum Ziel ist. **A\*** [@hart1968astar] wählt jeweils den Knoten mit dem kleinsten $f = g + h$ aus bisherigen Kosten und geschätzten Restkosten. Wenn die Heuristik die wahren Restkosten nie überschätzt (*zulässig* ist), findet A\* garantiert den billigsten Weg und untersucht dabei meist viel weniger Knoten als Dijkstra. Diese Idee steckt in Navigationsgeräten, Computerspielen und der Bahnplanung von Robotern. Wie stark der Aufwand wächst, beschreibt man mit der Landau-Notation: Bei Verzweigungsgrad $b$ und Lösungstiefe $d$ untersucht die Breitensuche im schlimmsten Fall $O(b^d)$ Knoten.
+
+**Weiterlernen**
+
+- 🌐 [Red Blob Games: „Introduction to the A\* Algorithm“](https://www.redblobgames.com/pathfinding/a-star/introduction.html) – hervorragende interaktive Erklärung
+- 📖 [Hart, Nilsson, Raphael: „A Formal Basis for the Heuristic Determination of Minimum Cost Paths“ (1968)](https://doi.org/10.1109/TSSC.1968.300136)
+:::
+
+## Interaktiv: Wegsuche für einen Feldroboter
+
+::: {.nl-aufgabe}
+**Aufgabe:** Vergleichen Sie Breitensuche, Dijkstra und A\*: Wie viele Felder werden untersucht, wie teuer ist der Weg? Warum fährt die Breitensuche durch die nasse Senke? Spielen Sie den Ablauf mit ▶ ab. Bauen Sie die Hecke so um, dass es keinen Weg mehr gibt.
+:::
+
+::: {.nn-widget data-widget="suche" data-algo="bfs"}
+:::
+
+::: {.vertiefung}
+Die Karte zeigt einen Hof (grün) und ein Ziel auf einem entfernten Schlag (rot). Braune Felder sind Hindernisse wie Gräben oder Hecken, blaue Felder eine nasse Senke, deren Durchfahren fünfmal so teuer ist wie ein normales Feld. Der Roboter kann in vier Richtungen fahren. Blau eingefärbt sind die bereits untersuchten Felder (je dunkler, desto später), orange umrandet die aktuelle *Frontier* – die Felder, die als Nächstes in Frage kommen. Am Ende erscheint der gefundene Weg in Rot.
+
+Die **Breitensuche** findet einen Weg mit den wenigsten Feldern, ignoriert aber die Kosten und fährt deshalb durch die Senke. **Dijkstra** findet den billigsten Weg, untersucht dafür aber fast die ganze Karte. **A\*** mit der Manhattan-Distanz als Heuristik findet denselben billigsten Weg und untersucht deutlich weniger Felder. **Greedy** ist am schnellsten, liefert aber einen teureren Weg, und die **Tiefensuche** irrt lange umher. Echte Bahnplanung für Feldroboter arbeitet mit feineren Karten, Fahrzeugkinematik und Wendemanövern, beruht aber auf denselben Ideen.
+:::
+
+## 1.9 Planung {#sec-planung .unterkapitel}
+
+Welche Aktionen in welcher Reihenfolge?
+
+## Planung: Zustände, Aktionen, Ziele
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+plan_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- Zustand als **Menge von Fakten**, Aktionen mit **Voraussetzungen** und **Wirkungen**
+- Gesucht: eine **Aktionsfolge** vom Ausgangs- in den Zielzustand
+- Planer suchen im Zustandsraum – mit **domänenunabhängigen** Heuristiken
+
+::: {.vertiefung}
+**Planung** ist eine besondere Form der Suche. Ein Zustand wird nicht als Ort, sondern als **Menge von Fakten** beschrieben („Roboter am Hof“, „Tank leer“, „Schlag 12 unbehandelt“). Jede **Aktion** hat **Voraussetzungen**, die erfüllt sein müssen (spritzen geht nur mit vollem Tank auf dem Schlag), und **Wirkungen**, die Fakten hinzufügen oder entfernen. Gesucht ist eine Folge von Aktionen, die den Ausgangszustand in einen Zustand überführt, in dem das Ziel gilt. Diese Beschreibung geht auf das STRIPS-System von 1971 zurück [@fikes1971strips].
+
+Der Vorteil: Man beschreibt nur die Aktionen und das Ziel; den Plan findet ein allgemeiner **Planer** selbst – auch für Kombinationen, an die niemand gedacht hat, etwa wenn zwei Schläge, zwei Mittel und ein begrenzter Tank zusammenkommen. Planer werden in der Logistik, in der Raumfahrt, bei der Steuerung von Robotern und in der Produktionsplanung eingesetzt. Mit KI-Agenten auf Basis von Sprachmodellen (Kapitel 10) ist das Thema wieder aktuell: Auch dort muss ein System entscheiden, welche Werkzeuge es in welcher Reihenfolge aufruft.
+:::
+
+## Planungssprache PDDL
+
+:::: {.columns}
+::: {.column width="55%"}
+```lisp
+(:action spritzen
+  :parameters (?r - roboter ?s - schlag)
+  :precondition (and (auf ?r ?s)
+                     (tank-voll ?r)
+                     (unbehandelt ?s))
+  :effect (and (behandelt ?s)
+               (not (unbehandelt ?s))
+               (not (tank-voll ?r))))
+```
+:::
+::: {.column width="45%"}
+- **PDDL** (*Planning Domain Definition Language*, 1998): De-facto-Standard für Planungsprobleme
+- **Domäne**: Typen, Prädikate, Aktionen
+- **Problem**: Objekte, Startzustand, Ziel
+- Ein Planer (z. B. Fast Downward) erzeugt den Plan
+:::
+::::
+
+::: {.vertiefung}
+Damit Planer austauschbar sind, beschreibt man Planungsprobleme in der **Planning Domain Definition Language** (PDDL), die 1998 für den internationalen Planungswettbewerb eingeführt wurde [@mcdermott1998pddl]. Eine PDDL-Beschreibung besteht aus zwei Teilen: Die **Domäne** legt fest, welche Arten von Objekten es gibt, welche Eigenschaften (Prädikate) sie haben können und welche Aktionen möglich sind. Das **Problem** nennt die konkreten Objekte (Roboter r1, Schläge s12 und s14), den Startzustand und das Ziel.
+
+Die Aktion links sagt: Ein Roboter kann einen Schlag spritzen, wenn er dort steht, der Tank voll und der Schlag noch unbehandelt ist; danach ist der Schlag behandelt und der Tank leer. Zusammen mit Aktionen für Fahren und Befüllen findet ein Planer daraus selbstständig Pläne wie in der Abbildung der vorigen Folie. Mit dem Online-Editor von planning.domains können Sie eigene Domänen schreiben und lösen lassen.
+
+**Weiterlernen**
+
+- 🌐 [Planning.wiki – Einführung in PDDL](https://planning.wiki/)
+- 🌐 [planning.domains – Online-Editor und Planer für PDDL](https://editor.planning.domains/)
+:::
+
+## 1.10 Warum jetzt Maschinelles Lernen? {#sec-ml .unterkapitel}
+
+Wenn Regeln an ihre Grenzen stoßen
+
+## Regeln schreiben oder aus Daten lernen?
+
+:::: {.columns}
+::: {.column width="50%"}
+**Versuch: Unkraut per Regel erkennen**
+
+- „grün und klein“ → auch junger Mais
+- „schmale Blätter“ → auch Getreide, Gräser
+- Licht, Schatten, Verdeckung, Wachstumsstadien …
+- → **Hunderte Ausnahmen**, nie vollständig
+:::
+::: {.column width="50%"}
+**Maschinelles Lernen**
+
+- Tausende **Beispielbilder** mit Etikett „Mais“ / „Unkraut“
+- Das Verfahren **lernt die Unterscheidung selbst**
+- Neue Situation → **mehr Beispiele** statt neuer Regeln
+- Preis: Daten, Rechenleistung, Prüfung (Kapitel 6)
+:::
+::::
+
+::: {.vertiefung}
+Für viele Aufgaben, die Menschen mühelos lösen, lassen sich keine vollständigen Regeln aufschreiben. Wer versucht, Unkraut im Kamerabild per Regel zu erkennen, landet schnell bei Hunderten von Ausnahmen: Junger Mais ist auch klein und grün, Schadgräser sehen aus wie Getreide, Schatten und Gegenlicht verändern die Farben, und jedes Wachstumsstadium sieht anders aus. Menschen lernen diese Unterscheidung aus Erfahrung, nicht aus Regeln.
+
+**Maschinelles Lernen** überträgt genau das auf den Rechner: Man gibt viele Beispiele mit der richtigen Antwort vor, und ein Lernverfahren passt ein Modell so an, dass es die Beispiele möglichst gut erklärt und auf neue Fälle verallgemeinert (Kapitel 2). Ändert sich die Aufgabe, sammelt man neue Beispiele, statt Regeln umzuschreiben. Dafür braucht man Daten, Rechenleistung und eine sorgfältige Prüfung, ob das Gelernte wirklich trägt – Themen der folgenden Kapitel.
+:::
+
+## Daten, Rechenleistung, Algorithmen
+
+::: {.fig-h380}
+```{python}
+#| fig-align: center
+drivers_fig(L, figsize=(12, 3.6))
+```
+:::
+
+- Neuronale Netze gibt es seit den 1950ern – erst das **Zusammentreffen** von Daten, Rechenleistung und Algorithmen machte sie ab 2012 überlegen
+
+::: {.vertiefung}
+Neuronale Netze gibt es seit den 1950er-Jahren. Dass sie erst seit etwa 2012 die KI dominieren, liegt an drei Entwicklungen, die zusammenkamen. **Daten**: Durch Digitalisierung, Internet und Smartphones gibt es riesige Mengen Bilder, Texte und Sensordaten; Datensätze wie ImageNet mit über einer Million beschrifteter Bilder machten das Training großer Netze erst möglich (Kapitel 8). **Rechenleistung**: Grafikprozessoren, ursprünglich für Computerspiele entwickelt, können die Matrixmultiplikationen neuronaler Netze massiv parallel berechnen.
+
+Eine Auswertung von Sevilla und Kollegen zeigt, wie schnell der Rechenaufwand für das Training bedeutender Modelle gewachsen ist: Bis etwa 2010 verdoppelte er sich ungefähr alle 20 Monate, im Takt der allgemeinen Chipentwicklung; seitdem etwa alle 6 Monate [@sevilla2022compute]. Dazu kamen **algorithmische Fortschritte** – bessere Aktivierungsfunktionen, Regularisierung, Architekturen – und frei verfügbare Software, mit der heute jeder ein neuronales Netz in wenigen Zeilen trainieren kann. Deshalb konzentriert sich auch diese Vorlesung ab Kapitel 2 auf das maschinelle Lernen.
+
+**Weiterlernen**
+
+- 📖 [Sevilla et al.: „Compute Trends Across Three Eras of Machine Learning“ (2022)](https://arxiv.org/abs/2202.05924)
+:::
+
+## 1.11 KI in der Landwirtschaft {#sec-agrar .unterkapitel}
+
+Wahrnehmen, entscheiden, handeln – auf dem Feld und im Stall
+
+## Anwendungen entlang des Agenten
+
+| | Aufgabe | Beispiele | Kapitel |
+|---|---|---|---|
+| **Wahrnehmen** | erkennen, messen, zählen | Unkraut im Kamerabild, Krankheiten, Pflanzen zählen, Tierverhalten | 6–8 |
+| **Vorhersagen** | Zukunft abschätzen | Ertrag, Krankheitsdruck, Bodenfeuchte, Erntezeitpunkt | 3–5, 9 |
+| **Entscheiden** | Maßnahmen ableiten | Düngung, Spritzung, Beregnung, Einsatzplanung | 1, 10 |
+| **Handeln** | autonom ausführen | Feldroboter, Spot Spraying, Melkroboter | 8, 11 |
+| **Beraten** | Wissen zugänglich machen | Chatbots für Handbücher und Beratung | 10 |
+
+: {.striped}
+
+- Viele Systeme **kombinieren** gelernte Wahrnehmung mit Regeln, Suche und Planung
+
+::: {.vertiefung}
+Mit dem Agenten aus 1.2 lassen sich KI-Anwendungen in der Landwirtschaft gut ordnen. Beim **Wahrnehmen** erkennen Modelle in Bildern und Sensordaten Unkraut, Krankheiten, Schädlinge, Pflanzen oder das Verhalten von Tieren – meist mit Deep Learning (Kapitel 7 und 8). Beim **Vorhersagen** schätzen Modelle Erträge, Krankheitsdruck oder den besten Erntezeitpunkt aus Wetter-, Boden- und Satellitendaten. Beim **Entscheiden** werden daraus Maßnahmen abgeleitet, wobei Regeln, Optimierung und rechtliche Vorgaben eine große Rolle spielen. Beim **Handeln** setzen Maschinen und Roboter die Entscheidung autonom um, und Sprachmodelle machen Fachwissen zugänglich.
+
+Typisch ist die **Kombination** der Ansätze: Ein Feldroboter erkennt Pflanzen mit einem CNN, plant seinen Weg mit A\*-ähnlichen Verfahren, prüft Auflagen über Regeln und wird über eine Planungs- oder Agentenschicht gesteuert. Die Spalte rechts zeigt, in welchen Kapiteln dieser Vorlesung die jeweiligen Verfahren behandelt werden.
+:::
+
+## Chancen und Grenzen
+
+:::: {.columns}
+::: {.column width="50%"}
+**Chancen**
+
+- weniger Pflanzenschutzmittel und Dünger durch **Teilflächen- und Einzelpflanzenbehandlung**
+- Entlastung bei **Fachkräftemangel** und monotoner Arbeit
+- früheres Erkennen von **Krankheiten** bei Pflanzen und Tieren
+- bessere **Dokumentation** und Entscheidungen
+:::
+::: {.column width="50%"}
+**Grenzen und Fragen**
+
+- Modelle versagen bei **neuen Bedingungen** (Kapitel 6, 8)
+- **Daten**: wem gehören sie, wer darf sie nutzen?
+- **Haftung und Sicherheit** autonomer Maschinen
+- **Kosten**, Abhängigkeit von Anbietern, Zugang für kleine Betriebe
+- → Kapitel 12: KI und Gesellschaft
+:::
+::::
+
+::: {.vertiefung}
+KI kann helfen, einige der großen Aufgaben der Landwirtschaft anzugehen: mit weniger Pflanzenschutzmitteln und Düngern auskommen, Böden und Biodiversität schonen, den Mangel an Arbeitskräften ausgleichen und Tiere besser betreuen. Kamerabasierte Spritzsysteme können je nach Unkrautdichte einen großen Teil des Mittels einsparen, weil sie nur dort spritzen, wo tatsächlich Unkraut steht. Sensoren und Bildanalyse erkennen Krankheiten früher, als es ein Mensch beim Kontrollgang könnte.
+
+Gleichzeitig gibt es echte Grenzen und offene Fragen. Modelle, die unter bestimmten Bedingungen trainiert wurden, können anderswo versagen – wie das Beispiel PlantVillage in Kapitel 8 zeigt. Wem gehören die Daten, die Maschinen auf dem Feld erzeugen, und wer darf sie nutzen? Wer haftet, wenn ein autonomer Roboter Schaden anrichtet? Und können sich kleinere Betriebe die Technik leisten, oder verstärkt sie die Konzentration? Diese Fragen behandelt Kapitel 12. Für die folgenden Kapitel gilt: Wer die Verfahren versteht, kann ihre Möglichkeiten und Grenzen besser einschätzen.
+:::
+
+## Kapitel 1 auf einen Blick
+
+:::: {.columns}
+::: {.column width="64%"}
+- **KI**: keine einheitliche Definition · EU: System leitet aus Eingaben Ausgaben ab
+- **Rationaler Agent**: wahrnehmen → entscheiden → handeln
+- **Schwache KI** heute · AGI umstritten · **Turing-Test**, chinesisches Zimmer
+- **Geschichte**: symbolisch + lernend → neuro-symbolisch
+- **KI ⊃ ML ⊃ Deep Learning ⊃ generative KI**
+- **Symbolische KI**: Logik, Wissensgraphen, **Suche** (A\*), **Planung**
+- **ML** heute dominant: Daten + Rechenleistung + Algorithmen
+:::
+::: {.column width="36%"}
+**Gute Quellen zum Weiterlernen**
+
+- 📖 [Russell & Norvig: AIMA](https://aima.cs.berkeley.edu/)
+- 🌐 [Elements of AI](https://www.elementsofai.com/)
+- 🌐 [Red Blob Games: A\*](https://www.redblobgames.com/pathfinding/a-star/introduction.html)
+- 🌐 [SWISH (Prolog online)](https://swish.swi-prolog.org/)
+- 📖 [Turing (1950)](https://doi.org/10.1093/mind/LIX.236.433)
+- 🌐 [AGROVOC](https://www.fao.org/agrovoc/)
+:::
+::::
+
+::: {.vertiefung}
+**Zur Selbstkontrolle** – können Sie …
+
+1. zwei Definitionen von KI nennen und erklären, warum es keine einheitliche gibt?
+2. die vier Sichtweisen nach Russell und Norvig unterscheiden?
+3. einen Feldroboter als Agenten mit Sensoren, Aktoren und Ziel beschreiben?
+4. schwache und starke bzw. allgemeine KI unterscheiden und ein Beispiel für schwache KI nennen?
+5. den Ablauf des Turing-Tests beschreiben und erklären, was ein bestandener Test aussagt – und was nicht?
+6. das Argument des chinesischen Zimmers wiedergeben?
+7. drei Meilensteine der KI-Geschichte nennen und erklären, was ein KI-Winter ist?
+8. den Zusammenhang zwischen KI, maschinellem Lernen und Deep Learning erklären?
+9. Stärken und Schwächen symbolischer und lernender Verfahren gegenüberstellen?
+10. einen Schluss mit Modus ponens in Aussagenlogik aufschreiben?
+11. erklären, was eine Ontologie ist und was Schließen bedeutet?
+12. ein Wegeproblem als Suchproblem mit Zuständen, Aktionen, Ziel und Kosten beschreiben?
+13. erklären, warum A\* mit einer zulässigen Heuristik den billigsten Weg findet und dabei oft weniger Knoten untersucht als Dijkstra?
+14. beschreiben, was eine PDDL-Aktion mit Voraussetzungen und Wirkungen ist?
+15. drei Gründe nennen, warum maschinelles Lernen seit etwa 2012 so erfolgreich ist?
+:::
+
+## Quellen {.quellen .scrollable}
+
+::: {#refs}
+:::

@@ -1,0 +1,31 @@
+---
+title: "Kapitel 8 · Convolutional Neural Networks"
+subtitle: "Grundlagen der Künstlichen Intelligenz"
+author: "Prof. Dr. Stefan Stiene · Hochschule Osnabrück"
+lang: de
+bibliography: literatur.bib
+format:
+  html:
+    toc: true
+    toc-title: "Inhalt"
+    toc-depth: 2
+    css: skript.css
+    embed-resources: true
+    fig-format: svg
+    html-math-method:
+      method: mathjax
+      url: libs/mathjax/tex-svg-full.js
+    include-after-body: widgets.html
+execute:
+  echo: false
+---
+
+::: {.zu-folien}
+[🎞 Zu den Folien](kapitel08.html) · [English version](kapitel08.en-skript.html)
+:::
+
+{{< include _inhalt08.de.qmd >}}
+
+::: {.lizenz}
+© 2026 Prof. Dr. Stefan Stiene, Hochschule Osnabrück. Texte und eigene Abbildungen stehen unter der Lizenz [Creative Commons Namensnennung 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.de). Ausgenommen sind zitierte und verlinkte Inhalte Dritter sowie eingebundene Bibliotheken (eigene Lizenzen).
+:::

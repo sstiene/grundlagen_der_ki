@@ -1,0 +1,747 @@
+```{python}
+from cnnfig import *
+L = 'en'
+```
+
+## Learning objectives
+
+::: {.lernziele .zweispaltig}
+In this chapter you will learn:
+
+- [<span class="nr">8.1</span>Images as data](#sec-bilder)
+- [<span class="nr">8.2</span>Convolution](#sec-faltung)
+- [<span class="nr">8.3</span>Padding, stride and channels](#sec-kanaele)
+- [<span class="nr">8.4</span>Learned filters](#sec-filter)
+- [<span class="nr">8.5</span>Pooling and feature hierarchy](#sec-pooling)
+- [<span class="nr">8.6</span>Building a CNN](#sec-aufbau)
+- [<span class="nr">8.7</span>Training CNNs](#sec-training)
+- [<span class="nr">8.8</span>Well-known architectures](#sec-architekturen)
+- [<span class="nr">8.9</span>Transfer learning](#sec-transfer)
+- [<span class="nr">8.10</span>What has the network learned?](#sec-erklaeren)
+- [<span class="nr">8.11</span>Adversarial attacks and robustness](#sec-adversarial)
+- [<span class="nr">8.12</span>Detection and segmentation](#sec-detektion)
+:::
+
+## 8.1 Images as data {#sec-bilder .unterkapitel}
+
+What a network sees when it sees an image
+
+## An image is numbers
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+pixel_fig(L, figsize=(12, 3.6))
+```
+:::
+
+- A colour image is a **tensor** height × width × channels, values 0 … 255 (or 0 … 1)
+- Neighbouring pixels are **strongly related** – leaves, edges and textures span many pixels
+- The images in this chapter are **generated in code**: soil, two maize plants, three weeds
+
+::: {.vertiefung}
+For a computer, an image is just a grid of numbers. A greyscale image is a matrix in which each number gives the brightness of a pixel, usually from 0 (black) to 255 (white). A colour image has three such matrices on top of each other, one each for red, green and blue – they are called **channels**. A camera image with 1920 × 1080 pixels thus contains about 6 million numbers. Multispectral cameras on drones or field robots add channels in the near infrared, from which the vegetation index NDVI, for example, can be computed.
+
+What matters is the **spatial structure**: a single pixel says almost nothing; only its neighbourhood forms an edge, a leaf tip or a soil crust. Convolutional neural networks (CNNs) are built precisely for this kind of data. To avoid any image rights issues, all images in this chapter are generated with Python – strongly simplified top views of a maize field with weeds, as a spot-spraying system from chapter 6 would see them.
+
+**Further learning**
+
+- 🌐 [Stanford CS231n: “Convolutional Neural Networks”](https://cs231n.github.io/convolutional-networks/) – the classic course notes on CNNs
+- 📖 [Zhang et al.: *Dive into Deep Learning*, ch. 7 “Convolutional Neural Networks”](https://d2l.ai/chapter_convolutional-neural-networks/index.html)
+:::
+
+## Classic: hand-crafted features
+
+:::: {.columns}
+::: {.column width="50%"}
+**Classic image processing**
+
+1. Design features **by hand**: colour index (e.g. excess green), shape, edges, texture
+2. Train a classifier on them (chapter 5)
+
+Good features are insensitive to **shift, size, rotation, occlusion, light**
+:::
+::: {.column width="50%"}
+**Deep learning with CNNs**
+
+- Features are **learned** – from examples
+- Feature extraction and classification in **one** network
+- needs more data and compute, but is usually much better
+
+→ **Deep learning** = learning features and decision together
+:::
+::::
+
+::: {.vertiefung}
+For a long time image processing consisted of two steps: experts thought up **features** that describe the objects of interest well, and a classic classifier (decision tree, SVM, chapter 5) learned on them. A well-known example for plant detection is the *excess green index* $2G - R - B$, which separates green plants from the soil; shape features such as leaf area or perimeter and texture features are added. Good features should be insensitive to shift, size, rotation, partial occlusion and changing light – exactly what is very hard to achieve by hand as soon as weeds and crop look similar or overlap.
+
+CNNs reverse this approach: the network learns the features itself from many example images, together with the decision. This is a good working definition of **deep learning**: not simply “many layers”, but learning features and their use jointly. Classic methods are not obsolete, though – with little data, controlled conditions and limited compute they are often robust, fast and easy to explain.
+
+**Further learning**
+
+- 📖 [Meyer & Camargo Neto: “Verification of color vegetation indices for automated crop imaging applications” (Computers and Electronics in Agriculture 2008)](https://doi.org/10.1016/j.compag.2008.03.009) – colour indices such as excess green compared
+:::
+
+## Why not simply an MLP?
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+dense_vs_conv_fig(L, figsize=(12, 3.6))
+```
+:::
+
+- **Too many weights**: every neuron connected to every pixel
+- **Spatial structure is lost**: the image becomes one long vector
+- A pattern has to be learned **anew at every position**
+- CNN: **local connections** and **shared weights**
+
+::: {.vertiefung}
+You could simply reshape an image into one long vector and feed it into an MLP from chapter 7 – for the small 28 × 28 digit images of the MNIST dataset this works quite well. For realistic images it fails: an image with 224 × 224 pixels and three channels already has 150,528 inputs; a single layer with 1000 neurons would need more than 150 million weights. In addition, the MLP does not know which pixels are neighbours, and it would have to learn a weed at the top left completely separately from a weed at the bottom right.
+
+A CNN makes two assumptions that fit images very well. **Locality**: a neuron looks only at a small patch, for example 3 × 3 pixels, because neighbouring pixels belong together. **Weight sharing**: the same weights are used at every position in the image, because a leaf edge looks the same everywhere. As a result, a convolutional layer with 64 filters on an RGB image needs only 64 · (3 · 3 · 3 + 1) = 1792 parameters – independent of the image size.
+:::
+
+## 8.2 Convolution {#sec-faltung .unterkapitel}
+
+A small filter moves across the image
+
+## Convolution with numbers
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+conv_fig(L, figsize=(12, 3.6))
+```
+:::
+
+- A **filter** (kernel) of e.g. 3 × 3 weights is slid across the image
+- At each position: **multiply element-wise and sum up** (+ bias) → one value of the **feature map**
+- Then an activation function, usually **ReLU**
+
+::: {.vertiefung}
+**Convolution** is the basic operation of a CNN. A small filter, here with 3 × 3 weights, is slid across the image position by position. At each position, the nine pixel values are multiplied by the nine weights and summed up; a bias is added. The result is one value in the output, the **feature map**. Each of these values is nothing other than the perceptron from chapter 7 – except that it looks at a small image patch and uses the same weights at every position. Afterwards, as with every neuron, a non-linearity is applied, usually ReLU.
+
+The filter in the example is a **Sobel filter** for vertical edges: negative weights on the left, positive on the right. Where the image changes from dark to bright, a large value (36) results; on uniform areas, 0. The feature map thus shows *where* in the image the pattern of the filter occurs. Strictly mathematically, CNNs compute a *cross-correlation* (the filter is not flipped); because the weights are learned, the difference does not matter.
+
+**Further learning**
+
+- ▶ [3Blue1Brown: “But what is a convolution?” (YouTube, 23 min)](https://www.youtube.com/watch?v=KuXjwB4LzSA)
+- 🌐 [Dumoulin & Visin: “Convolution arithmetic” – animations of convolution, padding and stride](https://github.com/vdumoulin/conv_arithmetic)
+:::
+
+## Interactive: convolution
+
+::: {.nl-aufgabe}
+**Task:** Compare Sobel x and Sobel y on the “plant” and on the “crop rows”. Which filter finds the rows? Switch on ReLU – what is lost? Set stride 2: how large does the feature map become? Build your own filter that highlights only **plants**.
+:::
+
+::: {.nn-widget data-widget="faltung" data-bild="pflanze" data-filter="sobelx"}
+:::
+
+::: {.vertiefung}
+The widget convolves a small greyscale image generated in code (24 × 24 pixels) with a 3 × 3 filter. On the right you see the feature map: red stands for positive, blue for negative values. A click into the feature map selects a position, and the widget shows the nine pixel values and the complete computation. The feature map is drawn at the original pixel size so that you can see how it shrinks without padding and with a larger stride.
+
+The presets are classic image filters: **blur** averages, **sharpen** amplifies the difference to the surroundings, **Sobel** reacts to brightness changes in one direction, **Laplace** to edges in all directions. In a CNN, however, the nine values are not given but learned during training – in such a way that they find patterns useful for the task. **ReLU** cuts off negative values: of a Sobel filter only one edge direction remains; the other one would have to be learned by a second filter.
+:::
+
+## 8.3 Padding, stride and channels {#sec-kanaele .unterkapitel}
+
+How large is the output – and how many weights are needed?
+
+## Padding and stride
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+padstride_fig(L, figsize=(12, 3.4))
+```
+:::
+
+$$\text{output size} = \left\lfloor \frac{n + 2p - k}{s} \right\rfloor + 1$$
+
+- **Padding** $p$: fill the border with zeros → size is preserved (“same”), border pixels count too
+- **Stride** $s$: step size of the filter → $s = 2$ halves width and height
+
+::: {.vertiefung}
+Without any addition, a 3 × 3 filter fits only at positions where it lies completely inside the image: 5 × 5 pixels become 3 × 3, the image shrinks with every further layer, and the border pixels enter the computation less often. With **padding**, the border is filled with zeros. For a 3 × 3 filter, one pixel of border is enough to keep the output as large as the input – libraries often call this `padding="same"`.
+
+The **stride** specifies by how many pixels the filter jumps each time. With stride 2, only every second position is computed; width and height are halved and the compute drops to a quarter. The formula above sums this up: $n$ is the input size, $k$ the filter size, $p$ the padding, $s$ the stride. Example: $n = 96$, $k = 3$, $p = 1$, $s = 2$ gives $\lfloor 95/2 \rfloor + 1 = 48$.
+
+**Further learning**
+
+- 📖 [Dumoulin & Visin: “A guide to convolution arithmetic for deep learning”](https://arxiv.org/abs/1603.07285)
+:::
+
+## Several channels, many filters
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+channels_fig(L, figsize=(12, 3.7))
+```
+:::
+
+$$\text{parameters of a convolutional layer} = (k \cdot k \cdot C_\text{in} + 1) \cdot C_\text{out}$$
+
+- A filter has **as many channels as the input** and produces **one** feature map
+- $C_\text{out}$ filters → $C_\text{out}$ feature maps = the channels of the next layer
+
+::: {.vertiefung}
+For a colour image, the filter is not 3 × 3 but 3 × 3 × 3: it reaches through all three channels, multiplies 27 values by 27 weights and adds everything up to **one** number. A convolutional layer has many such filters, typically 16 to 512. Each filter produces its own feature map, and the feature maps together form the output – with as many channels as there are filters. The next layer therefore no longer sees an RGB image but, for example, 64 “feature channels”, and its filters are then 3 × 3 × 64 in size.
+
+This gives the number of parameters: $(k \cdot k \cdot C_\text{in} + 1) \cdot C_\text{out}$, where the +1 stands for the bias of each filter. The image size does not appear in the formula – a big advantage over the MLP. The **compute**, however, does depend on the image size, because every filter computes at every position; this matters for use on agricultural machines (chapter 11).
+
+**Further learning**
+
+- 🌐 [PyTorch documentation: `torch.nn.Conv2d`](https://pytorch.org/docs/stable/generated/torch.nn.Conv2d.html)
+:::
+
+## 8.4 Learned filters {#sec-filter .unterkapitel}
+
+What the first layer learns
+
+## Classic filters and learned filters
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+filters_fig(L, figsize=(12, 3.7))
+```
+:::
+
+- Convolution and image filters have existed for decades – **classically, the filters are given**
+- In a CNN they are **learned**
+- The learned filters of the **first layer** still resemble classic filters: edges of different orientation, colour blobs
+
+::: {.vertiefung}
+Blurring, sharpening and edge detection have been standard in image processing for decades; every image editor contains them. On the left you see what such fixed filters do to our field image: the blur smooths the soil texture, the Sobel filters highlight leaf edges in one direction, Laplace in all directions.
+
+What is remarkable is what a CNN learns when the filters are left to it: the filters of the **first layer** almost always resemble edge detectors of different orientation and frequency (so-called Gabor filters) and simple colour blobs. This was already visible in AlexNet [@krizhevsky2012alexnet] and fits surprisingly well with the cells in the primary visual cortex of mammals. The filters on the right of the figure are drawn schematically. The deeper layers combine these simple patterns into increasingly complex ones (8.5).
+
+**Further learning**
+
+- 🌐 [CNN Explainer (Georgia Tech)](https://poloclub.github.io/cnn-explainer/) – a small CNN in the browser, every filter and feature map clickable
+- 📖 [Zeiler & Fergus: “Visualizing and Understanding Convolutional Networks” (ECCV 2014)](https://arxiv.org/abs/1311.2901)
+:::
+
+## 8.5 Pooling and feature hierarchy {#sec-pooling .unterkapitel}
+
+Zooming out and putting together
+
+## Pooling
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+pool_fig(L, figsize=(11, 3.3))
+```
+:::
+
+- **Max pooling**: keep the largest value in each 2 × 2 block → “the feature is somewhere here”
+- Halves width and height, **no weights**, less sensitive to **small shifts**
+- Alternative: average pooling · modern networks often use convolution with **stride 2**
+
+::: {.vertiefung}
+In classic CNNs, one or two convolutional layers are followed by a **pooling** step. As with convolution, a window moves across the feature map, usually 2 × 2 cells with stride 2. In **max pooling** only the largest value of each window remains, in **average pooling** the mean. Each feature map thereby becomes half as wide and half as high; there is nothing to learn.
+
+Pooling has two effects. First, the compute for the following layers drops to a quarter. Second, it is a kind of **zooming out**: per weight, the following filters see a larger image area and can learn larger structures. Max pooling only says “the feature occurs in this area”, not exactly where – which makes the network more robust to small shifts. For tasks in which the exact position matters (segmentation, 8.12), the resolution is restored later. Many modern architectures replace pooling with convolutions of stride 2, which learn the downsampling as well.
+
+**Further learning**
+
+- 📖 [Zhang et al.: *Dive into Deep Learning*, section “Pooling”](https://d2l.ai/chapter_convolutional-neural-networks/pooling.html)
+:::
+
+## From pixel to plant
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+hierarchy_fig(L, figsize=(12, 3.6))
+```
+:::
+
+- **Receptive field**: the image area a neuron “sees” – it grows with every layer
+- Early layers: **edges** · middle: **textures, leaf edges** · late: **leaves, whole plants**
+- This **hierarchy** emerges by itself through training
+
+::: {.vertiefung}
+A neuron in the first convolutional layer sees 3 × 3 pixels. A neuron in the second layer sees 3 × 3 values of the first layer – and thus 5 × 5 pixels of the image, in the third layer 7 × 7. This image area is called the **receptive field**. Every pooling step additionally doubles the growth, so that neurons in deep layers overlook large parts of the image.
+
+This results in a **feature hierarchy**: the first layer finds edges and colour blobs (8.4), the next combines them into textures and shapes such as leaf edges or veins, deeper layers react to leaves, flower heads or whole plants. Nobody prescribes this hierarchy – it emerges because it is useful for the task. Studies of which images activate individual neurons most strongly have made this structure impressively visible [@zeiler2014visualizing]. How to compute the receptive field of your own network is shown by the CNN calculator in 8.6.
+:::
+
+## 8.6 Building a CNN {#sec-aufbau .unterkapitel}
+
+Putting the building blocks together
+
+## Structure of a CNN
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+arch_fig(L, figsize=(12, 3.8))
+```
+:::
+
+- **Learn features**: blocks of convolution + ReLU (+ pooling); images get smaller, channels more
+- **Use features**: global average pooling or flatten → dense layer → **softmax**
+- Softmax + cross-entropy as in chapter 7: probabilities that add up to 1
+
+::: {.vertiefung}
+A typical CNN for image classification consists of two parts. In the **feature part**, convolutional layers with ReLU alternate with pooling. A pattern applies: the spatial resolution drops (96 → 48 → 24 → 12), the number of channels rises (16 → 32 → 64). The network trades “where” for “what”.
+
+In the **classification part**, the feature maps are turned into a vector. This used to be done with *flatten*, which concatenates all values – for 12 × 12 × 64 these are 9216 values and correspondingly many weights in the following dense layer. Today **global average pooling** (GAP) is usually used: each feature map becomes its mean, 64 numbers remain. This saves parameters and has a nice side effect: the network works with any image size. At the end there is a dense layer with as many outputs as classes and the **softmax**, which turns them into probabilities. Training uses cross-entropy (chapter 7).
+
+**Further learning**
+
+- 🌐 [Netron](https://netron.app/) – display model files (ONNX, PyTorch, TensorFlow …) as a graph
+:::
+
+## A CNN in PyTorch
+
+```python
+import torch.nn as nn
+
+class SmallCNN(nn.Module):
+    def __init__(self, classes=3):
+        super().__init__()
+        self.features = nn.Sequential(
+            nn.Conv2d(3, 16, kernel_size=3, padding=1),  nn.ReLU(), nn.MaxPool2d(2),  # 96 → 48
+            nn.Conv2d(16, 32, kernel_size=3, padding=1), nn.ReLU(), nn.MaxPool2d(2),  # 48 → 24
+            nn.Conv2d(32, 64, kernel_size=3, padding=1), nn.ReLU(), nn.MaxPool2d(2),  # 24 → 12
+        )
+        self.head = nn.Sequential(nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Linear(64, classes))
+
+    def forward(self, x):                   # x: (batch, 3, 96, 96)
+        return self.head(self.features(x))  # logits; softmax is inside nn.CrossEntropyLoss
+```
+
+- 448 + 4,640 + 18,496 + 195 = **23,779 parameters** · check with `torchinfo.summary(model, (1, 3, 96, 96))`
+- Training: **the same loop** as in chapter 7
+
+::: {.vertiefung}
+In PyTorch, a CNN consists of the same building blocks as the MLP in chapter 7, plus `nn.Conv2d` and `nn.MaxPool2d`. `Conv2d(3, 16, kernel_size=3, padding=1)` means: 3 input channels, 16 filters of size 3 × 3, one pixel of padding. Note the order of dimensions: PyTorch expects images as (batch, channels, height, width). `nn.AdaptiveAvgPool2d(1)` is global average pooling. The softmax is deliberately missing: `nn.CrossEntropyLoss` expects the raw outputs (logits) and computes the softmax internally, in a numerically more stable way.
+
+The number of parameters can be checked with the formula from 8.3: $(3 \cdot 3 \cdot 3 + 1) \cdot 16 = 448$, $(3 \cdot 3 \cdot 16 + 1) \cdot 32 = 4640$, $(3 \cdot 3 \cdot 32 + 1) \cdot 64 = 18{,}496$ and $(64 + 1) \cdot 3 = 195$. For comparison: an MLP with only one hidden layer of 128 neurons would have about 3.5 million parameters for the same images. With `torchinfo.summary` you see the output shape and parameters of every layer – a good check before starting training.
+
+**Further learning**
+
+- 🌐 [PyTorch tutorial: “Training a Classifier” (CIFAR-10)](https://pytorch.org/tutorials/beginner/blitz/cifar10_tutorial.html)
+- 🌐 [PyTorch documentation: `torch.nn.MaxPool2d`](https://pytorch.org/docs/stable/generated/torch.nn.MaxPool2d.html)
+:::
+
+## Interactive: CNN calculator
+
+::: {.nl-aufgabe}
+**Task:** The default matches the PyTorch code. Set the head to “Flatten” – what happens to the number of parameters? Choose 224 × 224 pixels: does the number of convolution parameters change? How large must the network become for the receptive field to cover a whole maize plant (about 60 pixels)?
+:::
+
+::: {.nn-widget data-widget="cnnform" data-groesse="96" data-kopf="gap"}
+:::
+
+::: {.vertiefung}
+The calculator determines, for a CNN with up to three convolutional blocks, the output shape of every layer, the number of parameters and the receptive field. Below, an MLP with one hidden layer of 128 neurons is shown for comparison. Three observations are worthwhile: the convolution parameters do not depend on the image size. With *flatten*, in contrast, the classification part grows with the image size – for large images, most parameters then sit in a single dense layer. And the receptive field grows much faster with each pooling step than with each convolution.
+
+A receptive field of 22 pixels as in the default is enough for leaf edges, but not for a whole plant. Real networks therefore have considerably more layers (8.8). Global average pooling does bring together information from the whole image at the end – but each individual feature before it only sees its own patch.
+:::
+
+## 8.7 Training CNNs {#sec-training .unterkapitel}
+
+As in chapter 7 – with a few ingredients
+
+## Training and regularisation
+
+- **Same loop as in chapter 7**: loss (cross-entropy), optimiser (Adam, SGD), learning rate, epochs
+- **Batch normalisation** after the convolution: normalises the values per channel → more stable, faster training
+- **Dropout** in the classification part, **weight decay** against overfitting (chapter 7.12)
+- New hyperparameters: **number of filters, filter size, depth, padding, stride, pooling**
+- Images are expensive to annotate → **data augmentation** and **transfer learning** (8.9)
+
+::: {.vertiefung}
+A CNN is trained exactly like the MLP in chapter 7: forward pass, loss, backpropagation, weight update. The gradients of the filter weights are accumulated over all image positions at which the filter was applied. One ingredient made training deep CNNs much easier: **batch normalisation** [@ioffe2015batchnorm] normalises the output of each convolutional layer per channel to mean 0 and standard deviation 1 (with two learned correction parameters). This allows larger learning rates and makes training less sensitive to initialisation.
+
+The tools from chapter 7 help against overfitting: dropout in the classification part, weight decay and early stopping based on the validation data. In addition there are new hyperparameters for the architecture. Proven advice: do not invent your own architecture, but take a well-known one (8.8) and start with pre-trained weights (8.9). In agriculture, the bottleneck is almost always **annotation** – someone has to mark thousands of images or even individual pixels as maize or weed. That is why augmentation and transfer learning are particularly important here.
+
+**Further learning**
+
+- 📖 [Ioffe & Szegedy: “Batch Normalization” (ICML 2015)](https://arxiv.org/abs/1502.03167)
+:::
+
+## Data augmentation
+
+::: {.fig-h220}
+```{python}
+#| fig-align: center
+aug_fig(L, figsize=(12, 2.9))
+```
+:::
+
+- **Randomly modify** training images: flip, rotate, crop, brightness, shadow, blur
+- The network learns that these changes **do not change the class** → better generalisation
+- Only choose changes that **occur in practice** – and **never** apply them to the test data
+
+::: {.vertiefung}
+**Data augmentation** creates a slightly modified variant of every training image in every epoch. A maize plant remains a maize plant, whether the image is flipped, rotated by 30 degrees, a bit brighter or taken in the shadow of the tractor. By seeing such variants, the network learns to pay attention to the essential features and generalises better – it is one of the most effective measures against overfitting with images. In PyTorch, `torchvision.transforms` does this when loading the data.
+
+It is important to choose only changes that actually occur in the later application. For top views from a field robot, rotations and flips are unproblematic; for photos of fruit on the tree, “upside down” would be unrealistic. Colour changes must be used with care when the colour itself carries the information, for example for nutrient deficiency or disease symptoms. Augmentation belongs exclusively to training: validation and test data remain unchanged (chapter 6).
+
+**Further learning**
+
+- 🌐 [torchvision: “Transforming and augmenting images”](https://pytorch.org/vision/stable/transforms.html)
+:::
+
+## 8.8 Well-known architectures {#sec-architekturen .unterkapitel}
+
+From LeNet to ConvNeXt
+
+## ImageNet and the breakthrough of 2012
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+imagenet_fig(L, figsize=(11, 3.4))
+```
+:::
+
+- **ImageNet** competition: 1.2 million training images, 1000 classes
+- In 2012 **AlexNet** – a CNN on two GPUs – almost halves the error of the classic methods
+- From 2015 on, CNNs are **better than a trained human** on this test
+
+::: {.vertiefung}
+The **ImageNet Large Scale Visual Recognition Challenge** (ILSVRC) was the most important image recognition competition from 2010 to 2017 [@russakovsky2015imagenet]. The *top-5 error* was measured: an image counts as correctly recognised if the correct class is among the five most likely suggestions. Until 2011, methods with hand-crafted features won with about 26 % error. In 2012, **AlexNet** by Krizhevsky, Sutskever and Hinton reached 15.3 % [@krizhevsky2012alexnet] – a CNN with eight layers and 60 million parameters, trained on two graphics cards with ReLU, dropout and data augmentation. This is considered the starting point of today's deep learning wave.
+
+In the following years the error fell quickly: GoogLeNet reached 6.7 % in 2014, ResNet 3.6 % in 2015 – less than the roughly 5 % that Andrej Karpathy had measured as the human error rate in a self-experiment. This comparison must be taken with care: ImageNet contains many hard-to-distinguish dog breeds, and humans still recognise objects under changed conditions much more robustly (8.11).
+
+**Further learning**
+
+- 📖 [Krizhevsky, Sutskever, Hinton: “ImageNet Classification with Deep Convolutional Neural Networks” (NeurIPS 2012)](https://papers.nips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html)
+- 📖 [Russakovsky et al.: “ImageNet Large Scale Visual Recognition Challenge” (IJCV 2015)](https://arxiv.org/abs/1409.0575)
+:::
+
+## Going deeper: ResNet
+
+::: {.fig-h220}
+```{python}
+#| fig-align: center
+resblock_fig(L, figsize=(11, 2.8))
+```
+:::
+
+- Problem: very deep networks train **worse** than shallower ones – the gradient no longer gets through
+- **Residual block**: the input is **added** around the block → the block only learns the **change**
+- ResNet (2015): **152 layers**, ImageNet winner · the same idea is in every transformer (chapter 9)
+
+::: {.vertiefung}
+More layers mean a larger receptive field and more expressive power – but beyond about 20 to 30 layers, simple CNNs did not get better during training but worse. This was not due to overfitting, but to the fact that very deep networks are hard to optimise: the gradient becomes weaker and weaker on the long way back (similar to the RNN in chapter 9).
+
+**ResNet** solved this in 2015 with a simple idea [@he2016resnet]: every block gets a **shortcut** (*skip connection*) through which the input $x$ is added unchanged to the output. The block then only has to learn what it wants to change about $x$, $F(x)$. If in doubt, it learns $F(x) \approx 0$ and simply passes the input through – additional layers therefore cannot hurt. The gradient also flows back unhindered through the shortcuts. This made it possible to train networks with more than 100 layers. Residual connections are found in almost every deep architecture today, including the transformer block.
+
+**Further learning**
+
+- 📖 [He et al.: “Deep Residual Learning for Image Recognition” (CVPR 2016)](https://arxiv.org/abs/1512.03385)
+:::
+
+## Architectures at a glance
+
+| Architecture | Year | Parameters | Idea |
+|---|---|---|---|
+| LeNet-5 | 1998 | 60 k | first successful CNN (postcodes, cheques) |
+| AlexNet | 2012 | 60 M | ReLU, dropout, GPUs – the breakthrough |
+| VGG-16 | 2014 | 138 M | only 3 × 3 convolutions, very uniform |
+| ResNet-50 | 2015 | 26 M | residual blocks, very deep |
+| MobileNetV2 | 2018 | 3.4 M | efficient convolutions for smartphones and edge devices |
+| EfficientNet-B0 | 2019 | 5.3 M | scale width, depth and resolution together |
+| ConvNeXt-T | 2022 | 28 M | modernised ResNet, competes with vision transformers |
+
+: {.striped .spick}
+
+- For agricultural machines, **accuracy *and* run time** matter → small, efficient networks (chapter 11)
+
+::: {.vertiefung}
+The table shows some milestones. **LeNet-5** by Yann LeCun already recognised handwritten digits on cheques in 1998 [@lecun1998lenet]. **VGG** showed that many small 3 × 3 convolutions in a row achieve the same receptive field as large filters, but with fewer parameters [@simonyan2015vgg]. Incidentally, most parameters of AlexNet and VGG sit in the dense layers at the end – ResNet with global average pooling is much leaner despite its much greater depth.
+
+For use on agricultural machines, drones and robots, **efficient architectures** are important: **MobileNet** splits a convolution into one convolution per channel and a 1 × 1 convolution across the channels, saving a factor of about 8 to 9 in compute [@sandler2018mobilenetv2]. **EfficientNet** scales width, depth and image resolution systematically together [@tan2019efficientnet]. **ConvNeXt** showed in 2022 that a consistently modernised CNN can keep up with vision transformers (chapter 9) [@liu2022convnext]. In practice, an architecture is chosen by accuracy, run time on the target hardware and availability of pre-trained weights – all networks mentioned are available ready-made in `torchvision`.
+
+**Further learning**
+
+- 🌐 [torchvision: pre-trained models with accuracy and size](https://pytorch.org/vision/stable/models.html)
+:::
+
+## 8.9 Transfer learning {#sec-transfer .unterkapitel}
+
+A good model from few images of your own
+
+## Transfer learning
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+transfer_fig(L, figsize=(12, 3.5))
+```
+:::
+
+- **Pre-train** a network on a **large dataset** (e.g. ImageNet) – edges, textures, shapes are generally useful
+- **Replace the head** and retrain with your own images (*fine-tuning*)
+- Often good results with **a few hundred** images of your own – standard in practice
+
+::: {.vertiefung}
+Training a CNN from scratch needs many annotated images. However, the features of the early and middle layers – edges, textures, shapes – are useful for almost any image task, whether the network is to recognise dogs, cars or weeds. In **transfer learning** you therefore take a network that has already been trained on a large dataset such as ImageNet, replace the last layer with a new one for your own classes and continue training with your own images.
+
+There are two variants: with few images, you freeze the pre-trained network and train only the new head. With more images, you then also retrain the last layers or the whole network with a small learning rate (*fine-tuning*). The curve on the right is schematic but shows the typical picture: especially with little data of your own, the advantage is large. Meanwhile there are also models pre-trained self-supervised on hundreds of millions of images that deliver even more general features; the principle remains the same.
+
+**Further learning**
+
+- 🌐 [PyTorch tutorial: “Transfer Learning for Computer Vision”](https://pytorch.org/tutorials/beginner/transfer_learning_tutorial.html)
+:::
+
+## From the lab to the field
+
+| Dataset | Images | Result |
+|---|---|---|
+| **PlantVillage**: leaves in the lab, plain background | 54,306 | 99.35 % on lab images – **31.4 %** on images from other sources |
+| **DeepWeeds**: 8 weed species in the field, natural background | 17,509 | 95.7 % with ResNet-50 (transfer learning) |
+
+: {.striped}
+
+- A model is only as good as the **similarity of training and deployment data**
+- Collect data **under deployment conditions**: light, growth stages, soils, cameras, sites
+- Test separately **by field or season**, not randomly (chapter 6)
+
+::: {.vertiefung}
+The PlantVillage dataset contains over 54,000 photos of single leaves with 26 diseases on 14 crops, taken under controlled conditions in front of a plain background. A CNN reached 99.35 % accuracy on it – but only 31.4 % on images from other sources [@mohanty2016plantvillage]. The network had learned to distinguish the images of *this dataset*, not the diseases under any conditions. The authors stated this clearly themselves; nevertheless, the 99 % are often quoted without this caveat.
+
+The DeepWeeds dataset, in contrast, was deliberately recorded in the field: more than 17,000 images of eight weed species at eight sites in Australia, with a natural, cluttered background and other plants in the image [@olsen2019deepweeds]. With transfer learning on ResNet-50, the authors reached 95.7 %. The lesson for your own projects: training and test data must cover the variety of deployment, and the test must be split so that it checks this variety – for example separated by field, site or year (chapter 6, data drift).
+
+**Further learning**
+
+- 📖 [Mohanty, Hughes, Salathé: “Using Deep Learning for Image-Based Plant Disease Detection” (Frontiers in Plant Science 2016)](https://doi.org/10.3389/fpls.2016.01419)
+- 📖 [Olsen et al.: “DeepWeeds: A Multiclass Weed Species Image Dataset for Deep Learning” (Scientific Reports 2019)](https://doi.org/10.1038/s41598-018-38343-3) – dataset and code freely available on [GitHub](https://github.com/AlexOlsen/DeepWeeds)
+:::
+
+## 8.10 What has the network learned? {#sec-erklaeren .unterkapitel}
+
+Looking into the black box
+
+## Where does the network look?
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+cam_fig(L, figsize=(12, 3.5))
+```
+:::
+
+- **Grad-CAM**: heat map of the image regions that influence the decision for a class most
+- Reveals **shortcuts** (“Clever Hans”): the right answer for the wrong reason
+- Only a hint, not a proof – but an important tool when looking for errors
+
+::: {.vertiefung}
+A CNN delivers a class, but no justification. **Class activation maps** and their common variant **Grad-CAM** [@selvaraju2017gradcam] make visible which image regions mattered for the decision: you take the feature maps of the last convolutional layer and weight them by how strongly the output of the chosen class depends on them (via the gradient). The result is overlaid on the photo as a heat map.
+
+This is particularly valuable for discovering **shortcuts** (*shortcut learning*). A well-known case was a model that recognised horse images mainly by a copyright tag present in many horse photos of the dataset – so-called “Clever Hans” behaviour, named after a horse that seemed to be able to count but actually reacted to its owner's body language [@lapuschkin2019cleverhans]. In agriculture, a model can just as well learn to recognise “weed” by trial labels, a particular soil or the time of day, if these happen to correlate with the class. The figure is schematic.
+
+**Further learning**
+
+- 📖 [Selvaraju et al.: “Grad-CAM: Visual Explanations from Deep Networks” (ICCV 2017)](https://arxiv.org/abs/1610.02391)
+- 📖 [Lapuschkin et al.: “Unmasking Clever Hans predictors and assessing what machines really learn” (Nature Communications 2019)](https://www.nature.com/articles/s41467-019-08987-4)
+:::
+
+## Looking inside the network
+
+:::: {.columns}
+::: {.column width="50%"}
+**What does a neuron “see”?**
+
+- **Feature visualisation**: use gradient descent to create an image that activates a neuron maximally
+- Start from noise; the **pixels** are optimised instead of the weights
+- Result: edges → textures → object parts
+:::
+::: {.column width="50%"}
+**Try it yourself**
+
+- 🌐 [CNN Explainer](https://poloclub.github.io/cnn-explainer/): a small CNN, every computation visible
+- 🌐 [Distill: Feature Visualization](https://distill.pub/2017/feature-visualization/)
+- 📖 [Zeiler & Fergus (2014)](https://arxiv.org/abs/1311.2901): what individual layers detect
+:::
+::::
+
+::: {.vertiefung}
+In **feature visualisation** the training is reversed: the weights stay fixed, and the **pixels** of an image are changed by gradient descent so that a particular neuron or channel responds as strongly as possible. You start from random noise; after many steps an image emerges that shows what the neuron “fires” on. Without additional regularisation, this often produces high-frequency patterns that look meaningless to humans – a first hint at the adversarial attacks in 8.11.
+
+The work by Olah, Mordvintsev and Schubert in the online journal *Distill* shows impressively how the features develop from layer to layer: from edges and colours via textures and patterns to object parts such as eyes or wheels and whole objects [@olah2017featurevis]. Such visualisations are an important part of explainability research; however, they only show excerpts of a network with millions of parameters and do not replace careful evaluation.
+:::
+
+## 8.11 Adversarial attacks and robustness {#sec-adversarial .unterkapitel}
+
+When small changes have big consequences
+
+## Adversarial attacks
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+adv_fig(L, figsize=(12, 3.3))
+```
+:::
+
+$$x' = x + \varepsilon \cdot \text{sign}\big(\nabla_x \, \mathcal{L}(x, y)\big)$$
+
+- The image is changed so that the **loss increases** – gradient descent “the other way round”, on the pixels
+- **Invisible** to humans, a different class for the network
+
+::: {.vertiefung}
+In training, the weights are changed so that the loss decreases. In an **adversarial attack**, the input image is changed instead so that the loss for the correct class **increases**. The simplest method, the *fast gradient sign method* (FGSM), computes the gradient of the loss with respect to the pixels and shifts every pixel by a tiny amount $\varepsilon$ in the harmful direction [@goodfellow2015adversarial]. Changes of just one per cent of the value range, invisible to humans, make many networks misclassify with high confidence. The figure is schematic.
+
+That this is possible at all is due to the high dimension: each of the thousands of pixels contributes only a little, but all of them together in the same direction shift the output strongly. There are also **physical attacks**, such as stickers on traffic signs that fool a recognition system. For agricultural machines, targeted attacks have so far been less relevant than natural disturbances – but they show that a CNN “sees” differently from a human.
+
+**Further learning**
+
+- 📖 [Goodfellow, Shlens, Szegedy: “Explaining and Harnessing Adversarial Examples” (ICLR 2015)](https://arxiv.org/abs/1412.6572)
+- 🌐 [UvA Deep Learning Tutorials: “Adversarial Attacks”](https://uvadlc-notebooks.readthedocs.io/en/latest/tutorial_notebooks/tutorial10/Adversarial_Attacks.html) – with code to try out
+:::
+
+## Robustness in practice
+
+| Disturbance in the field | Countermeasure |
+|---|---|
+| backlight, shadows, dusk | diverse training data, augmentation, lighting on the device |
+| dust, raindrops, motion blur | augmentation, lens cleaning, exposure time |
+| new variety, different growth stage, different soil | collect more data, monitor drift (chapters 6, 11) |
+| different camera or mounting height | same hardware as in training or targeted retraining |
+| model uncertainty | check confidence, act safely when in doubt (e.g. do not spray) |
+
+: {.striped}
+
+- **Test robustness**: evaluate specifically on images with these disturbances, not only on “nice” images
+
+::: {.vertiefung}
+For applications in the field, **natural disturbances** are a bigger problem than targeted attacks: changing light, the shadow of the machine, dust on the lens, motion blur, new varieties, different soils. A model trained on sunny midday images can fail at dusk – without warning, with the same apparent confidence. Remedies are diverse training data, suitable augmentation, controlled lighting on the device (many spot-spraying systems use their own lighting) and monitoring of the input data during operation (chapter 11).
+
+It is also important what the system does when it is **uncertain**. For a weed sprayer, a false negative (missing a weed) is usually less critical than an error that damages the crop; for an autonomous vehicle, “stop when in doubt” is the safe choice. Such decisions belong to the system design and can be justified with the metrics from chapter 6.
+
+**Further learning**
+
+- 📖 [Hendrycks & Dietterich: “Benchmarking Neural Network Robustness to Common Corruptions and Perturbations” (ICLR 2019)](https://arxiv.org/abs/1903.12261)
+:::
+
+## 8.12 Detection and segmentation {#sec-detektion .unterkapitel}
+
+Not only *what*, but also *where*
+
+## Four tasks on one image
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+tasks_fig(L, figsize=(12, 3.5))
+```
+:::
+
+- **Classification**: one class for the whole image
+- **Object detection**: box (bounding box) + class per object → where to spray?
+- **Semantic segmentation**: a class **per pixel** · **instance segmentation**: additionally each plant separately
+
+::: {.vertiefung}
+For spot spraying, classification is not enough: the sprayer must know **where** the weed is. In **object detection**, the network delivers a box (*bounding box*) with class and confidence for each object found. How such results are evaluated with IoU and mAP was shown in chapter 6.9. In **semantic segmentation**, every pixel gets a class – soil, maize or weed. This is more precise than a box and allows, for example, measuring leaf area or distinguishing between closely spaced plants. **Instance segmentation** additionally separates individual plants of the same class, which is needed for counting plants or fruit, for example.
+
+All three tasks build on the same CNN features as classification; only the “head” at the end is different. That is why pre-trained networks can be used here too. The annotation effort, however, increases from task to task: an image label takes seconds, boxes minutes, a pixel-accurate mask considerably longer.
+:::
+
+## Object detection: from R-CNN to YOLO
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+yolo_fig(L, figsize=(12, 3.6))
+```
+:::
+
+- **Two-stage** (R-CNN 2014 → Faster R-CNN 2015): propose regions, then classify – accurate, slower
+- **Single-stage** (YOLO 2016): one pass predicts **all boxes at once** – real-time capable
+- **Non-maximum suppression**: merge overlapping boxes of the same object
+
+::: {.vertiefung}
+The first CNN detectors worked in two stages: **R-CNN** first proposed about 2000 image regions and classified each one separately with a CNN – accurate, but very slow at many seconds per image [@girshick2014rcnn]. **Faster R-CNN** let the same network compute the region proposals and thereby became considerably faster [@ren2015fasterrcnn]. **YOLO** (“You Only Look Once”) divides the image into a grid, and each cell predicts boxes, confidences and classes in a single pass [@redmon2016yolo]. This is fast enough for video streams and therefore very widespread in robotics and agricultural engineering; the YOLO family is still being developed further.
+
+Because many cells and proposals find the same object, overlapping boxes arise. **Non-maximum suppression** keeps the box with the highest confidence in each case and discards the others if their IoU with it exceeds a threshold. Newer approaches such as DETR use transformers (chapter 9) and do without this step [@carion2020detr]. For your own projects, there are libraries with which a pre-trained detector can be retrained on your own annotated images in a few lines.
+
+**Further learning**
+
+- 📖 [Redmon et al.: “You Only Look Once: Unified, Real-Time Object Detection” (CVPR 2016)](https://arxiv.org/abs/1506.02640)
+- 🌐 [Ultralytics documentation](https://docs.ultralytics.com/) – a widely used library for YOLO models
+:::
+
+## Segmentation with U-Net
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+unet_fig(L, figsize=(12, 3.7))
+```
+:::
+
+- **Encoder** shrinks and collects features, **decoder** enlarges back to image size
+- **Skip connections** bring fine details back from the encoder → sharp edges
+- Today also **foundation models** such as *Segment Anything* (SAM): masks for any object with a click
+
+::: {.vertiefung}
+For segmentation you need an image in full resolution at the end – with one class per pixel. **U-Net** was developed in 2015 for medical images and is still one of the most widely used architectures for this [@ronneberger2015unet]. The **encoder** is an ordinary CNN that reduces the resolution step by step and collects features. The **decoder** enlarges the feature maps step by step again. So that fine details are not lost, the feature maps of the encoder are passed directly to the matching stage of the decoder via **skip connections**. The U shape of the drawing gave the network its name.
+
+In agriculture, segmentation is used for example to separate plant and soil, to detect crop rows for guidance, to determine leaf areas and damage symptoms or to detect fruit. Since 2023, **Segment Anything** (SAM) has been a foundation model that delivers masks for almost any object when you click on it or give a box [@kirillov2023sam]. But it does not know *what* it is segmenting – for “weed or maize” you still need a trained model or a combination of both, for example to greatly speed up annotating your own data.
+
+**Further learning**
+
+- 📖 [Ronneberger, Fischer, Brox: “U-Net: Convolutional Networks for Biomedical Image Segmentation” (MICCAI 2015)](https://arxiv.org/abs/1505.04597)
+- 📖 [Kirillov et al.: “Segment Anything” (ICCV 2023)](https://arxiv.org/abs/2304.02643)
+:::
+
+## Chapter 8 at a glance
+
+:::: {.columns}
+::: {.column width="58%"}
+- **Convolution**: local filters, **shared weights**
+- **Size & parameters**: $\lfloor (n+2p-k)/s \rfloor + 1$ · $(k^2 C_\text{in} + 1)\,C_\text{out}$
+- **Pooling**, **receptive field** → hierarchy
+- **Structure**: conv blocks → GAP → softmax
+- **Training**: augmentation, **transfer learning**
+- **ResNet**: residual connections
+- **Grad-CAM**, Clever Hans, adversarial attacks
+- **Detection** (YOLO), **segmentation** (U-Net)
+:::
+::: {.column width="42%"}
+**Good sources for further learning**
+
+- 🌐 [CS231n: Convolutional Networks](https://cs231n.github.io/convolutional-networks/)
+- 🌐 [CNN Explainer](https://poloclub.github.io/cnn-explainer/)
+- ▶ [3Blue1Brown: But what is a convolution?](https://www.youtube.com/watch?v=KuXjwB4LzSA)
+- 📖 [Dive into Deep Learning, ch. 7–8](https://d2l.ai/chapter_convolutional-neural-networks/index.html)
+- 🌐 [PyTorch: Transfer Learning Tutorial](https://pytorch.org/tutorials/beginner/transfer_learning_tutorial.html)
+- 📖 [DeepWeeds dataset](https://github.com/AlexOlsen/DeepWeeds)
+:::
+::::
+
+::: {.vertiefung}
+**Self-check** – can you …
+
+1. explain why an MLP is unsuitable for images and which two assumptions a CNN makes?
+2. compute a convolution with a 3 × 3 filter by hand on a small numerical example?
+3. compute the output size of a convolutional layer for a given padding and stride?
+4. determine the number of parameters of a convolutional layer with 3 input and 16 output channels?
+5. describe what the filters of the first layer typically learn?
+6. explain what max pooling does and what it is for?
+7. state the receptive field after three 3 × 3 convolutions without pooling?
+8. explain the difference between flatten and global average pooling?
+9. name three sensible augmentations for top-view field images – and one to avoid?
+10. explain why residual connections make very deep networks trainable?
+11. describe how transfer learning works and when it pays off?
+12. use the PlantVillage example to explain why high test accuracy does not automatically mean fitness for practice?
+13. explain what Grad-CAM shows and what “Clever Hans” means?
+14. describe the principle of an adversarial attack with FGSM?
+15. distinguish classification, object detection, semantic and instance segmentation?
+:::
+
+## References {.quellen .scrollable}
+
+::: {#refs}
+:::

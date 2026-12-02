@@ -9,8 +9,10 @@ Slides (reveal.js) and study notes are generated from Markdown with [Quarto](htt
 
 | Chapter | Slides | Study notes |
 |---|---|---|
+| 1 What is AI? | [German](kapitel01/kapitel01.html) · [English](kapitel01/kapitel01.en.html) | [German](kapitel01/kapitel01-skript.html) · [English](kapitel01/kapitel01.en-skript.html) |
 | 6 Model evaluation | [German](kapitel06/kapitel06.html) · [English](kapitel06/kapitel06.en.html) | [German](kapitel06/kapitel06-skript.html) · [English](kapitel06/kapitel06.en-skript.html) |
 | 7 Neural networks | [German](kapitel07/kapitel07.html) · [English](kapitel07/kapitel07.en.html) | [German](kapitel07/kapitel07-skript.html) · [English](kapitel07/kapitel07.en-skript.html) |
+| 8 Convolutional neural networks | [German](kapitel08/kapitel08.html) · [English](kapitel08/kapitel08.en.html) | [German](kapitel08/kapitel08-skript.html) · [English](kapitel08/kapitel08.en-skript.html) |
 | 9 Sequences and transformers | [German](kapitel09/kapitel09.html) · [English](kapitel09/kapitel09.en.html) | [German](kapitel09/kapitel09-skript.html) · [English](kapitel09/kapitel09.en-skript.html) |
 | 10 LLMs, RAG and AI agents | [German](kapitel10/kapitel10.html) · [English](kapitel10/kapitel10.en.html) | [German](kapitel10/kapitel10-skript.html) · [English](kapitel10/kapitel10.en-skript.html) |
 | 11 Model optimization and deployment | [German](kapitel11/kapitel11.html) · [English](kapitel11/kapitel11.en.html) | [German](kapitel11/kapitel11-skript.html) · [English](kapitel11/kapitel11.en-skript.html) |
@@ -36,13 +38,13 @@ Optionally the browser remembers the session (switch in the panel, off by defaul
 
 ```bash
 pip install quarto-cli jupyter matplotlib numpy
-cd kapitel07        # or kapitel06, kapitel09, kapitel10, kapitel11
+cd kapitel07        # or kapitel01, kapitel06, kapitel08, kapitel09, kapitel10, kapitel11
 quarto render
 ```
 
 Each chapter is a separate Quarto project. Content lives in `_inhalt*.de.qmd` / `_inhalt*.en.qmd`, figures are
-generated with Python (`nnfig.py`, `evalfig.py`, `seqfig.py`, `llmfig.py`, `optfig.py`), interactive elements are in `widgets.js`,
-`nnlab_mini.js`, `metriken.js`, `seq.js`, `llm.js`, `optimierung.js` and `deployment.js`.
+generated with Python (`nnfig.py`, `evalfig.py`, `cnnfig.py`, `seqfig.py`, `llmfig.py`, `optfig.py`), interactive elements are in `widgets.js`,
+`nnlab_mini.js`, `metriken.js`, `cnn.js`, `seq.js`, `llm.js`, `optimierung.js` and `deployment.js`.
 
 ### Downloads (PDF and PowerPoint)
 

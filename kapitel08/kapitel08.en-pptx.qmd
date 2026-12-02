@@ -1,0 +1,21 @@
+---
+title: "Chapter 8 · Convolutional Neural Networks"
+subtitle: "Foundations of Artificial Intelligence"
+author: "Prof. Dr. Stefan Stiene · Osnabrück University of Applied Sciences"
+lang: en
+bibliography: literatur.bib
+online-url: "https://sstiene.github.io/grundlagen_der_ki/kapitel08/kapitel08.en.html"
+format:
+  pptx:
+    reference-doc: ../tools/hsos-vorlage.pptx
+    fig-format: png
+    fig-dpi: 200
+    output-file: kapitel08.en.pptx
+    filters: [../tools/pptx.lua]
+execute:
+  echo: false
+---
+
+<!-- PowerPoint-Export, wird von tools/downloads.py gebaut (nicht Teil von „quarto render“) -->
+
+{{< include _inhalt08.en.qmd >}}

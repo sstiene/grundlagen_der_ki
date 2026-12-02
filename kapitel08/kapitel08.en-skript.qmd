@@ -1,0 +1,31 @@
+---
+title: "Chapter 8 · Convolutional Neural Networks"
+subtitle: "Foundations of Artificial Intelligence"
+author: "Prof. Dr. Stefan Stiene · Osnabrück University of Applied Sciences"
+lang: en
+bibliography: literatur.bib
+format:
+  html:
+    toc: true
+    toc-title: "Contents"
+    toc-depth: 2
+    css: skript.css
+    embed-resources: true
+    fig-format: svg
+    html-math-method:
+      method: mathjax
+      url: libs/mathjax/tex-svg-full.js
+    include-after-body: widgets.html
+execute:
+  echo: false
+---
+
+::: {.zu-folien}
+[🎞 To the slides](kapitel08.en.html) · [Deutsche Version](kapitel08-skript.html)
+:::
+
+{{< include _inhalt08.en.qmd >}}
+
+::: {.lizenz}
+© 2026 Prof. Dr. Stefan Stiene, Osnabrück University of Applied Sciences. Texts and own figures are licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). Excluded are cited and linked third-party content and bundled libraries (own licences).
+:::

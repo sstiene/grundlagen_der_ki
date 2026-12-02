@@ -198,9 +198,10 @@ const ICON = {
   welt:   '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>'
 };
 const KAP = [
-  { nr: 1,  icon: 'idee',   de: 'Was ist KI?', en: 'What is AI?',
-    tde: 'Begriffe, Geschichte und Teilgebiete der KI, schwache und starke KI, Chancen in der Landwirtschaft.',
-    ten: 'Terms, history and subfields of AI, narrow vs. general AI, opportunities in agriculture.' },
+  { nr: 1,  icon: 'idee',   de: 'Was ist KI?', en: 'What is AI?', dir: 'kapitel01', fertig: true,
+    tde: 'Definitionen und der rationale Agent, schwache und starke KI, Turing-Test, Geschichte, Teilgebiete, Logik und Expertensysteme, Wissensgraphen, Suche mit A*, Planung, warum Maschinelles Lernen, KI in der Landwirtschaft.',
+    ten: 'Definitions and the rational agent, weak and strong AI, Turing test, history, subfields, logic and expert systems, knowledge graphs, search with A*, planning, why machine learning, AI in agriculture.',
+    chips: [['11', 'Unterkapitel', 'sections'], ['Widgets:', 'Regeln · Wegsuche', 'rules · path search']] },
   { nr: 2,  icon: 'modell', de: 'Modellbildung & Maschinelles Lernen', en: 'Modelling & machine learning',
     tde: 'Vom Problem zum Modell, Lernparadigmen, Merkmale, Hypothesen und Generalisierung.',
     ten: 'From problem to model, learning paradigms, features, hypotheses and generalisation.' },
@@ -221,9 +222,10 @@ const KAP = [
     tde: 'Perceptron, Aktivierungen, Matrixschreibweise, Backpropagation, Training in PyTorch, Optimierer, Regularisierung, Hyperparameter.',
     ten: 'Perceptron, activations, matrix notation, backpropagation, training in PyTorch, optimisers, regularisation, hyperparameters.',
     chips: [['13', 'Unterkapitel', 'sections'], ['Widget:', 'NN Lab Mini', 'NN Lab Mini']] },
-  { nr: 8,  icon: 'cnn',    de: 'Convolutional Neural Networks', en: 'Convolutional neural networks',
-    tde: 'Faltung, Pooling, CNN-Architekturen, Transfer Learning und Bildverarbeitung auf dem Feld.',
-    ten: 'Convolution, pooling, CNN architectures, transfer learning and image processing in the field.' },
+  { nr: 8,  icon: 'cnn',    de: 'Convolutional Neural Networks', en: 'Convolutional neural networks', dir: 'kapitel08', fertig: true,
+    tde: 'Faltung, Padding und Kanäle, Pooling, CNN-Aufbau in PyTorch, Augmentation, ResNet und effiziente Netze, Transfer Learning, Grad-CAM, Adversarial Attacks, Objekterkennung und Segmentierung.',
+    ten: 'Convolution, padding and channels, pooling, building a CNN in PyTorch, augmentation, ResNet and efficient networks, transfer learning, Grad-CAM, adversarial attacks, detection and segmentation.',
+    chips: [['12', 'Unterkapitel', 'sections'], ['Widgets:', 'Faltung · CNN-Rechner', 'convolution · CNN calculator']] },
   { nr: 9,  icon: 'seq',    de: 'Sequenzen & Transformer', en: 'Sequences & transformers', dir: 'kapitel09', fertig: true,
     tde: 'Zeitreihen, RNN und LSTM, Token und Embeddings, Positionskodierung, Attention, der Transformer-Block, Encoder und Decoder, Skalierung, Mixture of Experts und multimodale Modelle.',
     ten: 'Time series, RNN and LSTM, tokens and embeddings, positional encoding, attention, the transformer block, encoder and decoder, scaling, mixture of experts and multimodal models.',
