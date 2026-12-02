@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-01T23:28:06.235769</dc:date>
+    <dc:date>2026-12-02T07:07:13.764223</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -36,7 +36,7 @@ L 98.146848 60.553102
 L 27.934531 60.553102 
 L 27.934531 130.765419 
 z
-" clip-path="url(#pa000486c36)" style="fill: none; stroke: #1f9d6b; stroke-width: 3; stroke-linejoin: miter"/>
+" clip-path="url(#p664ad93741)" style="fill: none; stroke: #1f9d6b; stroke-width: 3; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
     <path d="M 71.817229 104.4358 
@@ -45,7 +45,7 @@ L 142.029545 34.223484
 L 71.817229 34.223484 
 L 71.817229 104.4358 
 z
-" clip-path="url(#pa000486c36)" style="fill: none; stroke-dasharray: 11.1,4.8; stroke-dashoffset: 0; stroke: #e67e22; stroke-width: 3; stroke-linejoin: miter"/>
+" clip-path="url(#p664ad93741)" style="fill: none; stroke-dasharray: 11.1,4.8; stroke-dashoffset: 0; stroke: #e67e22; stroke-width: 3; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
     <path d="M 71.817229 104.4358 
@@ -53,7 +53,7 @@ L 98.146848 104.4358
 L 98.146848 60.553102 
 L 71.817229 60.553102 
 z
-" clip-path="url(#pa000486c36)" style="fill: #2f6fdf; opacity: 0.35; stroke: #2f6fdf; stroke-linejoin: miter"/>
+" clip-path="url(#p664ad93741)" style="fill: #2f6fdf; opacity: 0.35; stroke: #2f6fdf; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
     <!-- IoU = 0,13 → kein Treffer (FP) -->
@@ -436,7 +436,7 @@ L 309.466848 60.553102
 L 239.254531 60.553102 
 L 239.254531 130.765419 
 z
-" clip-path="url(#pb58ff00a75)" style="fill: none; stroke: #1f9d6b; stroke-width: 3; stroke-linejoin: miter"/>
+" clip-path="url(#pcb75f37927)" style="fill: none; stroke: #1f9d6b; stroke-width: 3; stroke-linejoin: miter"/>
    </g>
    <g id="patch_6">
     <path d="M 260.318226 118.127202 
@@ -445,7 +445,7 @@ L 330.530543 47.914885
 L 260.318226 47.914885 
 L 260.318226 118.127202 
 z
-" clip-path="url(#pb58ff00a75)" style="fill: none; stroke-dasharray: 11.1,4.8; stroke-dashoffset: 0; stroke: #e67e22; stroke-width: 3; stroke-linejoin: miter"/>
+" clip-path="url(#pcb75f37927)" style="fill: none; stroke-dasharray: 11.1,4.8; stroke-dashoffset: 0; stroke: #e67e22; stroke-width: 3; stroke-linejoin: miter"/>
    </g>
    <g id="patch_7">
     <path d="M 260.318226 118.127202 
@@ -453,7 +453,7 @@ L 309.466848 118.127202
 L 309.466848 60.553102 
 L 260.318226 60.553102 
 z
-" clip-path="url(#pb58ff00a75)" style="fill: #2f6fdf; opacity: 0.35; stroke: #2f6fdf; stroke-linejoin: miter"/>
+" clip-path="url(#pcb75f37927)" style="fill: #2f6fdf; opacity: 0.35; stroke: #2f6fdf; stroke-linejoin: miter"/>
    </g>
    <g id="text_2">
     <!-- IoU = 0,40 → kein Treffer (FP) -->
@@ -524,7 +524,7 @@ L 520.786848 60.553102
 L 450.574531 60.553102 
 L 450.574531 130.765419 
 z
-" clip-path="url(#p4f4faefe4e)" style="fill: none; stroke: #1f9d6b; stroke-width: 3; stroke-linejoin: miter"/>
+" clip-path="url(#p2b93369455)" style="fill: none; stroke: #1f9d6b; stroke-width: 3; stroke-linejoin: miter"/>
    </g>
    <g id="patch_9">
     <path d="M 455.840455 127.605865 
@@ -533,7 +533,7 @@ L 526.052771 57.393548
 L 455.840455 57.393548 
 L 455.840455 127.605865 
 z
-" clip-path="url(#p4f4faefe4e)" style="fill: none; stroke-dasharray: 11.1,4.8; stroke-dashoffset: 0; stroke: #e67e22; stroke-width: 3; stroke-linejoin: miter"/>
+" clip-path="url(#p2b93369455)" style="fill: none; stroke-dasharray: 11.1,4.8; stroke-dashoffset: 0; stroke: #e67e22; stroke-width: 3; stroke-linejoin: miter"/>
    </g>
    <g id="patch_10">
     <path d="M 455.840455 127.605865 
@@ -541,7 +541,7 @@ L 520.786848 127.605865
 L 520.786848 60.553102 
 L 455.840455 60.553102 
 z
-" clip-path="url(#p4f4faefe4e)" style="fill: #2f6fdf; opacity: 0.35; stroke: #2f6fdf; stroke-linejoin: miter"/>
+" clip-path="url(#p2b93369455)" style="fill: #2f6fdf; opacity: 0.35; stroke: #2f6fdf; stroke-linejoin: miter"/>
    </g>
    <g id="text_3">
     <!-- IoU = 0,79 → Treffer (TP) -->
@@ -1233,13 +1233,13 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="pa000486c36">
+  <clipPath id="p664ad93741">
    <rect x="13.892067" y="21.936328" width="147.445865" height="122.871554"/>
   </clipPath>
-  <clipPath id="pb58ff00a75">
+  <clipPath id="pcb75f37927">
    <rect x="225.212067" y="21.936328" width="147.445865" height="122.871554"/>
   </clipPath>
-  <clipPath id="p4f4faefe4e">
+  <clipPath id="p2b93369455">
    <rect x="436.532067" y="21.936328" width="147.445865" height="122.871554"/>
   </clipPath>
  </defs>

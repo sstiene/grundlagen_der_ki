@@ -137,6 +137,40 @@ h2.unterkapitel, .unterkapitel > h2 { border: none; border-left: 10px solid #00B
 
 /* LLM-Widgets (Kapitel 10, llm.js): sampling, rag, agent */
 .nn-widget[data-widget="sampling"], .nn-widget[data-widget="rag"], .nn-widget[data-widget="agent"] { font-size: 14px; text-align: left; }
+/* Sequenz-Widgets (Kapitel 9, seq.js): gedaechtnis, embedding, attention */
+.gd-svg { max-width: 760px; margin: 0 auto; }
+.gd-plot { width: 100%; height: auto; display: block; }
+.gd-plot .ax { stroke: #999; stroke-width: 1; }
+.gd-plot .gr { stroke: #e3e6ea; stroke-width: 1; }
+.gd-plot .lb { font-size: 11px; fill: #666; }
+.gd-plot .lg { font-size: 12px; fill: #333; }
+.gd-plot .tb { fill: #00B0F0; } .gd-plot .tr { fill: #D62728; }
+.gd-plot .rain { fill: #00B0F0; opacity: .55; }
+.gd-plot .hl { fill: none; stroke: #D62728; stroke-width: 2.4; }
+.gd-plot .ib { fill: #2F6FDF; opacity: .75; } .gd-plot .ib.ev { fill: #E67E22; opacity: 1; }
+.em-box, .at-box { display: flex; gap: 14px; justify-content: center; align-items: flex-start; }
+.em-plot { width: 560px; max-width: 64%; }
+.em-plot svg { width: 100%; height: auto; display: block; background: #fafbfc; border-radius: 8px; }
+.em-plot .ax { stroke: #ddd; } .em-plot .lb { font-size: 11px; fill: #888; }
+.em-plot .em-pt { cursor: pointer; } .em-plot .em-pt text { font-size: 12px; fill: #555; }
+.em-plot .em-pt.on text { font-weight: bold; fill: #111; font-size: 13px; }
+.em-plot .vq { stroke: #bbb; stroke-dasharray: 4 3; } .em-plot .nb { stroke: #8E44AD; stroke-width: 2; }
+.em-plot .an { stroke: #D62728; stroke-width: 2.4; } .em-plot .em-star { fill: #D62728; font-size: 18px; }
+.em-ana { display: inline-flex; gap: 6px; align-items: flex-end; } .em-ana > b { font-size: 18px; padding-bottom: 2px; }
+.em-side, .at-side { flex: 1; max-width: 320px; font-size: 14.5px; }
+.em-side table { border-collapse: collapse; margin: 4px 0; font-size: 13.5px; }
+.em-side td { padding: 1px 12px 1px 0; } .em-side td + td { font-variant-numeric: tabular-nums; color: #555; }
+.em-side tr.best td { color: #D62728; font-weight: bold; }
+.em-note { font-size: 13px; color: #666; margin: 6px 0 0 0; line-height: 1.35; }
+.at-row { display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; margin: 4px 0 8px 0; }
+.at-tok { display: inline-flex; flex-direction: column; align-items: center; padding: 3px 8px; border: 1px solid #e0c09a; border-radius: 6px; cursor: pointer; font-size: 15px; line-height: 1.2; }
+.at-tok small { font-size: 11px; color: #555; } .at-tok.q { color: #fff; font-weight: bold; border-color: #E67E22; } .at-tok.q small { color: #fff; }
+.at-mat table { border-collapse: collapse; font-size: 13px; }
+.at-mat th { font-weight: normal; color: #555; text-align: right; padding: 0 5px 0 0; white-space: nowrap; }
+.at-mat th.c { height: 70px; vertical-align: bottom; padding: 0; } .at-mat th.c span { display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg); }
+.at-mat td { width: 30px; height: 22px; border: 1px solid #f1f1f1; padding: 0; }
+.at-mat tr[data-i] { cursor: pointer; } .at-mat tr.q th { color: #E67E22; font-weight: bold; } .at-mat tr.q td { border-top: 2px solid #E67E22; border-bottom: 2px solid #E67E22; }
+.at-sum { font-size: 14px; margin: 4px 0; line-height: 1.5; }
 .lw-ctrl { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; justify-content: center; background: #f4f5f7; border-radius: 8px; padding: 4px 10px; margin-bottom: 6px; }
 .lw-sl { display: flex; flex-direction: column; font-size: 12.5px; }
 .lw-sl select, .lw-sl input[type=text] { font-size: 13px; }

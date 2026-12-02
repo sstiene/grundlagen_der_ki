@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="kapitel09.en_files/libs/clipboard/clipboard.min.js"></script>
+<script src="kapitel09.en_files/libs/quarto-html/tabby.min.js"></script>
+<script src="kapitel09.en_files/libs/quarto-html/popper.min.js"></script>
+<script src="kapitel09.en_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="kapitel09.en_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="kapitel09.en_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="kapitel09.en_files/libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.11.9">
+
+  <meta name="author" content="Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences">
+  <title>Chapter 9 · Sequences and Transformers</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="kapitel09.en_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="kapitel09.en_files/libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for citations */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+    }
+    .hanging-indent div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }  </style>
+  <link rel="stylesheet" href="kapitel09.en_files/libs/revealjs/dist/theme/quarto-9dfec9f130fdaa5d36bfc5d41af15a3b.css">
+  <link href="kapitel09.en_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="kapitel09.en_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="kapitel09.en_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="kapitel09.en_files/libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+  <link href="kapitel09.en_files/libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+  <link href="kapitel09.en_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">Chapter 9 · Sequences and Transformers</h1>
+  <p class="subtitle">Foundations of Artificial Intelligence</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
+</div>
+</div>
+</div>
+
+</section>
+<section id="learning-objectives" class="slide level2">
+<h2>Learning objectives</h2>
+<div class="lernziele zweispaltig">
+<p>In this chapter you will learn:</p>
+<ul>
+<li><a href="#/sec-sequenz"><span class="nr">9.1</span>Sequential data</a></li>
+<li><a href="#/sec-rnn"><span class="nr">9.2</span>Recurrent networks</a></li>
+<li><a href="#/sec-lstm"><span class="nr">9.3</span>LSTM and GRU</a></li>
+<li><a href="#/sec-token"><span class="nr">9.4</span>From text to tokens</a></li>
+<li><a href="#/sec-embedding"><span class="nr">9.5</span>Embeddings</a></li>
+<li><a href="#/sec-position"><span class="nr">9.6</span>Positional encoding</a></li>
+<li><a href="#/sec-attention"><span class="nr">9.7</span>Attention</a></li>
+<li><a href="#/sec-block"><span class="nr">9.8</span>The transformer block</a></li>
+<li><a href="#/sec-varianten"><span class="nr">9.9</span>Encoder, decoder, decoder-only</a></li>
+<li><a href="#/sec-skalierung"><span class="nr">9.10</span>Training and scaling</a></li>
+<li><a href="#/sec-moe"><span class="nr">9.11</span>Mixture of experts</a></li>
+<li><a href="#/sec-multimodal"><span class="nr">9.12</span>Multimodal models</a></li>
+</ul>
+</div>
+</section>
+<section id="sec-sequenz" class="slide level2 unterkapitel">
+<h2>9.1 Sequential data</h2>
+<p>When order matters</p>
+</section>
+<section id="when-order-matters" class="slide level2">
+<h2>When order matters</h2>
+<div class="fig-h300">
+<div id="fb38073c" class="cell" data-execution_count="2">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel09.en_files/figure-revealjs/cell-3-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Sequence</strong>: an ordered series of values – time series, text, audio, the path of a robot</li>
+<li>The meaning depends on the <strong>order</strong> and on the <strong>history</strong></li>
+<li>So far (MLP, CNN): every input is judged <strong>independently</strong> of the previous one</li>
+</ul>
+<div class="vertiefung">
+<p>In chapters 7 and 8 a network made a decision for each input without knowing what it had seen before: an image patch is a weed or it is not. Many data, however, are <strong>sequences</strong> in which the order carries information. Today’s soil moisture depends on the rain of the past days, the NDVI curve of a field over the season says more about the crop and the yield than a single satellite image, and in a sentence the word order decides who bites whom.</p>
+<p>Typical sequence data in agriculture are sensor time series (soil, weather, barn climate), satellite time series, machine data from the CAN bus, tracks of field robots, audio signals (coughing in a pig barn) and of course text – from operator manuals to advisory documents. This chapter shows two answers to the question of how a network handles such data: <strong>recurrent networks</strong>, which carry a state along step by step, and <strong>transformers</strong>, which look at all elements at once and relate them through <em>attention</em>. Transformers are the basis of today’s language models (chapter 10).</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://d2l.ai/chapter_recurrent-neural-networks/">Zhang et al.: <em>Dive into Deep Learning</em>, ch.&nbsp;9 “Recurrent Neural Networks”</a> – free online, with code</li>
+<li>🌐 <a href="http://introtodeeplearning.com/">MIT 6.S191: Introduction to Deep Learning</a> – lecture “Deep Sequence Modeling” with slides and video</li>
+</ul>
+</div>
+</section>
+<section id="why-mlps-and-cnns-reach-their-limits-here" class="slide level2">
+<h2>Why MLPs and CNNs reach their limits here</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Obvious attempt: a sliding window</strong></p>
+<ul>
+<li>the last <em>k</em> values as input to an MLP</li>
+<li><em>k</em> is fixed – longer dependencies are lost</li>
+<li>every position has <strong>its own weights</strong>: a pattern has to be learned anew at every position</li>
+<li>text has <strong>variable length</strong></li>
+</ul>
+</div><div class="column" style="width:50%;">
+<p><strong>What a sequence model should do</strong></p>
+<ul>
+<li>process sequences of <strong>any length</strong></li>
+<li>take the <strong>order</strong> into account</li>
+<li>recognise the same pattern everywhere (<strong>shared weights</strong>)</li>
+<li>use information from <strong>far back</strong></li>
+</ul>
+</div></div>
+<div class="vertiefung">
+<p>An obvious approach is the <strong>sliding window</strong>: you give an MLP the measurements of the last seven days and let it predict tomorrow’s soil moisture. For short dependencies this often works well – and classic methods such as gradient boosting on such “lag” features are a strong baseline in practice. The limits show quickly, though: the model does not see what happened eight days ago. In addition, every position in the window has its own weights; the fact that heavy rain on Monday and on Wednesday has the same effect must be learned separately for each position.</p>
+<p>A sequence model should therefore process sequences of any length, use the same weights at every position (much like a CNN slides the same filter over the whole image) and also take information from far back into account. Recurrent networks achieve this by passing a state from step to step. Transformers achieve it by letting every element access all others directly.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://d2l.ai/chapter_recurrent-neural-networks/sequence.html">Zhang et al.: <em>Dive into Deep Learning</em>, section “Working with Sequences”</a></li>
+</ul>
+</div>
+</section>
+<section id="sec-rnn" class="slide level2 unterkapitel">
+<h2>9.2 Recurrent networks</h2>
+<p>A state that travels along</p>
+</section>
+<section id="the-idea-a-state-that-travels-along" class="slide level2">
+<h2>The idea: a state that travels along</h2>
+<div class="fig-h260">
+<div id="f036fbfc" class="cell" data-execution_count="3">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel09.en_files/figure-revealjs/cell-4-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p><span class="math display">\[h_t = \tanh\left(W_{h}\, h_{t-1} + W_{x}\, x_t + b\right) \qquad y_t = W_y\, h_t\]</span></p>
+<ul>
+<li>The <strong>hidden state</strong> <span class="math inline">\(h_t\)</span> summarises the sequence so far – the “memory”</li>
+<li><strong>The same weights</strong> in every time step → any length</li>
+</ul>
+<div class="vertiefung">
+<p>A <strong>recurrent neural network</strong> (RNN) processes a sequence element by element. In each step it receives two inputs: the current value <span class="math inline">\(x_t\)</span> and its own state <span class="math inline">\(h_{t-1}\)</span> from the previous step. From these it computes a new state <span class="math inline">\(h_t\)</span> and, if desired, an output <span class="math inline">\(y_t\)</span>. The state is a vector that contains everything the network has “kept” about the sequence so far.</p>
+<p>The two drawings mean the same thing: on the left the compact form with a feedback loop, on the right the network <strong>unrolled</strong> over time. Unrolled, the RNN looks like a very deep feed-forward network – with the difference that all layers <strong>share the same weights</strong> <span class="math inline">\(W_h\)</span>, <span class="math inline">\(W_x\)</span>. That is why the RNN can process sequences of any length, and a pattern it has learned at one position is recognised at every other position too.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>▶ <a href="https://www.youtube.com/watch?v=AsNTP8Kwu80">StatQuest: “Recurrent Neural Networks (RNNs), Clearly Explained!!!” (YouTube, 17 min)</a></li>
+<li>🌐 <a href="https://karpathy.github.io/2015/05/21/rnn-effectiveness/">Andrej Karpathy: “The Unreasonable Effectiveness of Recurrent Neural Networks”</a> – a classic with many examples</li>
+</ul>
+</div>
+</section>
+<section id="inputoutput-patterns" class="slide level2">
+<h2>Input–output patterns</h2>
+<div class="fig-h300">
+<div id="f9f556c1" class="cell" data-execution_count="4">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel09.en_files/figure-revealjs/cell-5-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>many → one</strong>: whole sequence → one prediction (yield, disease yes/no)</li>
+<li><strong>many → many</strong>: one output per time step (state recognition) or a new sequence (translation)</li>
+<li><strong>one → many</strong>: generate a sequence from one input (image captioning)</li>
+</ul>
+<div class="vertiefung">
+<p>Because an RNN <em>can</em> but does not <em>have to</em> produce an output in every step, very different tasks can be modelled. In <strong>many → one</strong>, the network reads a whole sequence, for example the weather of a season, and only the last state is used for the prediction, for example of the yield. In <strong>many → many (synchronous)</strong> there is an output at every time step – for example whether a machine is currently ploughing, turning or transporting.</p>
+<p>In <strong>many → many (delayed)</strong>, a first network (encoder) reads the whole input and a second one (decoder) generates a new sequence of a different length from it. This <em>sequence-to-sequence</em> principle was introduced for machine translation in 2014 <span class="citation" data-cites="cho2014gru">(<a href="#/references" role="doc-biblioref" onclick="">Cho et al. 2014</a>)</span>. An extension allowed the decoder to look at matching positions of the input for every word <span class="citation" data-cites="bahdanau2015attention">(<a href="#/references" role="doc-biblioref" onclick="">Bahdanau et al. 2015</a>)</span> – the birth of <strong>attention</strong> (9.7).</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/1409.0473">Bahdanau, Cho, Bengio: “Neural Machine Translation by Jointly Learning to Align and Translate” (ICLR 2015)</a> – the first attention</li>
+</ul>
+</div>
+</section>
+<section id="training-and-vanishing-gradients" class="slide level2">
+<h2>Training and vanishing gradients</h2>
+<div class="fig-h260">
+<div id="963fa097" class="cell" data-execution_count="5">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel09.en_files/figure-revealjs/cell-6-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>Training: backpropagation through the unrolled network (<strong>backpropagation through time</strong>)</li>
+<li>In every step back, the gradient is multiplied by (roughly) the same factor</li>
+<li>Factor &lt; 1 → it <strong>vanishes</strong>: early inputs have hardly any influence · factor &gt; 1 → it <strong>explodes</strong></li>
+</ul>
+<div class="vertiefung">
+<p>An RNN is trained like any other network: compute the loss, determine the gradients by backpropagation, adjust the weights (chapter 7). To do this, the network is unrolled over the sequence and the computation runs backwards through all time steps – this is called <em>backpropagation through time</em>. In every step the gradient is multiplied by the feedback weight and the derivative of <span class="math inline">\(\tanh\)</span>.</p>
+<p>If this factor is smaller than 1, the gradient shrinks exponentially: after 20 steps with a factor of 0.5, less than a millionth remains. The network can then no longer learn that an event 20 days ago mattered – the problem of <strong>vanishing gradients</strong> <span class="citation" data-cites="hochreiter1997lstm">(<a href="#/references" role="doc-biblioref" onclick="">Hochreiter and Schmidhuber 1997</a>)</span>. If the factor is larger than 1, the gradient grows explosively and training becomes unstable; <em>gradient clipping</em>, i.e.&nbsp;limiting the length of the gradient, helps against this. Against vanishing, only different cells help – LSTM and GRU.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://d2l.ai/chapter_recurrent-neural-networks/bptt.html">Zhang et al.: <em>Dive into Deep Learning</em>, section “Backpropagation Through Time”</a></li>
+</ul>
+</div>
+</section>
+<section id="sec-lstm" class="slide level2 unterkapitel">
+<h2>9.3 LSTM and GRU</h2>
+<p>Remembering and forgetting on purpose</p>
+</section>
+<section id="the-lstm-cell" class="slide level2">
+<h2>The LSTM cell</h2>
+<div class="fig-h300">
+<div id="c8f3f32f" class="cell" data-execution_count="6">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel09.en_files/figure-revealjs/cell-7-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>The <strong>cell state</strong> <span class="math inline">\(c_t\)</span> runs through time like on a conveyor belt – changed only by × and +</li>
+<li><strong>Gates</strong> (sigmoid, values 0 … 1) decide what is forgotten, stored and passed on</li>
+<li><strong>GRU</strong>: simplified variant with two gates, often similarly good</li>
+</ul>
+<div class="vertiefung">
+<p><strong>Long short-term memory</strong> (LSTM) was introduced in 1997 by Sepp Hochreiter and Jürgen Schmidhuber to solve the problem of vanishing gradients <span class="citation" data-cites="hochreiter1997lstm">(<a href="#/references" role="doc-biblioref" onclick="">Hochreiter and Schmidhuber 1997</a>)</span>. Its core is an additional <strong>cell state</strong> <span class="math inline">\(c_t\)</span> that runs through time and is changed only by a multiplication (forgetting) and an addition (storing something new): <span class="math inline">\(c_t = f_t \odot c_{t-1} + i_t \odot g_t\)</span>. If the forget gate <span class="math inline">\(f_t\)</span> is close to 1, information and gradient flow almost undamped over many steps – the “conveyor belt”.</p>
+<p>The three <strong>gates</strong> are small layers with a sigmoid activation (chapter 7) that deliver values between 0 (“closed”) and 1 (“open”). They are computed from the current input and the previous state, so they are learned themselves: the network learns <em>when</em> to remember something and <em>when</em> to forget – for example to keep the information “frost during flowering” until harvest. The <strong>gated recurrent unit</strong> (GRU) gets by with two gates and has fewer parameters <span class="citation" data-cites="cho2014gru">(<a href="#/references" role="doc-biblioref" onclick="">Cho et al. 2014</a>)</span>. In 2024, Hochreiter’s group presented <strong>xLSTM</strong>, a modernised variant that parallelises better <span class="citation" data-cites="beck2024xlstm">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Beck et al.</span> 2024</a>)</span>.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://colah.github.io/posts/2015-08-Understanding-LSTMs/">Christopher Olah: “Understanding LSTM Networks”</a> – the best-known illustrated explanation</li>
+<li>📖 <a href="https://d2l.ai/chapter_recurrent-modern/lstm.html">Zhang et al.: <em>Dive into Deep Learning</em>, “Long Short-Term Memory (LSTM)”</a></li>
+</ul>
+</div>
+</section>
+<section id="interactive-how-long-does-the-network-remember" class="slide level2">
+<h2>Interactive: how long does the network remember?</h2>
+<div class="nl-aufgabe">
+<p><strong>Task:</strong> It rains on day 8. How much influence does the rain have on day 40 in the simple RNN with <span class="math inline">\(w = 0.8\)</span>? Move <span class="math inline">\(w\)</span> to 1.1. Switch to the LSTM: with which forget gate <span class="math inline">\(f\)</span> is the rain still clearly “noticeable” on day 40?</p>
+</div>
+<div class="nn-widget" data-widget="gedaechtnis" data-modell="rnn" data-w="0.8" data-f="0.97" data-tag="8">
+
+</div>
+<div class="vertiefung">
+<p>The widget computes an RNN and a strongly simplified LSTM cell with <strong>one</strong> neuron. The input is 0 everywhere; only on one day does it rain (value 1). The top shows how the state reacts to the rain and then decays again. The bottom shows, for every day, how strongly a small change of the input on that day would change the state on day 40 – exactly the gradient that training needs to learn a relationship. The scale is logarithmic: each grid line is a factor of 100.</p>
+<p>In the RNN, the influence drops by about the factor <span class="math inline">\(w \cdot \tanh'\)</span> with every step: with <span class="math inline">\(w = 0.8\)</span> the rain is practically forgotten after 32 days. With <span class="math inline">\(w &gt; 1\)</span> the state “gets stuck” instead – but then the network can hardly be controlled any more. In the LSTM, the forget gate <span class="math inline">\(f\)</span> directly determines how much is kept per step; with <span class="math inline">\(f = 0.99\)</span>, about 72 % remains after 32 steps. In a real LSTM, <span class="math inline">\(f\)</span> is not a fixed value but is computed from the data in every step.</p>
+</div>
+</section>
+<section id="time-series-in-practice" class="slide level2">
+<h2>Time series in practice</h2>
+<table class="table-striped caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Strength</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Gradient boosting with lag features</strong></td>
+<td>fast, robust, little data needed</td>
+<td>soil moisture tomorrow from the last 7 days</td>
+</tr>
+<tr class="even">
+<td><strong>1D CNN / TCN</strong></td>
+<td>local patterns, easy to parallelise</td>
+<td>vibration pattern of a bearing</td>
+</tr>
+<tr class="odd">
+<td><strong>LSTM / GRU</strong></td>
+<td>long dependencies, little compute per step</td>
+<td>yield forecast from weather and NDVI history</td>
+</tr>
+<tr class="even">
+<td><strong>Transformer</strong></td>
+<td>very long contexts, large data, pre-trained models</td>
+<td>satellite time series of many fields, text</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Always start with a <strong>simple baseline</strong> (chapter 6) – it often beats the deep network</li>
+</ul>
+<div class="vertiefung">
+<p>For tabular time series with a few thousand data points, classic methods are often hard to beat: you compute features such as “rainfall in the last 3 days” or “temperature sum since sowing” and train a gradient boosting model. This is fast, easy to explain and needs little data. <strong>1D CNNs</strong> (or <em>temporal convolutional networks</em>) slide filters along the time axis and recognise local patterns, for example in vibration data. <strong>LSTM and GRU</strong> are strong when long dependencies matter and when the computation has to run step by step on small hardware, for example on a control unit (chapter 11).</p>
+<p><strong>Transformers</strong> usually need more data, but shine with very long sequences and when pre-trained models exist. For time series there are now such “foundation models” that deliver useful forecasts without training of your own <span class="citation" data-cites="ansari2024chronos">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Ansari et al.</span> 2024</a>)</span>. Whether they are better than a well-built simple model in a specific application must – as always – be checked with a clean temporal split into training and test data (chapter 6: do not shuffle randomly, split by time).</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/2403.07815">Ansari et al.: “Chronos: Learning the Language of Time Series”</a> – time series as “tokens” for a transformer</li>
+</ul>
+</div>
+</section>
+<section id="sec-token" class="slide level2 unterkapitel">
+<h2>9.4 From text to tokens</h2>
+<p>How a language model sees text</p>
+</section>
+<section id="tokenisation" class="slide level2">
+<h2>Tokenisation</h2>
+<div class="fig-h300">
+<div id="8e23f880" class="cell" data-execution_count="7">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel09.en_files/figure-revealjs/cell-8-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>A network computes with numbers → text is split into <strong>tokens</strong> and every token gets an <strong>ID</strong></li>
+<li><strong>Sub-words</strong> instead of words: frequent words = 1 token, rare ones are split (<strong>byte pair encoding</strong>)</li>
+<li>Typical vocabulary 30,000 – 200,000 tokens · German usually needs <strong>more tokens</strong> than English</li>
+</ul>
+<div class="vertiefung">
+<p>A neural network cannot process letters, only numbers. The <strong>tokeniser</strong> therefore splits a text into pieces, the <em>tokens</em>, and assigns each one a number from a fixed vocabulary. Whole words as tokens would be impractical: the vocabulary would become huge, and every new word (German loves compounds like “Feldspritzenreinigung”) would be unknown. Single letters would be too fine-grained – the sequences would become very long. Today <strong>sub-words</strong> are used: frequent words are one token, rare ones are split into known building blocks.</p>
+<p>The common method is called <strong>byte pair encoding</strong> (BPE) <span class="citation" data-cites="sennrich2016bpe">(<a href="#/references" role="doc-biblioref" onclick="">Sennrich et al. 2016</a>)</span>: you start with single characters (more precisely: bytes) and repeatedly merge the most frequent adjacent pair into a new token until the desired vocabulary size is reached. Because the training data are mostly English, English texts are split more efficiently; the same content in German often needs considerably more tokens – which costs context and money (chapter 10). Many quirks of language models, such as difficulties with counting letters or with arithmetic, go back to tokenisation. The IDs in the figure are example values.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://tiktokenizer.vercel.app/">Tiktokenizer</a> – tokenise your own texts and count tokens</li>
+<li>▶ <a href="https://www.youtube.com/watch?v=zduSFxRajkE">Andrej Karpathy: “Let’s build the GPT Tokenizer” (YouTube, 2 h)</a></li>
+<li>📖 <a href="https://huggingface.co/learn/llm-course/chapter6/5">Hugging Face LLM Course: “Byte-Pair Encoding tokenization”</a></li>
+</ul>
+</div>
+</section>
+<section id="a-language-model-predicts-the-next-token" class="slide level2">
+<h2>A language model predicts the next token</h2>
+<p><span class="math display">\[P(x_t \mid x_1, \dots, x_{t-1})\]</span></p>
+<ul>
+<li>Training task: for every position, give the <strong>probability of every possible next token</strong></li>
+<li>Learning signal: <strong>cross-entropy</strong> – the higher the probability of the actual next token, the smaller the loss</li>
+<li><strong>Self-supervised</strong>: the “labels” are already in the text – no annotation needed</li>
+<li>When generating: choose a token, append it, repeat (9.9 and chapter 10)</li>
+</ul>
+<div class="vertiefung">
+<p>A <strong>language model</strong> is a network that outputs a probability distribution over all tokens of the vocabulary for a given beginning of a text: how likely are “dry”, “wet”, “field” … as the next token after “The soil is”? It is trained with the cross-entropy loss from chapter 7, except that there are not two classes but as many as there are tokens in the vocabulary. The trick: every text supplies its own training examples, because the correct next token is already there. This is called <strong>self-supervised learning</strong> – it is the reason why language models can be trained on huge amounts of text from the internet.</p>
+<p>This seemingly simple task forces the model to acquire a surprising amount of knowledge: to continue “The capital of France is …” well, the model has to store facts; to continue program code, it has to capture syntax and logic. Early language models were RNNs. Today they are almost exclusively transformers, because they parallelise much better during training. How a token is actually chosen from the distribution (temperature, top-p) is shown in chapter 10.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>▶ <a href="https://www.youtube.com/watch?v=wjZofJX0v4M">3Blue1Brown: “Transformers, the tech behind LLMs” (YouTube, 27 min)</a> – a visual introduction to the whole chapter</li>
+</ul>
+</div>
+</section>
+<section id="sec-embedding" class="slide level2 unterkapitel">
+<h2>9.5 Embeddings</h2>
+<p>Meaning as a vector</p>
+</section>
+<section id="the-embedding-table" class="slide level2">
+<h2>The embedding table</h2>
+<div class="fig-h300">
+<div id="84164aac" class="cell" data-execution_count="8">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel09.en_files/figure-revealjs/cell-9-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>Every token ID selects <strong>one row</strong> of a large table: the <strong>embedding vector</strong></li>
+<li>The entries are <strong>weights</strong> – they are learned during training</li>
+<li>Llama 3 8B: 128,256 tokens × 4096 numbers ≈ <strong>525 million parameters</strong> for this table alone</li>
+</ul>
+<div class="vertiefung">
+<p>A token ID such as 1898 is just a number; the fact that 1898 and 1899 are neighbours means nothing. That is why the first layer of every language model translates the ID into a vector of a few hundred to a few thousand numbers, the <strong>embedding</strong>. Technically this is a lookup in a table with one row per token. Mathematically it corresponds to multiplying a one-hot vector by a weight matrix – that is why the entries can be learned by gradient descent like all other weights.</p>
+<p>The table is the model’s “dictionary”: at the beginning the vectors are random; during training, tokens that are used in similar ways move into similar directions. It is also a big item in the parameter count: in Llama 3 with 8 billion parameters and a vocabulary of 128,256 tokens, it is more than half a billion numbers. The numbers in the figure are example values.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://jalammar.github.io/illustrated-word2vec/">Jay Alammar: “The Illustrated Word2vec”</a></li>
+</ul>
+</div>
+</section>
+<section id="meaning-as-a-direction-in-space" class="slide level2">
+<h2>Meaning as a direction in space</h2>
+<div class="fig-h300">
+<div id="20f39739" class="cell" data-execution_count="9">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel09.en_files/figure-revealjs/cell-10-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>Similar words → <strong>similar vectors</strong> · relations → <strong>directions</strong> (cow → bull ≈ sow → boar)</li>
+<li>Static embeddings (Word2vec, 2013): <strong>one</strong> vector per word – “bank” is ambiguous</li>
+<li>In the transformer: attention turns them into <strong>context-dependent</strong> vectors</li>
+</ul>
+<div class="vertiefung">
+<p>After training, tokens that occur in similar contexts lie close to each other in the embedding space: cereals form one group, agricultural machines another. Even more: certain <strong>directions</strong> stand for relations. This became famous with <strong>Word2vec</strong> <span class="citation" data-cites="mikolov2013word2vec">(<a href="#/references" role="doc-biblioref" onclick="">Mikolov et al. 2013</a>)</span>, where the calculation “king − man + woman” gave a vector closest to “queen”. In the figure, the same arrow leads from “cow” to “bull” and from “sow” to “boar”. The figure is strongly simplified: real embeddings have thousands of dimensions, and such analogies only work approximately.</p>
+<p>A static embedding has a problem: a word always has the same vector, no matter in which sentence. “Bank” as a river bank and as a financial institution is the same for Word2vec. In the transformer, the embedding is therefore only the <strong>starting point</strong>. The following layers shift the vector of each token depending on the context – after a few layers, “bank” in the sentence about the loan lies in a completely different place than in the sentence about the river. These context-dependent vectors are also what vector search in RAG systems uses (chapter 10).</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/1301.3781">Mikolov et al.: “Efficient Estimation of Word Representations in Vector Space” (2013)</a></li>
+<li>🌐 <a href="https://projector.tensorflow.org/">TensorFlow Embedding Projector</a> – explore real embeddings in 3D</li>
+</ul>
+</div>
+</section>
+<section id="interactive-embedding-space" class="slide level2">
+<h2>Interactive: embedding space</h2>
+<div class="nl-aufgabe">
+<p><strong>Task:</strong> Which words are close to “tractor” and to “frost”? Switch to “analogy”: what does bull − cow + sow give? And calf − cow + hen? Find an analogy that does <strong>not</strong> work – why does it fail?</p>
+</div>
+<div class="nn-widget" data-widget="embedding" data-modus="nachbarn" data-wort="tractor">
+
+</div>
+<div class="vertiefung">
+<p>The space in the widget is hand-made and has only two dimensions: a rough division into animals, crops, machines and weather, and within the animals two fixed directions for “male” and “young animal”. That is why analogies between animals work exactly, while for example “tractor − plough + wheat” gives nothing sensible: there is no direction for this relation in the space.</p>
+<p>Real embedding spaces are similar, only fuzzier: some relations can be recognised as directions, many cannot. In addition, similarity there is usually measured by the <strong>angle</strong> between the vectors (cosine similarity, chapter 10), because the length of a vector says less about meaning than its direction. In two dimensions, distance is easier to see, so the widget uses it.</p>
+</div>
+</section>
+<section id="sec-position" class="slide level2 unterkapitel">
+<h2>9.6 Positional encoding</h2>
+<p>Where is the word?</p>
+</section>
+<section id="the-man-bit-the-dog" class="slide level2">
+<h2>The man bit the dog</h2>
+<div class="fig-h260">
+<div id="30a4dd01" class="cell" data-execution_count="10">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel09.en_files/figure-revealjs/cell-11-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>Attention looks at all tokens <strong>at the same time</strong> – without an addition, the order would not matter</li>
+<li>Solution: add a <strong>position vector</strong> to each embedding</li>
+<li>Original 2017: <strong>sine waves</strong> of different frequencies · today mostly <strong>RoPE</strong> (rotating query and key)</li>
+</ul>
+<div class="vertiefung">
+<p>An RNN knows the order automatically because it computes step by step. A transformer, in contrast, processes all tokens <strong>in parallel</strong> – this makes training fast, but at first “blind” to the order: “The man bit the dog” and “The dog bit the man” consist of the same tokens. That is why every token is given information about its <strong>position</strong>.</p>
+<p>In the original transformer <span class="citation" data-cites="vaswani2017attention">(<a href="#/references" role="doc-biblioref" onclick="">Vaswani et al. 2017</a>)</span>, a fixed vector is added to the embedding whose entries are sine and cosine waves of different frequencies (left in the figure: each row is a position, each column a dimension). Fast waves distinguish neighbouring positions, slow ones coarse regions – much like the second, minute and hour hands of a clock. Modern language models mostly use <strong>rotary position embedding</strong> (RoPE) <span class="citation" data-cites="su2024roformer">(<a href="#/references" role="doc-biblioref" onclick="">Su et al. 2024</a>)</span>: query and key vectors are rotated by an angle depending on their position, so that their dot product depends on the <strong>distance</strong> between two tokens. This works better for long texts.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://huggingface.co/blog/designing-positional-encoding">Hugging Face: “You could have designed state of the art positional encoding”</a> – step by step from sine waves to RoPE</li>
+<li>📖 <a href="https://arxiv.org/abs/2104.09864">Su et al.: “RoFormer: Enhanced Transformer with Rotary Position Embedding”</a></li>
+</ul>
+</div>
+</section>
+<section id="sec-attention" class="slide level2 unterkapitel">
+<h2>9.7 Attention</h2>
+<p>Every token asks all the others</p>
+</section>
+<section id="who-is-meant" class="slide level2">
+<h2>Who is meant?</h2>
+<div class="fig-h260">
+<div id="de6bc0c8" class="cell" data-execution_count="11">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel09.en_files/figure-revealjs/cell-12-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>The meaning of a token depends on <strong>other tokens</strong> – often far away</li>
+<li><strong>Self-attention</strong>: every token fetches information from the tokens that are <strong>relevant</strong> to it</li>
+<li>Which ones these are is <strong>learned</strong> – and computed anew for every sentence</li>
+</ul>
+<div class="vertiefung">
+<p>In “The tractor pulls the sprayer because it is full”, “it” refers to the sprayer; in “… because it is powerful”, it refers to the tractor. The pronoun is the same in both cases – only “full” or “powerful” decides what is meant. (German makes it easier here: “sie” for the sprayer, “er” for the tractor.) To understand a word correctly, a model must therefore deliberately fetch information from other, sometimes distant words. Conversely: only the right reference gives a token its full meaning.</p>
+<p>This is exactly what <strong>self-attention</strong> does: for every token, the model computes how relevant every other token is and mixes their information into its own vector, weighted accordingly. Unlike in an RNN, information does not have to be passed on step by step – every token has direct access to every other token. The weights are not fixed but computed for every sentence from the vectors. What counts as relevant is learned by the model during training.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>▶ <a href="https://www.youtube.com/watch?v=eMlx5fFNoYc">3Blue1Brown: “Attention in transformers, step-by-step” (YouTube, 26 min)</a></li>
+<li>🌐 <a href="https://jalammar.github.io/illustrated-transformer/">Jay Alammar: “The Illustrated Transformer”</a></li>
+</ul>
+</div>
+</section>
+<section id="query-key-and-value" class="slide level2">
+<h2>Query, key and value</h2>
+<div class="fig-h260">
+<div id="39a540b8" class="cell" data-execution_count="12">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel09.en_files/figure-revealjs/cell-13-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p><span class="math display">\[\text{Attention}(Q, K, V) = \text{softmax}\!\left(\frac{Q K^\top}{\sqrt{d_k}}\right) V\]</span></p>
+<ul>
+<li>Query · key = <strong>match</strong> → softmax → <strong>weights</strong> → weighted sum of the <strong>values</strong></li>
+</ul>
+<div class="vertiefung">
+<p>A helpful picture is a search engine: every token asks a question (<strong>query</strong>, “I am a pronoun and I am looking for a noun that can be full”), every token offers a description (<strong>key</strong>, “I am a noun, a container”) and a content (<strong>value</strong>, the information that is passed on). All three are created by multiplying the token vector by three learned matrices. The dot product of query and key measures how well the two match. Dividing by <span class="math inline">\(\sqrt{d_k}\)</span> (the length of the key vectors) keeps the values in a range in which the softmax does not become too peaked and training stays stable.</p>
+<p>The <strong>softmax</strong> turns the match scores of each row into weights that add up to 1. The new vector of a token is then the weighted sum of the values of all tokens. Because everything is formulated as matrix multiplication, a GPU can compute attention for all tokens at the same time. The price: the matrix <span class="math inline">\(QK^\top\)</span> has <span class="math inline">\(n \times n\)</span> entries for <span class="math inline">\(n\)</span> tokens – twice as long a text, four times the work (9.10).</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://poloclub.github.io/transformer-explainer/">Transformer Explainer (Georgia Tech)</a> – a real GPT-2 in the browser, every computation can be expanded</li>
+<li>🌐 <a href="https://www.sebastianraschka.com/blog/2023/self-attention-from-scratch.html">Sebastian Raschka: “Understanding and Coding the Self-Attention Mechanism”</a></li>
+</ul>
+</div>
+</section>
+<section id="a-worked-example" class="slide level2">
+<h2>A worked example</h2>
+<div class="columns">
+<div class="column" style="width:48%;">
+<p>Query of “it”: <span class="math inline">\(q = (2,\ 0)\)</span>, <span class="math inline">\(d_k = 2\)</span></p>
+<table class="table-striped caption-top">
+<thead>
+<tr class="header">
+<th>Token</th>
+<th>Key <span class="math inline">\(k\)</span></th>
+<th><span class="math inline">\(q \cdot k / \sqrt{2}\)</span></th>
+<th>Weight</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>tractor</td>
+<td>(0.2, 1.0)</td>
+<td>0.28</td>
+<td><strong>0.18</strong></td>
+</tr>
+<tr class="even">
+<td>sprayer</td>
+<td>(1.0, 0.2)</td>
+<td>1.41</td>
+<td><strong>0.55</strong></td>
+</tr>
+<tr class="odd">
+<td>it</td>
+<td>(0.5, 0.5)</td>
+<td>0.71</td>
+<td><strong>0.27</strong></td>
+</tr>
+</tbody>
+</table>
+</div><div class="column" style="width:52%;">
+<p>Values: tractor (1, 0), sprayer (0, 1), it (0.5, 0.5)</p>
+<p><span class="math display">\[\begin{aligned} z_\text{it} &amp;= 0.18 \cdot (1,0) + 0.55 \cdot (0,1) \\ &amp;\quad + 0.27 \cdot (0.5,0.5) \\ &amp;= (0.31,\ 0.69) \end{aligned}\]</span></p>
+<p>→ The new vector of “it” now mainly carries the information of the <strong>sprayer</strong></p>
+</div></div>
+<div class="vertiefung">
+<p>The example works through attention by hand for a single token with two-dimensional vectors. The query of “it” matches the key of the sprayer best (largest dot product), itself less and the tractor least. After dividing by <span class="math inline">\(\sqrt{2}\)</span> and applying the softmax (<span class="math inline">\(e^{0.28} : e^{1.41} : e^{0.71}\)</span>, normalised), the weights are 0.18, 0.55 and 0.27. The new vector is the correspondingly weighted sum of the values.</p>
+<p>In a real model the vectors are 64 to 128 numbers long (per head), there are thousands of tokens, and the matrices <span class="math inline">\(W_Q\)</span>, <span class="math inline">\(W_K\)</span>, <span class="math inline">\(W_V\)</span> have been learned so that sensible references arise. But the principle is exactly this: dot products, softmax, weighted sum.</p>
+<p><strong>Self-check</strong></p>
+<ol type="1">
+<li>How do the weights change if the query is <span class="math inline">\(q = (4,\ 0)\)</span> – do they become more even or more peaked?</li>
+<li>Why do the weights of a row always add up to 1?</li>
+</ol>
+</div>
+</section>
+<section id="interactive-attention-weights" class="slide level2">
+<h2>Interactive: attention weights</h2>
+<div class="nl-aufgabe">
+<p><strong>Task:</strong> Click on “it” in the first two sentences: where does head 1 look? Compare head 2 and head 3. Set the mask to “causal”: what changes for “tractor” and for “full”? What does the sharpness do?</p>
+</div>
+<div class="nn-widget" data-widget="attention" data-satz="0" data-kopf="bezug" data-maske="voll">
+
+</div>
+<div class="vertiefung">
+<p>The table shows the complete attention matrix of one head: each row is a token that asks (query), each column a token that answers (key); the stronger the orange, the larger the weight. The values here are chosen by hand so that the three heads show typical patterns that are observed in real models: references between pronouns and nouns, “look at the previous word”, and “look at the beginning of the sentence and the verb”.</p>
+<p>With the <strong>causal mask</strong>, every token may only look at itself and earlier tokens – the upper triangle of the matrix becomes empty. This is how decoder models such as GPT work, which generate text from left to right (9.9). The <strong>sharpness</strong> multiplies the match scores before the softmax: large values make the distribution more peaked, small values more even – exactly the role that the division by <span class="math inline">\(\sqrt{d_k}\)</span> plays in the formula.</p>
+</div>
+</section>
+<section id="sec-block" class="slide level2 unterkapitel">
+<h2>9.8 The transformer block</h2>
+<p>Attention, feed-forward, and that many times over</p>
+</section>
+<section id="multi-head-attention" class="slide level2">
+<h2>Multi-head attention</h2>
+<ul>
+<li>One attention head can only capture <strong>one kind of relation</strong> well</li>
+<li>That is why <strong>several heads run in parallel</strong> with their own <span class="math inline">\(W_Q, W_K, W_V\)</span> – e.g.&nbsp;references, syntax, neighbouring words</li>
+<li>The results are <strong>concatenated</strong> and projected back with <span class="math inline">\(W_O\)</span></li>
+</ul>
+<p><span class="math display">\[\text{MultiHead}(X) = \big[\text{head}_1, \dots, \text{head}_h\big]\, W_O\]</span></p>
+<table class="table-striped caption-top">
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Heads</th>
+<th>Vector length <span class="math inline">\(d\)</span></th>
+<th>per head</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Transformer (2017)</td>
+<td>8</td>
+<td>512</td>
+<td>64</td>
+</tr>
+<tr class="even">
+<td>Llama 3 8B (2024)</td>
+<td>32</td>
+<td>4096</td>
+<td>128</td>
+</tr>
+</tbody>
+</table>
+<div class="vertiefung">
+<p>A single attention head computes <strong>one</strong> weight distribution for every token. Language, however, has many kinds of relations at the same time: which noun is meant? Which verb belongs to the subject? What came directly before? That is why several <strong>heads</strong> work in parallel, each with its own, smaller matrices. The vector of a token is split into pieces for this – in Llama 3 8B with <span class="math inline">\(d = 4096\)</span> and 32 heads, each head gets 128 dimensions. The results of all heads are concatenated and mixed with a further matrix <span class="math inline">\(W_O\)</span>.</p>
+<p>What the individual heads do is not prescribed but emerges during training. Studies show that some heads do learn interpretable patterns (such as “previous token” or references between pronouns and nouns), but many are hard to interpret. The widget on the previous slide is a simplified illustration of this idea.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/1706.03762">Vaswani et al.: “Attention Is All You Need” (NeurIPS 2017)</a></li>
+</ul>
+</div>
+</section>
+<section id="one-block-attention-feed-forward-residual-norm" class="slide level2">
+<h2>One block: attention, feed-forward, residual, norm</h2>
+<div class="fig-h300">
+<div id="3484609e" class="cell" data-execution_count="13">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel09.en_files/figure-revealjs/cell-14-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Attention</strong>: tokens exchange information · <strong>feed-forward</strong> (MLP): each token on its own, stores knowledge</li>
+<li><strong>Residual connection</strong> + <strong>normalisation</strong>: stable training of very deep networks</li>
+<li>At the end: linear + softmax → probability of every token in the vocabulary</li>
+</ul>
+<div class="vertiefung">
+<p>A transformer consists of many identically built <strong>blocks</strong>. Each block has two parts. In the <strong>attention</strong>, the tokens “talk” to each other and clarify their meaning in context. In the <strong>feed-forward network</strong> – an MLP with a wide hidden layer as in chapter 7 – each token is processed individually. About two thirds of the parameters sit here, and presumably the model stores a large part of its factual knowledge here: “capital of France” becomes a vector pointing in the direction of “Paris”.</p>
+<p>Two technical ingredients make very deep transformers trainable. The <strong>residual connection</strong> adds the input of a part to its output (<span class="math inline">\(x + f(x)\)</span>); this lets the gradient flow back unhindered through dozens of blocks – the same idea as the cell state of the LSTM and ResNet (chapter 8). <strong>Normalisation</strong> (LayerNorm or RMSNorm) keeps the values in a stable range. After the last block, a linear layer maps the vector to the vocabulary, and the softmax gives the probabilities for the next token.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>▶ <a href="https://www.3blue1brown.com/lessons/mlp">3Blue1Brown: “How might LLMs store facts” (lesson with video)</a> – what happens in the feed-forward part</li>
+<li>🌐 <a href="https://bbycroft.net/llm">Brendan Bycroft: LLM Visualization</a> – a GPT in 3D, block by block</li>
+</ul>
+</div>
+</section>
+<section id="many-blocks-stacked" class="slide level2">
+<h2>Many blocks stacked</h2>
+<div class="columns">
+<div class="column" style="width:52%;">
+<ul>
+<li>Early blocks: <strong>part of speech, neighbourhood, syntax</strong></li>
+<li>Middle blocks: <strong>references, meaning in context</strong></li>
+<li>Late blocks: <strong>preparing the prediction</strong></li>
+<li>Every block refines the token vectors a little further</li>
+</ul>
+</div><div class="column" style="width:48%;">
+<table class="table-striped caption-top">
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Blocks</th>
+<th>Parameters</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Transformer (2017)</td>
+<td>6 + 6</td>
+<td>65 M</td>
+</tr>
+<tr class="even">
+<td>GPT-3 (2020)</td>
+<td>96</td>
+<td>175 B</td>
+</tr>
+<tr class="odd">
+<td>Llama 3 8B (2024)</td>
+<td>32</td>
+<td>8 B</td>
+</tr>
+<tr class="even">
+<td>Llama 3 70B (2024)</td>
+<td>80</td>
+<td>70 B</td>
+</tr>
+</tbody>
+</table>
+</div></div>
+<div class="vertiefung">
+<p>A transformer stacks dozens of these blocks. Each one reads the token vectors delivered by the previous one and enriches them further: with the context gained in the previous block, a token asks the other tokens about its meaning again. Studies of trained models show a rough division of labour: early layers capture surface and syntax features, middle layers meaning and references, late layers prepare the prediction of the next token. This division is fuzzy, though.</p>
+<p>The table shows how much the models have grown: from the original translation model with 6 encoder and 6 decoder blocks and 65 million parameters <span class="citation" data-cites="vaswani2017attention">(<a href="#/references" role="doc-biblioref" onclick="">Vaswani et al. 2017</a>)</span> to GPT-3 with 96 blocks and 175 billion parameters <span class="citation" data-cites="brown2020gpt3">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Brown et al.</span> 2020</a>)</span>. Today’s open models such as Llama 3 come in several sizes; the small ones run on a laptop, the large ones need several accelerators (chapters 10 and 11).</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/2005.14165">Brown et al.: “Language Models are Few-Shot Learners” (GPT-3, 2020)</a></li>
+</ul>
+</div>
+</section>
+<section id="sec-varianten" class="slide level2 unterkapitel">
+<h2>9.9 Encoder, decoder, decoder-only</h2>
+<p>Three designs for three tasks</p>
+</section>
+<section id="three-designs" class="slide level2">
+<h2>Three designs</h2>
+<div class="fig-h300">
+<div id="52b66e0e" class="cell" data-execution_count="14">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel09.en_files/figure-revealjs/cell-15-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Encoder</strong>: every token sees <strong>all</strong> others → good for <strong>understanding</strong> (BERT)</li>
+<li><strong>Decoder</strong>: every token sees only the <strong>past</strong> (causal mask) → good for <strong>generating</strong> (GPT)</li>
+<li>Today’s large language models are almost all <strong>decoder-only</strong></li>
+</ul>
+<div class="vertiefung">
+<p>The original transformer of 2017 was built for translation and had two parts <span class="citation" data-cites="vaswani2017attention">(<a href="#/references" role="doc-biblioref" onclick="">Vaswani et al. 2017</a>)</span>: the <strong>encoder</strong> reads the source sentence, and every token may see all others. The <strong>decoder</strong> generates the target sentence word by word; it sees only the words generated so far and additionally looks at the encoder via <em>cross-attention</em>. A picture for this: a translator who first reads and notes down the whole sentence and then starts writing.</p>
+<p>Afterwards, two simplified designs prevailed. <strong>Encoder-only</strong> models such as BERT <span class="citation" data-cites="devlin2019bert">(<a href="#/references" role="doc-biblioref" onclick="">Devlin et al. 2019</a>)</span> read a text in both directions and deliver good vectors for classification and search – today’s embedding models for RAG are mostly built like this (chapter 10). <strong>Decoder-only</strong> models such as GPT, Llama or Qwen let every token look only to the left. This is simpler to train (every position is a training example) and is also sufficient for translation and summarisation if the input is simply written at the front of the text. A decoder-only model is like someone who already formulates the answer while reading and continues seamlessly at the end of the sentence.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/1810.04805">Devlin et al.: “BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding” (2019)</a></li>
+<li>🌐 <a href="https://jalammar.github.io/illustrated-gpt2/">Jay Alammar: “The Illustrated GPT-2”</a></li>
+</ul>
+</div>
+</section>
+<section id="generating-text-token-by-token" class="slide level2">
+<h2>Generating text: token by token</h2>
+<div class="fig-h300">
+<div id="62664c68" class="cell" data-execution_count="15">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel09.en_files/figure-revealjs/cell-16-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Autoregressive</strong>: the generated token is appended, then the next pass follows</li>
+<li>It stops when the model chooses the <strong>end token</strong> <code>&lt;EOS&gt;</code> (or a length limit applies)</li>
+<li><strong>KV cache</strong>: keys and values of earlier tokens are stored instead of recomputed</li>
+</ul>
+<div class="vertiefung">
+<p>A decoder model generates text in a loop: it computes the probabilities for the next token, chooses one (chapter 10: temperature, top-p), appends it and computes again. This repeats until it chooses a special <strong>end token</strong>. That is why chatbot answers appear piece by piece: every token is a separate pass through all blocks.</p>
+<p>Thanks to the causal mask, the keys and values of a token no longer change when new tokens are added later. They are therefore stored in the <strong>KV cache</strong>, and for every new token only its own query, key and value are computed. This makes generation much faster but costs memory – with long contexts often more than the model weights themselves. Chapter 10 shows how providers even reuse this cache across several requests (prompt caching).</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>▶ <a href="https://www.youtube.com/watch?v=kCc8FmEb1nY">Andrej Karpathy: “Let’s build GPT: from scratch, in code, spelled out” (YouTube, 2 h)</a></li>
+</ul>
+</div>
+</section>
+<section id="sec-skalierung" class="slide level2 unterkapitel">
+<h2>9.10 Training and scaling</h2>
+<p>Bigger is better – but more expensive</p>
+</section>
+<section id="pre-training-learning-from-trillions-of-tokens" class="slide level2">
+<h2>Pre-training: learning from trillions of tokens</h2>
+<ul>
+<li><strong>Data</strong>: web text, books, code, scientific articles – filtered and de-duplicated</li>
+<li><strong>Scale</strong>: Llama 3 was trained on more than <strong>15 trillion tokens</strong></li>
+<li><strong>Compute</strong>: thousands of GPUs over weeks to months</li>
+<li><strong>Result</strong>: a <strong>base model</strong> that continues text – it only becomes an assistant through further training (chapter 10)</li>
+</ul>
+<div class="vertiefung">
+<p>In <strong>pre-training</strong>, the model learns only one task: predicting the next token (9.4). Because no annotation is needed, very large amounts of text can be used. The quality of the data is at least as important as their quantity: web pages are filtered, duplicates removed, spam and problematic content sorted out, and the share of code, mathematics and specialist texts is deliberately increased. Meta states more than 15 trillion tokens for Llama 3 – more text than a human could read in many thousands of lifetimes.</p>
+<p>The result is a <strong>base model</strong>: it masters language and has stored a lot of knowledge, but it only continues text. Ask it something and it may answer with further questions, because such lists are common on the internet. Only instruction tuning and preference training turn it into a helpful assistant – the topic of chapter 10. Because the training data come from the web, the model also adopts their biases and errors; more on this in chapter 12.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>▶ <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI">Andrej Karpathy: “Deep Dive into LLMs like ChatGPT” (YouTube, 3.5 h)</a> – from raw data to the assistant</li>
+</ul>
+</div>
+</section>
+<section id="scaling-laws-and-cost" class="slide level2">
+<h2>Scaling laws and cost</h2>
+<div class="fig-h260">
+<div id="def310fa" class="cell" data-execution_count="16">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel09.en_files/figure-revealjs/cell-17-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Scaling laws</strong>: the error falls <strong>predictably</strong> with compute, data and parameters</li>
+<li>Rule of thumb (Chinchilla): about <strong>20 tokens per parameter</strong> for compute-optimal training</li>
+<li>Attention costs <strong>quadratically</strong> in the context length → FlashAttention, more efficient variants</li>
+</ul>
+<div class="vertiefung">
+<p>In 2020, Kaplan and colleagues showed that the loss of language models follows a <strong>power law</strong> over many orders of magnitude: more compute, more data and more parameters improve the model in a predictable way <span class="citation" data-cites="kaplan2020scaling">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Kaplan et al.</span> 2020</a>)</span>. This drove the development of ever larger models. In 2022 the “Chinchilla” study corrected the right ratio: with a fixed compute budget, model size and amount of data should grow about equally, roughly 20 training tokens per parameter <span class="citation" data-cites="hoffmann2022chinchilla">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Hoffmann et al.</span> 2022</a>)</span>. Today smaller models are often deliberately trained on much more data because they are cheaper to run afterwards. The left figure is schematic.</p>
+<p>The compute of attention grows with the <strong>square</strong> of the context length because every token is compared with every other. With 128,000 tokens of context, the attention matrix is 256 times as large as with 8,000 tokens. <strong>FlashAttention</strong> computes the same attention so cleverly in blocks that the large matrix never has to sit in memory completely <span class="citation" data-cites="dao2022flashattention">(<a href="#/references" role="doc-biblioref" onclick="">Dao et al. 2022</a>)</span>. Other approaches replace attention fully or partly with methods of linear cost – for example state space models such as Mamba <span class="citation" data-cites="gu2023mamba">(<a href="#/references" role="doc-biblioref" onclick="">Gu and Dao 2023</a>)</span>, which in a sense are a return to the idea of the recurrent state.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/2001.08361">Kaplan et al.: “Scaling Laws for Neural Language Models” (2020)</a></li>
+<li>📖 <a href="https://arxiv.org/abs/2203.15556">Hoffmann et al.: “Training Compute-Optimal Large Language Models” (Chinchilla, 2022)</a></li>
+</ul>
+</div>
+</section>
+<section id="sec-moe" class="slide level2 unterkapitel">
+<h2>9.11 Mixture of experts</h2>
+<p>Many parameters, little compute</p>
+</section>
+<section id="mixture-of-experts" class="slide level2">
+<h2>Mixture of experts</h2>
+<div class="fig-h300">
+<div id="a209fcf3" class="cell" data-execution_count="17">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel09.en_files/figure-revealjs/cell-18-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>Instead of <strong>one</strong> feed-forward network: many <strong>experts</strong> and a <strong>router</strong></li>
+<li>The router selects the <strong>best 1–2</strong> per token → only a fraction of the parameters compute</li>
+<li><strong>Much knowledge</strong> (parameters) at <strong>little compute</strong> per token – but all experts must be in memory</li>
+</ul>
+<div class="vertiefung">
+<p>In a <strong>mixture-of-experts</strong> model (MoE), the feed-forward network of each block is replaced by several identically built “experts”. A small <strong>router</strong> – itself just a linear layer with softmax – computes for every token which experts fit best, and only these are executed. Their outputs are mixed with the router weights. The Switch Transformer work showed that even a single expert per token is enough to train considerably better models with the same compute <span class="citation" data-cites="fedus2022switch">(<a href="#/references" role="doc-biblioref" onclick="">Fedus et al. 2022</a>)</span>.</p>
+<p>A well-known open example is <strong>Mixtral 8×7B</strong>: 8 experts per block, 2 of them active per token. The model has 47 billion parameters but computes with only 13 billion per token <span class="citation" data-cites="jiang2024mixtral">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Jiang et al.</span> 2024</a>)</span>. Many of today’s largest models are MoE models. The catch for use on your own hardware: even if only a few experts compute, <strong>all</strong> of them must be in memory (chapter 11). Incidentally, the “experts” are not specialists in topics such as biology or law – which tokens are routed where emerges during training and tends to follow linguistic patterns.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://huggingface.co/blog/moe">Hugging Face: “Mixture of Experts Explained”</a></li>
+<li>📖 <a href="https://arxiv.org/abs/2401.04088">Jiang et al.: “Mixtral of Experts” (2024)</a></li>
+</ul>
+</div>
+</section>
+<section id="sec-multimodal" class="slide level2 unterkapitel">
+<h2>9.12 Multimodal models</h2>
+<p>Understanding images – and acting</p>
+</section>
+<section id="images-as-tokens-vision-transformer-and-clip" class="slide level2">
+<h2>Images as tokens: Vision Transformer and CLIP</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Vision Transformer (ViT)</strong></p>
+<ul>
+<li>split the image into <strong>patches</strong> (e.g.&nbsp;16 × 16 pixels)</li>
+<li>each patch → vector = an <strong>“image token”</strong></li>
+<li>then a perfectly normal transformer encoder (9.8)</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<p><strong>CLIP: image and text in the same space</strong></p>
+<ul>
+<li>image encoder and text encoder trained together</li>
+<li>400 million image–text pairs from the web</li>
+<li>matching pairs → <strong>close together</strong></li>
+<li>enables “text finds image” search and zero-shot classification</li>
+</ul>
+</div></div>
+<div class="vertiefung">
+<p>The <strong>Vision Transformer</strong> transfers the transformer architecture to images <span class="citation" data-cites="dosovitskiy2021vit">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Dosovitskiy et al.</span> 2021</a>)</span>: the image is split into small squares (<em>patches</em>), each patch is converted into a vector and treated like a word token. With positional encoding and self-attention, the model can then relate all parts of the image to each other – a leaf at the left edge to a stem in the middle. Unlike a CNN (chapter 8), a ViT has no built-in preference for local patterns; it needs more training data for this, but scales very well.</p>
+<p><strong>CLIP</strong> connects image and language <span class="citation" data-cites="radford2021clip">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Radford et al.</span> 2021</a>)</span>: an image encoder and a text encoder are trained together on about 400 million image–text pairs so that matching images and descriptions get similar vectors – a shared embedding space as in 9.5. This allows images to be searched with text or classified without training of your own, by comparing an image with descriptions such as “a photo of creeping thistle”. For specialised tasks such as weed detection, however, a dedicated model usually remains more accurate.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/2010.11929">Dosovitskiy et al.: “An Image is Worth 16x16 Words” (ICLR 2021)</a></li>
+<li>📖 <a href="https://arxiv.org/abs/2103.00020">Radford et al.: “Learning Transferable Visual Models From Natural Language Supervision” (CLIP)</a></li>
+</ul>
+</div>
+</section>
+<section id="vision-language-and-vision-language-action-models" class="slide level2">
+<h2>Vision-language and vision-language-action models</h2>
+<div class="fig-h300">
+<div id="5f02fd22" class="cell" data-execution_count="18">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel09.en_files/figure-revealjs/cell-19-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>VLM</strong>: image tokens are <strong>inserted</strong> into the input stream of the LLM → questions about images, reading documents with tables</li>
+<li><strong>VLA</strong>: the model additionally outputs <strong>actions</strong> → robot control from image and spoken command</li>
+</ul>
+<div class="vertiefung">
+<p>Modern chat assistants process images in addition to text, often audio and video too. A common design: an image encoder (usually a ViT) produces image vectors, a small <strong>projection layer</strong> maps them into the embedding space of the language model, and the LLM processes image and text tokens together with the same attention. This lets it answer questions about photos, read charts and tables in documents or describe a lesion on a leaf. For scoring or diagnosis, however, the same applies as for text: the answer sounds convincing but can be wrong – binding decisions need expertise and validated models.</p>
+<p><strong>Vision-language-action models</strong> (VLA) go one step further: they output not only text but also <strong>control commands</strong>, for example joint angles or gripper positions as special action tokens. In 2023, RT-2 showed that a robot can benefit from web knowledge in this way and carry out instructions such as “pick up the extinct animal” – and unerringly grabs the toy dinosaur <span class="citation" data-cites="brohan2023rt2">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Brohan et al.</span> 2023</a>)</span>; OpenVLA is an open model <span class="citation" data-cites="kim2024openvla">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Kim et al.</span> 2024</a>)</span>. For agricultural robotics this is promising but still research: the models are large, often too slow for hard real time (chapter 11), and their safety is difficult to prove.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/2307.15818">Brohan et al.: “RT-2: Vision-Language-Action Models” (CoRL 2023)</a></li>
+<li>📖 <a href="https://arxiv.org/abs/2406.09246">Kim et al.: “OpenVLA: An Open-Source Vision-Language-Action Model”</a></li>
+</ul>
+</div>
+</section>
+<section id="chapter-9-at-a-glance" class="slide level2">
+<h2>Chapter 9 at a glance</h2>
+<div class="columns">
+<div class="column" style="width:58%;">
+<ul>
+<li><strong>Sequences</strong>: order and history carry information</li>
+<li><strong>RNN</strong>: a state travels along · problem: vanishing gradients</li>
+<li><strong>LSTM/GRU</strong>: gates control remembering and forgetting</li>
+<li><strong>Tokens + embeddings</strong>: text → IDs → meaning vectors</li>
+<li><strong>Position</strong>: sine waves or RoPE</li>
+<li><strong>Attention</strong>: softmax<span class="math inline">\((QK^\top/\sqrt{d_k})\,V\)</span></li>
+<li><strong>Block</strong>: multi-head attention + feed-forward + residual</li>
+<li><strong>Decoder-only</strong> generates text token by token · <strong>MoE</strong> saves compute</li>
+</ul>
+</div><div class="column" style="width:42%;">
+<p><strong>Good sources for further learning</strong></p>
+<ul>
+<li>▶ <a href="https://www.youtube.com/watch?v=wjZofJX0v4M">3Blue1Brown: Transformers</a></li>
+<li>🌐 <a href="https://poloclub.github.io/transformer-explainer/">Transformer Explainer</a></li>
+<li>🌐 <a href="https://jalammar.github.io/illustrated-transformer/">The Illustrated Transformer</a></li>
+<li>🌐 <a href="https://colah.github.io/posts/2015-08-Understanding-LSTMs/">Understanding LSTM Networks</a></li>
+<li>📖 <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need (2017)</a></li>
+<li>▶ <a href="https://www.youtube.com/watch?v=kCc8FmEb1nY">Karpathy: Let’s build GPT</a></li>
+</ul>
+</div></div>
+<div class="vertiefung">
+<p><strong>Self-check</strong> – can you …</p>
+<ol type="1">
+<li>name three examples of sequence data from agriculture and explain why a sliding-window MLP reaches its limits with them?</li>
+<li>write down the equation of one RNN step and explain why all time steps use the same weights?</li>
+<li>explain why gradients vanish or explode in an RNN?</li>
+<li>describe the task of the forget, input and output gates of an LSTM?</li>
+<li>justify why today’s tokenisers use sub-words instead of whole words?</li>
+<li>explain what a language model learns in pre-training and why no annotation is needed for it?</li>
+<li>describe what an embedding table is and how its entries come about?</li>
+<li>explain why a transformer needs a positional encoding?</li>
+<li>explain the roles of query, key and value and work through the attention formula on a small example?</li>
+<li>name the two parts of a transformer block and the purpose of the residual connection?</li>
+<li>distinguish encoder-only, encoder-decoder and decoder-only and give an example of each?</li>
+<li>explain why doubling the context length means about four times the attention cost?</li>
+<li>explain why an MoE model with 47 billion parameters uses only 13 billion of them per token?</li>
+<li>describe how a vision-language model feeds images into a language model?</li>
+</ol>
+</div>
+</section>
+<section id="references" class="slide level2 quellen scrollable smaller">
+<h2>References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-ansari2024chronos" class="csl-entry" role="listitem">
+<span class="nocase">Ansari, Abdul Fatir, Lorenzo Stella, Caner Turkmen, et al.</span> 2024. <span>“Chronos: Learning the Language of Time Series.”</span> <em>Transactions on Machine Learning Research</em>. <a href="https://arxiv.org/abs/2403.07815">https://arxiv.org/abs/2403.07815</a>.
+</div>
+<div id="ref-bahdanau2015attention" class="csl-entry" role="listitem">
+Bahdanau, Dzmitry, Kyunghyun Cho, and Yoshua Bengio. 2015. <span>“Neural Machine Translation by Jointly Learning to Align and Translate.”</span> <em>International Conference on Learning Representations (ICLR)</em>. <a href="https://arxiv.org/abs/1409.0473">https://arxiv.org/abs/1409.0473</a>.
+</div>
+<div id="ref-beck2024xlstm" class="csl-entry" role="listitem">
+<span class="nocase">Beck, Maximilian, Korbinian Pöppel, Markus Spanring, others, and Sepp Hochreiter</span>. 2024. <em><span class="nocase">xLSTM</span>: Extended Long Short-Term Memory</em>. NeurIPS 2024. <a href="https://arxiv.org/abs/2405.04517">https://arxiv.org/abs/2405.04517</a>.
+</div>
+<div id="ref-brohan2023rt2" class="csl-entry" role="listitem">
+<span class="nocase">Brohan, Anthony, Noah Brown, Justice Carbajal, et al.</span> 2023. <span>“<span>RT-2</span>: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control.”</span> <em>Conference on Robot Learning (CoRL)</em>. <a href="https://arxiv.org/abs/2307.15818">https://arxiv.org/abs/2307.15818</a>.
+</div>
+<div id="ref-brown2020gpt3" class="csl-entry" role="listitem">
+<span class="nocase">Brown, Tom B., Benjamin Mann, Nick Ryder, et al.</span> 2020. <span>“Language Models Are Few-Shot Learners.”</span> <em>Advances in Neural Information Processing Systems (NeurIPS)</em>. <a href="https://arxiv.org/abs/2005.14165">https://arxiv.org/abs/2005.14165</a>.
+</div>
+<div id="ref-cho2014gru" class="csl-entry" role="listitem">
+Cho, Kyunghyun, Bart van Merriënboer, Caglar Gulcehre, et al. 2014. <span>“Learning Phrase Representations Using <span>RNN</span> Encoder–Decoder for Statistical Machine Translation.”</span> <em>Proceedings of EMNLP</em>. <a href="https://arxiv.org/abs/1406.1078">https://arxiv.org/abs/1406.1078</a>.
+</div>
+<div id="ref-dao2022flashattention" class="csl-entry" role="listitem">
+Dao, Tri, Daniel Y. Fu, Stefano Ermon, Atri Rudra, and Christopher Ré. 2022. <span>“<span>FlashAttention</span>: Fast and Memory-Efficient Exact Attention with <span>IO</span>-Awareness.”</span> <em>Advances in Neural Information Processing Systems (NeurIPS)</em>. <a href="https://arxiv.org/abs/2205.14135">https://arxiv.org/abs/2205.14135</a>.
+</div>
+<div id="ref-devlin2019bert" class="csl-entry" role="listitem">
+Devlin, Jacob, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova. 2019. <span>“<span>BERT</span>: Pre-Training of Deep Bidirectional Transformers for Language Understanding.”</span> <em>Proceedings of NAACL-HLT</em>. <a href="https://arxiv.org/abs/1810.04805">https://arxiv.org/abs/1810.04805</a>.
+</div>
+<div id="ref-dosovitskiy2021vit" class="csl-entry" role="listitem">
+<span class="nocase">Dosovitskiy, Alexey, Lucas Beyer, Alexander Kolesnikov, et al.</span> 2021. <span>“An Image Is Worth 16x16 Words: Transformers for Image Recognition at Scale.”</span> <em>International Conference on Learning Representations (ICLR)</em>. <a href="https://arxiv.org/abs/2010.11929">https://arxiv.org/abs/2010.11929</a>.
+</div>
+<div id="ref-fedus2022switch" class="csl-entry" role="listitem">
+Fedus, William, Barret Zoph, and Noam Shazeer. 2022. <span>“Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity.”</span> <em>Journal of Machine Learning Research</em> 23 (120): 1–39. <a href="https://arxiv.org/abs/2101.03961">https://arxiv.org/abs/2101.03961</a>.
+</div>
+<div id="ref-gu2023mamba" class="csl-entry" role="listitem">
+Gu, Albert, and Tri Dao. 2023. <em>Mamba: Linear-Time Sequence Modeling with Selective State Spaces</em>. <a href="https://arxiv.org/abs/2312.00752">https://arxiv.org/abs/2312.00752</a>.
+</div>
+<div id="ref-hochreiter1997lstm" class="csl-entry" role="listitem">
+Hochreiter, Sepp, and Jürgen Schmidhuber. 1997. <span>“Long Short-Term Memory.”</span> <em>Neural Computation</em> 9 (8): 1735–80. <a href="https://doi.org/10.1162/neco.1997.9.8.1735">https://doi.org/10.1162/neco.1997.9.8.1735</a>.
+</div>
+<div id="ref-hoffmann2022chinchilla" class="csl-entry" role="listitem">
+<span class="nocase">Hoffmann, Jordan, Sebastian Borgeaud, Arthur Mensch, et al.</span> 2022. <span>“Training Compute-Optimal Large Language Models.”</span> <em>Advances in Neural Information Processing Systems (NeurIPS)</em>. <a href="https://arxiv.org/abs/2203.15556">https://arxiv.org/abs/2203.15556</a>.
+</div>
+<div id="ref-jiang2024mixtral" class="csl-entry" role="listitem">
+<span class="nocase">Jiang, Albert Q., Alexandre Sablayrolles, Antoine Roux, et al.</span> 2024. <em>Mixtral of Experts</em>. <a href="https://arxiv.org/abs/2401.04088">https://arxiv.org/abs/2401.04088</a>.
+</div>
+<div id="ref-kaplan2020scaling" class="csl-entry" role="listitem">
+<span class="nocase">Kaplan, Jared, Sam McCandlish, Tom Henighan, et al.</span> 2020. <em>Scaling Laws for Neural Language Models</em>. <a href="https://arxiv.org/abs/2001.08361">https://arxiv.org/abs/2001.08361</a>.
+</div>
+<div id="ref-kim2024openvla" class="csl-entry" role="listitem">
+<span class="nocase">Kim, Moo Jin, Karl Pertsch, Siddharth Karamcheti, et al.</span> 2024. <span>“<span>OpenVLA</span>: An Open-Source Vision-Language-Action Model.”</span> <em>Conference on Robot Learning (CoRL)</em>. <a href="https://arxiv.org/abs/2406.09246">https://arxiv.org/abs/2406.09246</a>.
+</div>
+<div id="ref-mikolov2013word2vec" class="csl-entry" role="listitem">
+Mikolov, Tomas, Kai Chen, Greg Corrado, and Jeffrey Dean. 2013. <em>Efficient Estimation of Word Representations in Vector Space</em>. ICLR Workshop. <a href="https://arxiv.org/abs/1301.3781">https://arxiv.org/abs/1301.3781</a>.
+</div>
+<div id="ref-radford2021clip" class="csl-entry" role="listitem">
+<span class="nocase">Radford, Alec, Jong Wook Kim, Chris Hallacy, et al.</span> 2021. <span>“Learning Transferable Visual Models from Natural Language Supervision.”</span> <em>Proceedings of the 38th International Conference on Machine Learning (ICML)</em>. <a href="https://arxiv.org/abs/2103.00020">https://arxiv.org/abs/2103.00020</a>.
+</div>
+<div id="ref-sennrich2016bpe" class="csl-entry" role="listitem">
+Sennrich, Rico, Barry Haddow, and Alexandra Birch. 2016. <span>“Neural Machine Translation of Rare Words with Subword Units.”</span> <em>Proceedings of ACL</em>. <a href="https://arxiv.org/abs/1508.07909">https://arxiv.org/abs/1508.07909</a>.
+</div>
+<div id="ref-su2024roformer" class="csl-entry" role="listitem">
+Su, Jianlin, Murtadha Ahmed, Yu Lu, Shengfeng Pan, Wen Bo, and Yunfeng Liu. 2024. <span>“<span>RoFormer</span>: Enhanced Transformer with Rotary Position Embedding.”</span> <em>Neurocomputing</em> 568. <a href="https://arxiv.org/abs/2104.09864">https://arxiv.org/abs/2104.09864</a>.
+</div>
+<div id="ref-vaswani2017attention" class="csl-entry" role="listitem">
+Vaswani, Ashish, Noam Shazeer, Niki Parmar, et al. 2017. <span>“Attention Is All You Need.”</span> <em>Advances in Neural Information Processing Systems (NeurIPS)</em>. <a href="https://arxiv.org/abs/1706.03762">https://arxiv.org/abs/1706.03762</a>.
+</div>
+</div>
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<p><img src="bilder/hs-logo.png" class="slide-logo"></p>
+<div class="footer footer-default">
+<p>Prof.&nbsp;Dr.&nbsp;Stefan Stiene · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="kapitel09.html">Deutsche Version</a> · <a href="kapitel09.en-skript.html">📖 Study script</a></p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="kapitel09.en_files/libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="kapitel09.en_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="kapitel09.en_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="kapitel09.en_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="kapitel09.en_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="kapitel09.en_files/libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
+  <script src="kapitel09.en_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="kapitel09.en_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="kapitel09.en_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="kapitel09.en_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="kapitel09.en_files/libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"\u003ci class=\"fas fa-gear\">\u003c/i>","content":"\u003cul class=\"slide-menu-items\">\n\u003cli class=\"slide-tool-item active\" data-item=\"0\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\">\u003ckbd>f\u003c/kbd> Fullscreen\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"1\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\">\u003ckbd>s\u003c/kbd> Speaker View\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"2\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\">\u003ckbd>o\u003c/kbd> Slide Overview\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"3\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\">\u003ckbd>e\u003c/kbd> PDF Export Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"4\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\">\u003ckbd>r\u003c/kbd> Scroll View Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"5\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\">\u003ckbd>b\u003c/kbd> Toggle Chalkboard\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"6\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\">\u003ckbd>c\u003c/kbd> Toggle Notes Canvas\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"7\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\">\u003ckbd>d\u003c/kbd> Download Drawings\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"8\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\">\u003ckbd>?\u003c/kbd> Keyboard Help\u003c/a>\u003c/li>\n\u003c/ul>"}],"openButton":true,"openButtonLabel":"Slide menu","numbers":true},
+'chalkboard': {"buttons":true,"theme":"whiteboard"},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'bottom-right',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 720,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'libs/mathjax/tex-svg-full.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script src="seq.js"></script>
+    <script src="widgets.js"></script>
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+          window.quartoDecorateExternalLinks = function (root) {
+         var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+              if (!link.classList.contains('no-external-icon')) {
+              }
+            }
+          }
+          };
+          window.quartoDecorateExternalLinks(window.document);
+        // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+        // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+        const hideOnEscAndFocusOut = {
+          name: 'hideOnEscAndFocusOut',
+          defaultValue: true,
+          fn(instance) {
+            const dismiss = () => {
+              // A show scheduled by the trigger delay would otherwise reopen it
+              instance.clearDelayTimeouts();
+              instance.hide();
+            };
+            const onKeyDown = (event) => {
+              if (event.key !== 'Escape') {
+                return;
+              }
+              // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+              // except an open reveal.js slide menu, which Esc should close too.
+              // The menu handles keys only when its keyboard option is on.
+              const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+                window.Reveal.getConfig().menu?.keyboard !== false;
+              if (!menuHandlesEsc) {
+                event.stopPropagation();
+              }
+              if (instance.popper.contains(window.document.activeElement)) {
+                // Disabled while refocusing so the focus trigger does not reopen it
+                instance.disable();
+                instance.reference.focus();
+                instance.enable();
+              }
+              dismiss();
+            };
+            const onFocusOut = (event) => {
+              const target = event.relatedTarget;
+              if (target && !instance.reference.contains(target) &&
+                  !instance.popper.contains(target)) {
+                dismiss();
+              }
+            };
+            // On the trigger too: a click trigger (code-annotations: select) has no
+            // blur handling. Attached for the instance's lifetime so leaving the
+            // trigger also cancels a show still pending on the trigger delay.
+            instance.reference.addEventListener('focusout', onFocusOut);
+            return {
+              onShow() {
+                window.document.addEventListener('keydown', onKeyDown, true);
+                instance.popper.addEventListener('focusout', onFocusOut);
+              },
+              onHide() {
+                window.document.removeEventListener('keydown', onKeyDown, true);
+                instance.popper.removeEventListener('focusout', onFocusOut);
+              },
+              onDestroy() {
+                instance.reference.removeEventListener('focusout', onFocusOut);
+              },
+            };
+          },
+        };
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+            plugins: [hideOnEscAndFocusOut],
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

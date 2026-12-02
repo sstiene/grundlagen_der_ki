@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-01T23:28:40.119281</dc:date>
+    <dc:date>2026-12-02T07:07:46.276072</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -230,7 +230,7 @@ L 83.580081 12.495544
 L 88.36147 5.073849 
 L 92.115416 -1 
 L 92.115416 -1 
-" clip-path="url(#p6870e2eb24)" style="fill: none; stroke: #d62728; stroke-width: 2.5; stroke-linecap: square"/>
+" clip-path="url(#p52fe6a8672)" style="fill: none; stroke: #d62728; stroke-width: 2.5; stroke-linecap: square"/>
    </g>
    <g id="line2d_2">
     <path d="M 38.635025 92.937204 
@@ -264,7 +264,7 @@ L 161.99486 153.411975
 L 221.284083 153.456144 
 L 324.562085 153.45758 
 L 324.562085 153.45758 
-" clip-path="url(#p6870e2eb24)" style="fill: none; stroke: #e67e22; stroke-width: 2.5; stroke-linecap: square"/>
+" clip-path="url(#p52fe6a8672)" style="fill: none; stroke: #e67e22; stroke-width: 2.5; stroke-linecap: square"/>
    </g>
    <g id="line2d_3">
     <path d="M 38.635025 92.937204 
@@ -295,7 +295,7 @@ L 293.004917 174.685791
 L 310.217918 176.568482 
 L 324.562085 177.973189 
 L 324.562085 177.973189 
-" clip-path="url(#p6870e2eb24)" style="fill: none; stroke: #2f6fdf; stroke-width: 2.5; stroke-linecap: square"/>
+" clip-path="url(#p52fe6a8672)" style="fill: none; stroke: #2f6fdf; stroke-width: 2.5; stroke-linecap: square"/>
    </g>
    <g id="line2d_4">
     <path d="M 38.635025 92.937204 
@@ -338,7 +338,7 @@ L 254.753806 205.899854
 L 284.398417 206.168265 
 L 324.562085 206.323214 
 L 324.562085 206.323214 
-" clip-path="url(#p6870e2eb24)" style="fill: none; stroke: #1f9d6b; stroke-width: 2.5; stroke-linecap: square"/>
+" clip-path="url(#p52fe6a8672)" style="fill: none; stroke: #1f9d6b; stroke-width: 2.5; stroke-linecap: square"/>
    </g>
    <g id="patch_3">
     <path d="M 24.338672 219.021328 
@@ -757,7 +757,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p6870e2eb24">
+  <clipPath id="p52fe6a8672">
    <rect x="24.338672" y="7.2" width="314.519766" height="211.821328"/>
   </clipPath>
  </defs>

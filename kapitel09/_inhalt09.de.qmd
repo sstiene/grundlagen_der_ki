@@ -1,0 +1,781 @@
+```{python}
+from seqfig import *
+L = 'de'
+```
+
+## Lernziele
+
+::: {.lernziele .zweispaltig}
+In diesem Kapitel lernen Sie:
+
+- [<span class="nr">9.1</span>Sequenzielle Daten](#sec-sequenz)
+- [<span class="nr">9.2</span>Rekurrente Netze](#sec-rnn)
+- [<span class="nr">9.3</span>LSTM und GRU](#sec-lstm)
+- [<span class="nr">9.4</span>Vom Text zum Token](#sec-token)
+- [<span class="nr">9.5</span>Embeddings](#sec-embedding)
+- [<span class="nr">9.6</span>Positionskodierung](#sec-position)
+- [<span class="nr">9.7</span>Attention](#sec-attention)
+- [<span class="nr">9.8</span>Der Transformer-Block](#sec-block)
+- [<span class="nr">9.9</span>Encoder, Decoder, Decoder-only](#sec-varianten)
+- [<span class="nr">9.10</span>Training und Skalierung](#sec-skalierung)
+- [<span class="nr">9.11</span>Mixture of Experts](#sec-moe)
+- [<span class="nr">9.12</span>Multimodale Modelle](#sec-multimodal)
+:::
+
+## 9.1 Sequenzielle Daten {#sec-sequenz .unterkapitel}
+
+Wenn die Reihenfolge zählt
+
+## Wenn die Reihenfolge zählt
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+seq_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- **Sequenz**: geordnete Folge von Werten – Zeitreihe, Text, Audio, Fahrspur eines Roboters
+- Bedeutung hängt von der **Reihenfolge** und von der **Vorgeschichte** ab
+- Bisher (MLP, CNN): jede Eingabe wird **unabhängig** von der vorherigen bewertet
+
+::: {.vertiefung}
+In Kapitel 7 und 8 hat ein Netz für jede Eingabe eine Entscheidung getroffen, ohne zu wissen, was es vorher gesehen hat: Ein Bildausschnitt ist Unkraut oder nicht. Viele Daten sind aber **Sequenzen**, bei denen die Reihenfolge Information trägt. Die Bodenfeuchte von heute hängt vom Regen der letzten Tage ab, der NDVI-Verlauf eines Schlags über die Saison verrät mehr über Bestand und Ertrag als ein einzelnes Satellitenbild, und in einem Satz entscheidet die Wortstellung darüber, wer wen beißt.
+
+Typische Sequenzdaten in der Landwirtschaft sind Sensorzeitreihen (Boden, Wetter, Stallklima), Satellitenzeitreihen, Maschinendaten vom CAN-Bus, Fahrspuren von Feldrobotern, Audiosignale (Husten im Schweinestall) und natürlich Text – von Betriebsanleitungen bis zu Beratungsunterlagen. Dieses Kapitel zeigt zwei Antworten auf die Frage, wie ein Netz mit solchen Daten umgeht: **rekurrente Netze**, die Schritt für Schritt einen Zustand mitführen, und **Transformer**, die alle Elemente gleichzeitig betrachten und über *Attention* in Beziehung setzen. Transformer sind die Grundlage heutiger Sprachmodelle (Kapitel 10).
+
+**Weiterlernen**
+
+- 📖 [Zhang et al.: *Dive into Deep Learning*, Kap. 9 „Recurrent Neural Networks“](https://d2l.ai/chapter_recurrent-neural-networks/) – frei online, mit Code
+- 🌐 [MIT 6.S191: Introduction to Deep Learning](http://introtodeeplearning.com/) – Vorlesung „Deep Sequence Modeling“ mit Folien und Video
+:::
+
+## Warum MLP und CNN hier an Grenzen stoßen
+
+:::: {.columns}
+::: {.column width="50%"}
+**Naheliegender Versuch: Schiebefenster**
+
+- die letzten *k* Werte als Eingabe eines MLP
+- *k* fest – längere Abhängigkeiten gehen verloren
+- jede Position hat **eigene Gewichte**: ein Muster muss an jeder Stelle neu gelernt werden
+- Text hat **variable Länge**
+:::
+::: {.column width="50%"}
+**Was ein Sequenzmodell können soll**
+
+- Folgen **beliebiger Länge** verarbeiten
+- **Reihenfolge** berücksichtigen
+- dasselbe Muster überall erkennen (**geteilte Gewichte**)
+- **weit zurückliegende** Information nutzen
+:::
+::::
+
+::: {.vertiefung}
+Ein naheliegender Ansatz ist das **Schiebefenster**: Man gibt einem MLP die Messwerte der letzten sieben Tage und lässt es die Bodenfeuchte von morgen vorhersagen. Das funktioniert für kurze Abhängigkeiten oft gut – und mit klassischen Verfahren wie Gradient Boosting auf solchen „Lag“-Merkmalen ist es in der Praxis ein starker Vergleichsmaßstab. Die Grenzen zeigen sich aber schnell: Was vor acht Tagen geschah, sieht das Modell nicht. Außerdem hat jede Position im Fenster eigene Gewichte; dass ein Starkregen am Montag und einer am Mittwoch dieselbe Wirkung haben, muss das Netz für jede Position getrennt lernen.
+
+Ein Sequenzmodell sollte deshalb Folgen beliebiger Länge verarbeiten, dieselben Gewichte an jeder Position verwenden (ähnlich wie ein CNN denselben Filter über das ganze Bild schiebt) und auch weit zurückliegende Information berücksichtigen. Rekurrente Netze erreichen das, indem sie einen Zustand von Schritt zu Schritt weiterreichen. Transformer erreichen es, indem jedes Element direkt auf alle anderen zugreifen kann.
+
+**Weiterlernen**
+
+- 📖 [Zhang et al.: *Dive into Deep Learning*, Abschnitt „Working with Sequences“](https://d2l.ai/chapter_recurrent-neural-networks/sequence.html)
+:::
+
+## 9.2 Rekurrente Netze {#sec-rnn .unterkapitel}
+
+Ein Zustand, der mitläuft
+
+## Die Idee: ein Zustand, der mitläuft
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+rnn_fig(L, figsize=(12, 3.4))
+```
+:::
+
+$$h_t = \tanh\left(W_{h}\, h_{t-1} + W_{x}\, x_t + b\right) \qquad y_t = W_y\, h_t$$
+
+- Der **verdeckte Zustand** $h_t$ fasst die bisherige Folge zusammen – das „Gedächtnis“
+- **Dieselben Gewichte** in jedem Zeitschritt → beliebige Länge
+
+::: {.vertiefung}
+Ein **rekurrentes neuronales Netz** (RNN) verarbeitet eine Folge Element für Element. In jedem Schritt bekommt es zwei Eingaben: den aktuellen Wert $x_t$ und seinen eigenen Zustand $h_{t-1}$ aus dem vorherigen Schritt. Daraus berechnet es einen neuen Zustand $h_t$ und, falls gewünscht, eine Ausgabe $y_t$. Der Zustand ist ein Vektor, der alles enthält, was das Netz über die bisherige Folge „behalten“ hat.
+
+Die beiden Darstellungen meinen dasselbe: Links die kompakte Form mit Rückkopplungsschleife, rechts das über die Zeit **ausgerollte** Netz. Ausgerollt sieht das RNN aus wie ein sehr tiefes vorwärtsgerichtetes Netz – mit dem Unterschied, dass alle Schichten **dieselben Gewichte** $W_h$, $W_x$ teilen. Deshalb kann das RNN Folgen jeder Länge verarbeiten, und ein Muster, das es an einer Stelle gelernt hat, erkennt es auch an jeder anderen.
+
+**Weiterlernen**
+
+- ▶ [StatQuest: „Recurrent Neural Networks (RNNs), Clearly Explained!!!“ (YouTube, 17 min)](https://www.youtube.com/watch?v=AsNTP8Kwu80)
+- 🌐 [Andrej Karpathy: „The Unreasonable Effectiveness of Recurrent Neural Networks“](https://karpathy.github.io/2015/05/21/rnn-effectiveness/) – Klassiker mit vielen Beispielen
+:::
+
+## Eingabe-Ausgabe-Muster
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+rnn_types_fig(L, figsize=(12, 3.4))
+```
+:::
+
+- **viele → eins**: ganze Folge → eine Vorhersage (Ertrag, Krankheit ja/nein)
+- **viele → viele**: zu jedem Zeitschritt eine Ausgabe (Zustandserkennung) oder eine neue Folge (Übersetzung)
+- **eins → viele**: aus einer Eingabe eine Folge erzeugen (Bildbeschreibung)
+
+::: {.vertiefung}
+Weil ein RNN in jedem Schritt eine Ausgabe erzeugen *kann*, aber nicht *muss*, lassen sich sehr unterschiedliche Aufgaben abbilden. Bei **viele → eins** liest das Netz eine ganze Folge, etwa den Wetterverlauf einer Saison, und nur der letzte Zustand geht in die Vorhersage, zum Beispiel des Ertrags. Bei **viele → viele (synchron)** gibt es zu jedem Zeitpunkt eine Ausgabe – etwa ob eine Maschine gerade pflügt, wendet oder transportiert.
+
+Bei **viele → viele (versetzt)** liest ein erstes Netz (Encoder) die ganze Eingabe, und ein zweites (Decoder) erzeugt daraus eine neue Folge anderer Länge. Dieses *Sequence-to-Sequence*-Prinzip wurde 2014 für die maschinelle Übersetzung eingeführt [@cho2014gru]. Eine Erweiterung erlaubte dem Decoder, bei jedem Wort gezielt auf passende Stellen der Eingabe zu schauen [@bahdanau2015attention] – das war die Geburtsstunde von **Attention** (9.7).
+
+**Weiterlernen**
+
+- 📖 [Bahdanau, Cho, Bengio: „Neural Machine Translation by Jointly Learning to Align and Translate“ (ICLR 2015)](https://arxiv.org/abs/1409.0473) – die erste Attention
+:::
+
+## Training und verschwindende Gradienten
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+vanish_fig(L, figsize=(10.5, 3.3))
+```
+:::
+
+- Training: Backpropagation durch das ausgerollte Netz (**Backpropagation Through Time**)
+- Der Gradient wird bei jedem Schritt zurück mit (etwa) demselben Faktor multipliziert
+- Faktor < 1 → **verschwindet**: frühe Eingaben haben kaum Einfluss · Faktor > 1 → **explodiert**
+
+::: {.vertiefung}
+Ein RNN wird trainiert wie jedes andere Netz: Verlust berechnen, Gradienten per Backpropagation bestimmen, Gewichte anpassen (Kapitel 7). Dazu rollt man das Netz über die Folge aus und rechnet rückwärts durch alle Zeitschritte – man spricht von *Backpropagation Through Time*. Dabei wird der Gradient bei jedem Schritt mit der Rückkopplungsgewichtung und der Ableitung von $\tanh$ multipliziert.
+
+Ist dieser Faktor kleiner als 1, schrumpft der Gradient exponentiell: Nach 20 Schritten mit dem Faktor 0,5 bleibt weniger als ein Millionstel übrig. Das Netz kann dann nicht mehr lernen, dass ein Ereignis vor 20 Tagen wichtig war – das Problem der **verschwindenden Gradienten** [@hochreiter1997lstm]. Ist der Faktor größer als 1, wächst der Gradient explosionsartig und das Training wird instabil; dagegen hilft *Gradient Clipping*, also das Begrenzen der Gradientenlänge. Gegen das Verschwinden helfen erst andere Zellen – LSTM und GRU.
+
+**Weiterlernen**
+
+- 📖 [Zhang et al.: *Dive into Deep Learning*, Abschnitt „Backpropagation Through Time“](https://d2l.ai/chapter_recurrent-neural-networks/bptt.html)
+:::
+
+## 9.3 LSTM und GRU {#sec-lstm .unterkapitel}
+
+Gezielt merken und vergessen
+
+## Die LSTM-Zelle
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+lstm_fig(L, figsize=(12, 3.8))
+```
+:::
+
+- **Zellzustand** $c_t$ läuft wie auf einem Förderband durch die Zeit – nur durch × und + verändert
+- **Gates** (Sigmoid, Werte 0 … 1) entscheiden, was vergessen, gespeichert und ausgegeben wird
+- **GRU**: vereinfachte Variante mit zwei Gates, oft ähnlich gut
+
+::: {.vertiefung}
+Die **Long Short-Term Memory** (LSTM) wurde 1997 von Sepp Hochreiter und Jürgen Schmidhuber vorgestellt, um das Problem der verschwindenden Gradienten zu lösen [@hochreiter1997lstm]. Ihr Kern ist ein zusätzlicher **Zellzustand** $c_t$, der durch die Zeit läuft und nur durch eine Multiplikation (Vergessen) und eine Addition (Neues speichern) verändert wird: $c_t = f_t \odot c_{t-1} + i_t \odot g_t$. Steht das Vergessens-Gate $f_t$ nahe bei 1, fließen Information und Gradient fast ungedämpft über viele Schritte – das „Förderband“.
+
+Die drei **Gates** sind kleine Schichten mit Sigmoid-Aktivierung (Kapitel 7), die Werte zwischen 0 („zu“) und 1 („offen“) liefern. Sie werden aus der aktuellen Eingabe und dem vorherigen Zustand berechnet, sind also selbst gelernt: Das Netz lernt, *wann* es sich etwas merken und *wann* es vergessen soll – etwa die Information „Frost in der Blüte“ bis zur Ernte zu behalten. Die **Gated Recurrent Unit** (GRU) kommt mit zwei Gates aus und hat weniger Parameter [@cho2014gru]. 2024 hat die Gruppe um Hochreiter mit **xLSTM** eine modernisierte, besser parallelisierbare Variante vorgestellt [@beck2024xlstm].
+
+**Weiterlernen**
+
+- 🌐 [Christopher Olah: „Understanding LSTM Networks“](https://colah.github.io/posts/2015-08-Understanding-LSTMs/) – die bekannteste bebilderte Erklärung
+- 📖 [Zhang et al.: *Dive into Deep Learning*, „Long Short-Term Memory (LSTM)“](https://d2l.ai/chapter_recurrent-modern/lstm.html)
+:::
+
+## Interaktiv: Wie lange erinnert sich das Netz?
+
+::: {.nl-aufgabe}
+**Aufgabe:** An Tag 8 regnet es. Wie viel Einfluss hat der Regen beim einfachen RNN auf Tag 40 bei $w = 0{,}8$? Schieben Sie $w$ auf 1,1. Wechseln Sie zur LSTM: Bei welchem Vergessens-Gate $f$ ist der Regen an Tag 40 noch deutlich „spürbar“?
+:::
+
+::: {.nn-widget data-widget="gedaechtnis" data-modell="rnn" data-w="0.8" data-f="0.97" data-tag="8"}
+:::
+
+::: {.vertiefung}
+Das Widget rechnet mit einem RNN und einer stark vereinfachten LSTM-Zelle mit **einem** Neuron. Die Eingabe ist überall 0, nur an einem Tag regnet es (Wert 1). Oben sehen Sie, wie der Zustand auf den Regen reagiert und danach wieder abklingt. Unten steht für jeden Tag, wie stark eine kleine Änderung der Eingabe an diesem Tag den Zustand an Tag 40 verändern würde – das ist genau der Gradient, den das Training braucht, um einen Zusammenhang zu lernen. Die Skala ist logarithmisch: Jede Gitterlinie ist ein Faktor 100.
+
+Beim RNN fällt der Einfluss mit jedem Schritt um etwa den Faktor $w \cdot \tanh'$: Bei $w = 0{,}8$ ist der Regen nach 32 Tagen praktisch vergessen. Bei $w > 1$ bleibt der Zustand dagegen „hängen“ – das Netz ist dann aber kaum noch steuerbar. Bei der LSTM bestimmt das Vergessens-Gate $f$ direkt, wie viel pro Schritt erhalten bleibt; mit $f = 0{,}99$ sind es nach 32 Schritten noch rund 72 %. In einer echten LSTM ist $f$ kein fester Wert, sondern wird in jedem Schritt aus den Daten berechnet.
+:::
+
+## Zeitreihen in der Praxis
+
+| Verfahren | Stärke | Beispiel |
+|---|---|---|
+| **Gradient Boosting mit Lag-Merkmalen** | schnell, robust, wenig Daten nötig | Bodenfeuchte morgen aus den letzten 7 Tagen |
+| **1D-CNN / TCN** | lokale Muster, gut parallelisierbar | Vibrationsmuster eines Lagers |
+| **LSTM / GRU** | lange Abhängigkeiten, wenig Rechenaufwand pro Schritt | Ertragsprognose aus Wetter- und NDVI-Verlauf |
+| **Transformer** | sehr lange Kontexte, große Datenmengen, vortrainierte Modelle | Satellitenzeitreihen vieler Schläge, Text |
+
+: {.striped}
+
+- Immer mit einem **einfachen Vergleichsmodell** beginnen (Kapitel 6) – oft schlägt es das tiefe Netz
+
+::: {.vertiefung}
+Für tabellarische Zeitreihen mit wenigen Tausend Datenpunkten sind klassische Verfahren oft schwer zu schlagen: Man berechnet Merkmale wie „Niederschlag der letzten 3 Tage“ oder „Temperatursumme seit Aussaat“ und trainiert ein Gradient-Boosting-Modell. Das ist schnell, gut erklärbar und braucht wenig Daten. **1D-CNNs** (bzw. *Temporal Convolutional Networks*) schieben Filter über die Zeitachse und erkennen lokale Muster, etwa in Schwingungsdaten. **LSTM und GRU** sind stark, wenn lange Abhängigkeiten zählen und auf kleiner Hardware Schritt für Schritt gerechnet werden soll, etwa auf einem Steuergerät (Kapitel 11).
+
+**Transformer** brauchen in der Regel mehr Daten, glänzen aber bei sehr langen Folgen und wenn es vortrainierte Modelle gibt. Für Zeitreihen gibt es inzwischen solche „Foundation Models“, die ohne eigenes Training brauchbare Vorhersagen liefern [@ansari2024chronos]. Ob sie in einer konkreten Anwendung besser sind als ein gut gebautes einfaches Modell, muss man – wie immer – mit einer sauberen zeitlichen Aufteilung in Trainings- und Testdaten prüfen (Kapitel 6: nicht zufällig mischen, sondern nach Zeit trennen).
+
+**Weiterlernen**
+
+- 📖 [Ansari et al.: „Chronos: Learning the Language of Time Series“](https://arxiv.org/abs/2403.07815) – Zeitreihen als „Token“ für einen Transformer
+:::
+
+## 9.4 Vom Text zum Token {#sec-token .unterkapitel}
+
+Wie ein Sprachmodell Text sieht
+
+## Tokenisierung
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+token_fig(L, figsize=(12, 3.5))
+```
+:::
+
+- Ein Netz rechnet mit Zahlen → Text wird in **Token** zerlegt und jedes Token bekommt eine **ID**
+- **Teilwörter** statt Wörter: häufige Wörter = 1 Token, seltene werden zerlegt (**Byte Pair Encoding**)
+- Vokabular typisch 30 000 – 200 000 Token · Deutsch braucht meist **mehr Token** als Englisch
+
+::: {.vertiefung}
+Ein neuronales Netz kann keine Buchstaben verarbeiten, sondern nur Zahlen. Der **Tokenizer** zerlegt deshalb einen Text in Stücke, die *Token*, und ordnet jedem eine Nummer aus einem festen Vokabular zu. Ganze Wörter als Token wären unpraktisch: Das Vokabular würde riesig, und jedes neue Wort („Feldspritzenreinigung“) wäre unbekannt. Einzelne Buchstaben wären zu kleinteilig – die Folgen würden sehr lang. Heute verwendet man **Teilwörter**: Häufige Wörter sind ein Token, seltene werden in bekannte Bausteine zerlegt.
+
+Das verbreitete Verfahren heißt **Byte Pair Encoding** (BPE) [@sennrich2016bpe]: Man beginnt mit einzelnen Zeichen (genauer: Bytes) und verschmilzt immer wieder das häufigste benachbarte Paar zu einem neuen Token, bis die gewünschte Vokabulargröße erreicht ist. Weil die Trainingsdaten überwiegend englisch sind, werden englische Texte effizienter zerlegt; derselbe Inhalt braucht auf Deutsch oft deutlich mehr Token – das kostet Kontext und Geld (Kapitel 10). Viele Eigenheiten von Sprachmodellen, etwa Schwierigkeiten beim Buchstabenzählen oder bei Rechenaufgaben, gehen auf die Tokenisierung zurück. Die IDs in der Abbildung sind Beispielwerte.
+
+**Weiterlernen**
+
+- 🌐 [Tiktokenizer](https://tiktokenizer.vercel.app/) – eigene Texte tokenisieren und Token zählen
+- ▶ [Andrej Karpathy: „Let's build the GPT Tokenizer“ (YouTube, 2 h)](https://www.youtube.com/watch?v=zduSFxRajkE)
+- 📖 [Hugging Face LLM Course: „Byte-Pair Encoding tokenization“](https://huggingface.co/learn/llm-course/chapter6/5)
+:::
+
+## Ein Sprachmodell sagt das nächste Token voraus
+
+$$P(x_t \mid x_1, \dots, x_{t-1})$$
+
+- Aufgabe beim Training: Für jede Position die **Wahrscheinlichkeit jedes möglichen nächsten Tokens** angeben
+- Lernsignal: **Kreuzentropie** – je höher die Wahrscheinlichkeit für das tatsächlich nächste Token, desto kleiner der Verlust
+- **Selbstüberwacht**: Die „Labels“ stehen schon im Text – keine Annotation nötig
+- Beim Erzeugen: Token wählen, anhängen, wiederholen (9.9 und Kapitel 10)
+
+::: {.vertiefung}
+Ein **Sprachmodell** ist ein Netz, das zu einem Textanfang eine Wahrscheinlichkeitsverteilung über alle Token des Vokabulars ausgibt: Wie wahrscheinlich ist „trocken“, „nass“, „Acker“ … als nächstes Token nach „Der Boden ist“? Trainiert wird es mit dem Kreuzentropie-Verlust aus Kapitel 7, nur dass es nicht zwei Klassen gibt, sondern so viele wie Token im Vokabular. Der Trick: Jeder Text liefert seine eigenen Trainingsbeispiele, denn das richtige nächste Token steht ja schon da. Man nennt das **selbstüberwachtes Lernen** – es ist der Grund, warum Sprachmodelle mit riesigen Textmengen aus dem Internet trainiert werden können.
+
+Diese scheinbar einfache Aufgabe erzwingt erstaunlich viel Wissen: Um „Die Hauptstadt von Frankreich ist …“ gut fortzusetzen, muss das Modell Fakten speichern; um Programmcode fortzusetzen, muss es Syntax und Logik erfassen. Frühe Sprachmodelle waren RNNs. Heute sind es fast ausschließlich Transformer, weil sie sich beim Training viel besser parallelisieren lassen. Wie man aus der Verteilung tatsächlich ein Token auswählt (Temperatur, Top-p), zeigt Kapitel 10.
+
+**Weiterlernen**
+
+- ▶ [3Blue1Brown: „Transformers, the tech behind LLMs“ (YouTube, 27 min)](https://www.youtube.com/watch?v=wjZofJX0v4M) – anschaulicher Einstieg in das ganze Kapitel
+:::
+
+## 9.5 Embeddings {#sec-embedding .unterkapitel}
+
+Bedeutung als Vektor
+
+## Die Embedding-Tabelle
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+lookup_fig(L, figsize=(11.5, 3.5))
+```
+:::
+
+- Jede Token-ID wählt **eine Zeile** einer großen Tabelle: den **Embedding-Vektor**
+- Die Einträge sind **Gewichte** – sie werden im Training gelernt
+- Llama 3 8B: 128 256 Token × 4096 Zahlen ≈ **525 Mio. Parameter** nur für diese Tabelle
+
+::: {.vertiefung}
+Eine Token-ID wie 1898 ist nur eine Nummer; dass 1898 und 1899 benachbart sind, bedeutet nichts. Deshalb übersetzt die erste Schicht jedes Sprachmodells die ID in einen Vektor mit einigen Hundert bis einigen Tausend Zahlen, das **Embedding**. Technisch ist das ein Nachschlagen in einer Tabelle mit einer Zeile pro Token. Mathematisch entspricht es der Multiplikation eines One-Hot-Vektors mit einer Gewichtsmatrix – deshalb können die Einträge wie alle anderen Gewichte per Gradientenabstieg gelernt werden.
+
+Die Tabelle ist das „Wörterbuch“ des Modells: Am Anfang sind die Vektoren zufällig, im Training wandern Token mit ähnlicher Verwendung in ähnliche Richtungen. Sie ist auch ein großer Posten bei den Parametern: Bei Llama 3 mit 8 Mrd. Parametern und einem Vokabular von 128 256 Token sind es über eine halbe Milliarde Zahlen. Die Zahlen in der Abbildung sind Beispielwerte.
+
+**Weiterlernen**
+
+- 🌐 [Jay Alammar: „The Illustrated Word2vec“](https://jalammar.github.io/illustrated-word2vec/)
+:::
+
+## Bedeutung als Richtung im Raum
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+embspace_fig(L, figsize=(12, 3.9))
+```
+:::
+
+- Ähnliche Wörter → **ähnliche Vektoren** · Beziehungen → **Richtungen** (Kuh → Bulle ≈ Sau → Eber)
+- Statische Embeddings (Word2vec, 2013): **ein** Vektor pro Wort – „Bank“ ist mehrdeutig
+- Im Transformer: Attention macht daraus **kontextabhängige** Vektoren
+
+::: {.vertiefung}
+Nach dem Training liegen Token, die in ähnlichen Zusammenhängen vorkommen, im Embedding-Raum nah beieinander: Getreidearten bilden eine Gruppe, Landmaschinen eine andere. Mehr noch: Bestimmte **Richtungen** stehen für Beziehungen. Berühmt wurde das mit **Word2vec** [@mikolov2013word2vec], wo die Rechnung „König − Mann + Frau“ einen Vektor ergab, der „Königin“ am nächsten liegt. In der Abbildung führt derselbe Pfeil von „Kuh“ zu „Bulle“ und von „Sau“ zu „Eber“. Die Darstellung ist stark vereinfacht: Echte Embeddings haben Tausende Dimensionen, und solche Analogien gelingen nur ungefähr.
+
+Ein statisches Embedding hat ein Problem: Ein Wort hat immer denselben Vektor, egal in welchem Satz. „Bank“ als Sitzgelegenheit und als Geldinstitut ist für Word2vec dasselbe. Im Transformer ist das Embedding deshalb nur der **Startpunkt**. Die folgenden Schichten verschieben den Vektor jedes Tokens abhängig vom Kontext – nach einigen Schichten liegt „Bank“ im Satz über den Kredit an einer ganz anderen Stelle als im Satz über den Feldrand. Genau diese kontextabhängigen Vektoren nutzt auch die Vektorsuche in RAG-Systemen (Kapitel 10).
+
+**Weiterlernen**
+
+- 📖 [Mikolov et al.: „Efficient Estimation of Word Representations in Vector Space“ (2013)](https://arxiv.org/abs/1301.3781)
+- 🌐 [TensorFlow Embedding Projector](https://projector.tensorflow.org/) – echte Embeddings in 3D erkunden
+:::
+
+## Interaktiv: Embedding-Raum
+
+::: {.nl-aufgabe}
+**Aufgabe:** Welche Wörter liegen nah an „Traktor“ und an „Frost“? Wechseln Sie zu „Analogie“: Was ergibt Bulle − Kuh + Sau? Und Kalb − Kuh + Huhn? Finden Sie eine Analogie, die **nicht** funktioniert – warum scheitert sie?
+:::
+
+::: {.nn-widget data-widget="embedding" data-modus="nachbarn" data-wort="Traktor"}
+:::
+
+::: {.vertiefung}
+Der Raum im Widget ist von Hand gebaut und hat nur zwei Dimensionen: eine grobe Einteilung in Tiere, Kulturen, Maschinen und Wetter, und innerhalb der Tiere zwei feste Richtungen für „männlich“ und „Jungtier“. Deshalb funktionieren Analogien zwischen Tieren exakt, während etwa „Traktor − Pflug + Weizen“ nichts Sinnvolles ergibt: Für diese Beziehung gibt es im Raum keine Richtung.
+
+In echten Embedding-Räumen ist das ähnlich, nur unschärfer: Manche Beziehungen sind als Richtung erkennbar, viele nicht. Außerdem misst man Ähnlichkeit dort meist über den **Winkel** zwischen den Vektoren (Kosinus-Ähnlichkeit, Kapitel 10), weil die Länge eines Vektors weniger über die Bedeutung aussagt als seine Richtung. In zwei Dimensionen ist der Abstand anschaulicher, deshalb verwendet ihn das Widget.
+:::
+
+## 9.6 Positionskodierung {#sec-position .unterkapitel}
+
+Wo steht das Wort?
+
+## Der Mann biss den Hund
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+posenc_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- Attention betrachtet alle Token **gleichzeitig** – ohne Zusatz wäre die Reihenfolge egal
+- Lösung: zu jedem Embedding einen **Positionsvektor** addieren
+- Original 2017: **Sinuswellen** verschiedener Frequenz · heute meist **RoPE** (Drehung von Query und Key)
+
+::: {.vertiefung}
+Ein RNN kennt die Reihenfolge automatisch, weil es Schritt für Schritt rechnet. Ein Transformer verarbeitet dagegen alle Token **parallel** – das macht ihn beim Training schnell, aber zunächst „blind“ für die Reihenfolge: „Der Mann biss den Hund“ und „Der Hund biss den Mann“ bestehen aus denselben Token. Deshalb wird jedem Token eine Information über seine **Position** mitgegeben.
+
+Im ursprünglichen Transformer [@vaswani2017attention] wird zum Embedding ein fester Vektor addiert, dessen Einträge Sinus- und Kosinuswellen unterschiedlicher Frequenz sind (links in der Abbildung: jede Zeile eine Position, jede Spalte eine Dimension). Schnelle Wellen unterscheiden benachbarte Positionen, langsame grobe Bereiche – ähnlich wie Sekunden-, Minuten- und Stundenzeiger einer Uhr. Moderne Sprachmodelle verwenden meist **Rotary Position Embedding** (RoPE) [@su2024roformer]: Query- und Key-Vektoren werden je nach Position um einen Winkel gedreht, sodass ihr Skalarprodukt vom **Abstand** zweier Token abhängt. Das funktioniert besser bei langen Texten.
+
+**Weiterlernen**
+
+- 🌐 [Hugging Face: „You could have designed state of the art positional encoding“](https://huggingface.co/blog/designing-positional-encoding) – Schritt für Schritt von Sinus zu RoPE
+- 📖 [Su et al.: „RoFormer: Enhanced Transformer with Rotary Position Embedding“](https://arxiv.org/abs/2104.09864)
+:::
+
+## 9.7 Attention {#sec-attention .unterkapitel}
+
+Jedes Token fragt alle anderen
+
+## Wer ist gemeint?
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+attn_ref_fig(L, figsize=(12, 3.1))
+```
+:::
+
+- Die Bedeutung eines Tokens hängt von **anderen Token** ab – oft weit entfernt
+- **Self-Attention**: Jedes Token holt sich Information von den Token, die für es **relevant** sind
+- Welche das sind, wird **gelernt** – und für jeden Satz neu berechnet
+
+::: {.vertiefung}
+In „Der Traktor zieht die Spritze, weil sie voll ist“ bezieht sich „sie“ auf die Spritze; in „…, weil er stark ist“ bezieht sich „er“ auf den Traktor. Im Englischen steht in beiden Fällen „it“ – erst „full“ oder „powerful“ entscheidet, was gemeint ist. Um ein Wort richtig zu verstehen, muss ein Modell also gezielt Information von anderen, manchmal weit entfernten Wörtern einholen. Umgekehrt gilt: Erst der richtige Bezug gibt einem Token seine volle Bedeutung.
+
+Genau das leistet **Self-Attention**: Für jedes Token berechnet das Modell, wie relevant jedes andere Token ist, und mischt deren Information entsprechend gewichtet in seinen eigenen Vektor. Anders als beim RNN muss Information dabei nicht Schritt für Schritt weitergereicht werden – jedes Token hat direkten Zugriff auf jedes andere. Die Gewichte sind nicht fest, sondern werden für jeden Satz aus den Vektoren berechnet. Was als relevant gilt, lernt das Modell im Training.
+
+**Weiterlernen**
+
+- ▶ [3Blue1Brown: „Attention in transformers, step-by-step“ (YouTube, 26 min)](https://www.youtube.com/watch?v=eMlx5fFNoYc)
+- 🌐 [Jay Alammar: „The Illustrated Transformer“](https://jalammar.github.io/illustrated-transformer/)
+:::
+
+## Query, Key und Value
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+qkv_fig(L, figsize=(12, 3.6))
+```
+:::
+
+$$\text{Attention}(Q, K, V) = \text{softmax}\!\left(\frac{Q K^\top}{\sqrt{d_k}}\right) V$$
+
+- Query · Key = **Passung** → Softmax → **Gewichte** → gewichtete Summe der **Values**
+
+::: {.vertiefung}
+Eine hilfreiche Vorstellung ist eine Suchmaschine: Jedes Token stellt eine Anfrage (**Query**, „Ich bin ein Pronomen und suche ein Nomen, das voll sein kann“), jedes Token bietet eine Beschreibung an (**Key**, „Ich bin ein Nomen, ein Behälter“) und einen Inhalt (**Value**, die Information, die weitergegeben wird). Alle drei entstehen durch Multiplikation des Token-Vektors mit drei gelernten Matrizen. Das Skalarprodukt aus Query und Key misst, wie gut beide zusammenpassen. Teilt man durch $\sqrt{d_k}$ (die Länge der Key-Vektoren), bleiben die Werte in einem Bereich, in dem die Softmax nicht zu spitz wird und das Training stabil bleibt.
+
+Die **Softmax** wandelt die Passungswerte jeder Zeile in Gewichte um, die sich zu 1 addieren. Der neue Vektor eines Tokens ist dann die gewichtete Summe der Values aller Token. Weil alles als Matrixmultiplikation formuliert ist, kann eine GPU die Attention für alle Token gleichzeitig berechnen. Der Preis: Die Matrix $QK^\top$ hat für $n$ Token $n \times n$ Einträge – doppelt so langer Text, viermal so viel Arbeit (9.10).
+
+**Weiterlernen**
+
+- 🌐 [Transformer Explainer (Georgia Tech)](https://poloclub.github.io/transformer-explainer/) – ein echtes GPT-2 im Browser, jede Rechnung aufklappbar
+- 🌐 [Sebastian Raschka: „Understanding and Coding the Self-Attention Mechanism“](https://www.sebastianraschka.com/blog/2023/self-attention-from-scratch.html)
+:::
+
+## Ein Rechenbeispiel
+
+:::: {.columns}
+::: {.column width="48%"}
+Query von „sie“: $q = (2;\ 0)$, $d_k = 2$
+
+| Token | Key $k$ | $q \cdot k / \sqrt{2}$ | Gewicht |
+|---|---|---|---|
+| Traktor | (0,2; 1,0) | 0,28 | **0,18** |
+| Spritze | (1,0; 0,2) | 1,41 | **0,55** |
+| sie | (0,5; 0,5) | 0,71 | **0,27** |
+
+: {.striped}
+:::
+::: {.column width="52%"}
+Values: Traktor (1; 0), Spritze (0; 1), sie (0,5; 0,5)
+
+$$\begin{aligned} z_\text{sie} &= 0{,}18 \cdot (1;0) + 0{,}55 \cdot (0;1) \\ &\quad + 0{,}27 \cdot (0{,}5;0{,}5) \\ &= (0{,}31;\ 0{,}69) \end{aligned}$$
+
+→ Der neue Vektor von „sie“ trägt jetzt vor allem die Information der **Spritze**
+:::
+::::
+
+::: {.vertiefung}
+Das Beispiel rechnet Attention für ein einziges Token mit zweidimensionalen Vektoren von Hand durch. Die Query von „sie“ passt am besten zum Key der Spritze (größtes Skalarprodukt), weniger zu sich selbst und am wenigsten zum Traktor. Nach Division durch $\sqrt{2}$ und Softmax ($e^{0{,}28} : e^{1{,}41} : e^{0{,}71}$, normiert) ergeben sich die Gewichte 0,18, 0,55 und 0,27. Der neue Vektor ist die so gewichtete Summe der Values.
+
+In einem echten Modell sind die Vektoren 64 bis 128 Zahlen lang (pro Kopf), es gibt Tausende Token, und die Matrizen $W_Q$, $W_K$, $W_V$ wurden so gelernt, dass sinnvolle Bezüge entstehen. Das Prinzip bleibt aber genau dieses: Skalarprodukte, Softmax, gewichtete Summe.
+
+**Zur Selbstkontrolle**
+
+1. Wie ändern sich die Gewichte, wenn die Query $q = (4;\ 0)$ ist – werden sie gleichmäßiger oder spitzer?
+2. Warum summieren sich die Gewichte einer Zeile immer zu 1?
+:::
+
+## Interaktiv: Attention-Gewichte
+
+::: {.nl-aufgabe}
+**Aufgabe:** Klicken Sie auf „sie“ bzw. „er“ in den ersten beiden Sätzen: Wohin schaut Kopf 1? Vergleichen Sie Kopf 2 und Kopf 3. Stellen Sie die Maske auf „kausal“: Was ändert sich für „Traktor“ und für „voll“? Was bewirkt die Schärfe?
+:::
+
+::: {.nn-widget data-widget="attention" data-satz="0" data-kopf="bezug" data-maske="voll"}
+:::
+
+::: {.vertiefung}
+Die Tabelle zeigt die vollständige Attention-Matrix eines Kopfes: Jede Zeile ist ein Token, das fragt (Query), jede Spalte ein Token, das antwortet (Key); je kräftiger das Orange, desto größer das Gewicht. Die Werte sind hier von Hand gewählt, damit die drei Köpfe typische Muster zeigen, die man in echten Modellen beobachtet: Bezüge zwischen Pronomen und Nomen, „schau auf das vorherige Wort“ und „schau auf den Satzanfang und das Verb“.
+
+Mit der **kausalen Maske** darf jedes Token nur auf sich selbst und frühere Token schauen – das obere Dreieck der Matrix wird leer. So arbeiten Decoder-Modelle wie GPT, die Text von links nach rechts erzeugen (9.9). Die **Schärfe** multipliziert die Passungswerte vor der Softmax: Große Werte machen die Verteilung spitzer, kleine gleichmäßiger – genau diese Rolle spielt die Division durch $\sqrt{d_k}$ in der Formel.
+:::
+
+## 9.8 Der Transformer-Block {#sec-block .unterkapitel}
+
+Attention, Feed-Forward, und das viele Male
+
+## Multi-Head Attention
+
+- Ein Attention-Kopf kann nur **eine Art von Bezug** gut abbilden
+- Deshalb **mehrere Köpfe parallel** mit eigenen $W_Q, W_K, W_V$ – z. B. Bezüge, Satzbau, Nachbarwörter
+- Ergebnisse werden **aneinandergehängt** und mit $W_O$ zurückprojiziert
+
+$$\text{MultiHead}(X) = \big[\text{head}_1, \dots, \text{head}_h\big]\, W_O$$
+
+| Modell | Köpfe | Vektorlänge $d$ | pro Kopf |
+|---|---|---|---|
+| Transformer (2017) | 8 | 512 | 64 |
+| Llama 3 8B (2024) | 32 | 4096 | 128 |
+
+: {.striped}
+
+::: {.vertiefung}
+Ein einzelner Attention-Kopf berechnet für jedes Token **eine** Gewichtsverteilung. Sprache hat aber viele Arten von Beziehungen gleichzeitig: Welches Nomen ist gemeint? Welches Verb gehört zum Subjekt? Was stand direkt davor? Deshalb arbeiten mehrere **Köpfe** parallel, jeder mit eigenen, kleineren Matrizen. Der Vektor eines Tokens wird dafür in Stücke geteilt – bei Llama 3 8B mit $d = 4096$ und 32 Köpfen bekommt jeder Kopf 128 Dimensionen. Die Ergebnisse aller Köpfe werden aneinandergehängt und mit einer weiteren Matrix $W_O$ gemischt.
+
+Was die einzelnen Köpfe tun, wird nicht vorgegeben, sondern ergibt sich im Training. Untersuchungen zeigen, dass manche Köpfe tatsächlich interpretierbare Muster lernen (etwa „vorheriges Token“ oder Bezüge zwischen Pronomen und Nomen), viele aber schwer zu deuten sind. Das Widget auf der vorigen Folie ist eine vereinfachte Illustration dieser Idee.
+
+**Weiterlernen**
+
+- 📖 [Vaswani et al.: „Attention Is All You Need“ (NeurIPS 2017)](https://arxiv.org/abs/1706.03762)
+:::
+
+## Ein Block: Attention, Feed-Forward, Residual, Norm
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+block_fig(L, figsize=(12, 3.9))
+```
+:::
+
+- **Attention**: Token tauschen Information aus · **Feed-Forward** (MLP): jedes Token einzeln, speichert Wissen
+- **Residualverbindung** + **Normierung**: stabiles Training sehr tiefer Netze
+- Am Ende: Linear + Softmax → Wahrscheinlichkeit jedes Tokens im Vokabular
+
+::: {.vertiefung}
+Ein Transformer besteht aus vielen gleich aufgebauten **Blöcken**. Jeder Block hat zwei Teile. In der **Attention** „sprechen“ die Token miteinander und klären ihre Bedeutung im Kontext. Im **Feed-Forward-Netz** – einem MLP mit einer breiten verdeckten Schicht wie in Kapitel 7 – wird jedes Token einzeln weiterverarbeitet. Hier liegen etwa zwei Drittel der Parameter, und vermutlich speichert das Modell hier einen großen Teil seines Faktenwissens: Aus „Hauptstadt von Frankreich“ wird ein Vektor, der in Richtung „Paris“ zeigt.
+
+Zwei technische Zutaten machen sehr tiefe Transformer trainierbar. Die **Residualverbindung** addiert die Eingabe eines Teils zu seiner Ausgabe ($x + f(x)$); so kann der Gradient ungehindert durch Dutzende Blöcke zurückfließen – dieselbe Idee wie beim Zellzustand der LSTM und bei ResNet (Kapitel 8). Die **Normierung** (LayerNorm oder RMSNorm) hält die Werte in einem stabilen Bereich. Nach dem letzten Block bildet eine lineare Schicht den Vektor auf das Vokabular ab, und die Softmax liefert die Wahrscheinlichkeiten für das nächste Token.
+
+**Weiterlernen**
+
+- ▶ [3Blue1Brown: „How might LLMs store facts“ (Lektion mit Video)](https://www.3blue1brown.com/lessons/mlp) – was im Feed-Forward-Teil passiert
+- 🌐 [Brendan Bycroft: LLM Visualization](https://bbycroft.net/llm) – ein GPT in 3D, Block für Block
+:::
+
+## Viele Blöcke übereinander
+
+:::: {.columns}
+::: {.column width="52%"}
+- Frühe Blöcke: **Wortart, Nachbarschaft, Syntax**
+- Mittlere Blöcke: **Bezüge, Bedeutung im Kontext**
+- Späte Blöcke: **Vorbereitung der Vorhersage**
+- Jeder Block verfeinert die Token-Vektoren ein Stück weiter
+:::
+::: {.column width="48%"}
+| Modell | Blöcke | Parameter |
+|---|---|---|
+| Transformer (2017) | 6 + 6 | 65 Mio. |
+| GPT-3 (2020) | 96 | 175 Mrd. |
+| Llama 3 8B (2024) | 32 | 8 Mrd. |
+| Llama 3 70B (2024) | 80 | 70 Mrd. |
+
+: {.striped}
+:::
+::::
+
+::: {.vertiefung}
+Ein Transformer stapelt Dutzende dieser Blöcke. Jeder liest die Token-Vektoren, die der vorherige geliefert hat, und reichert sie weiter an: Ein Token fragt mit dem Kontext, den es im vorigen Block gewonnen hat, erneut die anderen Token nach seiner Bedeutung. Untersuchungen an trainierten Modellen zeigen grob eine Arbeitsteilung: Frühe Schichten erfassen eher Oberflächen- und Satzbaumerkmale, mittlere Schichten Bedeutung und Bezüge, späte Schichten bereiten die Vorhersage des nächsten Tokens vor. Diese Einteilung ist aber unscharf.
+
+Die Tabelle zeigt, wie stark die Modelle gewachsen sind: vom ursprünglichen Übersetzungsmodell mit 6 Encoder- und 6 Decoder-Blöcken und 65 Mio. Parametern [@vaswani2017attention] zu GPT-3 mit 96 Blöcken und 175 Mrd. Parametern [@brown2020gpt3]. Heutige offene Modelle wie Llama 3 gibt es in mehreren Größen; die kleinen laufen auf einem Laptop, die großen brauchen mehrere Rechenbeschleuniger (Kapitel 10 und 11).
+
+**Weiterlernen**
+
+- 📖 [Brown et al.: „Language Models are Few-Shot Learners“ (GPT-3, 2020)](https://arxiv.org/abs/2005.14165)
+:::
+
+## 9.9 Encoder, Decoder, Decoder-only {#sec-varianten .unterkapitel}
+
+Drei Bauformen für drei Aufgaben
+
+## Drei Bauformen
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+arch_fig(L, figsize=(12, 3.9))
+```
+:::
+
+- **Encoder**: jedes Token sieht **alle** anderen → gut zum **Verstehen** (BERT)
+- **Decoder**: jedes Token sieht nur die **Vergangenheit** (kausale Maske) → gut zum **Erzeugen** (GPT)
+- Heutige große Sprachmodelle sind fast alle **Decoder-only**
+
+::: {.vertiefung}
+Der ursprüngliche Transformer von 2017 war für Übersetzung gebaut und hatte zwei Teile [@vaswani2017attention]: Der **Encoder** liest den Ausgangssatz, wobei jedes Token alle anderen sehen darf. Der **Decoder** erzeugt den Zielsatz Wort für Wort; er sieht nur die bisher erzeugten Wörter und schaut zusätzlich über *Cross-Attention* auf den Encoder. Ein Bild dafür: ein Übersetzer, der erst den ganzen Satz liest und notiert und dann zu schreiben beginnt.
+
+Danach haben sich zwei vereinfachte Bauformen durchgesetzt. **Encoder-only**-Modelle wie BERT [@devlin2019bert] lesen einen Text in beide Richtungen und liefern gute Vektoren für Klassifikation und Suche – heutige Embedding-Modelle für RAG sind meist so gebaut (Kapitel 10). **Decoder-only**-Modelle wie GPT, Llama oder Qwen lassen jedes Token nur nach links schauen. Das ist einfacher zu trainieren (jede Position ist ein Trainingsbeispiel) und genügt auch für Übersetzung und Zusammenfassung, wenn man die Eingabe einfach vorne in den Text schreibt. Ein Decoder-only ist wie jemand, der beim Lesen schon die Antwort vorformuliert und am Ende des Satzes nahtlos weiterspricht.
+
+**Weiterlernen**
+
+- 📖 [Devlin et al.: „BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding“ (2019)](https://arxiv.org/abs/1810.04805)
+- 🌐 [Jay Alammar: „The Illustrated GPT-2“](https://jalammar.github.io/illustrated-gpt2/)
+:::
+
+## Text erzeugen: Token für Token
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+gen_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- **Autoregressiv**: Das erzeugte Token wird angehängt, dann kommt der nächste Durchlauf
+- Schluss, wenn das Modell das **Ende-Token** `<EOS>` wählt (oder ein Längenlimit greift)
+- **KV-Cache**: Keys und Values früherer Token werden gespeichert statt neu berechnet
+
+::: {.vertiefung}
+Ein Decoder-Modell erzeugt Text in einer Schleife: Es berechnet die Wahrscheinlichkeiten für das nächste Token, wählt eines aus (Kapitel 10: Temperatur, Top-p), hängt es an und rechnet erneut. Das wiederholt sich, bis es ein spezielles **Ende-Token** wählt. Deshalb erscheinen Antworten von Chatbots Stück für Stück: Jedes Token ist ein eigener Durchlauf durch alle Blöcke.
+
+Dank der kausalen Maske ändern sich Keys und Values eines Tokens nicht mehr, wenn später neue Token dazukommen. Man speichert sie deshalb im **KV-Cache** und berechnet für jedes neue Token nur dessen eigene Query, Key und Value. Das macht die Erzeugung viel schneller, kostet aber Speicher – bei langen Kontexten oft mehr als die Modellgewichte selbst. Kapitel 10 zeigt, wie Anbieter diesen Cache sogar über mehrere Anfragen hinweg nutzen (Prompt Caching).
+
+**Weiterlernen**
+
+- ▶ [Andrej Karpathy: „Let's build GPT: from scratch, in code, spelled out“ (YouTube, 2 h)](https://www.youtube.com/watch?v=kCc8FmEb1nY)
+:::
+
+## 9.10 Training und Skalierung {#sec-skalierung .unterkapitel}
+
+Größer wird besser – aber teurer
+
+## Vortraining: Lernen aus Billionen Token
+
+- **Daten**: Webtexte, Bücher, Code, wissenschaftliche Artikel – gefiltert und dedupliziert
+- **Umfang**: Llama 3 wurde mit über **15 Billionen Token** trainiert
+- **Rechenaufwand**: Tausende GPUs über Wochen bis Monate
+- **Ergebnis**: ein **Basismodell**, das Text fortsetzt – zum Assistenten wird es erst durch weiteres Training (Kapitel 10)
+
+::: {.vertiefung}
+Im **Vortraining** lernt das Modell nur eine Aufgabe: das nächste Token vorherzusagen (9.4). Weil dafür keine Annotation nötig ist, kann man sehr große Textmengen nutzen. Die Qualität der Daten ist dabei mindestens so wichtig wie ihre Menge: Webseiten werden gefiltert, Duplikate entfernt, Spam und problematische Inhalte aussortiert, und der Anteil von Code, Mathematik und Fachtexten wird gezielt erhöht. Meta gibt für Llama 3 über 15 Billionen Token an – das ist mehr Text, als ein Mensch in vielen Tausend Leben lesen könnte.
+
+Das Ergebnis ist ein **Basismodell**: Es kann Sprache, hat viel Wissen gespeichert, setzt aber nur Text fort. Fragt man es etwas, antwortet es womöglich mit weiteren Fragen, weil solche Listen im Internet häufig sind. Erst Instruktionstuning und Präferenztraining machen daraus einen hilfreichen Assistenten – das ist das Thema von Kapitel 10. Weil die Trainingsdaten aus dem Netz stammen, übernimmt das Modell auch deren Verzerrungen und Fehler; mehr dazu in Kapitel 12.
+
+**Weiterlernen**
+
+- ▶ [Andrej Karpathy: „Deep Dive into LLMs like ChatGPT“ (YouTube, 3,5 h)](https://www.youtube.com/watch?v=7xTGNNLPyMI) – von den Rohdaten bis zum Assistenten
+:::
+
+## Skalierungsgesetze und Kosten
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+scaling_fig(L, figsize=(12, 3.4))
+```
+:::
+
+- **Skalierungsgesetze**: Der Fehler sinkt **vorhersagbar** mit Rechenaufwand, Daten und Parametern
+- Faustregel (Chinchilla): etwa **20 Token pro Parameter** für ein rechenoptimales Training
+- Attention kostet **quadratisch** in der Kontextlänge → FlashAttention, effizientere Varianten
+
+::: {.vertiefung}
+2020 zeigten Kaplan und Kollegen, dass der Verlust von Sprachmodellen über viele Größenordnungen einem **Potenzgesetz** folgt: Mehr Rechenaufwand, mehr Daten und mehr Parameter verbessern das Modell in vorhersagbarer Weise [@kaplan2020scaling]. Das hat die Entwicklung immer größerer Modelle angetrieben. Die „Chinchilla“-Studie korrigierte 2022 das richtige Verhältnis: Bei festem Rechenbudget sollte man Modellgröße und Datenmenge etwa gleich stark wachsen lassen, grob 20 Trainings-Token pro Parameter [@hoffmann2022chinchilla]. Heute trainiert man kleinere Modelle oft bewusst mit deutlich mehr Daten, weil sie danach billiger im Betrieb sind. Die linke Abbildung ist schematisch.
+
+Der Rechenaufwand der Attention wächst mit dem **Quadrat** der Kontextlänge, weil jedes Token mit jedem verglichen wird. Bei 128 000 Token Kontext ist die Attention-Matrix 256-mal so groß wie bei 8000 Token. **FlashAttention** rechnet dieselbe Attention so geschickt in Blöcken, dass die große Matrix nie vollständig im Speicher liegen muss [@dao2022flashattention]. Andere Ansätze ersetzen die Attention ganz oder teilweise durch Verfahren mit linearem Aufwand – etwa Zustandsraummodelle wie Mamba [@gu2023mamba], die in gewisser Weise eine Rückkehr zur Idee des rekurrenten Zustands sind.
+
+**Weiterlernen**
+
+- 📖 [Kaplan et al.: „Scaling Laws for Neural Language Models“ (2020)](https://arxiv.org/abs/2001.08361)
+- 📖 [Hoffmann et al.: „Training Compute-Optimal Large Language Models“ (Chinchilla, 2022)](https://arxiv.org/abs/2203.15556)
+:::
+
+## 9.11 Mixture of Experts {#sec-moe .unterkapitel}
+
+Viele Parameter, wenig Rechenaufwand
+
+## Mixture of Experts
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+moe_fig(L, figsize=(12, 3.7))
+```
+:::
+
+- Statt **eines** Feed-Forward-Netzes: viele **Experts** und ein **Router**
+- Der Router wählt je Token die **besten 1–2** aus → nur ein Bruchteil der Parameter rechnet
+- **Viel Wissen** (Parameter) bei **wenig Rechenaufwand** pro Token – aber alle Experts müssen in den Speicher
+
+::: {.vertiefung}
+In einem **Mixture-of-Experts**-Modell (MoE) wird das Feed-Forward-Netz jedes Blocks durch mehrere gleich gebaute „Experts“ ersetzt. Ein kleiner **Router** – selbst nur eine lineare Schicht mit Softmax – berechnet für jedes Token, welche Experts am besten passen, und nur diese werden ausgeführt. Ihre Ausgaben werden mit den Router-Gewichten gemischt. Die Switch-Transformer-Arbeit hat gezeigt, dass schon ein einziger Expert pro Token reicht, um mit gleichem Rechenaufwand deutlich bessere Modelle zu trainieren [@fedus2022switch].
+
+Ein bekanntes offenes Beispiel ist **Mixtral 8×7B**: 8 Experts pro Block, 2 davon aktiv je Token. Das Modell hat 47 Mrd. Parameter, rechnet aber pro Token nur mit 13 Mrd. [@jiang2024mixtral]. Viele der größten heutigen Modelle sind MoE-Modelle. Der Haken für den Einsatz auf eigener Hardware: Auch wenn nur wenige Experts rechnen, müssen **alle** im Speicher liegen (Kapitel 11). Die „Experts“ sind übrigens keine Fachleute für Themen wie Biologie oder Recht – welche Token wohin geroutet werden, ergibt sich im Training und folgt eher sprachlichen Mustern.
+
+**Weiterlernen**
+
+- 🌐 [Hugging Face: „Mixture of Experts Explained“](https://huggingface.co/blog/moe)
+- 📖 [Jiang et al.: „Mixtral of Experts“ (2024)](https://arxiv.org/abs/2401.04088)
+:::
+
+## 9.12 Multimodale Modelle {#sec-multimodal .unterkapitel}
+
+Bilder verstehen – und handeln
+
+## Bilder als Token: Vision Transformer und CLIP
+
+:::: {.columns}
+::: {.column width="50%"}
+**Vision Transformer (ViT)**
+
+- Bild in **Patches** zerlegen (z. B. 16 × 16 Pixel)
+- jedes Patch → Vektor = ein **„Bild-Token“**
+- dann ein ganz normaler Transformer-Encoder (9.8)
+:::
+::: {.column width="50%"}
+**CLIP: Bild und Text im selben Raum**
+
+- Bild-Encoder und Text-Encoder gemeinsam trainiert
+- 400 Mio. Bild–Text-Paare aus dem Web
+- passende Paare → **nah beieinander**
+- ermöglicht Suche „Text findet Bild“ und Zero-Shot-Klassifikation
+:::
+::::
+
+::: {.vertiefung}
+Der **Vision Transformer** überträgt die Transformer-Architektur auf Bilder [@dosovitskiy2021vit]: Das Bild wird in kleine Quadrate (*Patches*) zerlegt, jedes Patch wird zu einem Vektor umgerechnet und wie ein Wort-Token behandelt. Mit Positionskodierung und Self-Attention kann das Modell dann Beziehungen zwischen allen Bildteilen herstellen – ein Blatt am linken Rand mit einem Stängel in der Mitte. Anders als ein CNN (Kapitel 8) hat ein ViT keine eingebaute Vorliebe für lokale Muster; es braucht dafür mehr Trainingsdaten, skaliert aber sehr gut.
+
+**CLIP** verbindet Bild und Sprache [@radford2021clip]: Ein Bild-Encoder und ein Text-Encoder werden gemeinsam auf rund 400 Millionen Bild–Text-Paaren trainiert, sodass zusammengehörige Bilder und Beschreibungen ähnliche Vektoren bekommen – ein gemeinsamer Embedding-Raum wie in 9.5. Damit kann man Bilder mit Text durchsuchen oder ohne eigenes Training klassifizieren, indem man ein Bild mit Beschreibungen wie „ein Foto von Ackerkratzdistel“ vergleicht. Für Spezialaufgaben wie die Unkrauterkennung bleibt ein eigens trainiertes Modell aber meist genauer.
+
+**Weiterlernen**
+
+- 📖 [Dosovitskiy et al.: „An Image is Worth 16x16 Words“ (ICLR 2021)](https://arxiv.org/abs/2010.11929)
+- 📖 [Radford et al.: „Learning Transferable Visual Models From Natural Language Supervision“ (CLIP)](https://arxiv.org/abs/2103.00020)
+:::
+
+## Vision-Language- und Vision-Language-Action-Modelle
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+vlm_fig(L, figsize=(12, 3.8))
+```
+:::
+
+- **VLM**: Bild-Token werden in den Eingabestrom des LLM **eingefügt** → Fragen zu Bildern, Dokumente mit Tabellen lesen
+- **VLA**: das Modell gibt zusätzlich **Aktionen** aus → Robotersteuerung aus Bild und Sprachbefehl
+
+::: {.vertiefung}
+Moderne Chat-Assistenten verarbeiten neben Text auch Bilder, oft auch Audio und Video. Ein verbreiteter Aufbau: Ein Bild-Encoder (meist ein ViT) erzeugt Bildvektoren, eine kleine **Projektionsschicht** bildet sie in den Embedding-Raum des Sprachmodells ab, und das LLM verarbeitet Bild- und Text-Token gemeinsam mit derselben Attention. So kann es Fragen zu Fotos beantworten, Diagramme und Tabellen in Dokumenten lesen oder eine Schadstelle auf einem Blatt beschreiben. Für Bonitur oder Diagnose gilt aber wie bei Text: Die Antwort klingt überzeugend, kann aber falsch sein – für verbindliche Entscheidungen braucht es Fachwissen und geprüfte Modelle.
+
+**Vision-Language-Action-Modelle** (VLA) gehen einen Schritt weiter: Sie geben nicht nur Text, sondern auch **Steuerbefehle** aus, etwa Gelenkwinkel oder Greiferpositionen als spezielle Aktions-Token. RT-2 hat 2023 gezeigt, dass ein Roboter so von Webwissen profitiert und Anweisungen wie „heb das ausgestorbene Tier auf“ umsetzt – und zielsicher den Spielzeugdinosaurier greift [@brohan2023rt2]; mit OpenVLA gibt es ein offenes Modell [@kim2024openvla]. Für die Agrarrobotik ist das vielversprechend, aber noch Forschung: Die Modelle sind groß, für harte Echtzeit oft zu langsam (Kapitel 11), und ihre Sicherheit lässt sich schwer nachweisen.
+
+**Weiterlernen**
+
+- 📖 [Brohan et al.: „RT-2: Vision-Language-Action Models“ (CoRL 2023)](https://arxiv.org/abs/2307.15818)
+- 📖 [Kim et al.: „OpenVLA: An Open-Source Vision-Language-Action Model“](https://arxiv.org/abs/2406.09246)
+:::
+
+## Kapitel 9 auf einen Blick
+
+:::: {.columns}
+::: {.column width="58%"}
+- **Sequenzen**: Reihenfolge und Vorgeschichte tragen Information
+- **RNN**: Zustand läuft mit · Problem: verschwindende Gradienten
+- **LSTM/GRU**: Gates steuern Merken und Vergessen
+- **Token + Embedding**: Text → IDs → Bedeutungsvektoren
+- **Position**: Sinuswellen oder RoPE
+- **Attention**: softmax$(QK^\top/\sqrt{d_k})\,V$
+- **Block**: Multi-Head Attention + Feed-Forward + Residual
+- **Decoder-only** erzeugt Text Token für Token · **MoE** spart Rechenaufwand
+:::
+::: {.column width="42%"}
+**Gute Quellen zum Weiterlernen**
+
+- ▶ [3Blue1Brown: Transformers](https://www.youtube.com/watch?v=wjZofJX0v4M)
+- 🌐 [Transformer Explainer](https://poloclub.github.io/transformer-explainer/)
+- 🌐 [The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/)
+- 🌐 [Understanding LSTM Networks](https://colah.github.io/posts/2015-08-Understanding-LSTMs/)
+- 📖 [Attention Is All You Need (2017)](https://arxiv.org/abs/1706.03762)
+- ▶ [Karpathy: Let's build GPT](https://www.youtube.com/watch?v=kCc8FmEb1nY)
+:::
+::::
+
+::: {.vertiefung}
+**Zur Selbstkontrolle** – können Sie …
+
+1. drei Beispiele für Sequenzdaten aus der Landwirtschaft nennen und erklären, warum ein Schiebefenster-MLP dafür an Grenzen stößt?
+2. die Gleichung eines RNN-Schritts aufschreiben und erklären, warum alle Zeitschritte dieselben Gewichte nutzen?
+3. erklären, warum Gradienten in einem RNN verschwinden oder explodieren?
+4. die Aufgabe von Vergessens-, Eingangs- und Ausgangs-Gate einer LSTM beschreiben?
+5. begründen, warum heutige Tokenizer Teilwörter statt ganzer Wörter verwenden?
+6. erklären, was ein Sprachmodell beim Vortraining lernt und warum dafür keine Annotation nötig ist?
+7. beschreiben, was eine Embedding-Tabelle ist und wie ihre Einträge entstehen?
+8. erklären, warum ein Transformer eine Positionskodierung braucht?
+9. die Rollen von Query, Key und Value erklären und die Attention-Formel an einem kleinen Beispiel durchrechnen?
+10. die beiden Teile eines Transformer-Blocks und den Zweck der Residualverbindung nennen?
+11. Encoder-only, Encoder-Decoder und Decoder-only unterscheiden und je ein Beispiel nennen?
+12. erklären, warum doppelte Kontextlänge etwa vierfachen Attention-Aufwand bedeutet?
+13. erklären, warum ein MoE-Modell mit 47 Mrd. Parametern pro Token nur 13 Mrd. davon nutzt?
+14. beschreiben, wie ein Vision-Language-Modell Bilder in ein Sprachmodell einspeist?
+:::
+
+## Quellen {.quellen .scrollable}
+
+::: {#refs}
+:::

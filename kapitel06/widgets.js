@@ -281,7 +281,9 @@
   const quantisierung = r => window.QUANTISIERUNG && window.QUANTISIERUNG(r);
   const mlops = r => window.MLOPS && window.MLOPS(r);
   const llm = n => r => window.LLMWIDGETS && window.LLMWIDGETS[n](r);
-  const REG = { aktivierung, perceptron, optimierer, nnlab, schwellwert, quantisierung, mlops, sampling: llm('sampling'), rag: llm('rag'), agent: llm('agent') };
+  const seq = n => r => window.SEQWIDGETS && window.SEQWIDGETS[n](r);
+  const REG = { aktivierung, perceptron, optimierer, nnlab, schwellwert, quantisierung, mlops, sampling: llm('sampling'), rag: llm('rag'), agent: llm('agent'),
+    gedaechtnis: seq('gedaechtnis'), embedding: seq('embedding'), attention: seq('attention') };
   function mount() {
     document.querySelectorAll('.nn-widget[data-widget]').forEach(d => {
       if (d.dataset.mounted) return; d.dataset.mounted = '1';

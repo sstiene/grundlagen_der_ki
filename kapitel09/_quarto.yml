@@ -1,0 +1,7 @@
+project:
+  type: default
+  render:
+    - kapitel09.qmd
+    - kapitel09.en.qmd
+    - kapitel09-skript.qmd
+    - kapitel09.en-skript.qmd

@@ -23,15 +23,14 @@ index.html            overview page with chapter tiles (array KAP in the script)
 README.md, LICENSE, AI-TUTOR.md (student guide for the AI tutor), AGENTS.md, CLAUDE.md
 .github/ISSUE_TEMPLATE/  issue forms for student feedback (see section 10)
 tools/                download generation (PDF/PPTX): downloads.py, pptx.lua, pptx_fix.py, make_vorlage.py, hsos-vorlage.pptx
-entwuerfe/            drafts for chapters not built yet (not rendered)
 kapitelNN/            one self-contained Quarto project per chapter
   _quarto.yml         render list (only the 4 wrappers below)
   kapitelNN.qmd / kapitelNN.en.qmd                 slide wrappers (YAML + include)
   kapitelNN-skript.qmd / kapitelNN.en-skript.qmd   study-notes wrappers (embed-resources)
   kapitelNN-pptx.qmd / kapitelNN.en-pptx.qmd       PowerPoint wrappers (only for tools/downloads.py)
   _inhalt[NN].de.qmd / _inhalt[NN].en.qmd          THE CONTENT – work here
-  *fig.py             Python code for all figures (nnfig.py, evalfig.py, optfig.py, llmfig.py …), language via L = 'de'/'en'
-  widgets.js, widgets.html, nnlab_mini.js, metriken.js, optimierung.js, deployment.js, llm.js   interactive elements
+  *fig.py             Python code for all figures (nnfig.py, evalfig.py, seqfig.py, llmfig.py, optfig.py …), language via L = 'de'/'en'
+  widgets.js, widgets.html, nnlab_mini.js, metriken.js, seq.js, llm.js, optimierung.js, deployment.js   interactive elements
   hsos.scss, skript.css   layout of slides / study notes
   literatur.bib        references (cite with @key)
   libs/mathjax/        local MathJax (do not replace with a CDN)
@@ -122,12 +121,13 @@ loss_example(L, figsize=(10, 3.1))
   data-bits, data-outlier, data-tensor, data-scheme, data-clip), `mlops` (deployment.js, ch. 11: MLOps data flow with
   scenarios; data-szenario = frei | neu | drift | lineage, data-ansicht = fn | os | aws | az), `sampling`, `rag`, `agent`
   (llm.js, ch. 10: temperature/top-p; RAG lab with data-frage, data-methode = vec | bm25 | hyb, data-k; ReAct agent with
-  data-szenario = normal | fehler | inject, data-schutz = 1 | 0).
+  data-szenario = normal | fehler | inject, data-schutz = 1 | 0), `gedaechtnis`, `embedding`, `attention` (seq.js, ch. 9:
+  RNN vs. LSTM memory with data-modell = rnn | lstm, data-w, data-f, data-tag; toy embedding space with data-modus =
+  nachbarn | analogie, data-wort; attention weights with data-satz = 0 | 1 | 2, data-kopf = bezug | vorher | satz | mittel,
+  data-maske = voll | kausal).
 - Widget CSS goes into `hsos.scss` (slides) **and**, without the `.reveal` prefix, into `skript.css` (study notes).
 - Learning session: widget state is saved via the `input`/`select`/`textarea` elements inside the widget and restored
   with `input`/`change` events – so keep state in form elements (`type=hidden` if necessary).
-- `entwuerfe/`: prepared content for chapters not built yet (e.g. `kapitel09-multimodal/` for chapter 9) –
-  not part of `quarto render`; include it when the chapter is built.
 - New widget: plain vanilla JS without external libraries/CDN, bilingual via `document.documentElement.lang`,
   register in `REG`, put the state as text into `data-ki-state` (goes to the AI tutor), shield keyboard input from
   reveal.js with `stopPropagation()`. Must work offline and on GitHub Pages (static).
