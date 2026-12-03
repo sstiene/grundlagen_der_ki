@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="kapitel12.en_files/libs/clipboard/clipboard.min.js"></script>
+<script src="kapitel12.en_files/libs/quarto-html/tabby.min.js"></script>
+<script src="kapitel12.en_files/libs/quarto-html/popper.min.js"></script>
+<script src="kapitel12.en_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="kapitel12.en_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="kapitel12.en_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="kapitel12.en_files/libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.11.9">
+
+  <meta name="author" content="Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences">
+  <title>Chapter 12 · AI &amp; society</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="kapitel12.en_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="kapitel12.en_files/libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for citations */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+    }
+    .hanging-indent div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }  </style>
+  <link rel="stylesheet" href="kapitel12.en_files/libs/revealjs/dist/theme/quarto-6cea7cacd6d1f5f3b36ead3e09593da4.css">
+  <link href="kapitel12.en_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="kapitel12.en_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="kapitel12.en_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="kapitel12.en_files/libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+  <link href="kapitel12.en_files/libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+  <link href="kapitel12.en_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">Chapter 12 · AI &amp; society</h1>
+  <p class="subtitle">Foundations of Artificial Intelligence</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
+</div>
+</div>
+</div>
+
+</section>
+<section id="learning-objectives" class="slide level2">
+<h2>Learning objectives</h2>
+<div class="lernziele zweispaltig">
+<p>In this chapter you will learn about:</p>
+<ul>
+<li><a href="#/sec-ethik"><span class="nr">12.1</span>Why AI ethics?</a></li>
+<li><a href="#/sec-bias"><span class="nr">12.2</span>Bias and fairness</a></li>
+<li><a href="#/sec-xai"><span class="nr">12.3</span>Transparency and explainability</a></li>
+<li><a href="#/sec-daten"><span class="nr">12.4</span>Data protection and data sovereignty</a></li>
+<li><a href="#/sec-aiact"><span class="nr">12.5</span>The EU AI Act</a></li>
+<li><a href="#/sec-haftung"><span class="nr">12.6</span>Liability and human oversight</a></li>
+<li><a href="#/sec-arbeit"><span class="nr">12.7</span>AI and work</a></li>
+<li><a href="#/sec-energie"><span class="nr">12.8</span>Energy and sustainability</a></li>
+<li><a href="#/sec-dualuse"><span class="nr">12.9</span>Dual use and misuse</a></li>
+<li><a href="#/sec-verantwortung"><span class="nr">12.10</span>Developing responsibly</a></li>
+</ul>
+</div>
+</section>
+<section id="sec-ethik" class="slide level2 unterkapitel">
+<h2>12.1 Why AI ethics?</h2>
+<p>Technology is not neutral</p>
+</section>
+<section id="ai-takes-part-in-decisions" class="slide level2">
+<h2>AI takes part in decisions</h2>
+<ul>
+<li>AI systems make or influence decisions about <strong>people, animals, land and money</strong></li>
+<li>Errors act <strong>at scale and uniformly</strong> – a model is wrong for everyone in the same way</li>
+<li>Whoever builds a model makes <strong>value judgements</strong>: target variable, data, threshold, purpose</li>
+<li>The questions in this chapter are <strong>not an add-on</strong> but part of good engineering</li>
+</ul>
+<div class="vertiefung">
+<p>The previous chapters were about how AI systems work and how to build them well. This chapter asks what they do in the world. A weed detection model decides where plant protection products are applied; a yield model influences loans, insurance premiums and land rents; a language model answers farmers’ questions about subsidies. In all these cases the model has consequences for people who were not involved in its development.</p>
+<p>Two properties distinguish AI decisions from human ones. First, they scale: a person decides a few dozen cases a day, a model millions. Second, their errors are systematic – a model that performs poorly on images from a certain region is wrong there every time. And building a model already involves decisions with ethical content: what is the target variable? Which data count? Where is the threshold between “treat” and “do not treat”? That is why the topics of this chapter – fairness, transparency, data protection, law, work, energy – belong to the craft, not in an appendix.</p>
+</div>
+</section>
+<section id="trustworthy-ai-seven-requirements" class="slide level2">
+<h2>Trustworthy AI: seven requirements</h2>
+<div class="fig-h300">
+<div id="fb46a4b9" class="cell" data-execution_count="2">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel12.en_files/figure-revealjs/cell-3-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>Guidelines of the independent <strong>High-Level Expert Group</strong> of the European Commission (2019)</li>
+<li>Lawful, <strong>ethical</strong> and <strong>robust</strong> – across the whole life cycle</li>
+<li>Foundation for the later <strong>AI Act</strong> (section 12.5)</li>
+</ul>
+<div class="vertiefung">
+<p>In April 2019 the High-Level Expert Group on AI (AI HLEG) set up by the European Commission published ethics guidelines for trustworthy AI <span class="citation" data-cites="hleg2019">(<a href="#/references" role="doc-biblioref" onclick="">High-Level Expert Group on Artificial Intelligence 2019</a>)</span>. According to them, AI is trustworthy if it is lawful, ethical and robust. From four ethical principles – respect for human autonomy, prevention of harm, fairness and explicability – the guidelines derive seven concrete requirements, arranged around the circle in the figure.</p>
+<p>The requirements are of equal importance and interrelated: without transparency nobody can check whether a system is fair; without data quality it is not robust; without accountability errors have no consequences. The assessment list ALTAI (2020) provides a practical checklist. The guidelines are not legally binding but strongly shaped the structure of the AI Act. The following sections take up the requirements one after another.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://digital-strategy.ec.europa.eu/en/library/ethics-guidelines-trustworthy-ai">European Commission: Ethics Guidelines for Trustworthy AI</a></li>
+</ul>
+</div>
+</section>
+<section id="sec-bias" class="slide level2 unterkapitel">
+<h2>12.2 Bias and fairness</h2>
+<p>When models treat people unequally</p>
+</section>
+<section id="where-bias-comes-from" class="slide level2">
+<h2>Where bias comes from</h2>
+<div class="fig-h300">
+<div id="e115da7a" class="cell" data-execution_count="3">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel12.en_files/figure-revealjs/cell-4-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Bias</strong> can arise at any point in the life cycle – not only “in the data”</li>
+<li>The model learns what is in the data, including <strong>past injustice</strong></li>
+<li>Remedies depend on the <strong>source</strong>: more data does not always help</li>
+</ul>
+<div class="vertiefung">
+<p><strong>Bias</strong> here does not mean the bias term of a neuron but a systematic skew that makes a model treat certain groups or situations worse. Suresh and Guttag distinguish several sources along the life cycle <span class="citation" data-cites="suresh2021harms">(<a href="#/references" role="doc-biblioref" onclick="">Suresh and Guttag 2021</a>)</span>. <strong>Historical bias</strong> lies in the world itself: if loans used to go mainly to large farms, a model trained on these data learns that small farms are riskier – even if the data are measured perfectly. <strong>Representation bias</strong> arises when parts of reality are missing or rare in the data, such as images from other regions, varieties or lighting conditions (chapter 3).</p>
+<p><strong>Measurement bias</strong> arises when the label is only an imperfect proxy for what is actually meant: “diseased” only appears in the dataset where someone looked. <strong>Aggregation and evaluation bias</strong> arise when one model is built for very different groups or only tested on unsuitable test data. Finally, <strong>deployment bias</strong> arises when a model is used for a purpose it was not built for. The distinction matters in practice: targeted data collection helps against representation bias, but not against historical bias – there you have to rethink the target variable itself.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/1901.10002">Suresh &amp; Guttag: “A Framework for Understanding Sources of Harm …” (free online)</a></li>
+</ul>
+</div>
+</section>
+<section id="evidence-unequal-errors" class="slide level2">
+<h2>Evidence: unequal errors</h2>
+<div class="fig-h260">
+<div id="9761548e" class="cell" data-execution_count="4">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel12.en_files/figure-revealjs/cell-5-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Gender Shades</strong>: commercial face analysis erred on darker-skinned women more than <strong>40 times</strong> as often</li>
+<li><strong>PlantVillage</strong>: 99 % in the lab, <strong>31 %</strong> on images taken under other conditions</li>
+<li><strong>Overall accuracy</strong> hides such differences → always evaluate <strong>by group and condition</strong></li>
+</ul>
+<div class="vertiefung">
+<p>In 2018 Joy Buolamwini and Timnit Gebru examined three commercial systems that determine gender from face images <span class="citation" data-cites="buolamwini2018gendershades">(<a href="#/references" role="doc-biblioref" onclick="">Buolamwini and Gebru 2018</a>)</span>. They found that common benchmark datasets consisted mainly of lighter-skinned people and built a test dataset balanced by gender and skin type. The result: for darker-skinned women the error rate was up to 34.7 %, for lighter-skinned men at most 0.8 %. This difference only became visible through an evaluation separated by group.</p>
+<p>The same pattern exists in agriculture, with conditions instead of groups of people. In 2016 Mohanty and colleagues trained a network on more than 54,000 leaf images from the PlantVillage dataset, taken under controlled conditions; on held-out images from the same source it reached 99.35 %. On images from other sources, taken under different conditions, accuracy dropped to 31.4 % <span class="citation" data-cites="mohanty2016plantvillage">(<a href="#/references" role="doc-biblioref" onclick="">Mohanty et al. 2016</a>)</span>. The authors stated this openly themselves and called for more diverse data. The lesson from both cases: a single accuracy figure says little. You have to evaluate separately by group, region, variety and imaging conditions (chapter 6).</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>▶ <a href="https://www.ted.com/talks/joy_buolamwini_how_i_m_fighting_bias_in_algorithms">Joy Buolamwini: “How I’m fighting bias in algorithms” (TED, 9 min)</a></li>
+<li>📖 <a href="https://doi.org/10.3389/fpls.2016.01419">Mohanty et al.: “Using Deep Learning for Image-Based Plant Disease Detection” (2016)</a></li>
+</ul>
+</div>
+</section>
+<section id="what-is-fair" class="slide level2">
+<h2>What is fair?</h2>
+<div class="fig-h220">
+<div id="e48da2f5" class="cell" data-execution_count="5">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel12.en_files/figure-revealjs/cell-6-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<table class="table-striped spick caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Criterion</th>
+<th>Requirement</th>
+<th>Idea</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>demographic parity</strong></td>
+<td>equal approval rate</td>
+<td>outcomes equally distributed</td>
+</tr>
+<tr class="even">
+<td><strong>equal opportunity</strong></td>
+<td>equal true positive rate</td>
+<td>those who “deserve” it have equal chances</td>
+</tr>
+<tr class="odd">
+<td><strong>calibration</strong></td>
+<td>a score means the same in every group</td>
+<td>predictions equally reliable</td>
+</tr>
+</tbody>
+</table>
+<div class="vertiefung">
+<p>“Fair” can be formalised mathematically in several ways. The example is a credit model for two groups of applicants who differ in their <strong>base rate</strong>: in group A about 60 % repay, in group B about 40 % (synthetic data). The score is <strong>calibrated</strong> in both groups – a score of 0.7 means a 70 % repayment probability in both groups. Applying the same threshold, group A receives approval much more often, and even among the reliable applicants in group B a smaller share is approved than in group A.</p>
+<p><strong>Demographic parity</strong> requires equal approval rates in both groups; <strong>equal opportunity</strong> requires that everyone who would actually repay is approved with the same probability; <strong>calibration</strong> requires that a score means the same in every group. Kleinberg and colleagues proved that calibration and balanced error rates cannot be satisfied simultaneously when base rates differ, except in special cases such as a perfect model <span class="citation" data-cites="kleinberg2017tradeoffs">(<a href="#/references" role="doc-biblioref" onclick="">Kleinberg et al. 2017</a>)</span>. Which criterion should apply is therefore not a technical but a <strong>normative decision</strong> – it depends on the application and must be made and justified openly.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/1609.05807">Kleinberg, Mullainathan &amp; Raghavan: “Inherent Trade-Offs in the Fair Determination of Risk Scores” (free online)</a></li>
+</ul>
+</div>
+</section>
+<section id="interactive-fairness-lab" class="slide level2">
+<h2>Interactive: fairness lab</h2>
+<div class="nl-aufgabe">
+<p><strong>Task:</strong> Click “same threshold”, “equal approval rate” and “equal true positive rate” one after another. Which criteria are satisfied in each case? Is there a setting in which all four rows are green? Which setting would you choose for lending – and how would you justify it?</p>
+</div>
+<div class="nn-widget" data-widget="fairness">
+
+</div>
+<div class="vertiefung">
+<p>The two histograms each show 600 synthetic applicants of groups A and B by their score, green those who repay, red those who default. To the right of the dashed threshold, the application is approved. The score is generated so that it is exactly the repayment probability in both groups – the model is calibrated, and there is no “hidden” discrimination in the score itself. The table shows four metrics per group and whether the difference is smaller than three percentage points.</p>
+<p>You will find: with the same threshold, all four metrics differ clearly – even though the score is calibrated in both groups. If you equalise the approval rate, group B gets a much lower threshold; approval rate and true positive rate then match, but false positives rise in group B and precision drops sharply. If you equalise only the true positive rate, approval rate and precision remain unequal. There is no setting in which all rows are green, because the base rates differ. This is not a flaw of the model but a trade-off that people have to decide on – and that should be documented openly.</p>
+</div>
+</section>
+<section id="sec-xai" class="slide level2 unterkapitel">
+<h2>12.3 Transparency and explainability</h2>
+<p>What has the model actually learned?</p>
+</section>
+<section id="clever-hans" class="slide level2">
+<h2>Clever Hans</h2>
+<div class="fig-h260">
+<div id="0869ade9" class="cell" data-execution_count="6">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel12.en_files/figure-revealjs/cell-7-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>A model can reach high accuracy through a <strong>shortcut</strong> – for the wrong reason</li>
+<li>Well-known example: a classifier recognises horses by a <strong>copyright tag</strong> in the image</li>
+<li><strong>Explanation methods</strong> reveal what a model looks at (cf.&nbsp;Grad-CAM, chapter 8)</li>
+</ul>
+<div class="vertiefung">
+<p>“Clever Hans” was a horse in Berlin in the early 20th century that seemed to be able to do arithmetic. In reality it read tiny reactions of the questioner to know when to stop tapping. Lapuschkin and colleagues found the same phenomenon in AI models <span class="citation" data-cites="lapuschkin2019cleverhans">(<a href="#/references" role="doc-biblioref" onclick="">Lapuschkin et al. 2019</a>)</span>: a classifier recognised horse images in the PASCAL VOC dataset almost perfectly – but mainly by a source tag that appeared in the corner of many horse images. Accuracy was high, yet the model was useless.</p>
+<p>The figure transfers this schematically to agriculture: if the images of diseased leaves come mainly from one camera that adds a timestamp, the model can learn “timestamp = diseased” – and fail with every other camera. Such shortcuts (<em>shortcut learning</em>) are only found if you check what the model pays attention to. <strong>Relevance maps</strong> such as Grad-CAM (chapter 8) or LRP show for an image which pixels contributed to the decision. They are no guarantee, but an important tool for keeping an eye on models – before deployment, not only afterwards.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://doi.org/10.1038/s41467-019-08987-4">Lapuschkin et al.: “Unmasking Clever Hans predictors and assessing what machines really learn” (Nature Communications, 2019)</a></li>
+</ul>
+</div>
+</section>
+<section id="explanation-methods-global-and-local" class="slide level2">
+<h2>Explanation methods: global and local</h2>
+<div class="fig-h260">
+<div id="3a6bc96f" class="cell" data-execution_count="7">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel12.en_files/figure-revealjs/cell-8-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Global</strong>: which features matter on average? (permutation importance, chapter 5)</li>
+<li><strong>Local</strong>: why this one prediction? Contributions per feature, e.g.&nbsp;<strong>SHAP</strong></li>
+<li>Explanations describe the <strong>model</strong>, not the causes in the <strong>world</strong></li>
+</ul>
+<div class="vertiefung">
+<p>Explainable AI (XAI) covers methods that make predictions understandable. <strong>Global</strong> explanations describe the behaviour of the model as a whole, for example the permutation importance from chapter 5: in the example, the yield forecast depends mainly on June rainfall and nitrogen fertilisation. <strong>Local</strong> explanations answer the question a farmer actually asks: why does the model predict 7.6 t/ha for <em>my</em> field when the average is 8.0?</p>
+<p>A widely used local method is <strong>SHAP</strong> <span class="citation" data-cites="lundberg2017shap">(<a href="#/references" role="doc-biblioref" onclick="">Lundberg and Lee 2017</a>)</span>. It distributes the difference between the prediction and the average fairly among the features – based on a concept from game theory, Shapley values. On the right of the figure, the dry June costs 1.1 t/ha, good fertilisation brings back 0.5 t/ha. An important limitation: an explanation describes how the <strong>model</strong> computes, not how the <strong>world</strong> works. If two features are correlated, the model may use one instead of the other – the explanation then shows a dependency of the model, not a cause-and-effect relationship. The numbers in the figure are example values.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/1705.07874">Lundberg &amp; Lee: “A Unified Approach to Interpreting Model Predictions” (NeurIPS 2017)</a></li>
+</ul>
+</div>
+</section>
+<section id="sec-daten" class="slide level2 unterkapitel">
+<h2>12.4 Data protection and data sovereignty</h2>
+<p>Who owns the data?</p>
+</section>
+<section id="personal-data-the-gdpr" class="slide level2">
+<h2>Personal data: the GDPR</h2>
+<table class="table-striped caption-top">
+<thead>
+<tr class="header">
+<th>Principle (Art. 5 GDPR)</th>
+<th>Meaning for AI projects</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>lawfulness, transparency</strong></td>
+<td>legal basis, inform data subjects</td>
+</tr>
+<tr class="even">
+<td><strong>purpose limitation</strong></td>
+<td>do not reuse data freely for new models</td>
+</tr>
+<tr class="odd">
+<td><strong>data minimisation</strong></td>
+<td>only collect what is necessary</td>
+</tr>
+<tr class="even">
+<td><strong>accuracy</strong></td>
+<td>correct inaccurate data</td>
+</tr>
+<tr class="odd">
+<td><strong>storage limitation</strong></td>
+<td>do not keep longer than necessary</td>
+</tr>
+<tr class="even">
+<td><strong>integrity, confidentiality</strong></td>
+<td>protect the data</td>
+</tr>
+<tr class="odd">
+<td><strong>accountability</strong></td>
+<td>be able to demonstrate compliance</td>
+</tr>
+</tbody>
+</table>
+<div class="vertiefung">
+<p>As soon as data can be linked to a person, the General Data Protection Regulation (GDPR) applies. In agriculture this covers more than one might think: a tractor’s tracks and working hours reveal when and where a particular person worked; barn cameras film employees; the business data of a sole proprietorship are often data about the owner. The principles in Art. 5 GDPR <span class="citation" data-cites="gdpr2016">(<a href="#/references" role="doc-biblioref" onclick="">Europäische Union 2016</a>)</span> are therefore also decisive for AI projects.</p>
+<p><strong>Purpose limitation</strong> and <strong>data minimisation</strong> are particularly relevant: data collected for machine maintenance may not simply be used for a model that monitors drivers’ performance. Practical remedies are pseudonymisation, aggregation, local processing on the machine (edge, chapter 11) and a clear separation of purposes. When in doubt, involve the data protection officer early in the project.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://commission.europa.eu/law/law-topic/data-protection/rules-business-and-organisations/principles-gdpr">European Commission: Principles of the GDPR</a></li>
+</ul>
+</div>
+</section>
+<section id="who-owns-machine-data" class="slide level2">
+<h2>Who owns machine data?</h2>
+<div class="fig-h300">
+<div id="54ce71ae" class="cell" data-execution_count="8">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel12.en_files/figure-revealjs/cell-9-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>Machines generate valuable data – they often end up with the <strong>manufacturer</strong> first</li>
+<li><strong>EU Data Act</strong> (since 12 Sept 2025): users of connected products have a <strong>right of access</strong> and to share</li>
+<li><strong>Data sovereignty</strong>: farms decide who uses their data – the basis for fair AI services</li>
+</ul>
+<div class="vertiefung">
+<p>A combine with yield mapping, a tractor with telemetry or a soil sensor constantly generates data that are valuable for AI models – for the farm’s own management, but also for manufacturers, advisers, dealers or insurers. For a long time it was unclear who may use these data. Many farms had no practical access to the raw data of their own machines, while manufacturers used them for product development. Industry associations therefore agreed in 2018 on a voluntary <strong>EU Code of Conduct</strong> for sharing agricultural data by contractual agreement <span class="citation" data-cites="eucodeagri">(<a href="#/references" role="doc-biblioref" onclick="">Copa-Cogeca and others 2018</a>)</span>.</p>
+<p>Since 12 September 2025 the <strong>EU Data Act</strong> has applied <span class="citation" data-cites="dataact">(<a href="#/references" role="doc-biblioref" onclick="">Europäische Kommission 2025</a>)</span>. It gives users of connected products – explicitly including farmers – a right of access to the data generated by their use, and the right to share them with third parties of their choice, such as an independent workshop or an advisory service. The manufacturer may only use non-personal data on the basis of a contract with the user. Products placed on the market from 12 September 2026 must be designed so that this access is easily possible. For AI this means: whoever wants to train models with farm data needs clear contracts – and farms gain a stronger negotiating position.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://digital-strategy.ec.europa.eu/en/policies/data-act">European Commission: Data Act</a></li>
+</ul>
+</div>
+</section>
+<section id="sec-aiact" class="slide level2 unterkapitel">
+<h2>12.5 The EU AI Act</h2>
+<p>The first comprehensive AI law</p>
+</section>
+<section id="risk-based-approach" class="slide level2">
+<h2>Risk-based approach</h2>
+<div class="fig-h300">
+<div id="c0c9764b" class="cell" data-execution_count="9">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel12.en_files/figure-revealjs/cell-10-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Regulation (EU) 2024/1689</strong> – directly applicable in all EU member states</li>
+<li>The higher the <strong>risk to health, safety and fundamental rights</strong>, the stricter the obligations</li>
+<li>Most agricultural applications fall under <strong>minimal risk</strong></li>
+</ul>
+<div class="vertiefung">
+<p>The <strong>AI Act</strong> is the world’s first comprehensive regulation of AI <span class="citation" data-cites="aiact2024">(<a href="#/references" role="doc-biblioref" onclick="">Europäisches Parlament und Rat 2024</a>)</span>. It does not regulate the technology as such but its use, graded by risk. At the top are <strong>prohibited practices</strong> with unacceptable risk, such as social scoring, exploiting vulnerabilities through manipulative techniques, or emotion recognition in the workplace and in educational institutions. Below come <strong>high-risk systems</strong>: on the one hand AI in certain areas such as recruitment, creditworthiness assessment, education, critical infrastructure or law enforcement (Annex III), on the other hand AI as a safety component of products that already require a conformity assessment, such as machinery or medical devices (Annex I).</p>
+<p>Systems with a <strong>transparency risk</strong> are subject to information obligations: people must be able to tell that they are talking to a chatbot, and deepfakes and AI-generated content must be labelled. For all other systems with <strong>minimal risk</strong> – spam filters, recommender systems, most forecasting and detection models in agriculture – the AI Act adds no new obligations. Separate rules apply to <strong>general-purpose AI models</strong> such as large language models: technical documentation, information for downstream providers, a copyright policy and, in case of systemic risk, additional evaluations.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">EUR-Lex: Regulation (EU) 2024/1689 (AI Act), with consolidated version</a></li>
+</ul>
+</div>
+</section>
+<section id="timeline-and-digital-omnibus" class="slide level2">
+<h2>Timeline and digital omnibus</h2>
+<div class="fig-h260">
+<div id="0b0e5096" class="cell" data-execution_count="10">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel12.en_files/figure-revealjs/cell-11-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>The AI Act applies <strong>in stages</strong>; prohibitions and AI literacy since February 2025</li>
+<li><strong>Digital omnibus</strong> (Reg. 2026/1744, in force since 27 July 2026): high-risk obligations <strong>postponed</strong> to Dec 2027 or Aug 2028</li>
+<li>Transparency obligations under Art. 50 apply since <strong>2 Aug 2026</strong></li>
+</ul>
+<div class="vertiefung">
+<p>The AI Act entered into force on 1 August 2024, but its obligations apply in stages. Since 2 February 2025 the prohibited practices are banned and the obligation on <strong>AI literacy</strong> applies. Since 2 August 2025 the rules for general-purpose AI models and the penalties apply. Originally, most high-risk obligations were to follow on 2 August 2026. Because harmonised standards and guidelines were not ready in time, the EU adjusted course with the <strong>Digital Omnibus on AI</strong> <span class="citation" data-cites="omnibus2026">(<a href="#/references" role="doc-biblioref" onclick="">Europäisches Parlament und Rat 2026</a>)</span>: Regulation (EU) 2026/1744 was published on 24 July 2026 and entered into force on 27 July 2026.</p>
+<p>It postpones the obligations for high-risk systems under Annex III to <strong>2 December 2027</strong> and for high-risk AI in products under Annex I to <strong>2 August 2028</strong>. The prohibitions, the obligations for general-purpose AI and the transparency obligations under Art. 50, which have applied since 2 August 2026, were not postponed. The omnibus also weakened the AI literacy obligation and introduced simplifications for small and medium-sized enterprises. The figure shows the situation as of December 2026 – for legal questions, always check the current consolidated version on EUR-Lex.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://eur-lex.europa.eu/eli/reg/2026/1744/oj">EUR-Lex: Regulation (EU) 2026/1744 (Digital Omnibus on AI)</a></li>
+</ul>
+</div>
+</section>
+<section id="obligations-ai-literacy-and-penalties" class="slide level2">
+<h2>Obligations, AI literacy and penalties</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<p><strong>High-risk systems need, among other things</strong></p>
+<ul>
+<li>risk management across the life cycle</li>
+<li>data quality and data governance</li>
+<li>technical documentation and logging</li>
+<li>transparency and instructions for use</li>
+<li><strong>human oversight</strong></li>
+<li>accuracy, robustness, cybersecurity</li>
+</ul>
+</div><div class="column" style="width:45%;">
+<p><strong>For all providers and deployers</strong></p>
+<ul>
+<li>support the <strong>AI literacy</strong> (Art. 4) of staff</li>
+<li>transparency obligations (Art. 50)</li>
+</ul>
+<p><strong>Penalties</strong> (Art. 99)</p>
+<ul>
+<li>prohibited practices: up to <strong>€35 million</strong> or <strong>7 %</strong> of worldwide annual turnover</li>
+</ul>
+</div></div>
+<div class="vertiefung">
+<p>For high-risk systems the AI Act requires a whole set of measures that you will recognise from the technical chapters: a risk management system, high-quality and representative training, validation and test data (chapters 3 and 6), technical documentation, automatic logging, understandable instructions for use, effective human oversight and appropriate accuracy, robustness and cybersecurity (chapters 8 and 11). Before placing on the market, a conformity assessment is needed, and afterwards post-market monitoring.</p>
+<p>Since February 2025 Art. 4 on <strong>AI literacy</strong> applies to all providers and deployers of AI systems. As rewritten by the digital omnibus, they must take measures to support the AI literacy of their staff and other persons operating AI systems on their behalf; they do not have to guarantee a specific level of literacy for each individual. This lecture is an example of such a measure. Violations of the prohibitions can be fined up to €35 million or 7 % of worldwide annual turnover, whichever is higher <span class="citation" data-cites="aiact99">(<a href="#/references" role="doc-biblioref" onclick="">Europäische Kommission 2026</a>)</span>; lower ceilings apply to other obligations.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-99">European Commission: AI Act Service Desk, Article 99</a></li>
+</ul>
+</div>
+</section>
+<section id="interactive-which-risk-class" class="slide level2">
+<h2>Interactive: which risk class?</h2>
+<div class="nl-aufgabe">
+<p><strong>Task:</strong> Assign the ten cases to a risk class. Which cases were you unsure about? For the high-risk cases, consider: which of the obligations on the previous slide would be the most demanding to implement?</p>
+</div>
+<div class="nn-widget" data-widget="aiact">
+
+</div>
+<div class="vertiefung">
+<p>The quiz contains ten short cases that you assign to one of the four risk classes. After each answer you see the solution and a short justification with a reference to the relevant article or annex. The cases are deliberately simple; in practice details often matter – for example whether a system only performs a preparatory auxiliary task (in which case it may not be a high-risk system) or whether it is a safety component of a machine.</p>
+<p>Notice a pattern: the risk class almost never depends on the technology – the same image-processing network can detect weeds (minimal) or employees’ emotions (prohibited). What matters is the <strong>purpose</strong> and who is affected. The classifications are simplified and are not legal advice.</p>
+</div>
+</section>
+<section id="sec-haftung" class="slide level2 unterkapitel">
+<h2>12.6 Liability and human oversight</h2>
+<p>Who is responsible when AI gets it wrong?</p>
+</section>
+<section id="who-is-liable" class="slide level2">
+<h2>Who is liable?</h2>
+<ul>
+<li><strong>Product Liability Directive (EU) 2024/2853</strong>: software and AI count as a <strong>product</strong> → strict liability of the manufacturer for defects</li>
+<li>The planned <strong>AI Liability Directive</strong> was <strong>withdrawn</strong> in February 2025</li>
+<li>National tort law and <strong>contracts</strong> also apply</li>
+<li>In practice: whoever deploys AI must be able to <strong>detect, document and catch</strong> errors</li>
+</ul>
+<div class="vertiefung">
+<p>If an autonomous field robot destroys a crop or a misdetection leads to harvest losses, the question of liability arises. The revised <strong>Product Liability Directive</strong> (EU) 2024/2853 entered into force in December 2024, must be transposed into national law by 9 December 2026 and applies to products placed on the market after that date <span class="citation" data-cites="cms2026pld">(<a href="#/references" role="doc-biblioref" onclick="">CMS 2026</a>)</span>. It makes clear that software – including AI systems – is a product. Manufacturers are thus strictly liable for damage caused by defective products; updates and a system’s ability to continue learning after being placed on the market are also taken into account.</p>
+<p>The additionally planned <strong>AI Liability Directive</strong>, which was to give injured parties easier access to evidence in fault-based claims, was withdrawn by the Commission in February 2025 <span class="citation" data-cites="birds2025liability">(<a href="#/references" role="doc-biblioref" onclick="">Sasdelli 2025</a>)</span>. What remains is an interplay of the AI Act (obligations before placing on the market), product liability, national tort law and contracts. In practice this means: documentation, logging and monitoring (chapter 11) are not only good engineering but also a safeguard.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://www.twobirds.com/en/insights/2025/proposed-eu-ai-liability-rules-withdrawn">Bird &amp; Bird: “Proposed EU AI liability rules withdrawn” (2025)</a></li>
+</ul>
+</div>
+</section>
+<section id="human-oversight-and-automation-bias" class="slide level2">
+<h2>Human oversight and automation bias</h2>
+<ul>
+<li><strong>Human in the loop</strong>: a person confirms every decision · <strong>on the loop</strong>: a person monitors and intervenes</li>
+<li><strong>Automation bias</strong>: people follow recommendations even when they are wrong</li>
+<li>Affects <strong>novices and experts</strong>; training alone does not prevent it</li>
+<li>Good oversight needs <strong>time, competence, authority</strong> and an understandable <strong>uncertainty estimate</strong></li>
+</ul>
+<div class="vertiefung">
+<p>The AI Act requires effective human oversight for high-risk systems. That sounds easier than it is. In a review, Parasuraman and Manzey showed that people tend to follow automated recommendations and check less themselves <span class="citation" data-cites="parasuraman2010complacency">(<a href="#/references" role="doc-biblioref" onclick="">Parasuraman and Manzey 2010</a>)</span>. This <strong>automation bias</strong> leads to two types of error: problems the system does not report are overlooked, and wrong recommendations are followed. It occurs in novices and experts alike and cannot be prevented by training or instructions alone.</p>
+<p>A person who is supposed to “oversee” a thousand decisions per minute on a spot sprayer cannot do so – they are not a controller but a fig leaf. Effective oversight therefore needs suitable design: the system should display its uncertainty (calibration, chapter 6), present uncertain cases specifically, allow spot checks and give the person the authority to stop the system. Responsibility remains with people – but only if it can realistically be exercised.</p>
+</div>
+</section>
+<section id="sec-arbeit" class="slide level2 unterkapitel">
+<h2>12.7 AI and work</h2>
+<p>Does AI destroy jobs?</p>
+</section>
+<section id="the-new-electricity" class="slide level2">
+<h2>The new electricity?</h2>
+<div class="fig-h260">
+<div id="728a82b6" class="cell" data-execution_count="11">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel12.en_files/figure-revealjs/cell-12-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>Andrew Ng (2017): “AI is the new electricity” – a <strong>general-purpose technology</strong> that changes every industry</li>
+<li>Usually <strong>tasks</strong> are affected, not whole occupations; work shifts</li>
+<li>Projections: <strong>more new than lost</strong> jobs – but not for the same people</li>
+</ul>
+<div class="vertiefung">
+<p>The comparison with electricity is popular. Jeff Bezos drew it as early as 2003 for the internet: just as electricity was first used only for light and the real applications – washing machine, refrigerator, motor – came later, the internet was only at the beginning <span class="citation" data-cites="bezos2003">(<a href="#/references" role="doc-biblioref" onclick="">Bezos 2003</a>)</span>. Andrew Ng transferred the image to AI in 2017: just as electricity transformed almost every industry a hundred years ago, AI would do so today <span class="citation" data-cites="ng2017electricity">(<a href="#/references" role="doc-biblioref" onclick="">Lynch 2017</a>)</span>. Such technologies are called <strong>general-purpose technologies</strong>: they do not change one occupation but the way work is done in many occupations.</p>
+<p>What does this mean for jobs? Eloundou and colleagues estimated in 2023 for the USA that for around 80 % of workers at least 10 % of their tasks could be affected by language models, and for around 19 % at least half <span class="citation" data-cites="eloundou2023gpts">(<a href="#/references" role="doc-biblioref" onclick="">Eloundou et al. 2023</a>)</span>. “Affected” does not mean “replaced”: often a task is done faster and the work shifts. The World Economic Forum’s Future of Jobs Report 2025 expects 170 million new and 92 million displaced jobs worldwide by 2030 from all major trends combined, not only AI <span class="citation" data-cites="wef2025jobs">(<a href="#/references" role="doc-biblioref" onclick="">World Economic Forum 2025</a>)</span>. The net balance is positive – but the new jobs require different skills and often arise in other places. In agriculture, where labour is scarce in many places, robots and assistance systems can ease bottlenecks; at the same time they change job profiles on farms, at contractors and in advisory services.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://www.weforum.org/publications/the-future-of-jobs-report-2025/in-full/2-jobs-outlook/">WEF: The Future of Jobs Report 2025</a></li>
+<li>▶ <a href="https://www.ted.com/talks/jeff_bezos_the_electricity_metaphor_for_the_web_s_future">Jeff Bezos: “The electricity metaphor for the web’s future” (TED, 2003)</a></li>
+</ul>
+</div>
+</section>
+<section id="invisible-work-behind-ai" class="slide level2">
+<h2>Invisible work behind AI</h2>
+<ul>
+<li>AI needs <strong>people</strong>: labelling data, rating content, checking outputs (chapters 3 and 10)</li>
+<li>This work is often outsourced to countries with <strong>low wages</strong></li>
+<li>Example: Kenyan click workers filtered disturbing texts for ChatGPT – for <strong>less than US$2 per hour</strong></li>
+<li>Questions for every project: who created the data? <strong>Under what conditions?</strong></li>
+</ul>
+<div class="vertiefung">
+<p>Behind many AI systems there is a great deal of human work that is rarely visible. Images have to be annotated, texts rated, outputs of language models compared – training with human feedback (chapter 10) requires tens of thousands of such ratings. This work is often contracted out via platforms or service providers, frequently to countries with low wages.</p>
+<p>An investigation by TIME magazine showed in 2023 that a service provider working for OpenAI employed Kenyan workers to label text passages containing depictions of violence and other disturbing content, so that ChatGPT would learn to recognise and avoid such content <span class="citation" data-cites="perrigo2023">(<a href="#/references" role="doc-biblioref" onclick="">Perrigo 2023</a>)</span>. According to the investigation, depending on their position they earned less than US$2 per hour, and several reported psychological strain. For your own projects – such as labelling field images – this means: fair pay, clear instructions, protection from distressing content, and documenting the annotators’ work in the datasheet (section 12.10).</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://time.com/6247678/openai-chatgpt-kenya-workers/">TIME: “OpenAI Used Kenyan Workers on Less Than $2 Per Hour to Make ChatGPT Less Toxic” (2023)</a></li>
+</ul>
+</div>
+</section>
+<section id="sec-energie" class="slide level2 unterkapitel">
+<h2>12.8 Energy and sustainability</h2>
+<p>What does AI cost the environment?</p>
+</section>
+<section id="electricity-demand-of-data-centres" class="slide level2">
+<h2>Electricity demand of data centres</h2>
+<div class="fig-h260">
+<div id="bb1dbfe0" class="cell" data-execution_count="12">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel12.en_files/figure-revealjs/cell-13-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>Data centres: <strong>≈ 415 TWh</strong> (2024, ≈ 1.5 % of electricity) → <strong>≈ 945 TWh</strong> (2030) – AI is the main driver</li>
+<li>AI becomes <strong>much more efficient</strong> per request – total consumption rises anyway</li>
+<li>Felt locally: grid connection, <strong>cooling water</strong>, land</li>
+</ul>
+<div class="vertiefung">
+<p>The International Energy Agency (IEA) estimates the electricity consumption of all data centres worldwide in 2024 at around 415 terawatt-hours, about 1.5 % of global electricity consumption <span class="citation" data-cites="iea2025energyai">(<a href="#/references" role="doc-biblioref" onclick="">International Energy Agency 2025</a>)</span>. In its Base Case it doubles by 2030 to around 945 TWh, just under 3 % of global electricity – slightly more than Japan’s total consumption today. AI is the most important driver; for 2035 the IEA expects around 1,200 TWh. Globally this is a limited share, but locally it is considerable: data centres are concentrated in a few locations, need large grid connections and often a lot of cooling water.</p>
+<p>Energy is consumed once in large quantities when <strong>training</strong> a model and in small portions, but billions of times, when <strong>using</strong> it. Efficiency per task is improving very fast – through better chips, smaller models and techniques such as quantisation (chapter 11). Nevertheless, total consumption grows because more and more demanding applications emerge (<strong>rebound effect</strong>). What can you do? Choose the smallest model that solves the task; reuse pretrained models instead of training new ones; compute on the machine rather than in the cloud where it fits; and weigh the benefit honestly against the effort.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://www.iea.org/reports/energy-and-ai/energy-demand-from-ai">IEA: Energy and AI – Energy demand from AI</a></li>
+</ul>
+</div>
+</section>
+<section id="ai-for-sustainability" class="slide level2">
+<h2>AI for sustainability</h2>
+<ul>
+<li><strong>Precision farming</strong>: plant protection and fertiliser only where needed (spot spraying, chapter 8)</li>
+<li><strong>Early detection</strong> of diseases and pests → fewer losses</li>
+<li><strong>Forecasts</strong> for weather, yield, irrigation → better resource planning</li>
+<li>But: <strong>measure</strong> the benefit instead of claiming it – and consider rebound effects</li>
+</ul>
+<div class="vertiefung">
+<p>AI can also support environmental goals. In agriculture this is obvious: a spot sprayer that detects weeds and only sprays there can substantially reduce product use compared with blanket treatment; site-specific fertilisation (chapter 4) reduces surpluses; disease models help to treat in time and in a targeted way. The energy that such a model consumes on the machine is usually small compared with diesel and inputs.</p>
+<p>Such promises of benefit should be checked, not simply accepted, though. How much product is actually saved – in field trials, over several years, compared with good professional practice? How often does the system miss weeds, and what does that cost? And does efficiency lead to more treatment overall? An honest assessment accounts for training, hardware, operation and benefit together.</p>
+</div>
+</section>
+<section id="sec-dualuse" class="slide level2 unterkapitel">
+<h2>12.9 Dual use and misuse</h2>
+<p>Same technology, different intent</p>
+</section>
+<section id="dual-use-a-thought-experiment-becomes-real" class="slide level2">
+<h2>Dual use: a thought experiment becomes real</h2>
+<ul>
+<li><strong>Dual use</strong>: technology that can help <strong>and</strong> harm</li>
+<li>2022: a drug discovery model, with its <strong>objective reversed</strong>, generated tens of thousands of toxic molecules in under 6 hours</li>
+<li>The authors published <strong>no details</strong> and called for rules for research</li>
+<li>In agriculture too: <strong>drones</strong>, plant protection models, remote sensing</li>
+</ul>
+<div class="vertiefung">
+<p>Many technologies can be used for good and bad purposes; this is called <strong>dual use</strong>. A striking example came in 2022 from a drug discovery company <span class="citation" data-cites="urbina2022dualuse">(<a href="#/references" role="doc-biblioref" onclick="">Urbina et al. 2022</a>)</span>. For a security conference in Switzerland, the researchers asked what would happen if their generative model, which normally avoids toxic molecules, were instead rewarded for toxicity. In less than six hours it generated tens of thousands of candidates, including known chemical warfare agents. The researchers did not synthesise the molecules, published no details and called on the scientific community to think about safeguards.</p>
+<p>For developers this implies a duty to think ahead: what could someone do with this model, these data or this code? How can misuse be made harder – for instance through access control, terms of use, logging or not publishing certain parts? Agricultural technology raises such questions too, for example with spraying drones, models of the effects of plant protection products or high-resolution remote sensing of farms.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://doi.org/10.1038/s42256-022-00465-9">Urbina et al.: “Dual use of artificial-intelligence-powered drug discovery” (Nature Machine Intelligence, 2022)</a></li>
+</ul>
+</div>
+</section>
+<section id="deepfakes-disinformation-and-manipulation" class="slide level2">
+<h2>Deepfakes, disinformation and manipulation</h2>
+<ul>
+<li>Generative AI creates deceptively real <strong>texts, images, voices and videos</strong></li>
+<li>Risks: fraud (fake calls), <strong>disinformation</strong>, reputational damage</li>
+<li>AI Act: <strong>label</strong> deepfakes and AI-generated content (Art. 50, since 2 Aug 2026)</li>
+<li>Self-protection: <strong>check the source</strong>, call back on a known number, media literacy</li>
+</ul>
+<div class="vertiefung">
+<p>With generative models (chapters 9 and 10), realistic images, voices and videos can be created in minutes. This opens up creative possibilities but also misuse: fake calls with the voice of a family member or manager, invented images of events, fabricated statements by politicians. Agricultural topics are affected too, for instance through invented images of livestock farming or plant protection in emotionally charged debates.</p>
+<p>Since 2 August 2026 the AI Act requires providers of generative systems to mark AI-generated content in a machine-readable way and deployers to disclose deepfakes (Art. 50). Labelling alone does not solve the problem, however, because labels can partly be removed and not everyone follows rules. Your own media literacy remains important: check the source, call back via a known channel when you receive unusual payment requests, and be sceptical at first of particularly outrageous content.</p>
+</div>
+</section>
+<section id="sec-verantwortung" class="slide level2 unterkapitel">
+<h2>12.10 Developing responsibly</h2>
+<p>Ethics as part of the craft</p>
+</section>
+<section id="tools-datasheets-and-model-cards" class="slide level2">
+<h2>Tools: datasheets and model cards</h2>
+<div class="fig-h260">
+<div id="b9a7713e" class="cell" data-execution_count="13">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel12.en_files/figure-revealjs/cell-14-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Datasheet for datasets</strong>: origin, composition, gaps, consent, labelling (chapter 3)</li>
+<li><strong>Model card</strong>: purpose, limits, performance <strong>per group and condition</strong>, unsuitable uses</li>
+<li>Responsibility across the <strong>whole life cycle</strong> – not only during training</li>
+</ul>
+<div class="vertiefung">
+<p>Two simple tools have become established for documentation. A <strong>datasheet for datasets</strong> describes a dataset: what it was created for, where the data come from, who labelled them under which conditions, which groups or conditions are missing, and what it should not be used for <span class="citation" data-cites="gebru2021datasheets">(<a href="#/references" role="doc-biblioref" onclick="">Gebru et al. 2021</a>)</span>. A <strong>model card</strong> does the same for a trained model: intended purpose, training and test data, performance separated by relevant groups and conditions, known limitations and unsuitable uses <span class="citation" data-cites="mitchell2019modelcards">(<a href="#/references" role="doc-biblioref" onclick="">Mitchell et al. 2019</a>)</span>. Many model platforms provide templates for this.</p>
+<p>The figure places these tools in the life cycle. At the beginning is the question of purpose and stakeholders: who benefits, who bears the risk, which risk class under the AI Act applies? At the end is operation with monitoring for drift, complaints and incidents (chapter 11) – and the lessons feed back. Responsible development is therefore not an additional work step but an attitude that accompanies every step you have learned in this lecture.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>📖 <a href="https://arxiv.org/abs/1810.03993">Mitchell et al.: “Model Cards for Model Reporting” (free online)</a></li>
+<li>📖 <a href="https://doi.org/10.1145/3458723">Gebru et al.: “Datasheets for Datasets” (Communications of the ACM, 2021)</a></li>
+</ul>
+</div>
+</section>
+<section id="chapter-12-at-a-glance" class="slide level2">
+<h2>Chapter 12 at a glance</h2>
+<div class="columns">
+<div class="column" style="width:64%;">
+<ul>
+<li><strong>Trustworthy AI</strong>: lawful, ethical, robust; 7 requirements</li>
+<li><strong>Bias</strong> arises across the life cycle → evaluate by group</li>
+<li><strong>Fairness criteria</strong> conflict → normative decision</li>
+<li><strong>XAI</strong>: global/local, SHAP; explanations show the model</li>
+<li><strong>GDPR</strong>, <strong>Data Act</strong>: data protection and data sovereignty</li>
+<li><strong>AI Act</strong>: risk classes; high risk from 12/2027 or 8/2028</li>
+<li><strong>Liability</strong>: product liability for software; automation bias</li>
+<li><strong>Work</strong>, <strong>energy</strong>, <strong>dual use</strong>: think through consequences</li>
+</ul>
+</div><div class="column" style="width:36%;">
+<p><strong>Good resources for further learning</strong></p>
+<ul>
+<li>🌐 <a href="https://digital-strategy.ec.europa.eu/en/library/ethics-guidelines-trustworthy-ai">HLEG: Ethics Guidelines</a></li>
+<li>🌐 <a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">EUR-Lex: AI Act</a></li>
+<li>▶ <a href="https://www.ted.com/talks/joy_buolamwini_how_i_m_fighting_bias_in_algorithms">TED: Joy Buolamwini</a></li>
+<li>🌐 <a href="https://www.iea.org/reports/energy-and-ai/energy-demand-from-ai">IEA: Energy and AI</a></li>
+</ul>
+</div></div>
+<div class="vertiefung">
+<p><strong>Self-check</strong> – can you …</p>
+<ol type="1">
+<li>explain why AI decisions raise different ethical questions from individual human decisions?</li>
+<li>name the seven requirements for trustworthy AI?</li>
+<li>distinguish five sources of bias in the life cycle and give an agricultural example of each?</li>
+<li>explain why a single accuracy figure can hide unequal treatment?</li>
+<li>distinguish demographic parity, equal opportunity and calibration?</li>
+<li>explain why fairness criteria conflict when base rates differ?</li>
+<li>explain the “Clever Hans” phenomenon with an example?</li>
+<li>distinguish global and local explanations and say what SHAP does – and does not – do?</li>
+<li>name the principles of the GDPR and apply them to an AI project?</li>
+<li>explain which rights the Data Act gives farmers?</li>
+<li>describe the four risk classes of the AI Act with examples?</li>
+<li>state the AI Act timeline after the digital omnibus?</li>
+<li>name obligations for high-risk systems and link them to chapters of this lecture?</li>
+<li>explain the role of the Product Liability Directive for AI?</li>
+<li>explain what automation bias is and how to design effective human oversight?</li>
+<li>describe the effect of AI on work in a differentiated way (tasks vs.&nbsp;occupations)?</li>
+<li>state the order of magnitude and drivers of data centre electricity demand?</li>
+<li>explain dual use with an example?</li>
+<li>name the contents of a datasheet and a model card?</li>
+<li>formulate the most important ethical and legal questions for your own AI project?</li>
+</ol>
+</div>
+</section>
+<section id="references" class="slide level2 quellen scrollable smaller">
+<h2>References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-bezos2003" class="csl-entry" role="listitem">
+Bezos, Jeff. 2003. <em>The Electricity Metaphor for the Web’s Future</em>. TED2003. <a href="https://www.ted.com/talks/jeff_bezos_the_electricity_metaphor_for_the_web_s_future">https://www.ted.com/talks/jeff_bezos_the_electricity_metaphor_for_the_web_s_future</a>.
+</div>
+<div id="ref-buolamwini2018gendershades" class="csl-entry" role="listitem">
+Buolamwini, Joy, and Timnit Gebru. 2018. <span>“Gender Shades: Intersectional Accuracy Disparities in Commercial Gender Classification.”</span> <em>Proceedings of the 1st Conference on Fairness, Accountability and Transparency</em>, PMLR, vol. 81: 77–91. <a href="https://proceedings.mlr.press/v81/buolamwini18a.html">https://proceedings.mlr.press/v81/buolamwini18a.html</a>.
+</div>
+<div id="ref-cms2026pld" class="csl-entry" role="listitem">
+CMS. 2026. <em>The New <span>EU</span> Product Liability Directive (<span>EU</span>) 2024/2853</em>. <a href="https://cms.law/en/int/publication/the-new-eu-product-liability-directive-eu-2024-2853">https://cms.law/en/int/publication/the-new-eu-product-liability-directive-eu-2024-2853</a>.
+</div>
+<div id="ref-eucodeagri" class="csl-entry" role="listitem">
+Copa-Cogeca and others. 2018. <em><span>EU</span> Code of Conduct on Agricultural Data Sharing by Contractual Agreement</em>. <a href="https://www.cema-agri.org/images/publications/brochures/EU_Code_of_conduct_on_agricultural_data_sharing_by_contractual_agreement_2020_ENGLISH.pdf">https://www.cema-agri.org/images/publications/brochures/EU_Code_of_conduct_on_agricultural_data_sharing_by_contractual_agreement_2020_ENGLISH.pdf</a>.
+</div>
+<div id="ref-eloundou2023gpts" class="csl-entry" role="listitem">
+Eloundou, Tyna, Sam Manning, Pamela Mishkin, and Daniel Rock. 2023. <span>“<span>GPTs</span> Are <span>GPTs</span>: An Early Look at the Labor Market Impact Potential of Large Language Models.”</span> <em>arXiv:2303.10130</em>. <a href="https://arxiv.org/abs/2303.10130">https://arxiv.org/abs/2303.10130</a>.
+</div>
+<div id="ref-dataact" class="csl-entry" role="listitem">
+Europäische Kommission. 2025. <em>Data Act</em>. Shaping Europe’s digital future. <a href="https://digital-strategy.ec.europa.eu/en/policies/data-act">https://digital-strategy.ec.europa.eu/en/policies/data-act</a>.
+</div>
+<div id="ref-aiact99" class="csl-entry" role="listitem">
+Europäische Kommission. 2026. <em><span>AI</span> Act Service Desk: Article 99 – Penalties</em>. <a href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-99">https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-99</a>.
+</div>
+<div id="ref-gdpr2016" class="csl-entry" role="listitem">
+Europäische Union. 2016. <em>Verordnung (<span>EU</span>) 2016/679 (Datenschutz-Grundverordnung), Artikel 5: Grundsätze</em>. <a href="https://commission.europa.eu/law/law-topic/data-protection/rules-business-and-organisations/principles-gdpr">https://commission.europa.eu/law/law-topic/data-protection/rules-business-and-organisations/principles-gdpr</a>.
+</div>
+<div id="ref-aiact2024" class="csl-entry" role="listitem">
+Europäisches Parlament und Rat. 2024. <em>Verordnung (<span>EU</span>) 2024/1689 Zur Festlegung Harmonisierter Vorschriften Für Künstliche Intelligenz (KI-Verordnung)</em>. Amtsblatt der EU, L 2024/1689. <a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">https://eur-lex.europa.eu/eli/reg/2024/1689/oj</a>.
+</div>
+<div id="ref-omnibus2026" class="csl-entry" role="listitem">
+Europäisches Parlament und Rat. 2026. <em>Verordnung (<span>EU</span>) 2026/1744 Zur Änderung Der Verordnung (<span>EU</span>) 2024/1689 (Digital-Omnibus Zur KI)</em>. Amtsblatt der EU, L 2026/1744, 24.7.2026. <a href="https://eur-lex.europa.eu/eli/reg/2026/1744/oj">https://eur-lex.europa.eu/eli/reg/2026/1744/oj</a>.
+</div>
+<div id="ref-gebru2021datasheets" class="csl-entry" role="listitem">
+Gebru, Timnit, Jamie Morgenstern, Briana Vecchione, et al. 2021. <span>“Datasheets for Datasets.”</span> <em>Communications of the ACM</em> 64 (12): 86–92. <a href="https://doi.org/10.1145/3458723">https://doi.org/10.1145/3458723</a>.
+</div>
+<div id="ref-hleg2019" class="csl-entry" role="listitem">
+High-Level Expert Group on Artificial Intelligence. 2019. <em>Ethics Guidelines for Trustworthy <span>AI</span></em>. European Commission. <a href="https://digital-strategy.ec.europa.eu/en/library/ethics-guidelines-trustworthy-ai">https://digital-strategy.ec.europa.eu/en/library/ethics-guidelines-trustworthy-ai</a>.
+</div>
+<div id="ref-iea2025energyai" class="csl-entry" role="listitem">
+International Energy Agency. 2025. <em>Energy and <span>AI</span>: Energy Demand from <span>AI</span></em>. <a href="https://www.iea.org/reports/energy-and-ai/energy-demand-from-ai">https://www.iea.org/reports/energy-and-ai/energy-demand-from-ai</a>.
+</div>
+<div id="ref-kleinberg2017tradeoffs" class="csl-entry" role="listitem">
+Kleinberg, Jon, Sendhil Mullainathan, and Manish Raghavan. 2017. <span>“Inherent Trade-Offs in the Fair Determination of Risk Scores.”</span> <em>8th Innovations in Theoretical Computer Science Conference (ITCS 2017)</em>, 43:1–23. <a href="https://doi.org/10.4230/LIPIcs.ITCS.2017.43">https://doi.org/10.4230/LIPIcs.ITCS.2017.43</a>.
+</div>
+<div id="ref-lapuschkin2019cleverhans" class="csl-entry" role="listitem">
+Lapuschkin, Sebastian, Stephan Wäldchen, Alexander Binder, Grégoire Montavon, Wojciech Samek, and Klaus-Robert Müller. 2019. <span>“Unmasking Clever Hans Predictors and Assessing What Machines Really Learn.”</span> <em>Nature Communications</em> 10: 1096. <a href="https://doi.org/10.1038/s41467-019-08987-4">https://doi.org/10.1038/s41467-019-08987-4</a>.
+</div>
+<div id="ref-lundberg2017shap" class="csl-entry" role="listitem">
+Lundberg, Scott M., and Su-In Lee. 2017. <span>“A Unified Approach to Interpreting Model Predictions.”</span> <em>Advances in Neural Information Processing Systems 30 (NIPS 2017)</em>. <a href="https://arxiv.org/abs/1705.07874">https://arxiv.org/abs/1705.07874</a>.
+</div>
+<div id="ref-ng2017electricity" class="csl-entry" role="listitem">
+Lynch, Shana. 2017. <em>Andrew Ng: Why <span>AI</span> Is the New Electricity</em>. Stanford Graduate School of Business, Insights. <a href="https://www.gsb.stanford.edu/insights/andrew-ng-why-ai-new-electricity">https://www.gsb.stanford.edu/insights/andrew-ng-why-ai-new-electricity</a>.
+</div>
+<div id="ref-mitchell2019modelcards" class="csl-entry" role="listitem">
+Mitchell, Margaret, Simone Wu, Andrew Zaldivar, et al. 2019. <span>“Model Cards for Model Reporting.”</span> <em>Proceedings of the Conference on Fairness, Accountability, and Transparency (FAT* ’19)</em>. <a href="https://doi.org/10.1145/3287560.3287596">https://doi.org/10.1145/3287560.3287596</a>.
+</div>
+<div id="ref-mohanty2016plantvillage" class="csl-entry" role="listitem">
+Mohanty, Sharada P., David P. Hughes, and Marcel Salathé. 2016. <span>“Using Deep Learning for Image-Based Plant Disease Detection.”</span> <em>Frontiers in Plant Science</em> 7: 1419. <a href="https://doi.org/10.3389/fpls.2016.01419">https://doi.org/10.3389/fpls.2016.01419</a>.
+</div>
+<div id="ref-parasuraman2010complacency" class="csl-entry" role="listitem">
+Parasuraman, Raja, and Dietrich H. Manzey. 2010. <span>“Complacency and Bias in Human Use of Automation: An Attentional Integration.”</span> <em>Human Factors</em> 52 (3): 381–410. <a href="https://doi.org/10.1177/0018720810376055">https://doi.org/10.1177/0018720810376055</a>.
+</div>
+<div id="ref-perrigo2023" class="csl-entry" role="listitem">
+Perrigo, Billy. 2023. <em>Exclusive: <span>OpenAI</span> Used Kenyan Workers on Less Than $2 Per Hour to Make <span>ChatGPT</span> Less Toxic</em>. TIME, 18. Januar 2023. <a href="https://time.com/6247678/openai-chatgpt-kenya-workers/">https://time.com/6247678/openai-chatgpt-kenya-workers/</a>.
+</div>
+<div id="ref-birds2025liability" class="csl-entry" role="listitem">
+Sasdelli, Paolo. 2025. <em>Proposed <span>EU</span> <span>AI</span> Liability Rules Withdrawn</em>. Bird &amp; Bird Insights. <a href="https://www.twobirds.com/en/insights/2025/proposed-eu-ai-liability-rules-withdrawn">https://www.twobirds.com/en/insights/2025/proposed-eu-ai-liability-rules-withdrawn</a>.
+</div>
+<div id="ref-suresh2021harms" class="csl-entry" role="listitem">
+Suresh, Harini, and John Guttag. 2021. <span>“A Framework for Understanding Sources of Harm Throughout the Machine Learning Life Cycle.”</span> <em>Equity and Access in Algorithms, Mechanisms, and Optimization (EAAMO ’21)</em>. <a href="https://doi.org/10.1145/3465416.3483305">https://doi.org/10.1145/3465416.3483305</a>.
+</div>
+<div id="ref-urbina2022dualuse" class="csl-entry" role="listitem">
+Urbina, Fabio, Filippa Lentzos, Cédric Invernizzi, and Sean Ekins. 2022. <span>“Dual Use of Artificial-Intelligence-Powered Drug Discovery.”</span> <em>Nature Machine Intelligence</em> 4: 189–91. <a href="https://doi.org/10.1038/s42256-022-00465-9">https://doi.org/10.1038/s42256-022-00465-9</a>.
+</div>
+<div id="ref-wef2025jobs" class="csl-entry" role="listitem">
+World Economic Forum. 2025. <em>The Future of Jobs Report 2025</em>. <a href="https://www.weforum.org/publications/the-future-of-jobs-report-2025/in-full/2-jobs-outlook/">https://www.weforum.org/publications/the-future-of-jobs-report-2025/in-full/2-jobs-outlook/</a>.
+</div>
+</div>
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<p><img src="bilder/hs-logo.png" class="slide-logo"></p>
+<div class="footer footer-default">
+<p>Prof.&nbsp;Dr.&nbsp;Stefan Stiene · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="kapitel12.html">Deutsche Version</a> · <a href="kapitel12.en-skript.html">📖 Study script</a></p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="kapitel12.en_files/libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="kapitel12.en_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="kapitel12.en_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="kapitel12.en_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="kapitel12.en_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="kapitel12.en_files/libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
+  <script src="kapitel12.en_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="kapitel12.en_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="kapitel12.en_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="kapitel12.en_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="kapitel12.en_files/libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"\u003ci class=\"fas fa-gear\">\u003c/i>","content":"\u003cul class=\"slide-menu-items\">\n\u003cli class=\"slide-tool-item active\" data-item=\"0\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\">\u003ckbd>f\u003c/kbd> Fullscreen\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"1\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\">\u003ckbd>s\u003c/kbd> Speaker View\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"2\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\">\u003ckbd>o\u003c/kbd> Slide Overview\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"3\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\">\u003ckbd>e\u003c/kbd> PDF Export Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"4\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\">\u003ckbd>r\u003c/kbd> Scroll View Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"5\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\">\u003ckbd>b\u003c/kbd> Toggle Chalkboard\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"6\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\">\u003ckbd>c\u003c/kbd> Toggle Notes Canvas\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"7\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\">\u003ckbd>d\u003c/kbd> Download Drawings\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"8\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\">\u003ckbd>?\u003c/kbd> Keyboard Help\u003c/a>\u003c/li>\n\u003c/ul>"}],"openButton":true,"openButtonLabel":"Slide menu","numbers":true},
+'chalkboard': {"buttons":true,"theme":"whiteboard"},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'bottom-right',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 720,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'libs/mathjax/tex-svg-full.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script src="ges.js"></script>
+    <script src="widgets.js"></script>
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+          window.quartoDecorateExternalLinks = function (root) {
+         var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+              if (!link.classList.contains('no-external-icon')) {
+              }
+            }
+          }
+          };
+          window.quartoDecorateExternalLinks(window.document);
+        // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+        // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+        const hideOnEscAndFocusOut = {
+          name: 'hideOnEscAndFocusOut',
+          defaultValue: true,
+          fn(instance) {
+            const dismiss = () => {
+              // A show scheduled by the trigger delay would otherwise reopen it
+              instance.clearDelayTimeouts();
+              instance.hide();
+            };
+            const onKeyDown = (event) => {
+              if (event.key !== 'Escape') {
+                return;
+              }
+              // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+              // except an open reveal.js slide menu, which Esc should close too.
+              // The menu handles keys only when its keyboard option is on.
+              const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+                window.Reveal.getConfig().menu?.keyboard !== false;
+              if (!menuHandlesEsc) {
+                event.stopPropagation();
+              }
+              if (instance.popper.contains(window.document.activeElement)) {
+                // Disabled while refocusing so the focus trigger does not reopen it
+                instance.disable();
+                instance.reference.focus();
+                instance.enable();
+              }
+              dismiss();
+            };
+            const onFocusOut = (event) => {
+              const target = event.relatedTarget;
+              if (target && !instance.reference.contains(target) &&
+                  !instance.popper.contains(target)) {
+                dismiss();
+              }
+            };
+            // On the trigger too: a click trigger (code-annotations: select) has no
+            // blur handling. Attached for the instance's lifetime so leaving the
+            // trigger also cancels a show still pending on the trigger delay.
+            instance.reference.addEventListener('focusout', onFocusOut);
+            return {
+              onShow() {
+                window.document.addEventListener('keydown', onKeyDown, true);
+                instance.popper.addEventListener('focusout', onFocusOut);
+              },
+              onHide() {
+                window.document.removeEventListener('keydown', onKeyDown, true);
+                instance.popper.removeEventListener('focusout', onFocusOut);
+              },
+              onDestroy() {
+                instance.reference.removeEventListener('focusout', onFocusOut);
+              },
+            };
+          },
+        };
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+            plugins: [hideOnEscAndFocusOut],
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

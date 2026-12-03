@@ -1,0 +1,781 @@
+```{python}
+from unsfig import *
+L = 'en'
+```
+
+## Learning objectives
+
+::: {.lernziele .zweispaltig}
+In this chapter you will learn:
+
+- [<span class="nr">4.1</span>What is unsupervised learning?](#sec-unueberwacht)
+- [<span class="nr">4.2</span>Clustering](#sec-clustering)
+- [<span class="nr">4.3</span>Quality and families of methods](#sec-guete)
+- [<span class="nr">4.4</span>k-means](#sec-kmeans)
+- [<span class="nr">4.5</span>Hierarchical clustering](#sec-hac)
+- [<span class="nr">4.6</span>DBSCAN](#sec-dbscan)
+- [<span class="nr">4.7</span>Gaussian mixture models and EM](#sec-gmm)
+- [<span class="nr">4.8</span>Comparing the methods](#sec-vergleich)
+- [<span class="nr">4.9</span>Dimensionality reduction: PCA](#sec-pca)
+- [<span class="nr">4.10</span>Anomaly detection](#sec-anomalie)
+:::
+
+## 4.1 What is unsupervised learning? {#sec-unueberwacht .unterkapitel}
+
+Finding structure without labels
+
+## Learning without correct answers
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+unsup_tasks_fig(L, figsize=(12, 3.4))
+```
+:::
+
+- There are **only inputs** $\mathbf{x}^{(i)}$, **no labels** $y^{(i)}$
+- Goal: find **structure** in the data – groups, directions, anomalies
+- A **human must interpret** the result: what does a cluster mean?
+
+::: {.vertiefung}
+In supervised learning (chapter 5) every example comes with the correct answer, and the model learns to predict it. In **unsupervised learning** these answers are missing. The method only receives the features – soil samples with conductivity, pH and organic matter, for example – and must find a structure in them by itself. There are three typical tasks: **clustering** looks for groups of similar data points, **dimensionality reduction** condenses many features into a few, and **anomaly detection** finds points that do not fit the rest.
+
+Because there is no correct answer, evaluation is harder too: a clustering method always produces some result, even if the data contain no groups at all. What the groups found mean and whether they are useful must be decided by a human with domain knowledge. Unsupervised learning is therefore often a tool for **exploration**: you get to know the data before building targeted models. It is also used for preprocessing (chapter 3) and is part of modern methods such as the self-supervised pretraining of large models (chapters 2 and 9).
+
+**Further learning**
+
+- 📖 [Jung: *Machine Learning – The Basics*, chapters 8 and 9 (free online)](https://arxiv.org/abs/1805.05052)
+- 🌐 [Google: Clustering course (Machine Learning)](https://developers.google.com/machine-learning/clustering)
+:::
+
+## Applications in agriculture
+
+| Task | Example |
+|---|---|
+| **Clustering** | management zones in a field from soil, yield and satellite data |
+| | grouping animals by feed intake and activity |
+| **Dimensionality reduction** | condensing hyperspectral images with hundreds of bands into a few features |
+| | summarising many weather and soil features for a yield model |
+| **Anomaly detection** | faulty sensors, unusual animal behaviour, early signs of machine damage |
+
+: {.striped}
+
+::: {.vertiefung}
+Unsupervised methods are widespread in agriculture, often without being perceived as AI. A classic example is **management zones**: parts of a field with similar soil properties that are fertilised or sown differently. Programs such as the Management Zone Analyst of the US Department of Agriculture have formed such zones with clustering methods from data such as soil conductivity, elevation and yield for more than twenty years [@fridgen2004mza]. In the barn, animals can be grouped by feeding and movement patterns to form feeding groups.
+
+**Dimensionality reduction** is mostly about sensors with very many channels: a hyperspectral image has hundreds of reflectance values for each pixel, which are strongly related. A few principal components summarise them. **Anomaly detection** looks for the unusual: a soil moisture sensor that suddenly delivers constant values, a cow whose activity changes, or a harvester whose vibrations point to bearing damage. Precisely because such events are rare and not all types of fault are known in advance, unsupervised methods are particularly suitable.
+:::
+
+## 4.2 Clustering {#sec-clustering .unterkapitel}
+
+Grouping similar things
+
+## What is a cluster?
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+subjective_fig(L, figsize=(12, 3.2))
+```
+:::
+
+- A cluster is a group of data points that are **more similar** to each other than to points of other groups
+- “Similar” depends on the **distance measure** and the **features** → clustering is **subjective**
+- The method provides **no meaning** – only which points belong together
+
+::: {.vertiefung}
+Clustering is an **uninformed** method and one of the tools of data mining: it receives no information about which groups there should be. It only divides the data points based on a **similarity measure**, usually a distance in feature space. The figure shows why the result is subjective: the same twelve objects can be grouped by shape or by colour. Both groupings are “correct”; which one makes sense depends on the question.
+
+For data this means: which features you choose and how you scale them (chapter 3) determines the result at least as much as the method. Grouping fields by precipitation and temperature yields climate regions; grouping by clay content and pH yields soil groups. Nor does the method say what a cluster means – it only says “these points belong together”. The interpretation, such as “zone 2 is the heavy, wet hollow”, is the human's job.
+:::
+
+## Questions to ask about a clustering
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+cluster_shapes_fig(L, figsize=(12, 3.0))
+```
+:::
+
+- **How many** clusters are there – and who decides?
+- **What shape** may they have, how **large** may they be? May they **overlap**?
+- Must **every point** belong to a cluster, or is there **noise**?
+
+::: {.vertiefung}
+Before choosing a method, you should think about what the groups you are looking for look like. Compact, round groups of similar size are the simplest case. Elongated clusters arise when features are correlated; nested or winding shapes arise when groups are defined by density rather than by a centre – such as plant rows in an aerial image. Groups often differ in size and density, and there are points that belong to no group.
+
+The methods in this chapter answer these questions differently. k-means requires the number of clusters in advance and forms compact, convex groups; every point belongs to exactly one cluster. DBSCAN finds the number itself, allows arbitrary shapes and declares individual points to be noise. Gaussian mixture models allow elliptical, overlapping clusters and give each point a probability of membership. Knowing the questions helps you choose the right method.
+:::
+
+## Example: soil zones from several data sources
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+zones_fig(L, figsize=(12, 3.0))
+```
+:::
+
+- Joint project **Soil4Climate**: find small-scale areas with **similar soil properties**
+- Data sources: **conductivity** between the tines of a cultivator, drone, satellite, machine data
+- AI-based **clustering** → high-resolution soil map for site-specific management
+
+::: {.vertiefung}
+In the joint project Soil4Climate, AMAZONE, FieldExpert, exatrek, Osnabrück University of Applied Sciences and the Julius Kühn Institute are working on a system that measures the electrical conductivity of the soil during tillage: a current flows between the tines of a cultivator, and the resistance indicates soil type and water content [@amazone2025soil]. Together with drone and satellite images and machine parameters, this produces several data layers over the same field. A clustering combines locations with similar values in all layers into zones; the result is a high-resolution soil map according to which sowing, fertilising or tillage can be adjusted.
+
+The figure shows the principle with synthetic data: three data layers are combined into one feature vector per pixel, standardised (chapter 3) and split into three groups with k-means. A median filter smooths the zones so that they can be managed with a machine. Typical practical questions already show up here: how many zones make sense? How much weight should each layer get? And how do you check whether the zones mean something agronomically?
+
+**Further learning**
+
+- 🌐 [AMAZONE: “The soil leads to success” – SoilDetect and Soil4Climate](https://amazone.net/en/agritechnica/agritechnica-2025-innovations/innovation-details/the-soil-leads-to-success-2061782)
+:::
+
+## 4.3 Quality and families of methods {#sec-guete .unterkapitel}
+
+How good is a clustering – and which families are there?
+
+## How good is a clustering?
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+silhouette_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- **Intrinsic** (no reference): spread within clusters (WCSS), **silhouette value**
+- **Extrinsic** (with a reference solution): adjusted Rand index (ARI), normalised mutual information (NMI)
+
+::: {.vertiefung}
+Without labels there is no accuracy in the usual sense. **Intrinsic** measures judge a clustering from the data alone. The **WCSS** (within-cluster sum of squares) sums the squared distances of all points to their cluster centre; smaller means more compact. But it always decreases when more clusters are allowed – with as many clusters as points it is zero. The **silhouette value** compares, for each point, the mean distance $a$ to the points in its own cluster with the mean distance $b$ to the nearest other cluster: $s = (b-a)/\max(a, b)$ [@rousseeuw1987silhouette]. Values close to 1 mean a clear assignment, values around 0 a point on the border, negative values a point that is probably in the wrong cluster. The mean over all points rates the whole clustering.
+
+**Extrinsic** measures need a reference grouping, such as a soil map drawn by experts. The **adjusted Rand index** counts how often two points are treated the same way in both groupings (together or apart) and corrects for chance; 1 is perfect agreement, 0 chance level. **Normalised mutual information** measures how much information one grouping contains about the other. Both are independent of how the clusters are numbered. In the end, however, the domain check often counts most: are the groups interpretable and useful?
+
+**Further learning**
+
+- 🌐 [scikit-learn: Clustering performance evaluation](https://scikit-learn.org/stable/modules/clustering.html#clustering-performance-evaluation)
+:::
+
+## Four families of clustering methods
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+families_fig(L, figsize=(12, 3.2))
+```
+:::
+
+| Family | Idea | Examples |
+|---|---|---|
+| **centroid-based** | each cluster has a centre | k-means, mini-batch k-means |
+| **hierarchical** | merge or split clusters step by step | agglomerative clustering, BIRCH |
+| **density-based** | cluster = region of high point density | DBSCAN, OPTICS, mean shift |
+| **distribution-based** | data from a mixture of distributions | Gaussian mixture model (GMM) |
+
+: {.striped}
+
+::: {.vertiefung}
+There are dozens of clustering methods – scikit-learn alone offers affinity propagation, agglomerative clustering, BIRCH, DBSCAN, HDBSCAN, k-means, mini-batch k-means, mean shift, OPTICS, spectral clustering and Gaussian mixture models, among others [@sklearnclust]. They can be sorted into four families according to what they understand by a cluster. **Centroid-based** methods describe each cluster by a centre and assign each data point to the nearest centre. **Hierarchical** methods build a whole hierarchy of groups, from single points to one single cluster.
+
+**Density-based** methods understand a cluster as a connected region in which points lie densely, separated by sparsely populated regions. **Distribution-based** methods assume that the data come from several probability distributions and estimate their parameters. Each family has its strengths: the next sections present one typical method each, and section 4.8 compares them on different data.
+:::
+
+## 4.4 k-means {#sec-kmeans .unterkapitel}
+
+The best-known clustering method
+
+## The algorithm
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+kmeans_steps_fig(L, figsize=(12, 3.0))
+```
+:::
+
+1. Choose **k** centres (e.g. random data points)
+2. **Assign**: assign each point to the **nearest** centre
+3. **Update**: move each centre to the **mean** of its points
+4. Repeat steps 2 and 3 until **nothing changes**
+
+::: {.vertiefung}
+k-means goes back to Stuart Lloyd, who developed the algorithm at Bell Labs in 1957 for quantising signals; it was not published until 1982 [@lloyd1982]. The idea is simple: choose the number $k$ of clusters and set $k$ initial centres. Then two steps alternate. In the **assignment step** each point gets the centre closest to it. In the **update step** each centre moves to the mean of the points assigned to it – hence the name. This is repeated until the assignment no longer changes.
+
+The algorithm is guaranteed to terminate, because each of the two steps reduces the total spread (next slide) or leaves it unchanged, and there are only finitely many assignments. Usually a few rounds suffice. The effort per round grows only linearly with the number of points and clusters, so k-means is suitable even for millions of data points. For very large data sets one uses **mini-batch k-means**, which considers only a sample in each step.
+
+**Further learning**
+
+- ▶ [StatQuest: “K-means clustering” (YouTube, 9 min)](https://www.youtube.com/watch?v=4b5d3muPQmA)
+- 🌐 [Interactive k-means visualisation (hckr.pl)](https://hckr.pl/k-means-visualization/)
+:::
+
+## Objective function and Voronoi partition
+
+:::: {.columns}
+::: {.column width="55%"}
+k-means minimises the spread within the clusters:
+
+$$J = \sum_{j=1}^{k} \; \sum_{\mathbf{x}^{(i)} \in C_j} \big\|\mathbf{x}^{(i)} - \boldsymbol{\mu}_j\big\|^2$$
+
+- $\boldsymbol{\mu}_j$: centre of cluster $C_j$
+- every step **lowers** $J$ or leaves it unchanged
+- but: only a **local** minimum is guaranteed
+:::
+::: {.column width="45%"}
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+voronoi_fig(L, figsize=(6, 4.2))
+```
+:::
+:::
+::::
+
+::: {.vertiefung}
+Formally, k-means looks for centres $\boldsymbol{\mu}_1, \dots, \boldsymbol{\mu}_k$ and an assignment of the points such that the sum of the squared distances of each point to its centre is minimal. This quantity $J$ is also called inertia or WCSS. The assignment step minimises $J$ for fixed centres, the update step for a fixed assignment – because the mean is exactly the point to which the sum of squared distances is smallest. Because the problem as a whole is hard, this alternating approach only finds a **local** minimum, which depends on the initial centres.
+
+Where the boundaries between clusters lie is shown in the figure: every location in feature space belongs to the nearest centre. This partition is called a **Voronoi partition**; the boundaries are straight lines (planes in higher dimensions) exactly halfway between two centres. An important property follows: k-means can only form **convex** clusters, i.e. regions without indentations. After training a new point can be assigned immediately – you simply look for the nearest centre.
+
+**Further learning**
+
+- 📖 [Jung: *Machine Learning – The Basics*, chapter 8 (free online)](https://arxiv.org/abs/1805.05052)
+:::
+
+## Interactive: k-means step by step
+
+::: {.nl-aufgabe}
+**Task:** Go through the algorithm with “1 step”. How many rounds does it need? Try “new start points” several times with k = 4: do you always end up with the same result? Compare with k-means++. Then choose the half moons and rings – what goes wrong?
+:::
+
+::: {.nn-widget data-widget="kmeans"}
+:::
+
+::: {.vertiefung}
+On the left you see the points, the centres (triangles) and the Voronoi regions. Each click on “1 step” performs a half step: alternately assigning (points take the colour of the nearest centre) and updating (dashed lines show how far the centres move). On the right, the **elbow curve** shows the smallest known spread (WCSS) for k = 1 to 8, each the best result from five runs with k-means++. The orange dot is the current run. If it lies clearly above the blue curve, the algorithm got stuck in a poor local minimum.
+
+With random start points this happens occasionally: two centres share one group while another has to cover two groups. **k-means++** chooses the start points so that they lie far apart and usually avoids such cases. With half moons and rings k-means fails fundamentally – not because of the initialisation, but because of its assumption of compact, convex clusters. The data are synthetic.
+:::
+
+## Choosing k
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+elbow_fig(L, figsize=(12, 3.2))
+```
+:::
+
+- **Elbow method**: plot WCSS over k, stop at the **kink**
+- **Silhouette**: k with the **highest** mean silhouette value
+- Often decisive: **domain knowledge** and purpose (e.g. three fertiliser rates → three zones)
+
+::: {.vertiefung}
+k-means needs the number of clusters as input. Because the WCSS keeps decreasing as $k$ grows, you cannot simply take the smallest value. The **elbow method** plots the WCSS over $k$ and looks for the kink: up to that point each additional cluster helps a lot, afterwards hardly at all. Often, however, the kink is not clear-cut. The mean **silhouette value**, by contrast, has a maximum, because too many clusters cut through real groups and points then lie close to other clusters.
+
+In practice the purpose often decides. If a fertiliser spreader can sensibly apply three rates, you need three management zones, even if statistics suggest four. If the zones are to be recognised in the field later, a few large zones are better than many small ones. Statistical measures help with the decision but do not replace a look at the map and a conversation with the farmer.
+:::
+
+## Initialisation and k-means++
+
+- The result depends on the **initial centres** → local minima
+- **Restart several times** and take the result with the smallest WCSS (`n_init`)
+- **k-means++**: first centre at random, each further one with probability $\propto D(\mathbf{x})^2$ – distant points are preferred
+
+```python
+from sklearn.cluster import KMeans
+km = KMeans(n_clusters=4, init='k-means++', n_init=10, random_state=0)
+zones = km.fit_predict(X_scaled)          # cluster number per point
+km.cluster_centers_, km.inertia_          # centres and WCSS
+```
+
+::: {.vertiefung}
+Because k-means only finds a local minimum, the result depends on the start. The simplest remedy: run the algorithm several times with different initial centres and keep the result with the smallest WCSS. In scikit-learn this is controlled by the parameter `n_init`.
+
+It is better to choose the initial centres cleverly. **k-means++** chooses the first centre at random among the data points. Each further centre is also drawn at random, but with a probability proportional to the squared distance $D(\mathbf{x})^2$ to the nearest centre already chosen. The initial centres thus usually land in different groups. Arthur and Vassilvitskii showed that the result is then, in expectation, worse than the optimum by at most a factor on the order of $\log k$ [@arthur2007kmeanspp]. k-means++ is now the default setting in scikit-learn. What remains important: scale the features beforehand (chapter 3).
+:::
+
+## Limits of k-means
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+kmeans_fail_fig(L, figsize=(12, 3.0))
+```
+:::
+
+:::: {.columns}
+::: {.column width="50%"}
+**Strengths**
+
+- fast, even for very large data sets
+- easy to understand, good for a first prototype
+- new points can be assigned immediately
+:::
+::: {.column width="50%"}
+**Weaknesses**
+
+- **k** must be fixed in advance
+- only **convex** clusters of similar size
+- **sensitive to outliers**, no noise
+:::
+::::
+
+::: {.vertiefung}
+k-means is fast, easy to understand and well suited as a first attempt or as part of data preparation. Its assumptions are strict, though. Because every point is assigned to the nearest centre, the clusters are always convex; k-means cannot separate winding shapes such as half moons or rings. Because the squared distances are minimised, k-means prefers clusters of similar extent: a large, loose cluster is split so that a small, dense one next to it gets more points.
+
+Outliers pull centres towards them or – as in the right-hand panel – get a centre of their own, which is then missing for the real groups. In addition, every point must belong to a cluster; there is no “belongs nowhere”. For such cases other methods are suitable: hierarchical clustering with single linkage or DBSCAN for winding shapes, DBSCAN for noise, Gaussian mixture models for clusters of different size and elliptical shape.
+:::
+
+## 4.5 Hierarchical clustering {#sec-hac .unterkapitel}
+
+A whole hierarchy of groups
+
+## Agglomerative clustering and dendrogram
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+dendrogram_fig(L, figsize=(12, 3.4))
+```
+:::
+
+1. Every point is its **own cluster**
+2. The two **most similar** clusters merge
+3. Repeat until only **one** cluster is left → **cut** the dendrogram
+
+::: {.vertiefung}
+**Hierarchical agglomerative clustering** (HAC) works bottom-up. At the start every data point is its own cluster. In each step the two clusters that are most similar are merged, until at the end all points lie in one cluster. With $n$ points this takes $n-1$ merges. The result is not a single grouping but a whole **hierarchy**, which is drawn as a **dendrogram**: the height of each connection shows how large the distance between the two clusters was when they were merged.
+
+A concrete grouping is obtained by **cutting** the dendrogram at a certain height: all branches below the cut form one cluster each. Long vertical lines indicate well-separated groups – in the example the cut for three clusters lies in a wide distance range, so the solution is stable. The opposite direction, from one large cluster step by step to smaller ones, is called **divisive** clustering and is less common.
+
+**Further learning**
+
+- ▶ [StatQuest: “Hierarchical Clustering” (YouTube, 11 min)](https://www.youtube.com/watch?v=7xHsRkOdVwo)
+:::
+
+## How do you measure the distance between two clusters?
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+linkage_fig(L, figsize=(12, 3.0))
+```
+:::
+
+- **Single**: distance of the **closest** points → follows chains, prone to “chaining”
+- **Complete**: distance of the **farthest** points → compact clusters
+- **Average**: **mean** of all pairwise distances · **Ward**: smallest **increase in spread** (like k-means)
+
+::: {.vertiefung}
+For two single points the distance is clear. For two clusters you have to define how it is computed; this rule is called **linkage**. With **single linkage**, the distance of the two closest points counts (“nearest neighbour”). The method can thereby follow elongated or winding structures, but it tends to **chaining**: a bridge of a few points is enough to connect two groups that are actually separate. With **complete linkage**, the distance of the two farthest points counts; this produces compact clusters of similar diameter.
+
+**Average linkage** averages over all pairs of points from both clusters and lies in between. **Ward linkage** merges the two clusters for which the total spread (WCSS) increases least; it thus pursues the same goal as k-means and gives similar results, but needs no $k$ in advance. In scikit-learn Ward is the default. Which linkage fits again depends on the expected shape of the clusters.
+:::
+
+## Interactive: cutting the dendrogram
+
+::: {.nl-aufgabe}
+**Task:** Play the merging and watch the points and the dendrogram at the same time. Then set 4 clusters and change the linkage. Choose the data set “chain”: which linkage recognises the chain as one cluster?
+:::
+
+::: {.nn-widget data-widget="hac"}
+:::
+
+::: {.vertiefung}
+The slider sets the number of clusters and thus how many merges have already taken place: with 25 points and 25 clusters nothing has been merged yet, with one cluster it is 24 steps. On the left, lines connect the centroids of merged clusters; the thick black line shows the most recent merge. On the right the dendrogram grows accordingly; the red line marks where it is cut for the chosen number of clusters. Grey points are still single points.
+
+In the data set with four groups and a single point, you can see that with average and complete linkage the single point only joins a group late – in the dendrogram it is an outlier with a long line. The chain shows the difference between the linkage rules most clearly: single linkage follows the chain point by point and keeps it together, complete and Ward cut it into compact pieces. Which result is “right” depends on whether the chain is a unit in domain terms – a plant row, for example.
+:::
+
+## Hierarchical clustering: strengths and weaknesses
+
+:::: {.columns}
+::: {.column width="50%"}
+**Strengths**
+
+- no number of clusters in advance: **any k** by cutting
+- the dendrogram shows **structure at all levels**
+- the hierarchy often matches **taxonomies** (varieties, product catalogues, pedigrees)
+:::
+::: {.column width="50%"}
+**Weaknesses**
+
+- effort at least **quadratic** in the number of points → only for some tens of thousands of points
+- once merged, **never split again**
+- result depends strongly on the **linkage**
+:::
+::::
+
+::: {.vertiefung}
+The big advantage of hierarchical clustering is that you do not have to commit to a number of clusters in advance. The dendrogram shows the structure at all levels at once, and you can cut coarsely or finely depending on the purpose. Hierarchies also often match the way experts think: varieties can be grouped into variety groups, weed species into families, products into categories. In genetics, dendrograms show the relatedness of varieties or populations.
+
+The disadvantages are mainly practical. The method needs the distances between all pairs of points; memory and computing time therefore grow at least quadratically with the number of points. For hundreds of thousands of pixels in an aerial image that is too much – there you use k-means or merge pixels beforehand. In addition, the method is “greedy”: an early, unfavourable merge is never undone.
+:::
+
+## 4.6 DBSCAN {#sec-dbscan .unterkapitel}
+
+Clusters as regions of high density
+
+## The idea: density instead of a centre
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+dbscan_concept_fig(L, figsize=(12, 3.4))
+```
+:::
+
+- Two parameters: radius **ε** and minimum number **minPts**
+- **Core points**, **border points** and **noise**
+- The number of clusters follows **by itself**, arbitrary **shapes** are possible
+
+::: {.vertiefung}
+**DBSCAN** (density-based spatial clustering of applications with noise) was presented in 1996 by Ester, Kriegel, Sander and Xu at LMU Munich [@ester1996dbscan]. The idea: a cluster is a region in which points lie close together, separated from other clusters by regions of low density. What “dense” means is set by two parameters: the radius $\varepsilon$ and the minimum number minPts. A point in whose ε-neighbourhood at least minPts points lie (including itself) is a **core point**.
+
+Core points that lie within each other's ε-neighbourhood belong to the same cluster, and this continues like a chain reaction. Points that are not core points themselves but lie in the neighbourhood of a core point are **border points** and belong to its cluster. All remaining points are **noise**. Because clusters spread in this way, they can take any shape; their number follows from the data. The paper received the KDD conference's Test of Time Award in 2014.
+
+**Further learning**
+
+- ▶ [StatQuest: “Clustering with DBSCAN, Clearly Explained!!!” (YouTube, 9 min)](https://www.youtube.com/watch?v=RDZUdRSDOok)
+- 📖 [Ester et al.: “A Density-Based Algorithm for Discovering Clusters …” (KDD 1996)](https://dblp.org/rec/conf/kdd/EsterKSX96)
+:::
+
+## Interactive: DBSCAN
+
+::: {.nl-aufgabe}
+**Task:** Play the process. Then change ε: what happens if ε is too small or too large? Look for the kink in the k-distance plot and set ε there. Then try “unequal size” – can you find an ε that separates both groups?
+:::
+
+::: {.nn-widget data-widget="dbscan"}
+:::
+
+::: {.vertiefung}
+On the left, large points are core points, small points with a white border are border points and grey crosses are noise. The red circle at the top right shows the size of ε. When playing the process you can see how DBSCAN spreads the cluster from a core point: the blue circle marks the point whose neighbourhood is currently being examined. If ε is too small, there are hardly any core points, the clusters fall apart and many points become noise. If ε is too large, separate groups merge.
+
+On the right is the **k-distance plot**: for each point the distance to the minPts-th nearest point is determined (the point itself counts), and these distances are sorted. Points in clusters have small distances, noise points large ones. Where the curve rises steeply lies a good value for ε. With groups of very different density, however, there is no ε that fits both – extensions such as OPTICS and HDBSCAN were developed for this.
+:::
+
+## Choosing ε, strengths and weaknesses
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+kdist_fig(L, figsize=(12, 3.2))
+```
+:::
+
+- **Strengths**: arbitrary shapes, no k needed, **noise** is detected
+- **Weaknesses**: ε hard to choose, **different densities**, many dimensions
+- Rule of thumb: **minPts ≥ dimensions + 1**, often 2 × dimensions
+
+::: {.vertiefung}
+Choosing ε is the most important step with DBSCAN. The **k-distance plot** helps: for each point you compute the distance to the $k$-th neighbour with $k$ = minPts, sort these values and plot them. Most points lie in clusters and have small distances; the noise points form a steep rise at the end. You choose ε around the kink. For minPts the rule of thumb is to take at least the number of dimensions plus one; more for noisy data.
+
+DBSCAN is particularly strong with spatial data: GPS points of machines can be grouped into work areas, trips in the farmyard separated from field work, and lidar point clouds of a field robot split into individual plants or obstacles. It becomes difficult when clusters differ greatly in density, because a single ε does not fit all of them, and in many dimensions, because all distances become similar there. A practical side effect: the noise points are often exactly the anomalies you are looking for (section 4.10).
+:::
+
+## 4.7 Gaussian mixture models and EM {#sec-gmm .unterkapitel}
+
+Soft assignment with probabilities
+
+## Gaussian mixture model (GMM)
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+gmm_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- Assumption: the data come from **k normal distributions**, each with its own mean, **covariance** and weight
+- **Soft assignment**: probability $P(\text{cluster } j \mid \mathbf{x})$ instead of a fixed number
+- Clusters may be **elliptical**, of different size and **overlapping**
+
+::: {.vertiefung}
+A **Gaussian mixture model** describes the data as a mixture of several normal distributions. Each component $j$ has a mean $\boldsymbol{\mu}_j$, a covariance matrix $\boldsymbol{\Sigma}_j$ that determines the shape and orientation of the ellipse, and a weight $\pi_j$ that states what proportion of the data comes from it. The density is then $p(\mathbf{x}) = \sum_j \pi_j \, \mathcal{N}(\mathbf{x} \mid \boldsymbol{\mu}_j, \boldsymbol{\Sigma}_j)$. On the right of the figure you see this for one feature: two bell curves together form the dashed overall distribution.
+
+The most important difference to k-means is the **soft assignment**. Instead of “point belongs to cluster 2”, the model provides probabilities, for example 70 % cluster 1 and 30 % cluster 2. Points in the overlap region are uncertain and appear in mixed colours in the figure. This is valuable in practice: when dividing a field into soil zones you can mark uncertain transition areas instead of drawing a hard boundary. Because each component has its own covariance, the model can represent elliptical clusters of different size. k-means is a special case: circular, equally sized components with hard assignment.
+
+**Further learning**
+
+- 🌐 [scikit-learn: Gaussian mixture models](https://scikit-learn.org/stable/modules/mixture.html)
+:::
+
+## The EM algorithm
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+em_steps_fig(L, figsize=(12, 3.0))
+```
+:::
+
+- **E-step** (expectation): compute the membership probabilities for each point
+- **M-step** (maximisation): re-estimate weights, means and covariances with these probabilities
+- Repeat until convergence – like k-means, only **soft**
+
+::: {.vertiefung}
+The parameters of a Gaussian mixture model are estimated with the **EM algorithm** (expectation-maximisation), formulated in general form by Dempster, Laird and Rubin in 1977 [@dempster1977em]. The problem: if you knew which point came from which component, you could simply compute the mean and covariance of each component. Conversely, if you knew the parameters, you could compute the membership of each point. But you know neither.
+
+Like k-means, EM solves this by alternating. In the **E-step**, the current parameters are used to compute, for each point, the probability that it comes from each component. In the **M-step**, the parameters are re-estimated, with each point entering each component weighted by these probabilities. Each round increases the likelihood of the data or leaves it unchanged; as with k-means, however, only a local optimum is guaranteed. The figure shows how the ellipses adapt to the data in a few rounds from a poor start. The number of components is often chosen with information criteria such as BIC.
+:::
+
+## 4.8 Comparing the methods {#sec-vergleich .unterkapitel}
+
+Which method for which data?
+
+## Four data sets, five methods
+
+::: {.fig-h380}
+```{python}
+#| fig-align: center
+comparison_fig(L, figsize=(12, 4.6))
+```
+:::
+
+::: {.vertiefung}
+The figure applies five methods to four synthetic data sets, each after z-score scaling and with the “correct” number of clusters for the methods that need it. With compact, round groups (top) almost all methods give the same result; only single linkage chains two groups together. With half moons and rings only single linkage and DBSCAN separate correctly, because both follow the connectedness of the points rather than a centre. In the bottom row – a large, loose group, a small, dense one and noise – DBSCAN detects the noise but struggles with the different densities; the Gaussian mixture model adapts best to the different sizes.
+
+This does not produce a ranking but a matching: every method makes assumptions, and it works well if the data meet these assumptions. scikit-learn shows a similar, larger overview in its documentation that is worth a look [@sklearnclust]. In real, high-dimensional data you cannot see the shape of the clusters directly; then it helps to compare several methods and check the results with a projection (section 4.9) and from a domain perspective.
+
+**Further learning**
+
+- 🌐 [scikit-learn: Comparing different clustering algorithms on toy datasets](https://scikit-learn.org/stable/auto_examples/cluster/plot_cluster_comparison.html)
+:::
+
+## Overview of clustering methods
+
+| | **k-means** | **HAC** | **DBSCAN** | **GMM** |
+|---|---|---|---|---|
+| number of clusters | specify | choose cut | follows | specify |
+| cluster shape | convex, round | depends on linkage | arbitrary | elliptical |
+| noise | no | no | **yes** | no (but probabilities) |
+| assignment | hard | hard | hard | **soft** |
+| large data sets | **very good** | poor | good | medium |
+| main parameters | k, start | linkage, cut | ε, minPts | k, covariance type |
+
+: {.striped .spick}
+
+::: {.vertiefung}
+The table summarises the four methods. As a rule of thumb for practice: start with **k-means** when the data are large and you expect compact groups – pixels of an aerial image or zones of a field, for example. Choose **hierarchical clustering** when the amount of data is manageable and you want to see the structure at several levels – for the relatedness of varieties, say. Choose **DBSCAN** when clusters may have arbitrary shapes or noise is expected – with GPS or lidar points, for example. Choose **Gaussian mixture models** when clusters overlap and you want to identify uncertain assignments.
+
+For all methods: choose and scale features sensibly, try several settings, and check the result with measures and above all from a domain perspective. A clustering is a hypothesis about the structure of the data, not a proof.
+:::
+
+## 4.9 Dimensionality reduction: PCA {#sec-pca .unterkapitel}
+
+Condensing many features into a few
+
+## Why reduce dimensions?
+
+- Many features → training is **more costly**, models **harder to understand**, risk of **overfitting**
+- Features are often **correlated** and therefore **redundant** (chapter 3)
+- **Visualisation**: humans only see 2–3 dimensions
+- **Compression**: less memory, faster methods, less noise
+
+::: {.vertiefung}
+The more features you use in machine learning, the more costly and harder to understand training becomes. With the number of dimensions the space grows so quickly that the data points are spread ever more thinly within it – this is called the **curse of dimensionality** (chapter 5). At the same time many features are correlated: neighbouring bands of a hyperspectral sensor measure almost the same thing, temperature and growing degree days are closely related. Used together they are redundant.
+
+**Dimensionality reduction** methods therefore combine many features into a few new ones while trying to lose as little information as possible. This serves preprocessing for other models, compression – a spectrum with 200 bands can often be described by a handful of numbers – and **visualisation**: projecting high-dimensional data onto two dimensions lets you see groups and outliers with the naked eye. The most important linear method is principal component analysis.
+:::
+
+## Principal component analysis: the idea
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+pca_idea_fig(L, figsize=(12, 3.4))
+```
+:::
+
+- Find the direction in which the data **spread most** → **first principal component** (PC1)
+- Equivalently: the direction with the **smallest projection error** (red lines)
+- Further components: each **perpendicular** to the previous ones, with the largest **remaining** spread
+
+::: {.vertiefung}
+**Principal component analysis** (PCA) goes back to Karl Pearson (1901) and Harold Hotelling (1933) and is one of the oldest and most widely used methods of multivariate statistics [@jolliffe2016pca]. It rotates the coordinate system so that the first new axis points in the direction of the largest spread. Projecting the points onto this axis retains as much of their variance as possible. The second axis is perpendicular to it and captures the largest remaining spread, and so on.
+
+Two views lead to the same result: the direction with the largest variance of the projected points is at the same time the direction for which the sum of the squared projection errors – the red lines – is smallest. After the rotation, the new features, the **principal components**, are uncorrelated (right). Keeping only the first few condenses the data with minimal loss of information. The underlying assumption: directions with large spread carry the information, directions with small spread are rather noise.
+
+**Further learning**
+
+- ▶ [StatQuest: “Principal Component Analysis (PCA), Step-by-Step” (YouTube, 22 min)](https://www.youtube.com/watch?v=FgakZw6K1QQ)
+:::
+
+## Interactive: finding the best direction
+
+::: {.nl-aufgabe}
+**Task:** Rotate the direction by hand until as much variance as possible is retained. Then check with “compute PCA”. How much variance does PC2 carry? Switch to “two groups”: does PC1 separate the groups?
+:::
+
+::: {.nn-widget data-widget="pca"}
+:::
+
+::: {.vertiefung}
+On the left you see two standardised features; the orange line is the chosen direction, and the orange points are the projections of the data points onto it. The red lines are the projection errors. On the right, the blue curve shows for each angle what proportion of the total variance is retained; the orange dot is your current choice, the green line marks the maximum – the first principal component. Retained variance and reconstruction error always add up to 100 %.
+
+With strongly correlated features PC1 carries almost all the variance; the two features can be replaced well by one. With weakly correlated features the curve is flat and no direction is clearly better – dimensionality reduction then hardly pays off. The data set with two groups shows an important limitation: PCA looks for the direction of largest spread, not the direction that best separates groups. Often the two coincide, but not always. For separating known classes there are supervised methods such as linear discriminant analysis.
+:::
+
+## Computing PCA
+
+1. **Centre** the data (subtract the mean), usually also **standardise**
+2. Compute the **covariance matrix** $\boldsymbol{\Sigma} = \frac{1}{m}\mathbf{X}^\top\mathbf{X}$
+3. Determine the **eigenvectors** and **eigenvalues** of $\boldsymbol{\Sigma}$ (in practice: SVD)
+4. Sort by eigenvalue; the first $d$ eigenvectors form $\mathbf{W}$
+5. **Project**: $\mathbf{Z} = \mathbf{X}\mathbf{W}$ – explained variance of component $j$: $\lambda_j / \sum_l \lambda_l$
+
+```python
+from sklearn.decomposition import PCA
+pca = PCA(n_components=0.95)              # as many components as needed for 95 % variance
+Z = pca.fit_transform(X_standardised)
+pca.explained_variance_ratio_             # share per component
+```
+
+::: {.vertiefung}
+Mathematically, PCA is an eigenvalue decomposition. You centre the data so that each feature has mean zero, and usually standardise them too – otherwise features with large numbers, such as precipitation in millimetres, dominate (chapter 3). Then you compute the **covariance matrix**, which states for each pair of features how strongly they vary together. Its **eigenvectors** are the directions of the principal components, the corresponding **eigenvalues** $\lambda_j$ give the variance along these directions.
+
+Sorting the eigenvalues in descending order and keeping the first $d$ eigenvectors gives the projection matrix $\mathbf{W}$. The new features are $\mathbf{Z} = \mathbf{X}\mathbf{W}$. The share $\lambda_j / \sum_l \lambda_l$ is called the **explained variance** of component $j$. In practice, libraries compute PCA via the singular value decomposition (SVD) of the data matrix because it is numerically more stable. As with scaling: PCA is fitted on the training data and then applied to all other data.
+:::
+
+## How many components? Example: spectra
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+scree_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- **Scree plot**: explained variance per component – cut at the **elbow**
+- Or a fixed threshold: e.g. keep **95 %** of the variance
+- The components are **mixtures** of the original features → interpret via the **loadings**
+
+::: {.vertiefung}
+The figure shows 120 synthetic reflectance spectra with 60 bands each between 450 and 950 nm, as a field spectrometer might measure them above a crop. They arise from a mixture of soil and plant spectra, plus differences in chlorophyll content, brightness and measurement noise. Although there are 60 features, the first two principal components together explain almost all of the variance. The **scree plot** shows the explained variance per component; you cut where the bars become flat, or keep as many components as needed to reach a fixed share such as 95 %.
+
+On the right, the spectra are shown as points in the space of the first two components. The colour shows canopy cover, which PCA never saw – yet PC1 orders the spectra almost exactly by it. PCA has found the most important influencing factor by itself. What a component means can be seen from its **loadings**, the weights of the original features in the eigenvector: here PC1 has large weights in the near infrared and smaller ones with the opposite sign in the red – a pattern reminiscent of the NDVI from chapter 3.
+:::
+
+## Non-linear methods: t-SNE and UMAP
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+tsne_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- PCA is **linear** – curved structures remain hidden
+- **t-SNE** and **UMAP** preserve **neighbourhoods** and often show groups more clearly
+- But: **sizes and distances** in the plot **cannot be interpreted**
+
+::: {.vertiefung}
+PCA can only rotate and project. If the data lie on a curved surface or form groups that cannot be separated in any linear projection, this structure remains hidden. **t-SNE** (t-distributed stochastic neighbor embedding) [@vandermaaten2008tsne] and **UMAP** [@mcinnes2018umap] take a different approach: they look for a two-dimensional arrangement in which points that are neighbours in the original space also lie next to each other. In the figure the data have 30 features and five groups; in PCA two groups overlap, t-SNE separates all five clearly.
+
+These plots are very popular but easy to misread [@wattenberg2016tsne]. t-SNE equalises density: the red group spreads much more widely in the original than the others, but appears just as compact in t-SNE. The distances between groups also say little, and the result depends on the perplexity parameter and on chance. t-SNE and UMAP are therefore tools for **looking at** high-dimensional data – such as the embeddings of a neural network (chapter 9) – not for measuring. They are hardly suitable as features for a subsequent model.
+
+**Further learning**
+
+- 🌐 [Distill: “How to Use t-SNE Effectively” (interactive)](https://distill.pub/2016/misread-tsne/)
+:::
+
+## 4.10 Anomaly detection {#sec-anomalie .unterkapitel}
+
+Finding the unusual
+
+## What is an anomaly?
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+anomaly_ts_fig(L, figsize=(12, 3.2))
+```
+:::
+
+- **Point anomaly**: a single value does not fit (sensor error, typo)
+- **Contextual anomaly**: a value is only unusual **in its context** (activity at night)
+- Anomalies are **rare** and **diverse** → there are often hardly any labelled examples
+
+::: {.vertiefung}
+An **anomaly** (also outlier) is a data point that differs clearly from the bulk of the data. In chapter 3, outliers were mainly errors to be cleaned; here they are often exactly what you are looking for. The figure shows the activity of a cow measured with a pedometer on its leg. The single peak on day three is a **point anomaly** – probably a sensor error. The increased activity on day seven is an **unusual pattern** over several hours; increased activity is a well-known sign of heat (oestrus), but changed activity can also indicate illness. A **contextual anomaly** would be high activity in the middle of the night that would be normal during the day.
+
+Why unsupervised? Anomalies are rare, and there are infinitely many ways to be unusual. You therefore have hardly any labelled examples for all types of fault, but plenty of data from normal operation. Unsupervised methods learn what “normal” looks like and report everything that deviates from it. The values in the figure are example values.
+:::
+
+## Anomaly detection methods
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+anomaly_methods_fig(L, figsize=(12, 3.2))
+```
+:::
+
+- **Statistical**: z-score, interquartile range – simple, but per feature
+- **Distance/density**: few neighbours → suspicious (k-NN distance, LOF, DBSCAN noise)
+- **Isolation forest**: anomalies can be isolated with **few random cuts**
+- **Reconstruction**: PCA or an autoencoder learns “normal” → large **reconstruction error** = anomaly
+
+::: {.vertiefung}
+The simplest methods check each feature separately, for example with the **z-score** from chapter 3. But they miss points that are inconspicuous in every single feature and only stand out in combination – on the left of the figure, three of the four remote points inside the rectangle go undetected. **Distance- and density-based** methods consider all features together: a point with few neighbours is suspicious. The noise points of DBSCAN are one example; the local outlier factor (LOF) compares the density around a point with the density around its neighbours.
+
+The **isolation forest** [@liu2008iforest] turns the question around: instead of describing what is normal, it tries to isolate each point with random cuts. A point in a dense group needs many cuts, a remote point only a few. Averaged over many random trees this gives an anomaly score (right, darker = more normal). The method is fast and also works in many dimensions. Finally, you can train a model that compresses and reconstructs normal data – with a few principal components or an **autoencoder** (chapter 7). Normal data are reconstructed well, unusual ones poorly; the reconstruction error serves as the anomaly score. With all methods you have to set a threshold above which an alarm is raised – a trade-off between missed events and false alarms (chapter 6).
+
+**Further learning**
+
+- 🌐 [scikit-learn: Novelty and Outlier Detection](https://scikit-learn.org/stable/modules/outlier_detection.html)
+:::
+
+## Chapter 4 at a glance
+
+:::: {.columns}
+::: {.column width="64%"}
+- **Unsupervised**: inputs only – find structure
+- **Clustering** is subjective: features, scaling, distance
+- **Quality**: WCSS, silhouette; with a reference ARI, NMI
+- **k-means**: assign ↔ update, choose k, k-means++
+- **HAC**: dendrogram, linkage · **DBSCAN**: ε, minPts
+- **GMM**: soft assignment, EM algorithm
+- **PCA**: directions of largest variance · **t-SNE**: for viewing only
+- **Anomalies**: z-score, density, isolation forest, reconstruction
+:::
+::: {.column width="36%"}
+**Good resources for further learning**
+
+- ▶ [StatQuest: k-means](https://www.youtube.com/watch?v=4b5d3muPQmA)
+- ▶ [StatQuest: PCA](https://www.youtube.com/watch?v=FgakZw6K1QQ)
+- 🌐 [scikit-learn: Clustering](https://scikit-learn.org/stable/modules/clustering.html)
+- 🌐 [Distill: reading t-SNE](https://distill.pub/2016/misread-tsne/)
+:::
+::::
+
+::: {.vertiefung}
+**Self-check** – can you …
+
+1. explain how unsupervised learning differs from supervised learning and name three typical tasks?
+2. explain why clustering is subjective and give an example?
+3. explain how management zones can be formed from several data layers?
+4. explain and interpret the silhouette value of a point?
+5. name the four families of clustering methods?
+6. describe the k-means algorithm step by step and state its objective function?
+7. explain what a Voronoi partition is and why k-means only finds convex clusters?
+8. explain the elbow method and k-means++?
+9. name three situations in which k-means fails?
+10. describe agglomerative clustering and read and cut a dendrogram?
+11. distinguish single, complete, average and Ward linkage?
+12. explain core points, border points and noise in DBSCAN and say how to choose ε?
+13. explain what a Gaussian mixture model is and what “soft assignment” means?
+14. describe the E-step and the M-step of the EM algorithm?
+15. choose and justify a suitable clustering method for a given situation?
+16. explain the idea of PCA in terms of variance and projection error?
+17. name the computational steps of PCA and interpret the explained variance?
+18. explain what t-SNE and UMAP are suitable for and what not?
+19. distinguish point and contextual anomalies and name four anomaly detection methods?
+:::
+
+## References {.quellen .scrollable}
+
+::: {#refs}
+:::

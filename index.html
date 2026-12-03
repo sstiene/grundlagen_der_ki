@@ -32,10 +32,6 @@
   .unter { margin: 18px 0 0; font-size: clamp(16px, 1.6vw, 19px); max-width: 44em; color: #d9eef8; }
   .fakten { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
   .fakten span { font-size: 14px; background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.22); border-radius: 20px; padding: 6px 14px; backdrop-filter: blur(4px); }
-  .fortschritt { margin-top: 30px; max-width: 520px; }
-  .fortschritt .bar { height: 8px; border-radius: 6px; background: rgba(255,255,255,.18); overflow: hidden; }
-  .fortschritt .bar i { display: block; height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, var(--blau), #b9a8ff); transition: width 1.2s ease .3s; }
-  .fortschritt small { display: block; margin-top: 6px; color: #cfe9f6; font-size: 13px; }
 
   /* ---------- Kacheln ---------- */
   main { max-width: 1180px; margin: -34px auto 0; padding: 0 28px 40px; position: relative; }
@@ -67,8 +63,8 @@
   .links a.haupt:hover { background: var(--lila); border-color: var(--lila); }
   .weiter { align-self: flex-start; font-size: 13.5px; font-weight: 700; color: #14724c; background: #e7f7ef; border-radius: 9px; padding: 5px 12px; text-decoration: none; }
   .weiter:hover { background: #1f9d6b; color: #fff; }
-  .sess-laden { margin-top: 18px; font: 600 13px "Segoe UI", Arial, sans-serif; color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); border-radius: 18px; padding: 6px 14px; cursor: pointer; }
-  .sess-laden:hover { background: rgba(255,255,255,.25); }
+  .sess-laden { margin-top: 18px; font: 600 15px "Segoe UI", Arial, sans-serif; color: #fff; background: #6A4FC8; border: 1px solid rgba(255,255,255,.35); border-radius: 22px; padding: 9px 20px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+  .sess-laden:hover { background: #563BB0; }
   .links .dl { align-items: center; }
   .links .dl a { border-color: #d9d0f5; background: #f7f4ff; color: #4b34a8; }
   .links .dl a:hover { background: var(--lila); border-color: var(--lila); color: #fff; }
@@ -111,8 +107,70 @@
   footer { border-top: 1px solid var(--rand); background: #fff; }
   footer .innen { max-width: 1180px; margin: 0 auto; padding: 22px 28px; display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; font-size: 13.5px; color: var(--grau); }
 
-  @media (prefers-reduced-motion: reduce) { .kachel, .fortschritt .bar i { transition: none; } .puls { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .kachel { transition: none; } .puls { animation: none; } }
   @media (max-width: 560px) { .kopf { padding: 20px 18px 56px; } main { padding: 0 16px 30px; } .gitter { grid-template-columns: 1fr; } }
+
+/* KI-Tutor-Panel: Kopie der Regeln aus kapitelNN/hsos.scss (dort gepflegt) */
+.vt-x { position: absolute; top: 14px; right: 16px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+
+.ki-btn { position: fixed; right: 12px; bottom: 46px; z-index: 40; font: bold 14px Arial, sans-serif; color: #fff;
+  background: #6A4FC8; border: none; border-radius: 16px; padding: 6px 14px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+.ki-btn:hover { background: #563BB0; }
+.ki-panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(46vw, 720px); z-index: 55; background: #fff; display: flex; flex-direction: column;
+  box-shadow: -6px 0 24px rgba(0,0,0,.18); border-left: 6px solid #6A4FC8; padding: 18px 24px 12px; gap: 10px;
+  transform: translateX(105%); transition: transform .3s ease; font: 16px/1.5 Arial, "Liberation Sans", sans-serif; color: #222; }
+.ki-panel.open { transform: none; }
+.ki-panel h3 { margin: 0; font-size: 1.2em; color: #3d2a8a; }
+.ki-ctx { font-size: .85em; color: #555; background: #f4f1fd; border-radius: 6px; padding: 4px 8px; }
+.ki-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+.ki-quick button { font: 13px Arial, sans-serif; border: 1px solid #cfc6f2; background: #faf8ff; border-radius: 14px; padding: 4px 10px; cursor: pointer; }
+.ki-quick button:hover { background: #ece6ff; }
+.ki-log { flex: 1; overflow-y: auto; border-top: 1px solid #eee; padding-top: 8px; }
+.ki-q { background: #eef4ff; border-radius: 10px; padding: 6px 10px; margin: 8px 0 4px 15%; }
+.ki-a { padding: 2px 4px; margin-bottom: 10px; } .ki-a p { margin: 0 0 .6em; } .ki-a pre { background: #1d2330; color: #e6e6e6; padding: 8px; border-radius: 6px; overflow-x: auto; font-size: .85em; }
+.ki-a code { background: #eef2f8; padding: 0 .25em; border-radius: 3px; } .ki-a pre code { background: none; }
+.ki-a b, .ki-q b { font-weight: bold; } .ki-a i { font-style: italic; } .ki-a h4 { margin: .6em 0 .3em; font-size: 1em; }
+.ki-err { background: #fff2f2; border-left: 4px solid #d62728; padding: 6px 10px; font-size: .9em; }
+.ki-info { color: #3d2a8a; font-size: .9em; margin: 6px 0; }
+.ki-form textarea { width: 100%; box-sizing: border-box; font: 15px Arial, sans-serif; border: 1px solid #ccc; border-radius: 8px; padding: 6px 8px; resize: vertical; }
+.ki-row { display: flex; gap: 6px; margin-top: 6px; } .ki-row button { font: 13px Arial, sans-serif; border: 1px solid #ccc; background: #fff; border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+.ki-row .ki-send { background: #6A4FC8; color: #fff; border-color: #6A4FC8; } .ki-row .ki-gear { margin-left: auto; }
+.ki-chat { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.ki-panel.setting .ki-chat { display: none; }
+.ki-ctx a { color: #3d2a8a; }
+.ki-web { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .8em; color: #555; border-top: 1px dashed #ddd; padding-top: 6px; }
+.ki-web span { width: 100%; }
+.ki-web button { font: 13px Arial, sans-serif; border: 1px solid #b9c7e6; background: #f3f7ff; border-radius: 8px; padding: 3px 10px; cursor: pointer; }
+.ki-web button:hover { background: #e2ecff; } .ki-web .ki-copy { background: #fff; border-color: #ccc; }
+.ki-set { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; font-size: .85em; padding-right: 6px; }
+.ki-set h4 { margin: 0; color: #3d2a8a; font-size: 1.1em; }
+.ki-set label { display: grid; gap: 2px; font-weight: bold; color: #444; }
+.ki-set input, .ki-set select { width: 100%; box-sizing: border-box; font: 14px monospace; padding: 4px 6px; border: 1px solid #ccc; border-radius: 6px; font-weight: normal; }
+.ki-set select { font-family: Arial, sans-serif; }
+.ki-guide { background: #faf8ff; border: 1px solid #e3dcf7; border-radius: 8px; padding: 6px 12px; line-height: 1.45; }
+.ki-guide p { margin: .4em 0; } .ki-guide ol { list-style: decimal; padding-left: 1.4em; margin: .3em 0; } .ki-guide li { margin: .3em 0; }
+.ki-guide code, .ki-set code { background: #eef2f8; padding: 0 .25em; border-radius: 3px; font-size: .95em; }
+.ki-guide a { color: #3d2a8a; } .ki-guide b { font-weight: bold; } .ki-guide i { font-style: italic; }
+.ki-hint { color: #666; font-size: .92em; }
+.ki-keynote { font-size: .9em; color: #666; margin: 0; }
+.ki-ok { color: #1a7f37; font-weight: bold; }
+.ki-mlist { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.ki-mlist button { font: 12px monospace; border: 1px solid #ccc; background: #fff; border-radius: 6px; padding: 1px 6px; cursor: pointer; }
+.ki-back { align-self: flex-start; font: 13px Arial, sans-serif; border: 1px solid #ccc; background: #fff; border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+.ki-keyrow[hidden] { display: none; }
+.ki-note { font-size: .75em; color: #888; }
+
+.ki-set[hidden] { display: none; }
+.ki-a ul { list-style: disc; padding-left: 1.4em; margin: 0 0 .6em; } .ki-a ol { list-style: decimal; padding-left: 1.6em; margin: 0 0 .6em; }
+.ki-set .ki-row { flex-wrap: wrap; }
+.ki-info b { font-weight: bold; }
+.ki-from { color: #888; }
+.ki-go { display: inline-block; margin: 3px 0; font: 13px Arial, sans-serif; border: 1px solid #6A4FC8; color: #3d2a8a; background: #f3efff; border-radius: 8px; padding: 3px 9px; cursor: pointer; text-align: left; }
+.ki-go:hover { background: #e6ddff; }
+.ki-row .ki-mic.rec { background: #D62728; color: #fff; border-color: #D62728; animation: kipuls 1s infinite; }
+.ki-row .ki-tts.on { background: #ece6ff; border-color: #6A4FC8; }
+@keyframes kipuls { 50% { opacity: .55; } }
+.ki-quick .ki-sess { border-color: #9fd8f2; background: #f2fbfe; }
 </style>
 </head>
 <body>
@@ -135,8 +193,7 @@
       <span data-de="🤖 KI-Tutor auf jeder Folie" data-en="🤖 AI tutor on every slide">🤖 KI-Tutor auf jeder Folie</span>
       <span data-de="🔓 Offen lizenziert (CC BY 4.0)" data-en="🔓 Openly licensed (CC BY 4.0)">🔓 Offen lizenziert (CC BY 4.0)</span>
     </div>
-    <div class="fortschritt"><div class="bar"><i></i></div><small id="stand"></small></div>
-    <button type="button" class="sess-laden" data-de="📂 Lernsession laden" data-en="📂 Load learning session">📂 Lernsession laden</button>
+    <button type="button" class="sess-laden" data-de="🤖 KI-Tutor starten" data-en="🤖 Start AI tutor">🤖 KI-Tutor starten</button>
   </div>
 </header>
 
@@ -153,8 +210,8 @@
         <span data-de="<kbd>I</kbd> öffnet zu jeder Folie einen Erklärtext mit geprüften Quellen zum Weiterlesen."
               data-en="<kbd>I</kbd> opens an explanation with checked sources for further reading on every slide."><kbd>I</kbd> öffnet zu jeder Folie einen Erklärtext mit geprüften Quellen zum Weiterlesen.</span></div>
       <div class="tipp"><strong data-de="🤖 KI fragen" data-en="🤖 Ask AI">🤖 KI fragen</strong>
-        <span data-de="<kbd>K</kbd> öffnet einen KI-Tutor, der die aktuelle Folie kennt – mit ChatGPT, Claude, Gemini, GWDG oder lokal. <a href='https://github.com/sstiene/grundlagen_der_ki/blob/main/AI-TUTOR.md'>Anleitung</a>"
-              data-en="<kbd>K</kbd> opens an AI tutor that knows the current slide – with ChatGPT, Claude, Gemini, GWDG or locally. <a href='https://github.com/sstiene/grundlagen_der_ki/blob/main/AI-TUTOR.md'>Guide</a>"><kbd>K</kbd> öffnet einen KI-Tutor, der die aktuelle Folie kennt – mit ChatGPT, Claude, Gemini, GWDG oder lokal. <a href="https://github.com/sstiene/grundlagen_der_ki/blob/main/AI-TUTOR.md">Anleitung</a></span></div>
+        <span data-de="<kbd>K</kbd> öffnet einen KI-Tutor, der die aktuelle Folie kennt – mit ChatGPT, Claude, Gemini, GWDG oder lokal. Hier auf der Startseite kennt er alle Kapitel und bringt Sie zur passenden Folie. <a href='https://github.com/sstiene/grundlagen_der_ki/blob/main/AI-TUTOR.md'>Anleitung</a>"
+              data-en="<kbd>K</kbd> opens an AI tutor that knows the current slide – with ChatGPT, Claude, Gemini, GWDG or locally. Here on the home page it knows all chapters and takes you to the right slide. <a href='https://github.com/sstiene/grundlagen_der_ki/blob/main/AI-TUTOR.md'>Guide</a>"><kbd>K</kbd> öffnet einen KI-Tutor, der die aktuelle Folie kennt – mit ChatGPT, Claude, Gemini, GWDG oder lokal. Hier auf der Startseite kennt er alle Kapitel und bringt Sie zur passenden Folie. <a href="https://github.com/sstiene/grundlagen_der_ki/blob/main/AI-TUTOR.md">Anleitung</a></span></div>
       <div class="tipp"><strong data-de="📄 Lernskript" data-en="📄 Study notes">📄 Lernskript</strong>
         <span data-de="Alle Folien mit Erklärtexten als eine lange Seite – zum Nachlesen, Durchsuchen (<kbd>Strg</kbd>+<kbd>F</kbd>) und Drucken."
               data-en="All slides with explanations on one long page – for reading, searching (<kbd>Ctrl</kbd>+<kbd>F</kbd>) and printing.">Alle Folien mit Erklärtexten als eine lange Seite – zum Nachlesen, Durchsuchen (<kbd>Strg</kbd>+<kbd>F</kbd>) und Drucken.</span></div>
@@ -206,15 +263,18 @@ const KAP = [
     tde: 'Was ist ein Modell, Approximation und Generalisierung, vom klassischen zum lernenden Modell, Wettervorhersage mit KI, Training und Inferenz, überwacht/unüberwacht/bestärkend, Notation, ML-Workflow.',
     ten: 'What is a model, approximation and generalisation, from classical to learned models, AI weather forecasting, training and inference, supervised/unsupervised/reinforcement, notation, ML workflow.',
     chips: [['8', 'Unterkapitel', 'sections'], ['Widgets:', 'Modell anpassen · Q-Learning', 'model fitting · Q-learning']] },
-  { nr: 3,  icon: 'daten',  de: 'Daten & Training', en: 'Data & training',
-    tde: 'Datenerhebung und -aufbereitung, Annotation, Datenqualität und der Trainingsprozess.',
-    ten: 'Data collection and preparation, annotation, data quality and the training process.' },
-  { nr: 4,  icon: 'cluster',de: 'Unüberwachtes Lernen', en: 'Unsupervised learning',
-    tde: 'Clustering, Dimensionsreduktion und Anomalieerkennung – Strukturen in Daten ohne Labels finden.',
-    ten: 'Clustering, dimensionality reduction and anomaly detection – finding structure without labels.' },
-  { nr: 5,  icon: 'ziel',   de: 'Überwachtes Lernen', en: 'Supervised learning',
-    tde: 'Regression und Klassifikation, lineare Modelle, Entscheidungsbäume, k-NN und Ensembles.',
-    ten: 'Regression and classification, linear models, decision trees, k-NN and ensembles.' },
+  { nr: 3,  icon: 'daten',  de: 'Daten & Training', en: 'Data & training', dir: 'kapitel03', fertig: true,
+    tde: 'Daten im ML-Projekt, Datensammlung und Lernkurve, Labeling mit Werkzeugen und Foundation Models, Data Cleaning am Beispiel Ertragskarte, Skalierung, kategorische Daten, Merkmale erzeugen und auswählen, Daten dokumentieren und teilen.',
+    ten: 'Data in an ML project, data collection and learning curves, labelling with tools and foundation models, data cleaning using a yield map, scaling, categorical data, creating and selecting features, documenting and sharing data.',
+    chips: [['9', 'Unterkapitel', 'sections'], ['Widgets:', 'Ertragskarte · Skalierung · Lernkurve', 'yield map · scaling · learning curve']] },
+  { nr: 4,  icon: 'cluster',de: 'Unüberwachtes Lernen', en: 'Unsupervised learning', dir: 'kapitel04', fertig: true,
+    tde: 'Clustering und Bewirtschaftungszonen, Güte und Verfahrensklassen, k-Means, hierarchisches Clustering, DBSCAN, Gauß-Mischmodelle und EM, Verfahren im Vergleich, PCA und t-SNE, Anomalieerkennung.',
+    ten: 'Clustering and management zones, quality and families of methods, k-means, hierarchical clustering, DBSCAN, Gaussian mixtures and EM, comparing methods, PCA and t-SNE, anomaly detection.',
+    chips: [['10', 'Unterkapitel', 'sections'], ['Widgets:', 'k-Means · HAC · DBSCAN · PCA', 'k-means · HAC · DBSCAN · PCA']] },
+  { nr: 5,  icon: 'ziel',   de: 'Überwachtes Lernen', en: 'Supervised learning', dir: 'kapitel05', fertig: true,
+    tde: 'Mehrdimensionale und polynomiale Regression, Regularisierung, Fluch der Dimensionalität, logistische Regression, Optimierung, k-NN, Entscheidungsbäume, Random Forest und Boosting, SVM mit Kernel-Trick, Naive Bayes, Verfahrensauswahl.',
+    ten: 'Multivariate and polynomial regression, regularisation, curse of dimensionality, logistic regression, optimisation, k-NN, decision trees, random forest and boosting, SVM with the kernel trick, naive Bayes, choosing a method.',
+    chips: [['12', 'Unterkapitel', 'sections'], ['Widgets:', 'Regression · Klassifikatoren · Baum', 'regression · classifiers · tree']] },
   { nr: 6,  icon: 'waage',  de: 'Modellbewertung', en: 'Model evaluation', dir: 'kapitel06', fertig: true,
     tde: 'Saubere Evaluation, Wahrheitsmatrix, Precision/Recall/F1/MCC, ROC & PR, Kalibrierung, Regressions- und Detektionsmetriken.',
     ten: 'Sound evaluation, confusion matrix, precision/recall/F1/MCC, ROC & PR, calibration, regression and detection metrics.',
@@ -239,9 +299,10 @@ const KAP = [
     tde: 'Vom Labor auf die Maschine: Quantisierung, Pruning, TensorRT, Edge-Hardware. Dann der Betrieb: MLOps, Versionierung, Rollout und OTA-Updates, Drift-Monitoring, Frameworks.',
     ten: 'From the lab to the machine: quantisation, pruning, TensorRT, edge hardware. Then operation: MLOps, versioning, rollout and OTA updates, drift monitoring, frameworks.',
     chips: [['11', 'Unterkapitel', 'sections'], ['Widgets:', 'Quantisierung · MLOps-Datenfluss', 'quantisation · MLOps data flow']] },
-  { nr: 12, icon: 'welt',   de: 'KI & Gesellschaft', en: 'AI & society',
-    tde: 'Ethik, Recht (EU AI Act), Nachhaltigkeit und Verantwortung beim Einsatz von KI.',
-    ten: 'Ethics, law (EU AI Act), sustainability and responsibility when deploying AI.' },
+  { nr: 12, icon: 'welt',   de: 'KI & Gesellschaft', en: 'AI & society', dir: 'kapitel12', fertig: true,
+    tde: 'Vertrauenswürdige KI, Bias und Fairness, Erklärbarkeit, Datenschutz und Data Act, EU AI Act mit Digital-Omnibus, Haftung und menschliche Aufsicht, Arbeit, Energie, Dual Use, Datasheets und Model Cards.',
+    ten: 'Trustworthy AI, bias and fairness, explainability, data protection and the Data Act, the EU AI Act with the digital omnibus, liability and human oversight, work, energy, dual use, datasheets and model cards.',
+    chips: [['10', 'Unterkapitel', 'sections'], ['Widgets:', 'Fairness-Labor · AI-Act-Quiz', 'fairness lab · AI Act quiz']] },
 ];
 
 let LANG = (navigator.language || 'de').startsWith('de') ? 'de' : 'en';
@@ -293,27 +354,18 @@ function render() {
   const g = document.getElementById('gitter'); g.innerHTML = '';
   const tiles = KAP.map(kachel); tiles.forEach(t => g.append(t));
   tiles.forEach((t, i) => setTimeout(() => t.classList.add('da'), 60 + i * 55));
-  const n = KAP.filter(k => k.fertig).length;
-  document.getElementById('stand').textContent = LANG === 'en' ? `${n} of ${KAP.length} chapters available – more coming soon` : `${n} von ${KAP.length} Kapiteln verfügbar – weitere folgen`;
-  requestAnimationFrame(() => { document.querySelector('.fortschritt .bar i').style.width = (100 * n / KAP.length) + '%'; });
 }
 document.querySelectorAll('.sprache button').forEach(b => b.onclick = () => { LANG = b.dataset.l; try { localStorage.setItem('uebersichtLang', LANG); } catch (e) {} render(); });
 render();
 
-/* ---------- Lernsession-Datei laden: passendes Kapitel öffnen, dort wird sie übernommen ---------- */
-document.querySelector('.sess-laden').onclick = () => {
-  const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
-  i.onchange = async () => {
-    const f = i.files[0]; if (!f) return;
-    try {
-      const t = await f.text(), d = JSON.parse(t);
-      if (d.format !== 'grundlagen-ki-lernsession' || !/^kapitel\d+$/.test(d.chapter || '')) throw 0;
-      sessionStorage.setItem('lernsession:pending', t);
-      location.href = `${d.chapter}/${d.chapter}${LANG === 'en' ? '.en' : ''}.html`;
-    } catch (e) { alert(LANG === 'en' ? 'This file is not a learning session.' : 'Diese Datei ist keine Lernsession.'); }
-  };
-  i.click();
-};
+/* ---------- KI-Tutor (aus widgets.js, Kursmodus): kennt alle Kapitel, springt zu Folien, lädt Lernsessionen ---------- */
+window.KI_KURSMODUS = true;
+window.KI_KURS = KAP.map(k => ({ nr: k.nr, de: k.de, en: k.en, tde: k.tde, ten: k.ten, fertig: !!k.fertig }));
+document.querySelector('.sess-laden').onclick = () => window.KI_TUTOR_OEFFNEN && window.KI_TUTOR_OEFFNEN();
+(function () {      // widgets.js liest die Sprache beim Laden – nach einem Sprachwechsel daher neu laden
+  const s = document.createElement('script'); s.src = 'kapitel01/widgets.js'; document.body.append(s);
+  document.querySelectorAll('.sprache button').forEach(b => b.addEventListener('click', () => setTimeout(() => location.reload(), 50)));
+})();
 
 /* ---------- Hintergrund: langsam treibendes neuronales Netz ---------- */
 (function () {

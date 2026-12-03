@@ -1,0 +1,781 @@
+```{python}
+from unsfig import *
+L = 'de'
+```
+
+## Lernziele
+
+::: {.lernziele .zweispaltig}
+In diesem Kapitel lernen Sie:
+
+- [<span class="nr">4.1</span>Was ist unüberwachtes Lernen?](#sec-unueberwacht)
+- [<span class="nr">4.2</span>Clustering](#sec-clustering)
+- [<span class="nr">4.3</span>Güte und Verfahrensklassen](#sec-guete)
+- [<span class="nr">4.4</span>k-Means](#sec-kmeans)
+- [<span class="nr">4.5</span>Hierarchisches Clustering](#sec-hac)
+- [<span class="nr">4.6</span>DBSCAN](#sec-dbscan)
+- [<span class="nr">4.7</span>Gauß-Mischmodelle und EM](#sec-gmm)
+- [<span class="nr">4.8</span>Verfahren im Vergleich](#sec-vergleich)
+- [<span class="nr">4.9</span>Dimensionsreduktion: PCA](#sec-pca)
+- [<span class="nr">4.10</span>Anomalieerkennung](#sec-anomalie)
+:::
+
+## 4.1 Was ist unüberwachtes Lernen? {#sec-unueberwacht .unterkapitel}
+
+Struktur finden ohne Labels
+
+## Lernen ohne richtige Antworten
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+unsup_tasks_fig(L, figsize=(12, 3.4))
+```
+:::
+
+- Es gibt **nur Eingaben** $\mathbf{x}^{(i)}$, **keine Labels** $y^{(i)}$
+- Ziel: **Struktur** in den Daten finden – Gruppen, Richtungen, Auffälligkeiten
+- Das Ergebnis muss ein **Mensch interpretieren**: Was bedeutet ein Cluster?
+
+::: {.vertiefung}
+Beim überwachten Lernen (Kapitel 5) gibt es zu jedem Beispiel die richtige Antwort, und das Modell lernt, sie vorherzusagen. Beim **unüberwachten Lernen** fehlen diese Antworten. Das Verfahren bekommt nur die Merkmale – etwa Bodenproben mit Leitfähigkeit, pH-Wert und Humusgehalt – und soll selbst eine Struktur darin finden. Es gibt drei typische Aufgaben: **Clustering** sucht Gruppen ähnlicher Datenpunkte, **Dimensionsreduktion** fasst viele Merkmale zu wenigen zusammen, und **Anomalieerkennung** findet Punkte, die nicht zum Rest passen.
+
+Weil es keine richtige Antwort gibt, ist auch die Bewertung schwieriger: Ein Clustering-Verfahren liefert immer irgendein Ergebnis, auch wenn die Daten gar keine Gruppen enthalten. Was die gefundenen Gruppen bedeuten und ob sie nützlich sind, muss ein Mensch mit Fachwissen entscheiden. Unüberwachtes Lernen ist deshalb oft ein Werkzeug zur **Exploration**: Man lernt die Daten kennen, bevor man gezielte Modelle baut. Es wird auch zur Vorverarbeitung eingesetzt (Kapitel 3) und steckt in modernen Verfahren wie dem selbstüberwachten Vortraining großer Modelle (Kapitel 2 und 9).
+
+**Weiterlernen**
+
+- 📖 [Jung: *Machine Learning – The Basics*, Kapitel 8 und 9 (frei online)](https://arxiv.org/abs/1805.05052)
+- 🌐 [Google: Clustering-Kurs (Machine Learning)](https://developers.google.com/machine-learning/clustering)
+:::
+
+## Anwendungen in der Landwirtschaft
+
+| Aufgabe | Beispiel |
+|---|---|
+| **Clustering** | Managementzonen im Schlag aus Boden-, Ertrags- und Satellitendaten |
+| | Tiere nach Futteraufnahme und Aktivität gruppieren |
+| **Dimensionsreduktion** | Hyperspektralbilder mit Hunderten Kanälen auf wenige Merkmale verdichten |
+| | viele Wetter- und Bodenmerkmale für ein Ertragsmodell zusammenfassen |
+| **Anomalieerkennung** | defekte Sensoren, ungewöhnliches Tierverhalten, Maschinenschäden ankündigen |
+
+: {.striped}
+
+::: {.vertiefung}
+Unüberwachte Verfahren sind in der Landwirtschaft weit verbreitet, oft ohne dass man sie als KI wahrnimmt. Ein klassisches Beispiel sind **Managementzonen**: Teilflächen eines Schlags mit ähnlichen Bodeneigenschaften, die unterschiedlich gedüngt oder gesät werden. Programme wie der Management Zone Analyst des US-Landwirtschaftsministeriums bilden solche Zonen seit über zwanzig Jahren mit Clustering-Verfahren aus Daten wie Bodenleitfähigkeit, Höhe und Ertrag [@fridgen2004mza]. Im Stall lassen sich Tiere nach Fress- und Bewegungsmustern gruppieren, um Fütterungsgruppen zu bilden.
+
+Bei der **Dimensionsreduktion** geht es meist um Sensoren mit sehr vielen Kanälen: Ein Hyperspektralbild hat für jeden Pixel Hunderte Reflexionswerte, die stark miteinander zusammenhängen. Wenige Hauptkomponenten fassen sie zusammen. Die **Anomalieerkennung** sucht das Ungewöhnliche: einen Bodenfeuchtesensor, der plötzlich konstante Werte liefert, eine Kuh, deren Aktivität sich verändert, oder eine Erntemaschine, deren Vibrationen auf einen Lagerschaden hindeuten. Gerade weil solche Ereignisse selten sind und man nicht alle Fehlerarten vorher kennt, eignen sich unüberwachte Verfahren besonders gut.
+:::
+
+## 4.2 Clustering {#sec-clustering .unterkapitel}
+
+Ähnliches zusammenfassen
+
+## Was ist ein Cluster?
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+subjective_fig(L, figsize=(12, 3.2))
+```
+:::
+
+- Ein Cluster ist eine Gruppe von Datenpunkten, die sich **ähnlicher** sind als Punkten anderer Gruppen
+- „Ähnlich“ hängt vom **Abstandsmaß** und von den **Merkmalen** ab → Clustering ist **subjektiv**
+- Das Verfahren liefert **keine Bedeutung** – nur, welche Punkte zusammengehören
+
+::: {.vertiefung}
+Clustering ist ein **uninformiertes** Verfahren und gehört zu den Werkzeugen des Data Minings: Es bekommt keine Information darüber, welche Gruppen es geben soll. Es teilt die Datenpunkte nur auf Basis eines **Ähnlichkeitsmaßes** ein, meist eines Abstands im Merkmalsraum. Die Abbildung zeigt, warum das Ergebnis subjektiv ist: Dieselben zwölf Objekte lassen sich nach Form oder nach Farbe gruppieren. Beide Einteilungen sind „richtig“; welche sinnvoll ist, hängt von der Frage ab.
+
+Für Daten heißt das: Welche Merkmale man auswählt und wie man sie skaliert (Kapitel 3), bestimmt das Ergebnis mindestens so stark wie das Verfahren. Gruppiert man Schläge nach Niederschlag und Temperatur, entstehen Klimaregionen; gruppiert man nach Tongehalt und pH, entstehen Bodengruppen. Das Verfahren sagt auch nicht, was ein Cluster bedeutet – es sagt nur „diese Punkte gehören zusammen“. Die Interpretation, etwa „Zone 2 ist die schwere, nasse Senke“, ist Aufgabe des Menschen.
+:::
+
+## Fragen an ein Clustering
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+cluster_shapes_fig(L, figsize=(12, 3.0))
+```
+:::
+
+- **Wie viele** Cluster gibt es – und wer legt das fest?
+- **Welche Form** dürfen sie haben, wie **groß** dürfen sie sein? Dürfen sie sich **überlappen**?
+- Müssen **alle Punkte** einem Cluster angehören, oder gibt es **Rauschen**?
+
+::: {.vertiefung}
+Bevor man ein Verfahren auswählt, sollte man sich überlegen, wie die gesuchten Gruppen aussehen. Kompakte, runde Gruppen ähnlicher Größe sind der einfachste Fall. Langgestreckte Cluster entstehen, wenn Merkmale korreliert sind; verschachtelte oder gewundene Formen, wenn Gruppen durch Dichte und nicht durch ein Zentrum bestimmt sind – etwa Pflanzenreihen auf einem Luftbild. Häufig sind Gruppen unterschiedlich groß und dicht, und es gibt Punkte, die zu keiner Gruppe gehören.
+
+Die Verfahren in diesem Kapitel beantworten diese Fragen unterschiedlich. k-Means verlangt die Anzahl der Cluster vorab und bildet kompakte, konvexe Gruppen; jeder Punkt gehört zu genau einem Cluster. DBSCAN findet die Anzahl selbst, erlaubt beliebige Formen und erklärt einzelne Punkte zu Rauschen. Gauß-Mischmodelle erlauben ellipsenförmige, sich überlappende Cluster und geben für jeden Punkt eine Wahrscheinlichkeit der Zugehörigkeit an. Wer die Fragen kennt, kann das passende Verfahren wählen.
+:::
+
+## Beispiel: Bodenzonen aus mehreren Datenquellen
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+zones_fig(L, figsize=(12, 3.0))
+```
+:::
+
+- Verbundprojekt **Soil4Climate**: kleinräumig Flächen mit **ähnlichen Bodeneigenschaften** finden
+- Datenquellen: **Leitfähigkeit** zwischen den Zinken eines Grubbers, Drohne, Satellit, Maschinendaten
+- KI-basiertes **Clustering** → hochaufgelöste Bodenkarte für die teilflächenspezifische Bewirtschaftung
+
+::: {.vertiefung}
+Im Verbundprojekt Soil4Climate arbeiten AMAZONE, FieldExpert, exatrek, die Hochschule Osnabrück und das Julius Kühn-Institut an einem System, das während der Bodenbearbeitung die elektrische Leitfähigkeit des Bodens misst: Zwischen den Zinken eines Grubbers fließt ein Strom, und aus dem Widerstand lässt sich auf Bodenart und Wassergehalt schließen [@amazone2025soil]. Zusammen mit Drohnen- und Satellitenbildern sowie Maschinenparametern entstehen so mehrere Datenschichten über denselben Schlag. Ein Clustering fasst Orte mit ähnlichen Werten in allen Schichten zu Zonen zusammen; daraus entsteht eine hochaufgelöste Bodenkarte, nach der Saat, Düngung oder Bodenbearbeitung angepasst werden können.
+
+Die Abbildung zeigt das Prinzip mit synthetischen Daten: Drei Datenschichten werden je Pixel zu einem Merkmalsvektor zusammengefasst, standardisiert (Kapitel 3) und mit k-Means in drei Gruppen geteilt. Ein Medianfilter glättet die Zonen, damit sie sich mit einer Maschine bewirtschaften lassen. Typische Fragen der Praxis zeigen sich schon hier: Wie viele Zonen sind sinnvoll? Wie stark gewichtet man die einzelnen Schichten? Und wie prüft man, ob die Zonen agronomisch etwas bedeuten?
+
+**Weiterlernen**
+
+- 🌐 [AMAZONE: „Der Boden leitet zum Erfolg“ – SoilDetect und Soil4Climate](https://amazone.net/en/agritechnica/agritechnica-2025-innovations/innovation-details/the-soil-leads-to-success-2061782)
+:::
+
+## 4.3 Güte und Verfahrensklassen {#sec-guete .unterkapitel}
+
+Wie gut ist ein Clustering – und welche Familien gibt es?
+
+## Wie gut ist ein Clustering?
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+silhouette_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- **Intrinsisch** (ohne Referenz): Streuung innerhalb der Cluster (WCSS), **Silhouettenwert**
+- **Extrinsisch** (mit Referenzlösung): Adjusted Rand Index (ARI), Normalized Mutual Information (NMI)
+
+::: {.vertiefung}
+Ohne Labels gibt es keine Genauigkeit im üblichen Sinn. **Intrinsische** Maße beurteilen ein Clustering nur aus den Daten selbst. Die **WCSS** (*within-cluster sum of squares*) summiert die quadrierten Abstände aller Punkte zu ihrem Clusterzentrum; kleiner ist kompakter. Sie sinkt aber immer, wenn man mehr Cluster erlaubt – bei so vielen Clustern wie Punkten ist sie null. Der **Silhouettenwert** vergleicht für jeden Punkt den mittleren Abstand $a$ zu den Punkten im eigenen Cluster mit dem mittleren Abstand $b$ zum nächstgelegenen fremden Cluster: $s = (b-a)/\max(a, b)$ [@rousseeuw1987silhouette]. Werte nahe 1 bedeuten eine klare Zuordnung, Werte um 0 einen Punkt auf der Grenze, negative Werte einen wahrscheinlich falsch zugeordneten Punkt. Der Mittelwert über alle Punkte bewertet das ganze Clustering.
+
+**Extrinsische** Maße brauchen eine Referenzeinteilung, etwa eine von Fachleuten erstellte Bodenkarte. Der **Adjusted Rand Index** zählt, wie oft zwei Punkte in beiden Einteilungen gleich behandelt werden (zusammen oder getrennt), und korrigiert für Zufall; 1 ist perfekte Übereinstimmung, 0 Zufallsniveau. Die **Normalized Mutual Information** misst, wie viel Information die eine Einteilung über die andere enthält. Beide sind unabhängig davon, wie die Cluster nummeriert sind. Am Ende zählt aber oft die fachliche Prüfung: Sind die Gruppen interpretierbar und nützlich?
+
+**Weiterlernen**
+
+- 🌐 [scikit-learn: Clustering performance evaluation](https://scikit-learn.org/stable/modules/clustering.html#clustering-performance-evaluation)
+:::
+
+## Vier Familien von Clustering-Verfahren
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+families_fig(L, figsize=(12, 3.2))
+```
+:::
+
+| Familie | Idee | Beispiele |
+|---|---|---|
+| **zentroidbasiert** | jeder Cluster hat ein Zentrum | k-Means, Mini-Batch k-Means |
+| **hierarchisch** | Cluster schrittweise verschmelzen oder teilen | agglomeratives Clustering, BIRCH |
+| **dichtebasiert** | Cluster = Bereiche hoher Punktdichte | DBSCAN, OPTICS, Mean Shift |
+| **verteilungsbasiert** | Daten aus einer Mischung von Verteilungen | Gauß-Mischmodell (GMM) |
+
+: {.striped}
+
+::: {.vertiefung}
+Es gibt Dutzende Clustering-Verfahren – scikit-learn allein bietet unter anderem Affinity Propagation, agglomeratives Clustering, BIRCH, DBSCAN, HDBSCAN, k-Means, Mini-Batch k-Means, Mean Shift, OPTICS, Spectral Clustering und Gauß-Mischmodelle [@sklearnclust]. Sie lassen sich in vier Familien ordnen, je nachdem, was sie unter einem Cluster verstehen. **Zentroidbasierte** Verfahren beschreiben jeden Cluster durch einen Mittelpunkt und ordnen jeden Datenpunkt dem nächsten Mittelpunkt zu. **Hierarchische** Verfahren bauen eine ganze Hierarchie von Gruppen auf, von einzelnen Punkten bis zu einem einzigen Cluster.
+
+**Dichtebasierte** Verfahren verstehen einen Cluster als zusammenhängenden Bereich, in dem die Punkte dicht liegen, getrennt durch dünn besiedelte Bereiche. **Verteilungsbasierte** Verfahren nehmen an, dass die Daten aus mehreren Wahrscheinlichkeitsverteilungen stammen, und schätzen deren Parameter. Jede Familie hat ihre Stärken: Die nächsten Abschnitte stellen je ein typisches Verfahren vor, Abschnitt 4.8 vergleicht sie auf verschiedenen Daten.
+:::
+
+## 4.4 k-Means {#sec-kmeans .unterkapitel}
+
+Das bekannteste Clustering-Verfahren
+
+## Der Algorithmus
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+kmeans_steps_fig(L, figsize=(12, 3.0))
+```
+:::
+
+1. **k** Zentren wählen (z. B. zufällige Datenpunkte)
+2. **Zuordnen**: jeden Punkt dem **nächsten** Zentrum zuordnen
+3. **Verschieben**: jedes Zentrum in den **Mittelwert** seiner Punkte setzen
+4. Schritte 2 und 3 wiederholen, bis sich **nichts mehr ändert**
+
+::: {.vertiefung}
+k-Means geht auf Stuart Lloyd zurück, der den Algorithmus 1957 bei den Bell Labs für die Quantisierung von Signalen entwickelte; veröffentlicht wurde er erst 1982 [@lloyd1982]. Die Idee ist einfach: Man wählt die Anzahl $k$ der Cluster und legt $k$ Startzentren fest. Dann wechseln sich zwei Schritte ab. Im **Zuordnungsschritt** bekommt jeder Punkt das Zentrum, dem er am nächsten liegt. Im **Aktualisierungsschritt** wandert jedes Zentrum in den Mittelwert (*mean*) der Punkte, die ihm zugeordnet sind – daher der Name. Das wiederholt man, bis sich die Zuordnung nicht mehr ändert.
+
+Der Algorithmus endet garantiert, weil jeder der beiden Schritte die Gesamtstreuung (nächste Folie) verringert oder gleich lässt und es nur endlich viele Zuordnungen gibt. Meist genügen wenige Runden. Der Aufwand pro Runde wächst nur linear mit der Anzahl der Punkte und Cluster, deshalb eignet sich k-Means auch für Millionen von Datenpunkten. Bei sehr großen Datenmengen verwendet man **Mini-Batch k-Means**, das in jedem Schritt nur eine Stichprobe betrachtet.
+
+**Weiterlernen**
+
+- ▶ [StatQuest: „K-means clustering“ (YouTube, 9 min)](https://www.youtube.com/watch?v=4b5d3muPQmA)
+- 🌐 [Interaktive k-Means-Visualisierung (hckr.pl)](https://hckr.pl/k-means-visualization/)
+:::
+
+## Zielfunktion und Voronoi-Zerlegung
+
+:::: {.columns}
+::: {.column width="55%"}
+k-Means minimiert die Streuung innerhalb der Cluster:
+
+$$J = \sum_{j=1}^{k} \; \sum_{\mathbf{x}^{(i)} \in C_j} \big\|\mathbf{x}^{(i)} - \boldsymbol{\mu}_j\big\|^2$$
+
+- $\boldsymbol{\mu}_j$: Zentrum von Cluster $C_j$
+- jeder Schritt **senkt** $J$ oder lässt es gleich
+- aber: nur ein **lokales** Minimum garantiert
+:::
+::: {.column width="45%"}
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+voronoi_fig(L, figsize=(6, 4.2))
+```
+:::
+:::
+::::
+
+::: {.vertiefung}
+Formal sucht k-Means die Zentren $\boldsymbol{\mu}_1, \dots, \boldsymbol{\mu}_k$ und die Zuordnung der Punkte so, dass die Summe der quadrierten Abstände jedes Punktes zu seinem Zentrum minimal wird. Diese Größe $J$ heißt auch Trägheit (*inertia*) oder WCSS. Der Zuordnungsschritt minimiert $J$ bei festen Zentren, der Aktualisierungsschritt bei fester Zuordnung – denn der Mittelwert ist genau der Punkt, zu dem die Summe der quadrierten Abstände am kleinsten ist. Weil das Problem insgesamt schwer ist, findet dieses abwechselnde Vorgehen aber nur ein **lokales** Minimum, das von den Startzentren abhängt.
+
+Wo die Grenzen zwischen den Clustern liegen, zeigt die Abbildung: Jeder Ort im Merkmalsraum gehört zum nächstgelegenen Zentrum. Diese Einteilung heißt **Voronoi-Zerlegung**; die Grenzen sind gerade Linien (in höheren Dimensionen Ebenen) genau in der Mitte zwischen zwei Zentren. Daraus folgt eine wichtige Eigenschaft: k-Means kann nur **konvexe** Cluster bilden, also Gebiete ohne Einbuchtungen. Ein neuer Punkt lässt sich nach dem Training sofort zuordnen – man sucht einfach das nächste Zentrum.
+
+**Weiterlernen**
+
+- 📖 [Jung: *Machine Learning – The Basics*, Kapitel 8 (frei online)](https://arxiv.org/abs/1805.05052)
+:::
+
+## Interaktiv: k-Means Schritt für Schritt
+
+::: {.nl-aufgabe}
+**Aufgabe:** Gehen Sie mit „1 Schritt“ durch den Algorithmus. Wie viele Runden braucht er? Probieren Sie mehrfach „neue Startpunkte“ bei k = 4: Landen Sie immer beim selben Ergebnis? Vergleichen Sie mit k-Means++. Wählen Sie dann die Halbmonde und Ringe – was geht schief?
+:::
+
+::: {.nn-widget data-widget="kmeans"}
+:::
+
+::: {.vertiefung}
+Links sehen Sie die Punkte, die Zentren (Dreiecke) und die Voronoi-Flächen. Jeder Klick auf „1 Schritt“ führt einen Halbschritt aus: abwechselnd Zuordnen (Punkte bekommen die Farbe des nächsten Zentrums) und Verschieben (gestrichelte Linien zeigen, wie weit die Zentren wandern). Rechts zeigt die **Ellbogen-Kurve** die kleinste bekannte Streuung (WCSS) für k = 1 bis 8, jeweils das beste Ergebnis aus fünf Läufen mit k-Means++. Der orangefarbene Punkt ist der aktuelle Lauf. Liegt er deutlich über der blauen Kurve, ist der Algorithmus in einem schlechten lokalen Minimum hängen geblieben.
+
+Mit zufälligen Startpunkten passiert das gelegentlich: Zwei Zentren teilen sich eine Gruppe, während ein anderes zwei Gruppen abdecken muss. **k-Means++** wählt die Startpunkte so, dass sie weit auseinander liegen, und vermeidet solche Fälle meist. Bei Halbmonden und Ringen scheitert k-Means grundsätzlich – nicht an der Initialisierung, sondern an seiner Annahme kompakter, konvexer Cluster. Die Daten sind synthetisch.
+:::
+
+## Wahl von k
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+elbow_fig(L, figsize=(12, 3.2))
+```
+:::
+
+- **Ellbogen-Methode**: WCSS über k auftragen, beim **Knick** ist meist Schluss
+- **Silhouette**: k mit dem **höchsten** mittleren Silhouettenwert
+- Oft entscheidend: **Fachwissen** und Zweck (z. B. drei Düngestufen → drei Zonen)
+
+::: {.vertiefung}
+k-Means braucht die Anzahl der Cluster als Eingabe. Weil die WCSS mit wachsendem $k$ immer kleiner wird, kann man nicht einfach den kleinsten Wert nehmen. Die **Ellbogen-Methode** trägt die WCSS über $k$ auf und sucht den Knick: Bis dahin bringt jedes weitere Cluster viel, danach kaum noch. Oft ist der Knick aber nicht eindeutig. Der mittlere **Silhouettenwert** hat dagegen ein Maximum, weil zu viele Cluster echte Gruppen zerschneiden und die Punkte dann nah an fremden Clustern liegen.
+
+In der Praxis entscheidet häufig der Zweck. Wenn ein Düngerstreuer drei Ausbringmengen sinnvoll umsetzen kann, braucht man drei Managementzonen, auch wenn die Statistik vier nahelegt. Wenn die Zonen später im Feld wiedererkannt werden sollen, sind wenige große Zonen besser als viele kleine. Statistische Kennzahlen helfen bei der Entscheidung, ersetzen aber nicht den Blick auf die Karte und das Gespräch mit dem Landwirt.
+:::
+
+## Initialisierung und k-Means++
+
+- Ergebnis hängt von den **Startzentren** ab → lokale Minima
+- **Mehrfach starten** und das Ergebnis mit der kleinsten WCSS nehmen (`n_init`)
+- **k-Means++**: erstes Zentrum zufällig, jedes weitere mit Wahrscheinlichkeit $\propto D(\mathbf{x})^2$ – weit entfernte Punkte werden bevorzugt
+
+```python
+from sklearn.cluster import KMeans
+km = KMeans(n_clusters=4, init='k-means++', n_init=10, random_state=0)
+zonen = km.fit_predict(X_skaliert)       # Clusternummer je Punkt
+km.cluster_centers_, km.inertia_         # Zentren und WCSS
+```
+
+::: {.vertiefung}
+Weil k-Means nur ein lokales Minimum findet, hängt das Ergebnis vom Start ab. Die einfachste Abhilfe: den Algorithmus mehrmals mit verschiedenen Startzentren laufen lassen und das Ergebnis mit der kleinsten WCSS behalten. In scikit-learn steuert das der Parameter `n_init`.
+
+Besser ist es, die Startzentren klug zu wählen. **k-Means++** wählt das erste Zentrum zufällig unter den Datenpunkten. Jedes weitere Zentrum wird ebenfalls zufällig gezogen, aber mit einer Wahrscheinlichkeit proportional zum quadrierten Abstand $D(\mathbf{x})^2$ zum nächsten bereits gewählten Zentrum. So landen die Startzentren meist in verschiedenen Gruppen. Arthur und Vassilvitskii haben gezeigt, dass das Ergebnis dann im Erwartungswert höchstens um einen Faktor der Größenordnung $\log k$ schlechter ist als das Optimum [@arthur2007kmeanspp]. k-Means++ ist heute die Standardeinstellung in scikit-learn. Wichtig bleibt: Merkmale vorher skalieren (Kapitel 3).
+:::
+
+## Grenzen von k-Means
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+kmeans_fail_fig(L, figsize=(12, 3.0))
+```
+:::
+
+:::: {.columns}
+::: {.column width="50%"}
+**Stärken**
+
+- schnell, auch für sehr große Datenmengen
+- einfach zu verstehen, gut für einen ersten Prototyp
+- neue Punkte sofort zuordenbar
+:::
+::: {.column width="50%"}
+**Schwächen**
+
+- **k** muss vorher festgelegt werden
+- nur **konvexe**, ähnlich große Cluster
+- **empfindlich gegen Ausreißer**, kein Rauschen
+:::
+::::
+
+::: {.vertiefung}
+k-Means ist schnell, leicht verständlich und eignet sich gut als erster Versuch oder im Rahmen der Datenaufbereitung. Seine Annahmen sind aber streng. Weil jeder Punkt dem nächsten Zentrum zugeordnet wird, sind die Cluster immer konvex; verschlungene Formen wie Halbmonde oder Ringe kann k-Means nicht trennen. Weil die quadrierten Abstände minimiert werden, bevorzugt k-Means Cluster ähnlicher Ausdehnung: Ein großer, lockerer Cluster wird zerteilt, damit ein kleiner, dichter daneben mehr Punkte abbekommt.
+
+Ausreißer ziehen Zentren zu sich oder bekommen – wie in der Abbildung rechts – ein eigenes Zentrum, das dann den echten Gruppen fehlt. Außerdem muss jeder Punkt einem Cluster angehören; es gibt kein „gehört nirgends dazu“. Für solche Fälle eignen sich andere Verfahren: hierarchisches Clustering mit Single Linkage oder DBSCAN für verschlungene Formen, DBSCAN für Rauschen, Gauß-Mischmodelle für unterschiedlich große und elliptische Cluster.
+:::
+
+## 4.5 Hierarchisches Clustering {#sec-hac .unterkapitel}
+
+Eine ganze Hierarchie von Gruppen
+
+## Agglomeratives Clustering und Dendrogramm
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+dendrogram_fig(L, figsize=(12, 3.4))
+```
+:::
+
+1. Jeder Punkt ist ein **eigener Cluster**
+2. Die beiden **ähnlichsten** Cluster verschmelzen
+3. Wiederholen, bis nur noch **ein** Cluster übrig ist → **Dendrogramm** schneiden
+
+::: {.vertiefung}
+Das **hierarchische agglomerative Clustering** (HAC) arbeitet von unten nach oben. Am Anfang ist jeder Datenpunkt ein eigener Cluster. In jedem Schritt werden die beiden Cluster zusammengeführt, die sich am ähnlichsten sind, bis am Ende alle Punkte in einem Cluster liegen. Bei $n$ Punkten sind das $n-1$ Zusammenführungen. Das Ergebnis ist keine einzelne Einteilung, sondern eine ganze **Hierarchie**, die man als **Dendrogramm** zeichnet: Die Höhe jeder Verbindung zeigt, wie groß der Abstand der beiden Cluster beim Zusammenführen war.
+
+Eine konkrete Einteilung erhält man, indem man das Dendrogramm in einer bestimmten Höhe **schneidet**: Alle Äste unterhalb des Schnitts bilden je einen Cluster. Lange senkrechte Linien zeigen gut getrennte Gruppen – im Beispiel liegt der Schnitt für drei Cluster in einem großen Abstandsbereich, die Lösung ist also stabil. Die umgekehrte Richtung, von einem großen Cluster schrittweise zu kleineren, heißt **divisives** Clustering und ist seltener.
+
+**Weiterlernen**
+
+- ▶ [StatQuest: „Hierarchical Clustering“ (YouTube, 11 min)](https://www.youtube.com/watch?v=7xHsRkOdVwo)
+:::
+
+## Wie misst man den Abstand zweier Cluster?
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+linkage_fig(L, figsize=(12, 3.0))
+```
+:::
+
+- **Single**: Abstand der **nächsten** Punkte → folgt Ketten, anfällig für „Verkettung“
+- **Complete**: Abstand der **fernsten** Punkte → kompakte Cluster
+- **Average**: **Mittel** aller Paarabstände · **Ward**: kleinster **Anstieg der Streuung** (wie k-Means)
+
+::: {.vertiefung}
+Für zwei einzelne Punkte ist der Abstand klar. Für zwei Cluster muss man festlegen, wie er berechnet wird; diese Regel heißt **Linkage**. Beim **Single Linkage** zählt der Abstand der beiden nächsten Punkte („nächster Nachbar“). Dadurch kann das Verfahren langgestreckten oder gewundenen Strukturen folgen, neigt aber zur **Verkettung**: Eine Brücke aus wenigen Punkten genügt, um zwei eigentlich getrennte Gruppen zu verbinden. Beim **Complete Linkage** zählt der Abstand der beiden fernsten Punkte; das erzeugt kompakte Cluster mit ähnlichem Durchmesser.
+
+**Average Linkage** mittelt über alle Paare von Punkten aus beiden Clustern und liegt dazwischen. **Ward Linkage** führt die beiden Cluster zusammen, bei denen die Gesamtstreuung (WCSS) am wenigsten zunimmt; es verfolgt also dasselbe Ziel wie k-Means und liefert ähnliche Ergebnisse, braucht aber kein $k$ vorab. In scikit-learn ist Ward die Voreinstellung. Welche Linkage passt, hängt wieder von der erwarteten Form der Cluster ab.
+:::
+
+## Interaktiv: Dendrogramm schneiden
+
+::: {.nl-aufgabe}
+**Aufgabe:** Spielen Sie das Zusammenführen ab und beobachten Sie Punkte und Dendrogramm gleichzeitig. Stellen Sie dann 4 Cluster ein und wechseln Sie die Linkage. Wählen Sie den Datensatz „Kette“: Welche Linkage erkennt die Kette als einen Cluster?
+:::
+
+::: {.nn-widget data-widget="hac"}
+:::
+
+::: {.vertiefung}
+Der Schieberegler bestimmt die Anzahl der Cluster und damit, wie viele Zusammenführungen schon stattgefunden haben: Bei 25 Punkten und 25 Clustern ist noch nichts zusammengeführt, bei einem Cluster sind es 24 Schritte. Links verbinden Linien die Schwerpunkte der zusammengeführten Cluster, die dicke schwarze Linie zeigt die letzte Zusammenführung. Rechts wächst das Dendrogramm entsprechend; die rote Linie markiert, wo es für die gewählte Clusteranzahl geschnitten wird. Graue Punkte sind noch Einzelpunkte.
+
+Im Datensatz mit vier Gruppen und einem Einzelpunkt sehen Sie, dass der Einzelpunkt bei Average- und Complete-Linkage erst spät zu einer Gruppe kommt – im Dendrogramm ist er ein Ausreißer mit langer Linie. Bei der Kette zeigt sich der Unterschied der Linkage-Regeln am deutlichsten: Single Linkage folgt der Kette Punkt für Punkt und hält sie zusammen, Complete und Ward zerschneiden sie in kompakte Stücke. Welches Ergebnis „richtig“ ist, hängt davon ab, ob die Kette fachlich eine Einheit ist – etwa eine Pflanzenreihe.
+:::
+
+## Hierarchisches Clustering: Stärken und Schwächen
+
+:::: {.columns}
+::: {.column width="50%"}
+**Stärken**
+
+- keine Clusteranzahl vorab: **jedes k** durch Schnitt
+- Dendrogramm zeigt **Struktur auf allen Ebenen**
+- Hierarchie passt oft zu **Taxonomien** (Sorten, Produktkataloge, Stammbäume)
+:::
+::: {.column width="50%"}
+**Schwächen**
+
+- Aufwand mindestens **quadratisch** in der Punktzahl → nur für einige Zehntausend Punkte
+- einmal verschmolzen, **nie wieder getrennt**
+- Ergebnis hängt stark von der **Linkage** ab
+:::
+::::
+
+::: {.vertiefung}
+Der große Vorteil des hierarchischen Clusterings ist, dass man sich nicht vorab auf eine Clusteranzahl festlegen muss. Das Dendrogramm zeigt die Struktur auf allen Ebenen gleichzeitig, und man kann je nach Zweck grob oder fein schneiden. Hierarchien entsprechen oft auch der Art, wie Fachleute denken: Sorten lassen sich zu Sortengruppen zusammenfassen, Unkrautarten zu Familien, Produkte zu Kategorien. In der Genetik zeigen Dendrogramme die Verwandtschaft von Sorten oder Populationen.
+
+Die Nachteile sind vor allem praktischer Natur. Das Verfahren muss die Abstände zwischen allen Paaren von Punkten kennen; Speicher und Rechenzeit wachsen deshalb mindestens quadratisch mit der Anzahl der Punkte. Für Hunderttausende Pixel eines Luftbilds ist das zu viel – dort nimmt man k-Means oder fasst Pixel vorher zusammen. Außerdem ist das Verfahren „gierig“: Eine frühe, ungünstige Zusammenführung wird nie wieder rückgängig gemacht.
+:::
+
+## 4.6 DBSCAN {#sec-dbscan .unterkapitel}
+
+Cluster als Gebiete hoher Dichte
+
+## Die Idee: Dichte statt Zentrum
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+dbscan_concept_fig(L, figsize=(12, 3.4))
+```
+:::
+
+- Zwei Parameter: Radius **ε** und Mindestanzahl **minPts**
+- **Kernpunkte**, **Randpunkte** und **Rauschen**
+- Anzahl der Cluster ergibt sich **von selbst**, beliebige **Formen** möglich
+
+::: {.vertiefung}
+**DBSCAN** (*Density-Based Spatial Clustering of Applications with Noise*) wurde 1996 von Ester, Kriegel, Sander und Xu an der LMU München vorgestellt [@ester1996dbscan]. Die Idee: Ein Cluster ist ein Gebiet, in dem die Punkte dicht beieinander liegen, getrennt von anderen Clustern durch Gebiete mit geringer Dichte. Was „dicht“ heißt, legen zwei Parameter fest: der Radius $\varepsilon$ und die Mindestanzahl minPts. Ein Punkt, in dessen ε-Umgebung mindestens minPts Punkte liegen (er selbst eingeschlossen), ist ein **Kernpunkt**.
+
+Kernpunkte, die in der ε-Umgebung voneinander liegen, gehören zum selben Cluster, und das setzt sich wie eine Kettenreaktion fort. Punkte, die selbst keine Kernpunkte sind, aber in der Umgebung eines Kernpunkts liegen, sind **Randpunkte** und gehören zu dessen Cluster. Alle übrigen Punkte sind **Rauschen**. Weil sich Cluster so ausbreiten, können sie jede Form annehmen; ihre Anzahl ergibt sich aus den Daten. Die Arbeit erhielt 2014 den Test-of-Time-Preis der KDD-Konferenz.
+
+**Weiterlernen**
+
+- ▶ [StatQuest: „Clustering with DBSCAN, Clearly Explained!!!“ (YouTube, 9 min)](https://www.youtube.com/watch?v=RDZUdRSDOok)
+- 📖 [Ester et al.: „A Density-Based Algorithm for Discovering Clusters …“ (KDD 1996)](https://dblp.org/rec/conf/kdd/EsterKSX96)
+:::
+
+## Interaktiv: DBSCAN
+
+::: {.nl-aufgabe}
+**Aufgabe:** Spielen Sie den Ablauf ab. Verändern Sie dann ε: Was passiert, wenn ε zu klein oder zu groß ist? Suchen Sie im k-Distanz-Diagramm den Knick und stellen Sie ε dort ein. Probieren Sie anschließend „ungleich groß“ – finden Sie ein ε, das beide Gruppen trennt?
+:::
+
+::: {.nn-widget data-widget="dbscan"}
+:::
+
+::: {.vertiefung}
+Links sind große Punkte Kernpunkte, kleine Punkte mit weißem Rand Randpunkte und graue Kreuze Rauschen. Der rote Kreis oben rechts zeigt die Größe von ε. Beim Abspielen sehen Sie, wie DBSCAN von einem Kernpunkt aus den Cluster ausbreitet: Der blaue Kreis markiert den Punkt, dessen Nachbarschaft gerade untersucht wird. Ist ε zu klein, gibt es kaum Kernpunkte, die Cluster zerfallen und viele Punkte werden zu Rauschen. Ist ε zu groß, verschmelzen getrennte Gruppen.
+
+Rechts steht das **k-Distanz-Diagramm**: Für jeden Punkt wird der Abstand zum minPts-ten nächsten Punkt bestimmt (der Punkt selbst zählt mit), und diese Abstände werden sortiert. Punkte in Clustern haben kleine Abstände, Rauschpunkte große. Wo die Kurve steil ansteigt, liegt ein guter Wert für ε. Bei Gruppen sehr unterschiedlicher Dichte gibt es aber kein ε, das für beide passt – dafür wurden Erweiterungen wie OPTICS und HDBSCAN entwickelt.
+:::
+
+## ε wählen, Stärken und Schwächen
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+kdist_fig(L, figsize=(12, 3.2))
+```
+:::
+
+- **Stärken**: beliebige Formen, kein k nötig, **Rauschen** wird erkannt
+- **Schwächen**: ε schwer zu wählen, **unterschiedliche Dichten**, viele Dimensionen
+- Faustregel: **minPts ≥ Dimensionen + 1**, oft 2 × Dimensionen
+
+::: {.vertiefung}
+Die Wahl von ε ist bei DBSCAN der wichtigste Schritt. Das **k-Distanz-Diagramm** hilft: Man berechnet für jeden Punkt den Abstand zum $k$-ten Nachbarn mit $k$ = minPts, sortiert diese Werte und trägt sie auf. Die meisten Punkte liegen in Clustern und haben kleine Abstände; die Rauschpunkte bilden am Ende einen steilen Anstieg. ε wählt man in der Gegend des Knicks. Für minPts gibt es die Faustregel, mindestens die Anzahl der Dimensionen plus eins zu nehmen; bei verrauschten Daten eher mehr.
+
+DBSCAN ist besonders stark bei räumlichen Daten: GPS-Punkte von Maschinen lassen sich zu Arbeitsbereichen gruppieren, Fahrten auf dem Hof von Feldarbeit trennen, und Lidar-Punktwolken eines Feldroboters in einzelne Pflanzen oder Hindernisse zerlegen. Schwierig wird es, wenn Cluster sehr unterschiedlich dicht sind, weil ein einziges ε nicht für alle passt, und in vielen Dimensionen, weil dort alle Abstände ähnlich groß werden. Ein praktischer Nebeneffekt: Die Rauschpunkte sind oft genau die Auffälligkeiten, die man sucht (Abschnitt 4.10).
+:::
+
+## 4.7 Gauß-Mischmodelle und EM {#sec-gmm .unterkapitel}
+
+Weiche Zuordnung mit Wahrscheinlichkeiten
+
+## Gauß-Mischmodell (GMM)
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+gmm_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- Annahme: Daten stammen aus **k Normalverteilungen** mit eigenem Mittelwert, eigener **Kovarianz** und eigenem Gewicht
+- **Weiche Zuordnung**: Wahrscheinlichkeit $P(\text{Cluster } j \mid \mathbf{x})$ statt fester Nummer
+- Cluster dürfen **elliptisch**, unterschiedlich groß und **überlappend** sein
+
+::: {.vertiefung}
+Ein **Gauß-Mischmodell** beschreibt die Daten als Mischung mehrerer Normalverteilungen. Jede Komponente $j$ hat einen Mittelwert $\boldsymbol{\mu}_j$, eine Kovarianzmatrix $\boldsymbol{\Sigma}_j$, die Form und Ausrichtung der Ellipse bestimmt, und ein Gewicht $\pi_j$, das angibt, welcher Anteil der Daten aus ihr stammt. Die Dichte ist dann $p(\mathbf{x}) = \sum_j \pi_j \, \mathcal{N}(\mathbf{x} \mid \boldsymbol{\mu}_j, \boldsymbol{\Sigma}_j)$. Rechts in der Abbildung sehen Sie das für ein Merkmal: Zwei Glockenkurven ergeben zusammen die gestrichelte Gesamtverteilung.
+
+Der wichtigste Unterschied zu k-Means ist die **weiche Zuordnung**. Statt „Punkt gehört zu Cluster 2“ liefert das Modell Wahrscheinlichkeiten, zum Beispiel 70 % Cluster 1 und 30 % Cluster 2. Punkte im Überlappungsbereich sind unsicher und in der Abbildung mischfarben. Das ist in der Praxis wertvoll: Bei der Einteilung in Bodenzonen kann man unsichere Übergangsbereiche markieren, statt eine harte Grenze zu ziehen. Weil jede Komponente ihre eigene Kovarianz hat, kann das Modell elliptische, unterschiedlich große Cluster abbilden. k-Means ist ein Spezialfall: kreisrunde, gleich große Komponenten mit harter Zuordnung.
+
+**Weiterlernen**
+
+- 🌐 [scikit-learn: Gaussian mixture models](https://scikit-learn.org/stable/modules/mixture.html)
+:::
+
+## Der EM-Algorithmus
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+em_steps_fig(L, figsize=(12, 3.0))
+```
+:::
+
+- **E-Schritt** (*Expectation*): für jeden Punkt die Zugehörigkeitswahrscheinlichkeiten berechnen
+- **M-Schritt** (*Maximization*): Gewichte, Mittelwerte und Kovarianzen mit diesen Wahrscheinlichkeiten neu schätzen
+- Wiederholen bis zur Konvergenz – wie k-Means, nur **weich**
+
+::: {.vertiefung}
+Die Parameter eines Gauß-Mischmodells werden mit dem **EM-Algorithmus** (*Expectation-Maximization*) geschätzt, den Dempster, Laird und Rubin 1977 allgemein formuliert haben [@dempster1977em]. Das Problem: Wüsste man, welcher Punkt aus welcher Komponente stammt, könnte man Mittelwert und Kovarianz jeder Komponente einfach berechnen. Wüsste man umgekehrt die Parameter, könnte man für jeden Punkt die Zugehörigkeit berechnen. Man kennt aber keines von beiden.
+
+EM löst das wie k-Means durch Abwechseln. Im **E-Schritt** berechnet man mit den aktuellen Parametern für jeden Punkt die Wahrscheinlichkeit, aus jeder Komponente zu stammen. Im **M-Schritt** schätzt man die Parameter neu, wobei jeder Punkt mit diesen Wahrscheinlichkeiten gewichtet in jede Komponente eingeht. Jede Runde erhöht die Likelihood der Daten oder lässt sie gleich; wie bei k-Means ist aber nur ein lokales Optimum garantiert. Die Abbildung zeigt, wie sich die Ellipsen von einem schlechten Start aus in wenigen Runden an die Daten anpassen. Die Anzahl der Komponenten wählt man oft mit Informationskriterien wie BIC.
+:::
+
+## 4.8 Verfahren im Vergleich {#sec-vergleich .unterkapitel}
+
+Welches Verfahren für welche Daten?
+
+## Vier Datensätze, fünf Verfahren
+
+::: {.fig-h380}
+```{python}
+#| fig-align: center
+comparison_fig(L, figsize=(12, 4.6))
+```
+:::
+
+::: {.vertiefung}
+Die Abbildung wendet fünf Verfahren auf vier synthetische Datensätze an, jeweils nach z-Score-Skalierung und mit der „richtigen“ Clusteranzahl für die Verfahren, die sie brauchen. Bei kompakten, runden Gruppen (oben) liefern fast alle Verfahren dasselbe; nur Single Linkage verkettet zwei Gruppen. Bei Halbmonden und Ringen trennen nur Single Linkage und DBSCAN richtig, weil beide dem Zusammenhang der Punkte folgen statt einem Zentrum. Bei der unteren Zeile – eine große, lockere Gruppe, eine kleine, dichte und Rauschen – erkennt DBSCAN das Rauschen, hat aber Mühe mit den unterschiedlichen Dichten; das Gauß-Mischmodell passt sich den unterschiedlichen Größen am besten an.
+
+Daraus folgt keine Rangliste, sondern eine Zuordnung: Jedes Verfahren trifft Annahmen, und es funktioniert gut, wenn die Daten diese Annahmen erfüllen. scikit-learn zeigt in seiner Dokumentation eine ähnliche, größere Übersicht, die sich lohnt [@sklearnclust]. In echten, hochdimensionalen Daten sieht man die Form der Cluster nicht direkt; dann hilft es, mehrere Verfahren zu vergleichen und die Ergebnisse mit einer Projektion (Abschnitt 4.9) und fachlich zu prüfen.
+
+**Weiterlernen**
+
+- 🌐 [scikit-learn: Comparing different clustering algorithms on toy datasets](https://scikit-learn.org/stable/auto_examples/cluster/plot_cluster_comparison.html)
+:::
+
+## Übersicht der Clustering-Verfahren
+
+| | **k-Means** | **HAC** | **DBSCAN** | **GMM** |
+|---|---|---|---|---|
+| Anzahl Cluster | vorgeben | Schnitt wählen | ergibt sich | vorgeben |
+| Clusterform | konvex, rund | je nach Linkage | beliebig | elliptisch |
+| Rauschen | nein | nein | **ja** | nein (aber Wahrscheinlichkeiten) |
+| Zuordnung | hart | hart | hart | **weich** |
+| große Datenmengen | **sehr gut** | schlecht | gut | mittel |
+| wichtigste Parameter | k, Start | Linkage, Schnitt | ε, minPts | k, Kovarianztyp |
+
+: {.striped .spick}
+
+::: {.vertiefung}
+Die Tabelle fasst die vier Verfahren zusammen. Als Faustregel für die Praxis: Mit **k-Means** beginnen, wenn die Daten groß sind und man kompakte Gruppen erwartet – etwa Pixel eines Luftbilds oder Zonen eines Schlags. **Hierarchisches Clustering** wählen, wenn die Datenmenge überschaubar ist und man die Struktur auf mehreren Ebenen sehen möchte – etwa für die Verwandtschaft von Sorten. **DBSCAN** wählen, wenn Cluster beliebige Formen haben können oder Rauschen erwartet wird – etwa bei GPS- oder Lidar-Punkten. **Gauß-Mischmodelle** wählen, wenn Cluster sich überlappen und man unsichere Zuordnungen erkennen möchte.
+
+Für alle Verfahren gilt: Merkmale sinnvoll auswählen und skalieren, mehrere Einstellungen ausprobieren, das Ergebnis mit Kennzahlen und vor allem fachlich prüfen. Ein Clustering ist eine Hypothese über die Struktur der Daten, kein Beweis.
+:::
+
+## 4.9 Dimensionsreduktion: PCA {#sec-pca .unterkapitel}
+
+Viele Merkmale auf wenige verdichten
+
+## Warum Dimensionen reduzieren?
+
+- Viele Merkmale → Training **aufwendiger**, Modelle **unübersichtlich**, Gefahr der **Überanpassung**
+- Merkmale sind oft **korreliert** und damit **redundant** (Kapitel 3)
+- **Visualisierung**: Menschen sehen nur 2–3 Dimensionen
+- **Kompression**: weniger Speicher, schnellere Verfahren, weniger Rauschen
+
+::: {.vertiefung}
+Je mehr Merkmale man im Maschinellen Lernen verwendet, desto aufwendiger und unübersichtlicher wird das Training. Mit der Zahl der Dimensionen wächst der Raum so schnell, dass die Datenpunkte darin immer dünner verteilt sind – man spricht vom **Fluch der Dimensionalität** (Kapitel 5). Gleichzeitig sind viele Merkmale korreliert: Benachbarte Spektralkanäle eines Hyperspektralsensors messen fast dasselbe, Temperatur und Wärmesumme hängen eng zusammen. Gemeinsam verwendet sind sie redundant.
+
+Verfahren der **Dimensionsreduktion** fassen deshalb viele Merkmale zu wenigen neuen zusammen und versuchen dabei, möglichst wenig Information zu verlieren. Das dient der Vorverarbeitung für andere Modelle, der Kompression – ein Spektrum mit 200 Kanälen lässt sich oft durch eine Handvoll Zahlen beschreiben – und der **Visualisierung**: Wer hochdimensionale Daten auf zwei Dimensionen abbildet, kann Gruppen und Ausreißer mit bloßem Auge erkennen. Das wichtigste lineare Verfahren ist die Hauptkomponentenanalyse.
+:::
+
+## Hauptkomponentenanalyse: die Idee
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+pca_idea_fig(L, figsize=(12, 3.4))
+```
+:::
+
+- Suche die Richtung, in der die Daten **am stärksten streuen** → **erste Hauptkomponente** (PC1)
+- Gleichbedeutend: die Richtung mit dem **kleinsten Projektionsfehler** (rote Linien)
+- Weitere Komponenten: jeweils **senkrecht** zu den vorigen, mit der größten **verbleibenden** Streuung
+
+::: {.vertiefung}
+Die **Hauptkomponentenanalyse** (*Principal Component Analysis*, PCA) geht auf Karl Pearson (1901) und Harold Hotelling (1933) zurück und ist eines der ältesten und am häufigsten verwendeten Verfahren der multivariaten Statistik [@jolliffe2016pca]. Sie dreht das Koordinatensystem so, dass die erste neue Achse in die Richtung der größten Streuung zeigt. Projiziert man die Punkte auf diese Achse, bleibt möglichst viel ihrer Varianz erhalten. Die zweite Achse steht senkrecht dazu und erfasst die größte verbleibende Streuung, und so weiter.
+
+Zwei Sichtweisen führen zum selben Ergebnis: Die Richtung mit der größten Varianz der projizierten Punkte ist zugleich die Richtung, bei der die Summe der quadrierten Projektionsfehler – die roten Linien – am kleinsten ist. Nach der Drehung sind die neuen Merkmale, die **Hauptkomponenten**, unkorreliert (rechts). Behält man nur die ersten wenigen, hat man die Daten mit minimalem Informationsverlust verdichtet. Die Annahme dahinter: Richtungen mit großer Streuung tragen die Information, Richtungen mit kleiner Streuung sind eher Rauschen.
+
+**Weiterlernen**
+
+- ▶ [StatQuest: „Principal Component Analysis (PCA), Step-by-Step“ (YouTube, 22 min)](https://www.youtube.com/watch?v=FgakZw6K1QQ)
+:::
+
+## Interaktiv: die beste Richtung finden
+
+::: {.nl-aufgabe}
+**Aufgabe:** Drehen Sie die Richtung von Hand, bis möglichst viel Varianz erhalten bleibt. Prüfen Sie dann mit „PCA berechnen“. Wie viel Varianz trägt PC2? Wechseln Sie zu „zwei Gruppen“: Trennt PC1 die Gruppen?
+:::
+
+::: {.nn-widget data-widget="pca"}
+:::
+
+::: {.vertiefung}
+Links sehen Sie zwei standardisierte Merkmale, die orangefarbene Linie ist die gewählte Richtung, und die orangefarbenen Punkte sind die Projektionen der Datenpunkte darauf. Die roten Linien sind die Projektionsfehler. Rechts zeigt die blaue Kurve für jeden Winkel, welcher Anteil der Gesamtvarianz erhalten bleibt; der orangefarbene Punkt ist Ihre aktuelle Wahl, die grüne Linie markiert das Maximum – die erste Hauptkomponente. Erhaltene Varianz und Rekonstruktionsfehler ergänzen sich immer zu 100 %.
+
+Bei stark korrelierten Merkmalen trägt PC1 fast die gesamte Varianz; man kann die beiden Merkmale gut durch eines ersetzen. Bei schwach korrelierten Merkmalen ist die Kurve flach, und keine Richtung ist deutlich besser – Dimensionsreduktion lohnt sich dann kaum. Der Datensatz mit zwei Gruppen zeigt eine wichtige Einschränkung: PCA sucht die Richtung größter Streuung, nicht die Richtung, die Gruppen am besten trennt. Oft fallen beide zusammen, aber nicht immer. Für das Trennen bekannter Klassen gibt es überwachte Verfahren wie die lineare Diskriminanzanalyse.
+:::
+
+## PCA berechnen
+
+1. Daten **zentrieren** (Mittelwert abziehen), meist auch **standardisieren**
+2. **Kovarianzmatrix** $\boldsymbol{\Sigma} = \frac{1}{m}\mathbf{X}^\top\mathbf{X}$ berechnen
+3. **Eigenvektoren** und **Eigenwerte** von $\boldsymbol{\Sigma}$ bestimmen (in der Praxis: SVD)
+4. Nach Eigenwerten sortieren; die ersten $d$ Eigenvektoren bilden $\mathbf{W}$
+5. **Projizieren**: $\mathbf{Z} = \mathbf{X}\mathbf{W}$ – erklärte Varianz der Komponente $j$: $\lambda_j / \sum_l \lambda_l$
+
+```python
+from sklearn.decomposition import PCA
+pca = PCA(n_components=0.95)              # so viele Komponenten wie für 95 % Varianz nötig
+Z = pca.fit_transform(X_standardisiert)
+pca.explained_variance_ratio_             # Anteil je Komponente
+```
+
+::: {.vertiefung}
+Mathematisch ist die PCA eine Eigenwertzerlegung. Man zentriert die Daten, sodass jedes Merkmal den Mittelwert null hat, und standardisiert sie meist auch – sonst dominieren Merkmale mit großen Zahlenwerten wie der Niederschlag in Millimetern (Kapitel 3). Dann berechnet man die **Kovarianzmatrix**, die für jedes Paar von Merkmalen angibt, wie stark sie gemeinsam variieren. Ihre **Eigenvektoren** sind die Richtungen der Hauptkomponenten, die zugehörigen **Eigenwerte** $\lambda_j$ geben die Varianz entlang dieser Richtungen an.
+
+Sortiert man die Eigenwerte absteigend und behält die ersten $d$ Eigenvektoren, erhält man die Projektionsmatrix $\mathbf{W}$. Die neuen Merkmale sind $\mathbf{Z} = \mathbf{X}\mathbf{W}$. Der Anteil $\lambda_j / \sum_l \lambda_l$ heißt **erklärte Varianz** der Komponente $j$. In der Praxis berechnen Bibliotheken die PCA über die Singulärwertzerlegung (SVD) der Datenmatrix, weil das numerisch stabiler ist. Wie bei der Skalierung gilt: Die PCA wird auf den Trainingsdaten angepasst und dann auf alle anderen Daten angewendet.
+:::
+
+## Wie viele Komponenten? Beispiel Spektren
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+scree_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- **Scree-Plot**: erklärte Varianz je Komponente – beim **Ellbogen** abschneiden
+- Oder feste Schwelle: z. B. **95 %** der Varianz behalten
+- Die Komponenten sind **Mischungen** der Originalmerkmale → Interpretation über die **Ladungen**
+
+::: {.vertiefung}
+Die Abbildung zeigt 120 synthetische Reflexionsspektren mit je 60 Kanälen zwischen 450 und 950 nm, wie sie ein Feldspektrometer über einem Bestand messen könnte. Sie entstehen aus einer Mischung von Boden- und Pflanzenspektrum, dazu kommen Unterschiede im Chlorophyllgehalt, in der Helligkeit und Messrauschen. Obwohl es 60 Merkmale sind, erklären die ersten beiden Hauptkomponenten zusammen fast die gesamte Varianz. Der **Scree-Plot** (Geröllhalde) zeigt die erklärte Varianz je Komponente; man schneidet dort ab, wo die Balken flach werden, oder behält so viele Komponenten, bis ein fester Anteil wie 95 % erreicht ist.
+
+Rechts sind die Spektren als Punkte im Raum der ersten beiden Komponenten dargestellt. Die Farbe zeigt den Bedeckungsgrad, den die PCA nie gesehen hat – trotzdem ordnet PC1 die Spektren fast genau danach. Die PCA hat also den wichtigsten Einflussfaktor selbst gefunden. Was eine Komponente bedeutet, erkennt man an ihren **Ladungen**, den Gewichten der Originalmerkmale im Eigenvektor: Hier hat PC1 große Gewichte im Nahinfrarot und kleinere mit entgegengesetztem Vorzeichen im Rot – ein Muster, das an den NDVI aus Kapitel 3 erinnert.
+:::
+
+## Nichtlineare Verfahren: t-SNE und UMAP
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+tsne_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- PCA ist **linear** – gekrümmte Strukturen bleiben verborgen
+- **t-SNE** und **UMAP** erhalten **Nachbarschaften** und zeigen Gruppen oft deutlicher
+- Aber: **Größen und Abstände** in der Darstellung sind **nicht interpretierbar**
+
+::: {.vertiefung}
+Die PCA kann nur Drehungen und Projektionen ausführen. Liegen die Daten auf einer gekrümmten Fläche oder bilden sie Gruppen, die sich in keiner linearen Projektion trennen, bleibt diese Struktur verborgen. **t-SNE** (*t-distributed Stochastic Neighbor Embedding*) [@vandermaaten2008tsne] und **UMAP** [@mcinnes2018umap] gehen anders vor: Sie suchen eine zweidimensionale Anordnung, in der Punkte, die im Originalraum Nachbarn sind, auch nebeneinander liegen. In der Abbildung haben die Daten 30 Merkmale und fünf Gruppen; in der PCA überlappen zwei Gruppen, t-SNE trennt alle fünf klar.
+
+Diese Darstellungen sind sehr beliebt, aber leicht misszuverstehen [@wattenberg2016tsne]. t-SNE gleicht die Dichte an: Die rote Gruppe streut im Original viel stärker als die anderen, erscheint in t-SNE aber genauso kompakt. Auch die Abstände zwischen den Gruppen sagen wenig, und das Ergebnis hängt vom Parameter Perplexity und vom Zufall ab. t-SNE und UMAP sind deshalb Werkzeuge zum **Anschauen** hochdimensionaler Daten – etwa von Embeddings eines neuronalen Netzes (Kapitel 9) –, nicht zum Messen. Als Merkmale für ein nachfolgendes Modell eignen sie sich kaum.
+
+**Weiterlernen**
+
+- 🌐 [Distill: „How to Use t-SNE Effectively“ (interaktiv)](https://distill.pub/2016/misread-tsne/)
+:::
+
+## 4.10 Anomalieerkennung {#sec-anomalie .unterkapitel}
+
+Das Ungewöhnliche finden
+
+## Was ist eine Anomalie?
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+anomaly_ts_fig(L, figsize=(12, 3.2))
+```
+:::
+
+- **Punktanomalie**: ein einzelner Wert passt nicht (Sensorfehler, Tippfehler)
+- **Kontextanomalie**: ein Wert ist nur **in seinem Zusammenhang** ungewöhnlich (Aktivität nachts)
+- Anomalien sind **selten** und **vielfältig** → oft gibt es kaum Beispiele mit Label
+
+::: {.vertiefung}
+Eine **Anomalie** (auch Ausreißer oder *outlier*) ist ein Datenpunkt, der sich deutlich vom Großteil der Daten unterscheidet. In Kapitel 3 waren Ausreißer vor allem Fehler, die man bereinigen will; hier sind sie oft genau das, was man sucht. Die Abbildung zeigt die Aktivität einer Kuh, gemessen mit einem Pedometer am Bein. Der einzelne Spitzenwert am dritten Tag ist eine **Punktanomalie** – vermutlich ein Sensorfehler. Die erhöhte Aktivität am siebten Tag ist ein **ungewöhnliches Muster** über mehrere Stunden; erhöhte Aktivität ist ein bekanntes Anzeichen für die Brunst, veränderte Aktivität kann aber auch auf Krankheit hindeuten. Eine **Kontextanomalie** wäre hohe Aktivität mitten in der Nacht, die tagsüber normal wäre.
+
+Warum unüberwacht? Anomalien sind selten, und es gibt unendlich viele Arten, ungewöhnlich zu sein. Man hat deshalb kaum gelabelte Beispiele für alle Fehlerarten, aber viele Daten aus dem Normalbetrieb. Unüberwachte Verfahren lernen, wie „normal“ aussieht, und melden alles, was davon abweicht. Die Werte in der Abbildung sind Beispielwerte.
+:::
+
+## Verfahren der Anomalieerkennung
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+anomaly_methods_fig(L, figsize=(12, 3.2))
+```
+:::
+
+- **Statistisch**: z-Score, Interquartilsabstand – einfach, aber je Merkmal einzeln
+- **Abstand/Dichte**: wenige Nachbarn → verdächtig (k-NN-Abstand, LOF, DBSCAN-Rauschen)
+- **Isolation Forest**: Anomalien lassen sich mit **wenigen zufälligen Schnitten** isolieren
+- **Rekonstruktion**: PCA oder Autoencoder lernen „normal“ → großer **Rekonstruktionsfehler** = Anomalie
+
+::: {.vertiefung}
+Die einfachsten Verfahren prüfen jedes Merkmal einzeln, etwa mit dem **z-Score** aus Kapitel 3. Sie übersehen aber Punkte, die in jedem einzelnen Merkmal unauffällig sind und nur in der Kombination auffallen – links in der Abbildung bleiben drei der vier abgelegenen Punkte innerhalb des Rechtecks unentdeckt. **Abstands- und dichtebasierte** Verfahren betrachten alle Merkmale zusammen: Ein Punkt mit wenigen Nachbarn ist verdächtig. Die Rauschpunkte von DBSCAN sind ein Beispiel, der Local Outlier Factor (LOF) vergleicht die Dichte um einen Punkt mit der Dichte um seine Nachbarn.
+
+Der **Isolation Forest** [@liu2008iforest] dreht die Frage um: Statt zu beschreiben, was normal ist, versucht er, jeden Punkt durch zufällige Schnitte zu isolieren. Ein Punkt in einer dichten Gruppe braucht viele Schnitte, ein abgelegener Punkt nur wenige. Über viele Zufallsbäume gemittelt ergibt das einen Anomalie-Score (rechts, dunkler = normaler). Das Verfahren ist schnell und funktioniert auch in vielen Dimensionen. Schließlich kann man ein Modell trainieren, das normale Daten komprimiert und wiederherstellt – mit wenigen Hauptkomponenten oder einem **Autoencoder** (Kapitel 7). Normale Daten werden gut rekonstruiert, ungewöhnliche schlecht; der Rekonstruktionsfehler dient als Anomalie-Score. Bei allen Verfahren muss man eine Schwelle festlegen, ab der gemeldet wird – ein Abwägen zwischen übersehenen Ereignissen und Fehlalarmen (Kapitel 6).
+
+**Weiterlernen**
+
+- 🌐 [scikit-learn: Novelty and Outlier Detection](https://scikit-learn.org/stable/modules/outlier_detection.html)
+:::
+
+## Kapitel 4 auf einen Blick
+
+:::: {.columns}
+::: {.column width="64%"}
+- **Unüberwacht**: nur Eingaben – Struktur finden
+- **Clustering** ist subjektiv: Merkmale, Skalierung, Abstand
+- **Güte**: WCSS, Silhouette; mit Referenz ARI, NMI
+- **k-Means**: zuordnen ↔ verschieben, k wählen, k-Means++
+- **HAC**: Dendrogramm, Linkage · **DBSCAN**: ε, minPts
+- **GMM**: weiche Zuordnung, EM-Algorithmus
+- **PCA**: Richtungen größter Varianz · **t-SNE**: nur ansehen
+- **Anomalien**: z-Score, Dichte, Isolation Forest, Rekonstruktion
+:::
+::: {.column width="36%"}
+**Gute Quellen zum Weiterlernen**
+
+- ▶ [StatQuest: k-Means](https://www.youtube.com/watch?v=4b5d3muPQmA)
+- ▶ [StatQuest: PCA](https://www.youtube.com/watch?v=FgakZw6K1QQ)
+- 🌐 [scikit-learn: Clustering](https://scikit-learn.org/stable/modules/clustering.html)
+- 🌐 [Distill: t-SNE richtig lesen](https://distill.pub/2016/misread-tsne/)
+:::
+::::
+
+::: {.vertiefung}
+**Zur Selbstkontrolle** – können Sie …
+
+1. erklären, was unüberwachtes Lernen von überwachtem Lernen unterscheidet, und drei typische Aufgaben nennen?
+2. begründen, warum Clustering subjektiv ist, und ein Beispiel nennen?
+3. erklären, wie sich aus mehreren Datenschichten Managementzonen bilden lassen?
+4. den Silhouettenwert eines Punktes erklären und interpretieren?
+5. die vier Familien von Clustering-Verfahren nennen?
+6. den k-Means-Algorithmus Schritt für Schritt beschreiben und seine Zielfunktion angeben?
+7. erklären, was eine Voronoi-Zerlegung ist und warum k-Means nur konvexe Cluster findet?
+8. die Ellbogen-Methode und k-Means++ erklären?
+9. drei Situationen nennen, in denen k-Means scheitert?
+10. agglomeratives Clustering beschreiben und ein Dendrogramm lesen und schneiden?
+11. Single, Complete, Average und Ward Linkage unterscheiden?
+12. Kernpunkte, Randpunkte und Rauschen bei DBSCAN erklären und sagen, wie man ε wählt?
+13. erklären, was ein Gauß-Mischmodell ist und was „weiche Zuordnung“ bedeutet?
+14. E-Schritt und M-Schritt des EM-Algorithmus beschreiben?
+15. für eine gegebene Situation ein passendes Clustering-Verfahren auswählen und begründen?
+16. die Idee der PCA mit Varianz und Projektionsfehler erklären?
+17. die Rechenschritte der PCA nennen und die erklärte Varianz interpretieren?
+18. erklären, wofür t-SNE und UMAP geeignet sind und wofür nicht?
+19. Punkt- und Kontextanomalien unterscheiden und vier Verfahren der Anomalieerkennung nennen?
+:::
+
+## Quellen {.quellen .scrollable}
+
+::: {#refs}
+:::

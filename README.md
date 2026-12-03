@@ -11,14 +11,16 @@ Slides (reveal.js) and study notes are generated from Markdown with [Quarto](htt
 |---|---|---|
 | 1 What is AI? | [German](kapitel01/kapitel01.html) · [English](kapitel01/kapitel01.en.html) | [German](kapitel01/kapitel01-skript.html) · [English](kapitel01/kapitel01.en-skript.html) |
 | 2 Modelling and machine learning | [German](kapitel02/kapitel02.html) · [English](kapitel02/kapitel02.en.html) | [German](kapitel02/kapitel02-skript.html) · [English](kapitel02/kapitel02.en-skript.html) |
+| 3 Data and training | [German](kapitel03/kapitel03.html) · [English](kapitel03/kapitel03.en.html) | [German](kapitel03/kapitel03-skript.html) · [English](kapitel03/kapitel03.en-skript.html) |
+| 4 Unsupervised learning | [German](kapitel04/kapitel04.html) · [English](kapitel04/kapitel04.en.html) | [German](kapitel04/kapitel04-skript.html) · [English](kapitel04/kapitel04.en-skript.html) |
+| 5 Supervised learning | [German](kapitel05/kapitel05.html) · [English](kapitel05/kapitel05.en.html) | [German](kapitel05/kapitel05-skript.html) · [English](kapitel05/kapitel05.en-skript.html) |
 | 6 Model evaluation | [German](kapitel06/kapitel06.html) · [English](kapitel06/kapitel06.en.html) | [German](kapitel06/kapitel06-skript.html) · [English](kapitel06/kapitel06.en-skript.html) |
 | 7 Neural networks | [German](kapitel07/kapitel07.html) · [English](kapitel07/kapitel07.en.html) | [German](kapitel07/kapitel07-skript.html) · [English](kapitel07/kapitel07.en-skript.html) |
 | 8 Convolutional neural networks | [German](kapitel08/kapitel08.html) · [English](kapitel08/kapitel08.en.html) | [German](kapitel08/kapitel08-skript.html) · [English](kapitel08/kapitel08.en-skript.html) |
 | 9 Sequences and transformers | [German](kapitel09/kapitel09.html) · [English](kapitel09/kapitel09.en.html) | [German](kapitel09/kapitel09-skript.html) · [English](kapitel09/kapitel09.en-skript.html) |
 | 10 LLMs, RAG and AI agents | [German](kapitel10/kapitel10.html) · [English](kapitel10/kapitel10.en.html) | [German](kapitel10/kapitel10-skript.html) · [English](kapitel10/kapitel10.en-skript.html) |
 | 11 Model optimization and deployment | [German](kapitel11/kapitel11.html) · [English](kapitel11/kapitel11.en.html) | [German](kapitel11/kapitel11-skript.html) · [English](kapitel11/kapitel11.en-skript.html) |
-
-More chapters will follow.
+| 12 AI and society | [German](kapitel12/kapitel12.html) · [English](kapitel12/kapitel12.en.html) | [German](kapitel12/kapitel12-skript.html) · [English](kapitel12/kapitel12.en-skript.html) |
 
 ## Using the slides
 
@@ -38,14 +40,14 @@ Optionally the browser remembers the session (switch in the panel, off by defaul
 ## Building it yourself
 
 ```bash
-pip install quarto-cli jupyter matplotlib numpy
-cd kapitel07        # or kapitel01, kapitel02, kapitel06, kapitel08, kapitel09, kapitel10, kapitel11
+pip install quarto-cli jupyter matplotlib numpy scipy scikit-learn
+cd kapitel07        # or any other kapitelNN folder (01–12)
 quarto render
 ```
 
 Each chapter is a separate Quarto project. Content lives in `_inhalt*.de.qmd` / `_inhalt*.en.qmd`, figures are
-generated with Python (`kifig.py`, `mlfig.py`, `nnfig.py`, `evalfig.py`, `cnnfig.py`, `seqfig.py`, `llmfig.py`, `optfig.py`), interactive elements are in `widgets.js`,
-`nnlab_mini.js`, `metriken.js`, `ki.js`, `ml.js`, `cnn.js`, `seq.js`, `llm.js`, `optimierung.js` and `deployment.js`.
+generated with Python (`kifig.py`, `mlfig.py`, `datfig.py`, `unsfig.py`, `supfig.py`, `nnfig.py`, `evalfig.py`, `cnnfig.py`, `seqfig.py`, `llmfig.py`, `optfig.py`, `gesfig.py`), interactive elements are in `widgets.js`,
+`nnlab_mini.js`, `metriken.js`, `ki.js`, `ml.js`, `daten.js`, `unsup.js`, `sup.js`, `cnn.js`, `seq.js`, `llm.js`, `optimierung.js`, `deployment.js` and `ges.js`.
 
 ### Downloads (PDF and PowerPoint)
 

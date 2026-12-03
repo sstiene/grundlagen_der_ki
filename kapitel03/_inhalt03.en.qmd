@@ -1,0 +1,761 @@
+```{python}
+from datfig import *
+L = 'en'
+```
+
+## Learning objectives
+
+::: {.lernziele .zweispaltig}
+In this chapter you will learn:
+
+- [<span class="nr">3.1</span>Data in an ML project](#sec-daten)
+- [<span class="nr">3.2</span>Data collection](#sec-sammlung)
+- [<span class="nr">3.3</span>Data labelling](#sec-labeling)
+- [<span class="nr">3.4</span>Data cleaning](#sec-cleaning)
+- [<span class="nr">3.5</span>Scaling and normalisation](#sec-skalierung)
+- [<span class="nr">3.6</span>Categorical data](#sec-kategorisch)
+- [<span class="nr">3.7</span>Creating and selecting features](#sec-merkmale)
+- [<span class="nr">3.8</span>Dimensionality reduction and overview](#sec-dimred)
+- [<span class="nr">3.9</span>Documenting and sharing data](#sec-doku)
+:::
+
+## 3.1 Data in an ML project {#sec-daten .unterkapitel}
+
+No good model without good data
+
+## Steps in training an AI model
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+pipeline_fig(L, figsize=(12, 3.2))
+```
+:::
+
+- The first five steps are **only about data** – the model comes afterwards
+- The process is **iterative**: poor results usually lead back to the data
+
+::: {.vertiefung}
+In chapter 2 you saw the path from a problem to a model in use. This chapter zooms into the front part of that path. Before a model can be trained, data must be **collected**, **labelled** (for supervised learning), **cleaned** of errors, **brought** into a form the model can use and finally **split** into training, validation and test data. How to split and evaluate properly is the topic of chapter 6; how a neural network is actually trained is shown in chapter 7.
+
+Note the red arrow: the steps are not a straight line. If the evaluation shows that the model fails in certain situations – backlight, say, or a particular weed species – a different model rarely helps; better or additional data for exactly those situations usually does. Experienced teams therefore spend a lot of time analysing model errors and supplying targeted data.
+
+**Further learning**
+
+- 🌐 [Google: Machine Learning Crash Course – Working with numerical data](https://developers.google.com/machine-learning/crash-course/numerical-data)
+:::
+
+## Garbage in, garbage out
+
+- A model learns **exactly what is in the data** – including its errors and gaps
+- “More data” only helps if it is **relevant, correct and diverse**
+- Data work often takes **most of the time** in projects (a commonly quoted figure: about 80 %)
+- Small data problems early on grow into big problems later: **data cascades**
+
+::: {.vertiefung}
+The phrase “garbage in, garbage out” is older than machine learning, but it fits it particularly well. A classical program does what the programmer wrote; a learned model does what the data suggest. If the training images for “healthy” happen to always show a blue sky and those for “diseased” always a cloudy one, the model may learn the weather instead of the disease. A model reliably finds such shortcuts whenever the data offer them.
+
+A Google Research study interviewed practitioners from projects in health, agriculture, environment and finance [@sambasivan2021cascades]. Almost all had experienced **data cascades**: problems that arise early during data collection – inaccurate labels, missing domain expertise, sensors that behave differently in the field than in the lab – and only become visible late, when the model is already in use. The study is titled “Everyone wants to do the model work, not the data work”: data work is seen as less exciting, yet it decides success. The often-quoted figure of 80 % of time spent on data is a rule of thumb from practice, not an exact measurement – but many reports confirm the order of magnitude.
+
+**Further learning**
+
+- 🌐 [Google Research: “Data Cascades in Machine Learning” (blog post on the study)](https://research.google/blog/data-cascades-in-machine-learning/)
+:::
+
+## Data preparation terms
+
+| Area | Typical terms |
+|---|---|
+| **Collecting and integrating** | data collection, data integration |
+| **Cleaning** | data cleaning, data wrangling, outlier detection, imputation |
+| **Preprocessing** | preprocessing, scaling, normalisation, encoding |
+| **Designing features** | feature engineering: extraction, creation, selection |
+| **Extending** | augmentation, synthetic data |
+
+: {.striped}
+
+- In practice the terms are **not used consistently** and overlap
+
+::: {.vertiefung}
+There are many buzzwords around data preparation, and they are often used loosely. The table sorts them roughly: **data collection** and **data integration** mean gathering and merging data from different sources, for example yield data from the combine, soil samples from the lab and satellite images. **Data cleaning** and **data wrangling** mean tidying up: missing values, duplicates, outliers, inconsistent formats. **Imputation** means filling in missing values sensibly.
+
+**Preprocessing** covers transformations a model needs, such as scaling numbers to a similar range or converting categories into numbers (**encoding**). **Feature engineering** means turning raw data into informative features – for example combining two spectral bands into a vegetation index – and leaving out unimportant ones. **Augmentation** artificially extends existing data, for instance with rotated or brightened images (chapter 8). Knowing where these terms belong makes papers and documentation much easier to read.
+:::
+
+## 3.2 Data collection {#sec-sammlung .unterkapitel}
+
+Representative, balanced, legally sound
+
+## What matters when collecting data
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+coverage_fig(L, figsize=(12, 3.4))
+```
+:::
+
+- **Representative**: the data must cover the conditions of deployment
+- **Relevant**: do they contain the information needed to solve the task?
+
+::: {.vertiefung}
+A model can only work reliably in the regions it knows from its training data. The figure shows a typical situation: the images for a weed detector were taken on a few sunny days at an early growth stage. In deployment, however, the camera also runs under cloud, at dusk and on larger plants. The model has never seen examples of these situations and must **extrapolate** – errors are very likely there. Representative data therefore deliberately cover seasons, times of day, weather, sites, varieties, soils and cameras.
+
+**Relevance** is just as important: do the collected features actually contain the information you want to predict? A yield model without weather data will hardly explain differences between years, no matter how many data points it has. Before collecting, it pays to talk to domain experts: what does the outcome depend on, and can we measure it?
+:::
+
+## Class imbalance
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+imbalance_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- Rare classes are often the **most important** ones (thistle, disease, defect)
+- Remedies: collect **more examples** on purpose, weighting, over-/undersampling, suitable **metrics** (chapter 6)
+
+::: {.vertiefung}
+In many real data sets the classes are very unevenly distributed. In images of a maize field almost all plants are maize; some weed species appear only rarely. A model that simply always says “maize” already achieves high **accuracy** – 92 % in the example – and still finds not a single thistle. The same pattern appears for diseases in the barn, machine defects or fraud: the interesting cases are rare. A well-known example from traffic sign recognition: if the data set consists almost entirely of stop signs, the model mainly learns stop signs.
+
+There are several remedies. The best is to **collect examples of the rare classes on purpose**, for instance by recording on heavily infested patches. During training you can **weight** rare classes more strongly or draw them more often (*oversampling*) and frequent ones less often (*undersampling*); augmentation also helps. And you should evaluate the model with metrics that make rare classes visible – recall per class, F1 or MCC instead of accuracy alone (chapter 6). The numbers in the figure are example values.
+:::
+
+## Data and the law
+
+- **Personal data** (photos of people, location data of drivers) → **GDPR**
+- **Machine data**: since 12 Sep 2025 the **EU Data Act** gives users access to the data of their connected devices – including farm machinery
+- **Farm data**: EU code of conduct (2018) – data belong to the farm that generates them
+- Respect the **licences** of public data sets (e.g. CC BY, research only)
+
+::: {.vertiefung}
+Data are not automatically free to use. As soon as people are identifiable – in camera images, via a driver's GPS tracks or in the business data of a sole proprietor – the **General Data Protection Regulation (GDPR)** applies. You then need a legal basis, purpose limitation and data minimisation; blurring people in images or aggregating data often helps.
+
+Much agricultural data is not personal but economically valuable: yield maps, machine data, application maps. The **EU Data Act** has applied since 12 September 2025 and gives users of connected products – explicitly including agricultural machinery – the right to access the data generated by their use and to share them with third parties [@eudataact]. As early as 2018, European associations of the farming and machinery sector published a voluntary **code of conduct**: the rights to data generated on the farm lie with the farm, and use by others requires contractual consent [@eucodeagri]. Anyone using public data sets must also check their **licence** – some allow research only, others require attribution. These notes are no substitute for legal advice.
+
+**Further learning**
+
+- 🌐 [European Commission: Data Act explained](https://digital-strategy.ec.europa.eu/en/factpages/data-act-explained)
+- 📖 [EU Code of conduct on agricultural data sharing (PDF)](https://www.cema-agri.org/images/publications/brochures/EU_Code_of_conduct_on_agricultural_data_sharing_by_contractual_agreement_2020_ENGLISH.pdf)
+:::
+
+## How much data do you need?
+
+:::: {.columns}
+::: {.column width="50%"}
+**It depends …**
+
+- **Model complexity**: many parameters → more data
+- **Data complexity**: how separable, how much variance and how many special cases?
+- **Required accuracy**: the higher, the more data
+:::
+::: {.column width="50%"}
+**Estimating**
+
+- Rules of thumb: e.g. 10 × number of parameters (very rough!)
+- Better **empirically**: train on growing subsets → **learning curve**
+:::
+::::
+
+::: {.fig-h200}
+```{python}
+#| fig-align: center
+learning_curve_fig(L, figsize=(10, 2.9))
+```
+:::
+
+::: {.vertiefung}
+The honest answer to “how much data do I need?” is: it depends. A model with many parameters can learn more but also needs more examples to pin them down sensibly. If the classes are easy to tell apart – ripe and unripe apple – little data suffices; if they are hard to distinguish or there are many special cases, you need far more. And where errors are expensive or dangerous, such as detecting people in front of an autonomous field robot, the requirements rise further.
+
+Rules of thumb such as “ten times as many examples as parameters” or “a few hundred images per class” only give rough orientation; with pretrained networks (transfer learning, chapter 8) far fewer are often enough. A **learning curve** is more reliable: train with 10 %, 20 %, 40 % … of the data and plot the error on validation data. If the curve flattens, more data of the same kind brings little; if it is still falling clearly, collecting more is worthwhile. Large studies show that such curves follow a power law over wide ranges and can therefore be predicted quite well [@hestness2017scaling]. The figure is schematic.
+
+**Further learning**
+
+- 📖 [Hestness et al.: “Deep Learning Scaling is Predictable, Empirically” (2017)](https://arxiv.org/abs/1712.00409)
+:::
+
+## Interactive: learning curve
+
+::: {.nl-aufgabe}
+**Task:** Increase the number of training examples step by step. From when on does more data hardly pay off? Then set 20 % wrong labels and compare k = 1 with k = 15. Why is the training accuracy at k = 1 always 100 %?
+:::
+
+::: {.nn-widget data-widget="lernkurve"}
+:::
+
+::: {.vertiefung}
+The widget trains a **k-nearest-neighbours classifier** (chapter 5): a new point gets the class that is most frequent among its k nearest training points. The two features could be, for example, a vegetation index and leaf temperature, the classes “healthy” (green) and “stressed” (red). The dashed line is the true boundary; close to it the classes are not perfectly separated even in the data. The shaded areas show how the model decides. On the right you see the **learning curve**: the accuracy on 600 clean test points for 10 to 640 training examples.
+
+With little data the boundary is coarse and the test accuracy low; with more data it rises and then levels off. **Wrong labels** (black rings) make it interesting: at k = 1 the model memorises every error, the boundary gets islands, and the test accuracy drops clearly – although the training accuracy stays perfect, because every point is its own nearest neighbour. Larger k average over several neighbours and are more robust to label noise. Label quality and model choice are therefore connected. The data are synthetic.
+:::
+
+## 3.3 Data labelling {#sec-labeling .unterkapitel}
+
+Where the right answers come from
+
+## What is labelling?
+
+- Supervised learning needs the **correct answer** (label) for every example
+- Some labels arise **automatically**: yield from the yield monitor, weight from the scale
+- Often a **human** must create them: are there weeds in the image? Which disease?
+- The approach depends on the **task** (classification, detection, segmentation, regression), the **data type** (image, audio, time series, point cloud, text) and the **degree of automation**
+
+::: {.vertiefung}
+In supervised learning each training example consists of an input and the desired output (chapter 2). This output is called the **label** or annotation. In some cases it comes for free: a combine measures the yield, a scale the weight of an animal, a weather service tomorrow's actual temperature. Labelling is then “free”, but not necessarily error-free – sensors make mistakes too.
+
+In many other cases a human must produce the label. Whether an image shows weeds, which leaf disease is present or whether a cow is lame can only be judged by someone with domain knowledge. How labelling works depends on three things: the **task** (one class per image, boxes around objects, pixel masks or numerical values), the **type of data** (images, audio recordings, sensor time series, 3D point clouds from a lidar, or texts) and how much of it can be automated.
+:::
+
+## Types of annotation
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+annotation_types_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- The **finer** the label, the more information – and the more **expensive**
+- The task determines the label: spot spraying needs at least the **position**, biomass estimation rather the **area**
+
+::: {.vertiefung}
+The same scene can be annotated in very different ways. An **image class** (“contains weeds”) is assigned quickly but does not say where the weeds are. **Bounding boxes** mark each object with a rectangle and are the basis of object detectors such as YOLO (chapter 8). A **segmentation** assigns a class to every pixel and provides the most precise information, for example for leaf area – but costs many times more effort. **Points** at the plant centre are a good compromise if a robot only needs to know where to grip or spray.
+
+The times in the figure are rough orders of magnitude per image; they depend strongly on image content, tool and experience. But they show the principle: with thousands of images, the difference between seconds and minutes amounts to weeks of work. You should therefore clarify beforehand which information the application really needs instead of choosing the most expensive annotation “just to be safe”.
+:::
+
+## Tools and annotation guidelines
+
+- **Tools**: [Label Studio](https://labelstud.io/), [CVAT](https://www.cvat.ai/) (both open source), plus commercial platforms
+- **Annotation guideline**: what exactly counts as a weed? From what size? Half-hidden plants?
+- **Measure quality**: have **two people** label the same images → agreement (e.g. Cohen's κ)
+- Collect unclear cases and **sharpen** the guideline
+
+::: {.vertiefung}
+There are specialised tools for annotation. **Label Studio** and **CVAT** (Computer Vision Annotation Tool) are freely available, run locally or on a server and support classes, boxes, polygons, points and often audio, text or video. They export to common formats such as COCO or YOLO and offer features for teamwork and quality control.
+
+More important than the tool is a clear **annotation guideline**. If one person marks half-hidden weeds and the other does not, the model learns contradictions. A good guideline defines the classes, includes borderline cases with example images and is extended during the project. Quality can be measured by having two people label a sample independently and computing their **agreement**. A common measure is **Cohen's kappa** κ, which corrects the observed agreement for the agreement expected by chance: κ = 1 means perfect agreement, κ = 0 no better than chance. Where even experts disagree, a model cannot become more reliable than its labels.
+
+**Further learning**
+
+- 🌐 [Label Studio – open-source annotation tool](https://labelstud.io/)
+- 🌐 [CVAT – Computer Vision Annotation Tool](https://www.cvat.ai/)
+:::
+
+## Manual, semi-automatic, automatic
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+labeling_modes_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- **Manual**: time-consuming, expensive – and expert knowledge is scarce
+- **Semi-automatic**: model n pre-labels, a human corrects → basis for model n+1
+- **Automatic**: a large base model generates the labels for a small target model
+
+::: {.vertiefung}
+**Manual labelling** gives the best quality with a good guideline, but it is slow and expensive. Some tasks can only be done reliably by a few experts – recognising early disease symptoms, for instance. Simple tasks are often outsourced to click workers, frequently for very low pay; chapter 12 returns to this ethical side of AI development.
+
+In **semi-automatic labelling** development runs in rounds. A first small data set is used to train model 1. It proposes labels for new images, a human only checks and corrects them, and the larger data set yields model 2. Checking is much faster than drawing from scratch. It becomes particularly efficient when the model presents exactly the images it is most uncertain about (*active learning*). In **automatic labelling** a large general base model takes over the annotation completely; that is the topic of the next slide.
+:::
+
+## Automatic labelling with foundation models
+
+- **Segment Anything (SAM)** segments arbitrary objects on a click or automatically
+- Combined with a model that **understands text**: “segment all weeds”
+- Tools such as **Autodistill**: base model labels → small target model (e.g. YOLO) is trained
+- **Question:** if the base model can do this – why not deploy it directly?
+
+::: {.fragment}
+- Base models are **large and slow** – on the spray boom every millisecond counts
+- The target model is **specialised**, runs on **edge hardware** (chapter 11) and can be improved in a targeted way
+- Automatic labels contain errors → **check samples**
+:::
+
+::: {.vertiefung}
+For some years now there have been very large image models, pretrained on huge amounts of data, that solve many tasks without task-specific training. One example is Meta's **Segment Anything (SAM)**: the model was trained on more than a billion masks on around 11 million images and can cut out objects on a click or automatically [@kirillov2023sam]. How this data set was created is interesting: SAM itself helped with annotation, and the annotations improved the next model – exactly the semi-automatic approach from the previous slide, on a very large scale. Combining SAM with a model that links image content and text allows labelling by language: “segment all weeds”.
+
+Tools such as **Autodistill** implement this idea as a workflow [@autodistill]: a large base model labels a folder of images, and a small target model is trained with these labels. Why not use the base model directly? Because it is usually too large and too slow for use on the machine, would need an internet connection or expensive hardware, and is often not precise enough for special questions – millet or young maize? The small target model learns exactly one task, runs in real time on edge hardware and can be improved with corrected labels. This is called **distillation**: knowledge is transferred from a large to a small model. Automatically generated labels should always be spot-checked, though.
+
+**Further learning**
+
+- 📖 [Kirillov et al.: “Segment Anything” (ICCV 2023)](https://arxiv.org/abs/2304.02643)
+- 🌐 [Autodistill on GitHub](https://github.com/autodistill/autodistill)
+:::
+
+## Label errors are normal
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+label_error_fig(L, figsize=(12, 3.2))
+```
+:::
+
+- 10 well-known benchmarks: on average **≥ 3.3 %** wrong test labels, ImageNet **about 6 %** → the ranking of models can flip
+- Suspicious: examples where the model **confidently disagrees** → check them specifically
+
+::: {.vertiefung}
+In 2021, Northcutt, Athalye and Mueller examined the test sets of ten very widely used benchmarks for images, text and audio [@northcutt2021labelerrors]. An algorithm flagged suspicious examples, and humans checked them. Result: on average at least 3.3 % of the test examples were mislabelled, in the ImageNet validation set about 6 %. With corrected labels even the ranking of models changed: a smaller network suddenly performed better than a larger one.
+
+The idea behind such tools (*confident learning*, e.g. the cleanlab library) is simple: train a model – with cross-validation, so that it does not know the example by heart – and look for examples where it predicts a different class than the label with high confidence. The figure shows this schematically: for correctly labelled examples the model usually gives the label a high probability, for mislabelled ones a low probability. Examples in the orange region are candidates for label errors – or particularly difficult cases worth looking at anyway. For your own projects this means: never trust labels blindly, check samples regularly and inspect the **test data** especially carefully, because they are what the model's quality is measured on.
+
+**Further learning**
+
+- 🌐 [labelerrors.com – gallery of label errors in well-known data sets](https://labelerrors.com)
+- 📖 [Northcutt et al.: “Pervasive Label Errors in Test Sets …” (NeurIPS 2021)](https://arxiv.org/abs/2103.14749)
+:::
+
+## Synthetic data
+
+::: {.fig-h220}
+```{python}
+#| fig-align: center
+synthetic_fig(L, figsize=(12, 3.0))
+```
+:::
+
+- Data from **simulation or rendering**: labels for free and pixel-exact – also for **rare, dangerous situations**
+- **Domain randomisation**: vary lighting, colours, backgrounds at random
+- Problem: **reality gap** (*sim-to-real gap*) → mix with real data and **test on real data**
+
+::: {.vertiefung}
+Instead of taking images and labelling them laboriously, you can also generate them. In a 3D simulation, plants, soil, lighting and camera can be set at will, and because the scene is known, the labels – boxes, masks, distances – are available automatically and without errors. This is especially valuable for situations that are rare or dangerous: a child in tall grass in front of an autonomous vehicle, a fawn in front of the mower or unusual weather.
+
+The catch is the **reality gap**: simulated images look different from real ones, and a model trained only on synthetic data often fails on details such as motion blur, dust or camera noise. **Domain randomisation** helps: you vary colours, textures, lighting and backgrounds so strongly that the real world is just one more variant for the model. In practice synthetic data are mixed with real data. What is indispensable is that the **evaluation is done on real data** – otherwise you only measure how well the model knows the simulation.
+:::
+
+## 3.4 Data cleaning {#sec-cleaning .unterkapitel}
+
+Finding errors before the model learns them
+
+## Typical data problems
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+cleaning_problems_fig(L, figsize=(12, 3.2))
+```
+:::
+
+- **Missing values**, **duplicates and inconsistencies**, **outliers**, **wrong formats and units**
+- First step: **look at** the data – histograms, time series, maps, samples
+
+::: {.vertiefung}
+Real data are rarely clean. **Missing values** occur when a sensor fails, a radio link drops or a form field remains empty. **Duplicates** arise when files are merged or a device stores records twice; **inconsistencies** are different spellings of the same thing – “field 12” and “Field12 ” with a trailing space. **Outliers** can be genuine extremes or measurement errors, such as a yield of zero while turning or a jump caused by a jolt. And **formats and units** differ: dates in German or international notation, yield in t/ha, dt/ha or kg/ha, decimal comma or point.
+
+Before correcting anything you should **look at** the data: histograms reveal implausible values, time series gaps and jumps, maps spatial errors. Libraries such as pandas make this possible with a few lines. Every correction should be documented and recorded as code so that it can be repeated for new data and remains traceable.
+:::
+
+## Missing values and outliers
+
+:::: {.columns}
+::: {.column width="50%"}
+**Missing values**
+
+- **Delete** rows – if there are few and they are missing at random
+- **Impute**: mean, median, interpolation (time series), neighbouring values, a model
+- Often helpful: an extra feature **“was missing”**
+:::
+::: {.column width="50%"}
+**Outliers**
+
+- Detect: **z-score** $|x-\mu|/\sigma > 3$, **interquartile range**, domain limits (yield > 20 t/ha?)
+- Ask: **measurement error or genuine extreme?**
+- Remove or correct errors, **keep** genuine extremes
+:::
+::::
+
+::: {.vertiefung}
+For **missing values** the simplest solution is to delete the affected rows. That is acceptable if only a few values are missing and they are missing at random. But if values are missing systematically – because the soil moisture sensor fails in frost, say – deleting distorts the data: the model then lacks exactly the frost days. Alternatively the values are filled in (**imputation**): with the mean or median of the column, by interpolation between neighbouring values for time series, or with a separate model that estimates the missing value from the other features. An additional feature “value was missing” lets the model take the absence itself into account.
+
+There are simple rules for **outliers**: the **z-score** measures how many standard deviations a value lies from the mean; values beyond 3 are considered suspicious. More robust is the rule based on the **interquartile range** (IQR): a value is suspicious if it lies more than 1.5 times the IQR below the first or above the third quartile. Domain limits are even better. The decisive question is whether an outlier is an error or a genuine, if rare, value. A record yield on a well-supplied patch is valuable information; deleting it teaches the model that such yields do not exist.
+:::
+
+## Example: cleaning yield maps
+
+::: {.fig-h220}
+```{python}
+#| fig-align: center
+yield_pass_fig(L, figsize=(12, 3.0))
+```
+:::
+
+- Yield monitor: flow, moisture, speed, GPS – **one point per second**
+- Often **10 to 50 %** of the points are faulty → filters, e.g. in **Yield Editor** (USDA)
+
+::: {.vertiefung}
+Yield maps are one of the most important data sources in precision farming – and a prime example of data cleaning. The yield monitor measures the grain flow in the elevator, converts it to t/ha using driving speed and cutting width, and tags each value with a GPS position. The figure shows one pass over time. Systematic errors arise: at the start of a pass it takes a few seconds for grain to reach the sensor (**fill delay**), so the first points are too low; at the end the header is lifted. During **turning** on the headland the combine drives slowly without yield. **Sensor spikes** come from jolts or blockages, **GPS jumps** from poor reception, and a partly used cutting width leads to values that are too low.
+
+Sudduth and Drummond report that experts often classify 10 to 50 % of the observations in yield data sets as faulty [@sudduth2007yieldeditor]. Their freely available **Yield Editor** software from the US Department of Agriculture offers filters for this: minimum and maximum speed, delay times at the start and end of passes, limits for the yield and statistical outlier filters. On the next slide you can try such filters yourself.
+
+**Further learning**
+
+- 📖 [Sudduth & Drummond: “Yield Editor: Software for Removing Errors from Crop Yield Maps” (Agronomy Journal, 2007)](https://doi.org/10.2134/agronj2006.0326)
+:::
+
+## Interactive: cleaning a yield map
+
+::: {.nl-aufgabe}
+**Task:** Switch on the filters one after another. Which filter removes the most faulty points? How many points do you need to trim at the start of each pass? What happens if you set the outlier filter very strictly (|z| > 1.5)?
+:::
+
+::: {.nn-widget data-widget="ertragskarte"}
+:::
+
+::: {.vertiefung}
+The map shows the raw data of a simulated combine on a 300 × 200 m field: 22 passes with a 9 m working width, alternately back and forth, one point roughly every three metres. The colour shows the measured yield. The typical errors are built in: headland turns, fill delay at the start and header lift at the end of each pass, individual sensor spikes and drops, GPS jumps outside the field and records stored twice. Red crosses mark removed points. Because the data are simulated, the widget knows the true yield and can count how many faulty points are left and how many good points you deleted by mistake.
+
+You will see that each filter catches a particular type of error and that the order of the steps matters: a z-score filter on the raw data is distorted by the many zero values of the headland turns. The outlier filter works iteratively: it computes mean and standard deviation, removes all points beyond the limit and repeats this three times. If it is set too strictly, it also removes genuine differences, such as the weaker patch in the south-east of the field – the map becomes smoother but wrong, and the mean yield is overestimated. Good data cleaning is therefore always a trade-off between “removing errors” and “preserving information”.
+:::
+
+## 3.5 Scaling and normalisation {#sec-skalierung .unterkapitel}
+
+Making features comparable
+
+## Why scale?
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+scaling_fig(L, figsize=(12, 3.4))
+```
+:::
+
+- Precipitation: **450–850 mm**, pH: **5–7.5** → the distance is dominated by precipitation
+- Affects all **distance-based** methods (k-means, k-NN, SVM) and the **training** of neural networks
+
+::: {.vertiefung}
+Imagine you want to group sites by similarity and have two features: annual precipitation in millimetres and soil pH. Two sites with 600 and 700 mm differ by 100 units; two sites with pH 5.5 and 7.0 only by 1.5 units – although the pH difference is agronomically much larger. A method that computes distances therefore sees almost only precipitation. In the left panel, the five nearest neighbours of the red star are sites with similar precipitation but partly very different pH. After scaling, the right neighbours are found.
+
+The same problem occurs in the house-buying example when living area (m²) and price (€) are clustered together: price dominates every distance measure. Affected are k-means and hierarchical clustering (chapter 4), k-nearest neighbours and support vector machines (chapter 5) and principal component analysis. Neural networks also train much better with scaled inputs, because otherwise gradient descent takes large steps in one direction and tiny ones in another (chapter 7). Decision trees, by contrast, are insensitive to scaling because they compare each feature separately with a threshold.
+:::
+
+## Min-max scaling and z-score
+
+:::: {.columns}
+::: {.column width="50%"}
+**Min-max** → range [0, 1]
+
+$$x' = \frac{x - x_{\min}}{x_{\max} - x_{\min}}$$
+
+- intuitive, bounds known
+- **sensitive to outliers**
+:::
+::: {.column width="50%"}
+**z-score** (standardisation)
+
+$$z = \frac{x - \mu}{\sigma}$$
+
+- mean 0, standard deviation 1
+- default for many methods; **robust** scaling: median and IQR
+:::
+::::
+
+```python
+from sklearn.preprocessing import MinMaxScaler, StandardScaler
+X = [[600, 5.6], [700, 7.0], [520, 6.1]]          # precipitation (mm), pH
+print(MinMaxScaler().fit_transform(X))           # each column to [0, 1]
+print(StandardScaler().fit_transform(X))         # each column: mean 0, std 1
+```
+
+::: {.vertiefung}
+**Min-max scaling** shifts and squeezes each feature so that the smallest value becomes 0 and the largest 1. This is intuitive and sensible when the bounds are fixed, such as pixel values from 0 to 255. But a single extreme value spoils the result: if one site has 2300 mm, all the others are squeezed into a small range.
+
+**Standardisation** (z-score) subtracts the mean $\mu$ and divides by the standard deviation $\sigma$. Afterwards every feature has mean 0 and standard deviation 1; a value of 2 means “two standard deviations above average”. This is the most common default. With strong outliers, **robust scaling** with median and interquartile range is better because these statistics are hardly affected by individual extremes. In scikit-learn the classes are called `MinMaxScaler`, `StandardScaler` and `RobustScaler` [@sklearnpre]. For strongly skewed distributions, such as daily precipitation amounts, a logarithm beforehand often helps.
+
+**Further learning**
+
+- 🌐 [scikit-learn: Preprocessing data](https://scikit-learn.org/stable/modules/preprocessing.html)
+- 🌐 [Google ML Crash Course: Normalization](https://developers.google.com/machine-learning/crash-course/numerical-data/normalization)
+:::
+
+## Interactive: scaling and clustering
+
+::: {.nl-aufgabe}
+**Task:** Watch how k-means splits the sites into two groups without scaling. Then switch on min-max and z-score. Finally add the outlier: what happens to the scaled pH values, and why does none of the scalings help?
+:::
+
+::: {.nn-widget data-widget="skalierung"}
+:::
+
+::: {.vertiefung}
+The 50 sites belong to two soil groups: acidic soils around pH 5.6 (circles) and calcareous soils around pH 7.0 (squares). Precipitation is distributed the same way in both groups and carries no information about the group. **k-means** (chapter 4) is to split the sites into two clusters without knowing the groups; the colours show the result, the triangles the cluster centres. The plot draws both axes on the same scale – the way a distance-based method “sees” the data.
+
+Without scaling, k-means cuts along precipitation, because that is where the distances are large, and matches the soil groups only by chance. After min-max or z-score scaling both features carry equal weight, and the groups are separated cleanly. The outlier – a measurement error with pH 12 – reveals two weaknesses at once: min-max scaling squeezes the remaining pH values into a small range, so precipitation dominates again. And k-means itself is sensitive to outliers, because every point enters the cluster score quadratically: the distant point claims a cluster centre of its own. That is why cleaning (section 3.4) comes before scaling. Robust methods such as scaling with median and interquartile range soften the first effect but do not replace cleaning. The data are synthetic.
+:::
+
+## Fit scaling on the training data only
+
+::: {.fig-h220}
+```{python}
+#| fig-align: center
+fit_transform_fig(L, figsize=(12, 3.0))
+```
+:::
+
+```python
+from sklearn.pipeline import make_pipeline
+model = make_pipeline(StandardScaler(), LogisticRegression())
+model.fit(X_train, y_train)       # the scaler learns μ and σ from the training data only
+model.score(X_test, y_test)       # test data are transformed with the same μ, σ
+```
+
+::: {.vertiefung}
+Mean and standard deviation are also parameters learned from data. If they are computed from the entire data set, information from the test data flows into training – an example of **data leakage** (chapter 6). The effect is usually small for scaling, but for other steps such as feature selection or imputation it can be considerable: the model looks better in the test than it will be in use.
+
+The rule is therefore: every preparation step that learns something from data is **fitted on the training data only** (`fit`) and then **applied** with the same parameters to validation, test and later deployment data (`transform`). In deployment the model must receive exactly the same preparation as in training – the parameters are therefore saved together with the model. In scikit-learn a **pipeline** takes care of this automatically, including during cross-validation [@sklearnpre].
+:::
+
+## 3.6 Categorical data {#sec-kategorisch .unterkapitel}
+
+Turning categories into numbers
+
+## Label encoding and one-hot encoding
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+encoding_fig(L, figsize=(12, 3.0))
+```
+:::
+
+- Models compute with **numbers** – soil type, variety or farm must be **encoded**
+- **Ordinal** (natural order, e.g. infestation level low/medium/high) → numbers 0, 1, 2
+- **Nominal** (no order, e.g. variety) → **one-hot**: one 0/1 column per category
+
+::: {.vertiefung}
+Many features are not numbers but categories: soil type, variety, district, previous crop. Computing models, however, need numbers. The obvious solution, **label encoding**, simply numbers the categories: sand = 0, loam = 1, clay = 2. That is harmless for decision trees, which only compare thresholds. For linear models, k-NN or neural networks, however, it creates an artificial order: clay would be “twice as much” as loam, and the distance between sand and clay twice that between sand and loam.
+
+For categories without a natural order (**nominal**) one therefore uses **one-hot encoding**: each category gets its own column that is 1 if the category applies and 0 otherwise. All categories then have the same distance to each other. If a feature has a genuine order (**ordinal**), such as the infestation levels “low”, “medium”, “high” or soil quality classes, it may be encoded as 0, 1, 2 – the order is then information, not distortion. In scikit-learn the tools are called `OneHotEncoder` and `OrdinalEncoder` [@sklearnpre].
+:::
+
+## Many categories and unknown values
+
+- One-hot with **many categories** (thousands of farms, hundreds of varieties) → very many, almost empty columns
+- Alternatives: merge rare categories into **“other”**, **target encoding** (mean target per category, beware of leakage!), **embeddings** (chapter 9)
+- A **new variety** turns up in deployment → the encoder must be able to handle it
+
+::: {.vertiefung}
+One-hot encoding reaches its limits when a feature has very many values. With 3000 farms you get 3000 columns that are 0 almost everywhere, and there are hardly any examples for rare farms. A simple remedy is to merge rare categories into “other”. **Target encoding** replaces each category with the mean target value observed for it in the training data – the mean yield of a variety, for example. This is compact but must be computed strictly from training data only, otherwise the solution is already contained in the feature. Neural networks often learn **embeddings** for categories: short vectors of numbers in which similar categories lie close together (chapter 9).
+
+A practical problem: in deployment a category may appear that did not exist in training, such as a new variety. An encoder that crashes then brings the whole application down. You therefore define what should happen – for example set all columns to 0 or choose “other”; in scikit-learn this is done with `handle_unknown='ignore'`.
+:::
+
+## 3.7 Creating and selecting features {#sec-merkmale .unterkapitel}
+
+Feature engineering
+
+## Creating features: example NDVI
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+ndvi_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- Translate domain knowledge into a **feature**: healthy plants absorb red and reflect near infrared
+- More examples: **growing degree days** instead of daily temperatures, **days since sowing**, **slope** from an elevation model
+
+::: {.vertiefung}
+**Feature engineering** means turning raw data into features that are informative for the task. A classic from remote sensing is the **NDVI** (normalised difference vegetation index). Chlorophyll strongly absorbs red light, while leaf tissue strongly reflects near infrared. The index $\text{NDVI} = (NIR - Red)/(NIR + Red)$ condenses this into one number between −1 and 1: dense, vigorous stands score high, bare soil low [@tucker1979ndvi]. For the Sentinel-2 satellite, bands B4 (red, 665 nm) and B8 (near infrared, 842 nm) are used. Thanks to the normalisation, the NDVI is less sensitive to brightness differences than the individual bands. The figure is synthetic.
+
+More examples: for plant development, **growing degree days** (the sum of daily mean temperatures above a base temperature) are more informative than individual daily temperatures. A date becomes “days since sowing” or the day of the year, an elevation model becomes slope and aspect. For classical methods (chapter 5), good feature engineering is often more important than the choice of model. Deep neural networks learn features from raw data themselves (chapters 7 and 8) – but need considerably more data to do so.
+
+**Further learning**
+
+- 🌐 [USGS: Sentinel-2 bands and resolutions](https://www.usgs.gov/centers/eros/science/usgs-eros-archive-sentinel-2)
+:::
+
+## Correlated features
+
+::: {.fig-h340}
+```{python}
+#| fig-align: center
+correlation_fig(L, figsize=(12, 4.0))
+```
+:::
+
+- **Pearson correlation** $r \in [-1, 1]$: strength of a **linear** relationship
+- Strongly correlated features carry **the same information** (temperature ↔ growing degree days) → one is often enough
+
+::: {.vertiefung}
+Often several features describe the same underlying quantity from different angles: temperature and growing degree days, precipitation and soil moisture, height in centimetres and in metres. The **Pearson correlation coefficient** $r$ measures how strongly two features are linearly related: $r = 1$ means perfectly in step, $r = -1$ perfectly opposite, $r = 0$ no linear relationship. The correlation matrix shows all pairs at a glance.
+
+Strongly correlated features are **redundant**: they add hardly any information but make the model larger, slower and – for linear models – numerically unstable, because the weights can compensate for each other. One usually keeps one of them. Two caveats are important: correlation only captures **linear** relationships – an optimum, like the yield response to nitrogen, can have an $r$ close to 0. And correlation is not causation: the fact that two quantities rise together does not mean that one causes the other. The data in the figure are synthetic.
+:::
+
+## Feature selection: filter, wrapper, embedded
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+selection_methods_fig(L, figsize=(12, 3.2))
+```
+:::
+
+- **RFE** (recursive feature elimination): train → remove the least important feature → repeat
+- **L1 regularisation** sets the weights of unimportant features to **exactly 0** (chapters 5 and 7)
+
+::: {.vertiefung}
+The goal of **feature selection** is a smaller model with less redundancy that trains faster, is less prone to overfitting and is easier to understand. There are three families [@sklearnfs]. **Filter methods** rate each feature individually with a statistic, without training a model – such as the correlation with the target, a χ² test for categorical features or an analysis of variance (ANOVA). They are fast but miss features that only work in combination.
+
+**Wrapper methods** try out subsets of features and evaluate each with a trained model. **Forward selection** adds, step by step, the feature that helps most; **backward selection** and the related **recursive feature elimination (RFE)** start with all features and remove the least important one each time. This is more accurate but needs many training runs. **Embedded methods** select during training: **L1 regularisation** (lasso) penalises the sum of the absolute weights and pushes unimportant weights to exactly zero; decision trees and random forests provide an **importance** per feature. As with scaling, selection belongs in the pipeline and is determined on training data only.
+
+**Further learning**
+
+- 🌐 [scikit-learn: Feature selection](https://scikit-learn.org/stable/modules/feature_selection.html)
+- 🌐 [TensorFlow Playground – try L1 regularisation](https://playground.tensorflow.org)
+:::
+
+## 3.8 Dimensionality reduction and overview {#sec-dimred .unterkapitel}
+
+Fewer features, as little information loss as possible
+
+## Select or transform?
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+select_vs_project_fig(L, figsize=(12, 3.4))
+```
+:::
+
+- **Feature selection** keeps some of the original features
+- **Dimensionality reduction** forms **new** features as combinations of the old ones – goal: as little information loss as possible
+- Methods: **PCA** (chapter 4), SVD, t-SNE/UMAP, autoencoders (chapter 7)
+
+::: {.vertiefung}
+Feature selection and dimensionality reduction pursue the same goal – fewer features, a simpler model – but proceed differently. **Selection** keeps some features unchanged and discards the others. **Dimensionality reduction** creates new features that are mixtures of the old ones. In the figure, two features are strongly correlated. Keeping only $x_1$ retains 62 % of the total variance. Projecting the points onto the direction in which they spread most retains 94 % – also with only one feature $z_1$.
+
+This method is called **principal component analysis** (PCA) and is covered in detail in chapter 4. Other techniques are singular value decomposition (SVD), non-linear methods such as t-SNE and UMAP, which mainly serve to visualise high-dimensional data, and autoencoders, neural networks that force data through a bottleneck. The price of transformation: the new features are harder to interpret than “precipitation” or “pH”.
+:::
+
+## Where techniques belong
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+techniques_map_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- A method does **not belong in just one drawer** – it depends on **how it is used**
+- PCA can be **preprocessing**, **unsupervised learning** or **visualisation**
+
+::: {.vertiefung}
+Textbooks like to sort methods into drawers: clustering is unsupervised learning, decision trees are supervised learning. In practice, however, the same techniques are used for different purposes. **PCA** can be a stand-alone unsupervised method that reveals structure in data; it can be a **preprocessing step** that condenses a hundred spectral bands into ten features before a classifier is trained; or it serves **visualisation** by plotting the first two components as a scatter plot.
+
+Likewise, the result of a k-means clustering – “this point belongs to soil zone 3” – can enter a supervised model as an additional feature, and the feature importance of a decision tree can be used for feature selection for an entirely different model. Knowing these connections lets you combine methods flexibly. In chapters 4 and 5 you will get to know the most important of them in more detail.
+:::
+
+## 3.9 Documenting and sharing data {#sec-doku .unterkapitel}
+
+Making data traceable and reusable
+
+## Datasheets and FAIR principles
+
+::: {.fig-h220}
+```{python}
+#| fig-align: center
+fair_fig(L, figsize=(12, 2.6))
+```
+:::
+
+- **Datasheets for datasets**: why, how, when, by whom collected? Suitable for which purposes – and for which not?
+- **FAIR**: findable, accessible, interoperable, reusable
+- **FAIRagro** (NFDI): research data infrastructure for agrosystems research
+- **Versioning**: which data version is in which model? (chapter 11)
+
+::: {.vertiefung}
+A data set without a description is hardly usable for others – or for yourself a year later. Gebru and colleagues therefore propose shipping every data set, like an electronic component, with a **datasheet** [@gebru2021datasheets]. It answers questions such as: why was the data set created? What does it contain, and what is missing? How, when, where and by whom were the data collected and labelled? Which preprocessing was applied? Which tasks is it suitable for, and where is caution needed? A weed data set from Australia, for example, says little about weeds in Lower Saxony.
+
+For research data the **FAIR principles** have become established [@wilkinson2016fair]: data should be **findable** (persistent identifier such as a DOI, good metadata), **accessible** (retrievable via open protocols, with login if necessary), **interoperable** (standard formats and vocabularies) and **reusable** (clear licence and provenance). FAIR does not automatically mean open – confidential farm data can also be managed in a FAIR way. In Germany, the **FAIRagro** consortium of the National Research Data Infrastructure (NFDI) has been building such an infrastructure for agrosystems research since 2023 [@fairagro]. And in your own project you should **version** data so that you can always trace which data state a model was trained on (chapter 11).
+
+**Further learning**
+
+- 📖 [Gebru et al.: “Datasheets for Datasets” (Communications of the ACM, 2021)](https://arxiv.org/abs/1803.09010)
+- 📖 [Wilkinson et al.: “The FAIR Guiding Principles …” (Scientific Data, 2016)](https://doi.org/10.1038/sdata.2016.18)
+- 🌐 [FAIRagro – NFDI consortium for agrosystems research](https://www.fairagro.net)
+:::
+
+## Using public data sets
+
+| Data set | Content | Note |
+|---|---|---|
+| **DeepWeeds** | 17,509 images, 8 weed species + negative class, Australia | CC BY 4.0 |
+| **PlantVillage** | leaf images with diseases, lab background | chapter 8: reality gap! |
+| **Sentinel-2** | satellite images, 13 bands, 10–60 m, every few days | Copernicus, free |
+
+: {.striped}
+
+- Advantage: **quick start**, comparison with other work
+- Check: **licence**, **provenance**, does the **distribution** match my deployment?
+
+::: {.vertiefung}
+Public data sets are a good starting point: you can try out methods before your own data are available and compare results with published work. **DeepWeeds** contains 17,509 images of eight weed species from the rangelands of northern Australia, taken under field conditions with natural backgrounds, plus images without these species; images and labels are licensed under CC BY 4.0 [@olsen2019deepweeds]. **PlantVillage** shows leaves with diseases against a uniform background – models achieve very high accuracies on it that do not transfer to field images (chapter 8). The **Sentinel-2** satellites of the European Copernicus programme provide freely available multispectral images with up to 10 m resolution.
+
+Three questions are worth asking before use. First, the **licence**: is commercial use allowed, must the source be credited? Second, the **provenance**: how and by whom was it labelled, is there a datasheet? Third, the **distribution**: do species, cameras, lighting and growth stages match my application? Usually a public data set is a good starting point for pretraining or first experiments but does not replace your own data from the deployment area.
+
+**Further learning**
+
+- 📖 [Olsen et al.: “DeepWeeds” (Scientific Reports, 2019)](https://www.nature.com/articles/s41598-018-38343-3)
+- 🌐 [Copernicus Data Space Ecosystem – access to Sentinel data](https://dataspace.copernicus.eu/)
+:::
+
+## Chapter 3 at a glance
+
+:::: {.columns}
+::: {.column width="62%"}
+- **Data first**: collect, label, clean, prepare, split
+- Collect **representative** and **balanced** data, respect the law
+- A **learning curve** shows whether more data helps
+- **Labels**: guideline, double annotation, semi-/automatic
+- **Cleaning**: missing values, duplicates, outliers, formats
+- **Scale** (min-max, z-score) – `fit` on training data only
+- **Encode**: ordinal or one-hot
+- **Features**: create (NDVI), select, reduce
+- **Document**: datasheets, FAIR
+:::
+::: {.column width="38%"}
+**Good resources for further learning**
+
+- 🌐 [Google ML Crash Course](https://developers.google.com/machine-learning/crash-course/numerical-data)
+- 🌐 [scikit-learn: Preprocessing](https://scikit-learn.org/stable/modules/preprocessing.html)
+- 🌐 [labelerrors.com](https://labelerrors.com)
+- 📖 [Datasheets for Datasets](https://arxiv.org/abs/1803.09010)
+:::
+::::
+
+::: {.vertiefung}
+**Self-check** – can you …
+
+1. name the steps from data collection to a trained model in the right order?
+2. explain what “garbage in, garbage out” and “data cascades” mean?
+3. explain with an example why training data must be representative?
+4. explain why high accuracy can be misleading with imbalanced classes, and name two remedies?
+5. briefly describe the relevance of the GDPR and the EU Data Act for farm data?
+6. describe how a learning curve is used to estimate whether more data helps?
+7. distinguish four types of image annotation and say which one an application needs?
+8. explain what an annotation guideline and double annotation are for?
+9. distinguish manual, semi-automatic and automatic labelling?
+10. explain why a large base model is used for labelling but a small target model is deployed?
+11. name typical errors in yield maps and how to detect them?
+12. weigh up imputation against deleting missing values?
+13. compute min-max scaling and the z-score and explain which methods need scaling?
+14. explain why scaling parameters are determined from training data only?
+15. distinguish label encoding and one-hot encoding and say when each fits?
+16. explain the NDVI as an example of feature engineering?
+17. distinguish filter, wrapper and embedded methods of feature selection?
+18. explain the difference between feature selection and dimensionality reduction?
+19. name the FAIR principles and say what belongs in a datasheet?
+:::
+
+## References {.quellen .scrollable}
+
+::: {#refs}
+:::

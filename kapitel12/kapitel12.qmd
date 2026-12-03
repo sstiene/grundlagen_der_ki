@@ -1,0 +1,28 @@
+---
+title: "Kapitel 12 · KI & Gesellschaft"
+subtitle: "Grundlagen der Künstlichen Intelligenz"
+author: "Prof. Dr. Stefan Stiene · Hochschule Osnabrück"
+lang: de
+bibliography: literatur.bib
+format:
+  revealjs:
+    theme: [default, hsos.scss]
+    logo: bilder/hs-logo.png
+    footer: "Prof. Dr. Stefan Stiene · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de) · [English version](kapitel12.en.html) · [📖 Lernskript](kapitel12-skript.html)"
+    slide-number: c/t
+    controls-layout: bottom-right
+    menu: {side: left, numbers: true}
+    chalkboard: {theme: whiteboard}
+    width: 1280
+    height: 720
+    hash: true
+    fig-format: svg
+    html-math-method:
+      method: mathjax
+      url: libs/mathjax/tex-svg-full.js
+    include-after-body: widgets.html
+execute:
+  echo: false
+---
+
+{{< include _inhalt12.de.qmd >}}

@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-02T22:12:31.624406</dc:date>
+    <dc:date>2026-12-02T22:27:59.476275</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -40,7 +40,7 @@ Q 96.729153 41.7744 96.729153 48.8304
 L 96.729153 141.9696 
 Q 96.729153 149.0256 103.949247 149.0256 
 z
-" clip-path="url(#p6924492a41)" style="fill: #dce8fb"/>
+" clip-path="url(#p3ad4747680)" style="fill: #dce8fb"/>
    </g>
    <g id="patch_3">
     <path d="M 392.752967 149.0256 
@@ -53,7 +53,7 @@ Q 385.532874 41.7744 385.532874 48.8304
 L 385.532874 141.9696 
 Q 385.532874 149.0256 392.752967 149.0256 
 z
-" clip-path="url(#p6924492a41)" style="fill: #dff2e7"/>
+" clip-path="url(#p3ad4747680)" style="fill: #dff2e7"/>
    </g>
    <g id="patch_4">
     <path d="M 103.949247 265.4496 
@@ -66,7 +66,7 @@ Q 96.729153 158.1984 96.729153 165.2544
 L 96.729153 258.3936 
 Q 96.729153 265.4496 103.949247 265.4496 
 z
-" clip-path="url(#p6924492a41)" style="fill: #fce6cf"/>
+" clip-path="url(#p3ad4747680)" style="fill: #fce6cf"/>
    </g>
    <g id="patch_5">
     <path d="M 392.752967 265.4496 
@@ -79,7 +79,7 @@ Q 385.532874 158.1984 385.532874 165.2544
 L 385.532874 258.3936 
 Q 385.532874 265.4496 392.752967 265.4496 
 z
-" clip-path="url(#p6924492a41)" style="fill: #e8dcf2"/>
+" clip-path="url(#p3ad4747680)" style="fill: #e8dcf2"/>
    </g>
    <g id="patch_6">
     <path d="M 389.142921 267.2136 
@@ -93,7 +93,7 @@ L 381.922828 260.1576
 Q 381.922828 267.2136 389.142921 267.2136 
 L 389.142921 267.2136 
 z
-" clip-path="url(#p6924492a41)" style="fill: none; stroke: #8e44ad; stroke-width: 2.5; stroke-linejoin: miter"/>
+" clip-path="url(#p3ad4747680)" style="fill: none; stroke: #8e44ad; stroke-width: 2.5; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
     <!-- like a human -->
@@ -1551,7 +1551,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p6924492a41">
+  <clipPath id="p3ad4747680">
    <rect x="7.2" y="7.2" width="776.16" height="268.128"/>
   </clipPath>
  </defs>

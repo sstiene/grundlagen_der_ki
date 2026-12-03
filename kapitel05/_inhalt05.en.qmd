@@ -1,0 +1,821 @@
+```{python}
+from supfig import *
+L = 'en'
+```
+
+## Learning objectives
+
+::: {.lernziele .zweispaltig}
+In this chapter you will learn about:
+
+- [<span class="nr">5.1</span>Regression](#sec-regression)
+- [<span class="nr">5.2</span>Multivariate and nonlinear regression](#sec-linreg)
+- [<span class="nr">5.3</span>The curse of dimensionality](#sec-fluch)
+- [<span class="nr">5.4</span>Classification and logistic regression](#sec-logreg)
+- [<span class="nr">5.5</span>Optimisation](#sec-optimierung)
+- [<span class="nr">5.6</span>Classification methods at a glance](#sec-uebersicht)
+- [<span class="nr">5.7</span>k-nearest neighbours](#sec-knn)
+- [<span class="nr">5.8</span>Decision trees](#sec-baum)
+- [<span class="nr">5.9</span>Random forest and boosting](#sec-ensemble)
+- [<span class="nr">5.10</span>Support vector machines](#sec-svm)
+- [<span class="nr">5.11</span>Naive Bayes](#sec-bayes)
+- [<span class="nr">5.12</span>Which method when?](#sec-auswahl)
+:::
+
+## 5.1 Regression {#sec-regression .unterkapitel}
+
+Predicting numbers
+
+## What is regression?
+
+- **Regression**: predict a **continuous numeric value** from input data
+- **Supervised**: the training data contain inputs **and** measured target values
+- You already know linear regression (chapter 2): model + loss function + optimisation
+
+| Area | Examples of regression |
+|---|---|
+| **Field** | yield, harvest date, nitrogen demand, soil moisture tomorrow |
+| **Barn** | milk yield, weight gain, feed intake |
+| **Machine** | fuel consumption, wear, remaining useful life |
+
+: {.striped}
+
+::: {.vertiefung}
+In supervised learning every training example comes with the correct answer. If that answer is a **number on a continuous scale** – 8.3 t/ha, 31.5 litres of milk, 14 days to harvest – the task is called **regression**. If it is a category – healthy or diseased, wheat or barley – it is called **classification** (section 5.4).
+
+In chapter 2 you experienced the "machine learning moment": a straight line was fitted to fertiliser trials by minimising a loss function (the mean squared error) with an optimisation method. All methods in this chapter follow this pattern; they differ in their **model structure** – line, tree, neighbourhood, separating surface – and therefore in the relationships they can represent. Many methods come in one variant for regression and one for classification.
+
+**Further learning**
+
+- 📖 [James et al.: *An Introduction to Statistical Learning* (free online)](https://www.statlearning.com/)
+- 🌐 [scikit-learn: Supervised learning](https://scikit-learn.org/stable/supervised_learning.html)
+:::
+
+## Example: what does yield depend on?
+
+- **Rainfall**, **temperature**, **soil**, **fertilisation**, **variety**, **sowing date**, **previous crop** …
+- A line over **one** feature is no longer enough → **several features** at once
+- Some relationships are **nonlinear** (an optimum for fertiliser) and **interact** (fertiliser only works with water)
+
+::: {.vertiefung}
+A yield model with only one feature – say nitrogen fertilisation – explains only a small part of the differences between fields and years. Yield depends on many factors simultaneously: the weather during the growing season, soil type and nutrient supply, variety, sowing date and previous crop, diseases and pests. A useful model has to take these factors into account together.
+
+Two properties make this difficult. First, many relationships are **nonlinear**: more nitrogen raises yield at first, then no longer, and too much can even do harm (lodging). Second, there are **interactions**: the effect of fertilisation depends on whether enough water is available. In the following sections you will see how linear models handle several features, how to deal with nonlinearity and which methods capture interactions on their own.
+:::
+
+## 5.2 Multivariate and nonlinear regression {#sec-linreg .unterkapitel}
+
+Many features, curved relationships
+
+## Multivariate linear regression
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+multireg_fig(L, figsize=(12, 3.6))
+```
+:::
+
+- Instead of a line a **plane** (or hyperplane): $\hat{y} = \mathbf{w}^\top\mathbf{x}$
+- Each weight $w_j$: change in the prediction when $x_j$ increases by 1 and **all others stay the same**
+
+::: {.vertiefung}
+Linear regression extends directly to several features: the prediction is a weighted sum of all features plus an intercept, $\hat{y} = w_0 + w_1 x_1 + \dots + w_n x_n$. With two features this is a plane in space, as in the figure: yield increases with nitrogen fertilisation and with rainfall. With more features it is called a hyperplane, which can no longer be pictured but is computed in exactly the same way. Writing $x_0 = 1$ turns it compactly into the dot product $\mathbf{w}^\top\mathbf{x}$.
+
+A big advantage of linear models is their **interpretability**: each weight states how much the prediction changes when the feature increases by one unit and all others stay the same. In the example, one additional kilogram of nitrogen per hectare brings a little more than 0.02 t/ha of extra yield. This reading assumes, however, that the features are not strongly correlated (chapter 3) and that the relationship really is linear. The data in the figure are synthetic.
+:::
+
+## Matrix notation and solution
+
+:::: {.columns}
+::: {.column width="50%"}
+$m$ examples, $n$ features:
+
+$$\mathbf{X} = \begin{pmatrix} 1 & x_1^{(1)} & \cdots & x_n^{(1)} \\ \vdots & & & \vdots \\ 1 & x_1^{(m)} & \cdots & x_n^{(m)} \end{pmatrix}, \quad \hat{\mathbf{y}} = \mathbf{X}\mathbf{w}$$
+:::
+::: {.column width="50%"}
+Minimise the error:
+
+$$L(\mathbf{w}) = \frac{1}{m}\,\|\mathbf{y} - \mathbf{X}\mathbf{w}\|^2$$
+
+Normal equation:
+
+$$\mathbf{w}^* = (\mathbf{X}^\top\mathbf{X})^{-1}\mathbf{X}^\top\mathbf{y}$$
+:::
+::::
+
+```python
+from sklearn.linear_model import LinearRegression
+model = LinearRegression().fit(X_train, y_train)   # X: features per plot, y: yield
+model.coef_, model.intercept_                      # weights w1..wn and w0
+```
+
+::: {.vertiefung}
+If all training examples are written as rows of a matrix $\mathbf{X}$ – with an extra column of ones for the intercept – all predictions become a single matrix-vector product $\hat{\mathbf{y}} = \mathbf{X}\mathbf{w}$. Row $i$ is the example $\mathbf{x}^{(i)}$, column $j$ the feature $x_j$ – exactly the notation from chapter 2. The mean squared error is then the squared length of the error vector $\mathbf{y} - \mathbf{X}\mathbf{w}$, divided by $m$.
+
+This problem has a closed-form solution: setting the gradient with respect to $\mathbf{w}$ to zero gives the **normal equation** $\mathbf{X}^\top\mathbf{X}\,\mathbf{w} = \mathbf{X}^\top\mathbf{y}$. Libraries solve it in a numerically stable way without forming the inverse explicitly. With very many features or examples, the gradient descent from chapter 2 is faster. If $\mathbf{X}^\top\mathbf{X}$ is nearly singular – for instance because two features are almost identical – the weights become unstable; regularisation helps (next slides).
+
+**Further learning**
+
+- ▶ [StatQuest: "Multiple Regression, Clearly Explained!!!" (YouTube)](https://www.youtube.com/watch?v=EkAQAi3a4js)
+- 📖 [Jung: *Machine Learning – The Basics*, chapter 3 (free online)](https://arxiv.org/abs/1805.05052)
+:::
+
+## Nonlinear relationships: polynomials
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+poly_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- New features $x^2, x^3, \dots$ → curve instead of line – the model stays **linear in the weights**
+- Too little complexity: **underfitting** · too much: **overfitting** (chapters 2 and 7)
+
+::: {.vertiefung}
+Growth curves, yield curves and temperature profiles are rarely straight lines. A simple route to curved models is **polynomial features**: you add the powers $x^2, x^3, \dots, x^d$ to $x$ and otherwise run a perfectly ordinary linear regression. The model is then a curve in $x$ but still linear in the weights – which is why the normal equation and gradient descent work unchanged. The figure shows the plant height of a crop over time, a typical S-curve.
+
+The polynomial degree controls the **model complexity**. A straight line (degree 1) is too simple and misses the shape: training and test error are both high (**underfitting**). Degree 3 matches the shape well. Degree 11 can bend so much that it hits almost every training point – the training error is minimal – but makes large errors between the points and at the edges (**overfitting**). What matters is therefore always the error on **test data** that the model has not seen (chapter 6). The data are synthetic.
+:::
+
+## Regularisation: ridge and lasso
+
+$$L(\mathbf{w}) = \underbrace{\frac{1}{m}\|\mathbf{y} - \mathbf{X}\mathbf{w}\|^2}_{\text{data error}} + \underbrace{\lambda \sum_j w_j^2}_{\text{ridge (L2)}} \quad \text{or} \quad + \underbrace{\lambda \sum_j |w_j|}_{\text{lasso (L1)}}$$
+
+- Large weights are **penalised** → smoother, more robust models
+- **λ** sets the strength: too small → overfitting, too large → underfitting
+- **Lasso** sets unimportant weights to **exactly 0** → feature selection (chapter 3)
+
+::: {.vertiefung}
+Overfitted polynomials can be recognised by huge weights with alternating signs: the terms cancel each other at the training points and shoot up in between. **Regularisation** addresses exactly this. The loss function is extended by a penalty term that makes large weights expensive. In **ridge regression** this is the sum of the squared weights (L2 norm), in the **lasso** the sum of the absolute values (L1 norm). The intercept $w_0$ is usually not penalised.
+
+The parameter $\lambda$ is a hyperparameter: with $\lambda = 0$ you get ordinary regression; with very large $\lambda$ all weights are pushed towards zero and the model becomes too simple. $\lambda$ is chosen with validation data or cross-validation (chapter 6). The lasso has a special property: because of the corners of the L1 norm, many weights end up exactly at zero, so the model selects features. In neural networks the same ideas are called *weight decay* (chapter 7). Features should be scaled before regularisation, otherwise they are penalised unequally.
+
+**Further learning**
+
+- ▶ [StatQuest: "Regularization Part 1: Ridge (L2) Regression" (YouTube)](https://www.youtube.com/watch?v=Q81RR3yKn30)
+:::
+
+## Interactive: polynomial degree and regularisation
+
+::: {.nl-aufgabe}
+**Task:** Increase the polynomial degree from 0 to 12. At which degree is the test error smallest? Set degree 12 and increase λ: what happens to the curve? With degree 12 and λ = 0, click "new measurement" several times.
+:::
+
+::: {.nn-widget data-widget="regression"}
+:::
+
+::: {.vertiefung}
+On the left you see 14 training measurements (blue) of plant height, 60 test measurements (grey) and the true curve (dashed) from which the data were generated with measurement noise of 4 cm standard deviation. The orange curve is the fitted polynomial. On the right you see training and test error for all degrees from 0 to 12 on a logarithmic scale; the large dot marks the current setting.
+
+The training error keeps falling as the degree increases – a more complex model can always fit the training data better. The test error first falls and then rises again: this is the typical U-shaped picture of underfitting and overfitting. With "new measurement" you can see how strongly a high-degree polynomial depends on random measurement errors (**high variance**), while a straight line hardly reacts but is systematically off (**high bias**). λ tames the polynomial: even at degree 12 a smooth curve results. No model can do better than a measurement error of about 16 (standard deviation 4 squared).
+:::
+
+## Engineer features or complicate the model?
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+feature_trick_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- **Feature engineering**: add a suitable feature → a simple model is enough
+- **Complex model** (tree, kernel, neural network) learns the nonlinearity itself – but needs **more data**
+- Try it: [TensorFlow Playground](https://playground.tensorflow.org)
+
+::: {.vertiefung}
+There are two routes to nonlinear models. The first is **feature engineering** (chapter 3): you think about which transformation makes the relationship linear and add it as a feature. In the figure the green points lie inside a circle; no straight line can separate them from the red ones. Adding the feature $x_1^2 + x_2^2$ – the squared distance from the centre – a simple threshold suffices. In the same way, growing degree days, NDVI or log-transformed values make many relationships simpler.
+
+The second route is a **more flexible model** that learns nonlinearities by itself: decision trees, kernel methods such as the SVM, or neural networks (chapter 7). This saves manual work and also works when you do not know the right transformation, but it needs more data and is harder to interpret. You can try both in the TensorFlow Playground: for the circle dataset, switch on the features $x_1^2$ and $x_2^2$, and a network without a hidden layer is enough.
+:::
+
+## 5.3 The curse of dimensionality {#sec-fluch .unterkapitel}
+
+Why many features are difficult
+
+## High dimensions are empty
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+curse_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- To capture 10 % of the data, a cube in 10 dimensions already needs **79 %** of the edge length
+- In many dimensions **all distances are similar** → "nearest neighbour" loses its meaning
+- For the same coverage, the amount of data needed grows **exponentially** with the dimension
+
+::: {.vertiefung}
+The term **curse of dimensionality** goes back to Richard Bellman and describes a range of effects in high-dimensional spaces that run against intuition. Imagine data spread uniformly in a unit cube. To form a neighbourhood containing 10 % of the data, you need an interval of 10 % of the length in one dimension, a square with 32 % edge length in two dimensions, a cube with 79 % in ten dimensions and with 98 % edge length in a hundred dimensions. A "local" neighbourhood then covers almost the entire space.
+
+The right-hand figure shows a second consequence: in many dimensions the nearest and the farthest point are almost equally far away. Distance-based methods such as k-NN or clustering lose their foundation. And to cover the space equally densely with data, the amount of data needed grows exponentially with the number of dimensions – ten values per feature are 100 combinations for two features, but ten billion for ten features.
+:::
+
+## What follows from this?
+
+- No dataset covers all dimensions → models must **interpolate and extrapolate**
+- **Fewer but informative features**: selection, dimensionality reduction (chapters 3 and 4)
+- Build **assumptions** into the model: smoothness, linearity, structure (e.g. convolution for images, chapter 8)
+- Real data usually lie on **low-dimensional structures** – this often saves us
+
+::: {.vertiefung}
+No real dataset covers all combinations of features evenly. The training data have a density distribution in feature space: regions with many examples, where the model **interpolates**, and regions without examples, where it has to **extrapolate** – with correspondingly uncertain predictions (chapter 3, representative data).
+
+Several strategies help against the curse of dimensionality. You reduce the number of features by selection or dimensionality reduction. You build assumptions into the model that restrict the search space: a linear model assumes that effects add up; a convolutional network assumes that neighbouring pixels belong together and that patterns can appear anywhere in the image. And you benefit from the fact that real data rarely fill the whole space: images of plants are a tiny, structured subset of all possible pixel combinations. That is why image classifiers with millions of input values work at all.
+:::
+
+## 5.4 Classification and logistic regression {#sec-logreg .unterkapitel}
+
+From numbers to classes
+
+## From regression to classification
+
+- **Regression**: continuous prediction, e.g. **6.7 t/ha**
+- **Classification**: discrete decision, e.g. **low – medium – high** yield
+- **Binary** (2 classes: healthy/diseased) or **multi-class** (weed species A, B, C …)
+- The problem is not "simplified" but **changed**: different loss function, different evaluation
+
+::: {.vertiefung}
+Sometimes you do not need an exact number but a decision: is this plant a weed? Does this part of the field need treatment? Will the yield probably fall below the break-even threshold? Such questions are **classification problems**. One might think you could simply run a regression and round the result. That works poorly, because classes have no distances – "thistle" does not lie between "dock" and "millet" – and because for classes you want to know other things, such as how certain the model is.
+
+Classification therefore changes the problem: you need models that output probabilities or classes, a suitable loss function (cross-entropy instead of squared error) and suitable evaluation measures (accuracy, precision, recall – chapter 6). In **binary** classification there are two classes; in **multi-class** classification there are several, of which exactly one applies. There are also **multi-label** problems, where several labels can apply at once, such as several diseases on one leaf.
+:::
+
+## Logistic regression
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+logistic_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- Linear combination $z = \mathbf{w}^\top\mathbf{x}$ → **sigmoid** $\sigma(z)$ → probability between 0 and 1
+- **Class 1** if $\sigma(z) \geq 0.5$ (or another threshold, chapter 6) → the decision boundary is **linear**
+
+::: {.vertiefung}
+Despite its name, **logistic regression** is a classification method. Like linear regression it computes a weighted sum $z = \mathbf{w}^\top\mathbf{x}$ and passes it through the **sigmoid function** (logistic function) $\sigma(z) = 1/(1+e^{-z})$. This maps any number to the range between 0 and 1, which can be read as the probability of class 1. In the example, the probability that a plant is healthy increases with NDVI.
+
+Assigning all points with $\sigma(z) \geq 0.5$ to class 1 gives a binary classifier. Because $\sigma(z) = 0.5$ holds exactly at $z = 0$, the **decision boundary** is the set $\mathbf{w}^\top\mathbf{x} = 0$ – a straight line for two features, shown on the right of the figure. The threshold need not be 0.5: if a missed sick animal is more costly than a false alarm, you shift it (chapter 6). With polynomial features, logistic regression also becomes nonlinear. For several classes, the **softmax function** generalises the sigmoid (chapter 7).
+
+**Further learning**
+
+- ▶ [StatQuest: "Logistic Regression" (YouTube, 9 min)](https://www.youtube.com/watch?v=yIYKR4sgzI8)
+:::
+
+## How is logistic regression trained?
+
+$$L(\mathbf{w}) = -\frac{1}{m}\sum_{i=1}^{m} \Big[\, y^{(i)} \log \hat{p}^{(i)} + \big(1 - y^{(i)}\big)\log\big(1 - \hat{p}^{(i)}\big) \Big], \qquad \hat{p}^{(i)} = \sigma\big(\mathbf{w}^\top\mathbf{x}^{(i)}\big)$$
+
+- **Cross-entropy** (log loss): confident but wrong predictions become **very expensive**
+- No closed-form solution → **gradient descent**; the loss is **convex** (one minimum)
+- Weights are interpretable: $e^{w_j}$ = factor by which the **odds** change
+
+::: {.vertiefung}
+Squared error is unsuitable for logistic regression. Instead one uses **cross-entropy** (also log loss or binary cross-entropy), which follows from the principle of maximum likelihood: for an example with $y = 1$ the loss is $-\log \hat{p}$, for $y = 0$ it is $-\log(1 - \hat{p})$. If the model predicts 99 % "healthy" for a diseased plant, the loss is large; at 51 % "healthy" it is moderate. The model is thus penalised for being confidently wrong.
+
+Unlike linear regression there is no formula for the optimal weights; gradient descent or related methods are used. Fortunately the loss is **convex**: there is only one minimum, which gradient descent reliably finds. The weights can be interpreted via **odds**: if feature $x_j$ increases by one, the odds $p/(1-p)$ are multiplied by the factor $e^{w_j}$. This is why logistic regression is a standard tool in medicine and epidemiology. The same cross-entropy is also the usual loss function for neural classifiers (chapter 7).
+:::
+
+## 5.5 Optimisation {#sec-optimierung .unterkapitel}
+
+Finding the best setting
+
+## Training loop and loss landscape
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+landscape_fig(L, figsize=(12, 3.4))
+```
+:::
+
+- **Loop**: predict → compute error → adjust parameters → repeat
+- The loss over all parameters forms a **landscape** – we look for the lowest point
+- Gradient descent can end up in **local minima** – depending on the **starting point**
+
+::: {.vertiefung}
+Almost all methods in this chapter are trained with the same loop: the model makes predictions with the current parameters, a loss function measures how good they are, and an optimisation method changes the parameters so that the error decreases. Imagine a model with two parameters. Every combination of the two yields an error value; together they form a relief, the **loss landscape**. The goal of optimisation is its lowest point, the global minimum.
+
+**Gradient descent** (chapter 2) feels its way downhill step by step, always moving in the direction of steepest descent. Depending on the starting point, it reaches the global minimum or gets stuck in a **local minimum**, as the two paths in the figure show. For linear and logistic regression the landscape is convex, so there is only one minimum. For neural networks it is extremely high-dimensional and full of valleys and saddles; nevertheless, variants of gradient descent find surprisingly good solutions there (chapter 7). Decision trees and k-NN, by contrast, are not trained with gradients at all.
+:::
+
+## Optimisation methods at a glance
+
+| Method | Idea | Example |
+|---|---|---|
+| **closed-form solution** | compute a formula directly | linear regression (normal equation) |
+| **gradient descent** | in the direction of steepest descent | logistic regression, neural networks |
+| **stochastic GD** | gradient from a small sample (mini-batch) | large datasets (chapter 7) |
+| **quadratic programming** | objective + constraints | SVM (section 5.10) |
+| **greedy search** | best split step by step | decision trees |
+
+: {.striped}
+
+::: {.vertiefung}
+Which optimisation method is used depends on the model and the loss function. For linear regression with squared error, the optimum can be computed directly. For logistic regression and neural networks this is not possible; one uses **gradient descent** and, for large datasets, **stochastic gradient descent**, which estimates the gradient from only a small random sample (mini-batch) and thus makes much faster progress. Modern variants such as Adam adapt the step size automatically (chapter 7).
+
+The SVM leads to a **quadratic optimisation problem with constraints**, for which specialised methods exist. Decision trees are built with a **greedy search**: at each node the currently best split is chosen without looking back. What they all share: there is an objective that is optimised – and this objective determines what the model considers "good".
+:::
+
+## 5.6 Classification methods at a glance {#sec-uebersicht .unterkapitel}
+
+Six methods, six boundaries
+
+## Six methods on the same data
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+methods_fig(L, figsize=(12, 2.9))
+```
+:::
+
+| Method | Idea | Boundary |
+|---|---|---|
+| **logistic regression** | weighted sum + sigmoid | linear |
+| **k-NN** | majority of the neighbours | arbitrary, local |
+| **decision tree** | sequence of yes/no questions | axis-parallel steps |
+| **random forest** | many trees vote | finely stepped, robust |
+| **SVM** | maximum margin, kernel | smooth, arbitrary with kernel |
+| **naive Bayes** | probabilities per feature | usually smoothly curved |
+
+: {.striped .spick}
+
+::: {.vertiefung}
+The figure shows six classification methods on the same training data – two interleaved half-moons with noise. Each area shows which class the model would predict at that location. Logistic regression draws a straight line and cannot represent the curvature. k-NN follows the data locally. The decision tree splits the space into axis-parallel rectangles; the random forest averages many such partitions into a finer, more robust boundary. The SVM with an RBF kernel yields a smooth, curved boundary, naive Bayes a smooth boundary made of normal distributions.
+
+None of the methods is best in principle; each has its own idea of what a boundary may look like – this is called the **inductive bias** of a method. In the following sections you will get to know k-NN, decision trees, random forests, SVMs and naive Bayes in more detail. Neural networks, which can also learn arbitrary boundaries, follow in chapter 7.
+:::
+
+## Interactive: classifier playground
+
+::: {.nl-aufgabe}
+**Task:** Try all models on the half-moons. Which achieves the best test accuracy? For k-NN and the decision tree, find the setting with the smallest gap between training and test. Which model fails on XOR, and why?
+:::
+
+::: {.nn-widget data-widget="klassifikator"}
+:::
+
+::: {.vertiefung}
+On the left you see 160 training points and the decision regions of the selected model. On the right, the accuracy on the training data (purple) and on 300 new test points (blue) from the same distribution is shown for every setting of the model parameter. The large dot marks the current setting. For the SVM, the support vectors are outlined in black. All models are trained directly in the browser.
+
+Watch the gap between the two curves: if training accuracy is high and test accuracy clearly lower, the model is overfitted (k-NN with k = 1, very deep trees, SVM with large γ). If both are low, it is too simple (logistic regression with degree 1 on the circles). In XOR the classes lie in diagonally opposite quadrants; a single straight line cannot separate them, and a split on just one feature initially brings no gain either. With higher noise the achievable accuracy drops for all models – no method can be better than the data allow.
+:::
+
+## 5.7 k-nearest neighbours {#sec-knn .unterkapitel}
+
+Tell me who your neighbours are
+
+## The k-NN algorithm
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+knn_fig(L, figsize=(12, 3.2))
+```
+:::
+
+- A new point gets the **majority class** of its **k nearest** training points (regression: mean)
+- **No training** in the proper sense – the model **is the training data** (nonparametric)
+- Small k → **overfitted**, large k → **too smooth**, the dominant class wins
+
+::: {.vertiefung}
+The **k-nearest neighbours algorithm** (k-NN) is one of the simplest methods of all [@cover1967knn]. To classify a new point, you search for the $k$ training points closest to it and take the class that occurs most often among them. For regression you take the mean of their target values. An example: for a new plant with measured NDVI and leaf temperature, you look for the most similar plants already assessed and adopt their diagnosis.
+
+k-NN learns no parameters; it simply stores all training data and only computes at prediction time. Such methods are called **nonparametric** or *lazy learning*. The choice of $k$ controls the complexity: with $k = 1$ the boundary follows every single point, including outliers and label errors (chapter 3). Large $k$ smooths the boundary until, with very large $k$, the most frequent class simply wins. There is no generally good strategy; $k$ is chosen with validation data, often as an odd number to avoid ties.
+
+**Further learning**
+
+- ▶ [StatQuest: "K-nearest neighbors, Clearly Explained" (YouTube, 5 min)](https://www.youtube.com/watch?v=HVXime0nQeI)
+:::
+
+## k-NN in practice
+
+:::: {.columns}
+::: {.column width="50%"}
+**Strengths**
+
+- very simple, no training phase
+- arbitrary decision boundaries
+- easy to add new data
+:::
+::: {.column width="50%"}
+**Weaknesses**
+
+- **memory-intensive**, prediction **slow** with lots of data
+- **scaling** required (chapter 3)
+- suffers badly from the **curse of dimensionality**
+:::
+::::
+
+- Fast neighbour search with **k-d trees** or **approximate** methods (also for RAG, chapter 10)
+
+::: {.vertiefung}
+k-NN is a good first baseline: if an elaborate model is not better than k-NN, something is usually wrong. For deployment it has drawbacks, though. Because all training data are stored and searched for every prediction, memory and computation time grow with the amount of data. Data structures such as the **k-d tree** partition the space so that not all points need to be checked; with very many dimensions, approximate search methods are used, as vector databases for RAG do (chapter 10).
+
+Because k-NN works with distances, features must be scaled beforehand; otherwise the feature with the largest numbers alone decides who is a neighbour (chapter 3). And in many dimensions all distances become similar (section 5.3), so the neighbours are hardly informative any more. k-NN therefore works best with a few well-chosen features – or with feature vectors learned by a neural network (embeddings, chapter 9).
+
+**Further learning**
+
+- 🌐 [Orange Data Mining – visual tools for trying out k-NN and more](https://orangedatamining.com/)
+:::
+
+## 5.8 Decision trees {#sec-baum .unterkapitel}
+
+A sequence of yes/no questions
+
+## Structure of a decision tree
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+tree_example_fig(L, figsize=(12, 3.6))
+```
+:::
+
+- **Inner nodes**: test of a feature · **edges**: outcome of the test · **leaves**: prediction
+- Splits the feature space into **axis-parallel rectangles**
+- Easy to **read** – a small tree is a rule set as in chapter 1
+
+::: {.vertiefung}
+A **decision tree** is a tree whose inner nodes are labelled with a test of a feature, such as "leaf wetness > 10 h?". Each edge stands for an outcome of the test, and each leaf contains a prediction – a class or, for regression trees, a number. To classify an example, you start at the root and follow the answers down to a leaf. The example in the figure is fictitious but resembles forecasting models for fungal diseases, in which leaf wetness and temperature play a central role.
+
+Geometrically, each test splits the feature space along one axis. A tree therefore partitions the space into **axis-parallel rectangles**, shown on the right of the figure. This is both its strength and its weakness: the decisions are easy to follow – a small tree is nothing but a set of if-then rules like the expert systems in chapter 1, except that it was learned from data. Oblique or curved boundaries, however, can only be approximated by many small steps.
+
+**Further learning**
+
+- ▶ [StatQuest: "Decision and Classification Trees, Clearly Explained!!!" (YouTube, 18 min)](https://www.youtube.com/watch?v=_L39rN6gz7Y)
+:::
+
+## Which question first? Entropy and Gini
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+impurity_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- **Impurity** of a node: entropy $H = -\sum_c p_c \log_2 p_c$ or Gini $G = 1 - \sum_c p_c^2$
+- **Information gain** = impurity before − weighted impurity of the children → choose the **largest** gain
+
+::: {.vertiefung}
+A tree is built from the top down. At each node the method searches all features and all possible thresholds for the split after which the children are as **pure** as possible, i.e. contain mostly one class. Impurity is measured with **entropy** from information theory or with the **Gini index**. Both are zero when a node contains only one class and maximal when both classes are equally frequent; in practice they yield very similar trees.
+
+The **information gain** of a split is the impurity of the parent node minus the size-weighted impurity of the children. In the example, the parent node has 10 high-risk and 10 low-risk cases, so entropy 1. The question "leaf wetness > 10 h?" splits into 12 cases (9 : 3, entropy 0.81) and 8 cases (1 : 7, entropy 0.54). The weighted mean is 0.70, so the gain is 0.30. The method tries all splits and takes the one with the largest gain – a **greedy** strategy that is not guaranteed to find the smallest tree. Classic algorithms are ID3 [@quinlan1986id3], C4.5 and CART; scikit-learn uses CART with Gini by default.
+:::
+
+## Interactive: a tree grows
+
+::: {.nl-aufgabe}
+**Task:** Increase the depth step by step. Which question does the tree ask first, and why? From which depth does the test accuracy stop rising? What happens to individual points at depth 5? Compare Gini and entropy.
+:::
+
+::: {.nn-widget data-widget="baum"}
+:::
+
+::: {.vertiefung}
+The 70 points are fictitious observations: leaf wetness and temperature on a given day and whether an infection followed (red) or not (green). The true relationship is a combination – infection with long leaf wetness and moderate temperatures – and 10 % of the labels are randomly flipped, as happens with real observations. On the left you see how each new level of the tree splits the rectangles further; on the right, the tree itself with the questions at the nodes and the counts infected : not infected in the leaves.
+
+As depth increases, training accuracy keeps rising because the tree draws ever smaller rectangles around individual points. Test accuracy on 300 new observations, by contrast, only rises up to depth 2 and makes no further progress after that; with entropy it even drops in between: the additional splits learn the noise. This is the typical overfitting of decision trees. Gini and entropy choose almost the same splits here.
+:::
+
+## Overfitting and pruning
+
+- An unrestricted tree grows until every leaf is **pure** → learns the **noise**
+- **Limit in advance**: maximum depth, minimum number of examples per leaf, minimum gain
+- **Prune afterwards**: remove branches that bring nothing on validation data
+- Trees are **unstable**: small change in the data → often a completely different tree → solution: **ensembles**
+
+::: {.vertiefung}
+If a tree is allowed to grow unhindered, it keeps splitting until each leaf contains only one class – if necessary one leaf per training example. It has then memorised the training data, including all measurement errors and wrong labels. There are two strategies against this overfitting. You can **limit growth in advance**, for instance by a maximum depth, a minimum number of examples per leaf or a minimum information gain for a split. Or you let the tree grow and **prune** it afterwards: branches that bring no improvement on validation data are merged into a leaf.
+
+Another problem is **instability**: because the first split determines all subsequent ones, even a small change in the data can lead to a completely different tree. Single trees are therefore rarely the most accurate models in practice. They unfold their real strength in combination: many trees, cleverly combined, are among the most powerful methods for tabular data – the topic of the next section.
+:::
+
+## 5.9 Random forest and boosting {#sec-ensemble .unterkapitel}
+
+Many trees are smarter than one
+
+## Random forest
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+forest_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- **Bagging**: each tree learns on a **bootstrap sample** (drawing with replacement)
+- At each node only a **random subset of the features** → the trees become different
+- **Voting** (classification) or **averaging** (regression) → lower variance
+
+::: {.vertiefung}
+A **random forest** is an ensemble of many decision trees [@breiman2001rf]. Each tree is trained on its own **bootstrap sample**: you draw as many examples from the training data as there are, but with replacement – some examples appear several times, about a third not at all. In addition, each tree may only choose among a random subset of the features at each node. Both ensure that the trees differ. For a prediction, all trees vote; for regression, they are averaged.
+
+Why does this help? Each individual tree is overfitted and makes its own errors. If the errors of different trees are only weakly correlated, they partly cancel out when averaged – much like an estimate for which you ask many people independently. Variance falls without bias rising much. A practical side effect: the examples a tree has not seen (*out of bag*) serve as built-in validation data. Random forests are robust, need little tuning and no scaling, parallelise well and work for both classification and regression.
+
+**Further learning**
+
+- ▶ [StatQuest: "Random Forests Part 1 – Building, Using and Evaluating" (YouTube, 10 min)](https://www.youtube.com/watch?v=J4Wdy0Wc_xQ)
+:::
+
+## Feature importance and applications
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+importance_fig(L, figsize=(12, 3.2))
+```
+:::
+
+- **Importance**: how much does a feature improve the splits? Better: **permutation** on test data
+- Agricultural example: random forests predict yields of wheat, maize and potatoes from climate and soil data **more accurately** than multiple linear regression
+
+::: {.vertiefung}
+A forest of hundreds of trees is no longer as easy to read as a single tree. You can, however, ask which features are important. **Impurity importance** sums how much each feature contributed to reducing impurity across all splits of all trees. It is computed from the training data and favours features with many possible thresholds – even a pure random number receives some importance in the left-hand chart. More reliable is **permutation importance**: you randomly shuffle the values of one feature in the test data and measure how much the performance drops. For the random number, nothing happens. The data are synthetic.
+
+Random forests are widely used in agricultural research. Jeong and colleagues, for example, used them to predict yields of wheat (global), maize (US counties over thirty years) and potatoes and silage maize (north-eastern USA) from climate and soil features; in all cases they were more accurate than multiple linear regression [@jeong2016rfyield]. The authors also point out a typical weakness: like all tree-based models, a random forest cannot extrapolate beyond the value range of the training data – an important limitation when the climate is changing.
+
+**Further learning**
+
+- 📖 [Jeong et al.: "Random Forests for Global and Regional Crop Yield Predictions" (PLoS ONE, 2016)](https://doi.org/10.1371/journal.pone.0156571)
+:::
+
+## Boosting
+
+- **Bagging**: many **independent** trees in parallel, then average → reduces **variance**
+- **Boosting**: many **small** trees **one after another** – each corrects the **errors** of the previous ones → reduces **bias**
+- **Gradient boosting** (XGBoost, LightGBM, CatBoost): often the **top performer** on tabular data
+- Needs more **tuning**: learning rate, tree depth, number of trees
+
+::: {.vertiefung}
+**Boosting** combines trees differently. Instead of averaging many independent, deep trees, you build many shallow trees one after another. Each new tree is trained to reduce the remaining errors of the previous trees; its prediction is added to the overall prediction with a small learning rate. In **gradient boosting**, each new tree learns the negative gradient of the loss function – for squared error simply the residuals. The method is thus gradient descent in the space of functions.
+
+Implementations such as **XGBoost** [@chen2016xgboost], LightGBM and CatBoost have for years been among the most successful methods for tabular data and win many competitions. A large comparison study on 45 datasets concluded in 2022 that tree-based models are still superior to deep neural networks on medium-sized tabular datasets [@grinsztajn2022tabular]. Boosting is, however, more prone to overfitting than a random forest and needs more tuning; a small learning rate with many trees and early stopping on validation data is a proven starting point.
+
+**Further learning**
+
+- ▶ [StatQuest: "Gradient Boost Part 1 (of 4): Regression Main Ideas" (YouTube)](https://www.youtube.com/watch?v=3CC4N4z3GJc)
+- 📖 [Grinsztajn et al.: "Why do tree-based models still outperform deep learning on tabular data?" (NeurIPS 2022)](https://arxiv.org/abs/2207.08815)
+:::
+
+## 5.10 Support vector machines {#sec-svm .unterkapitel}
+
+Separating with maximum margin
+
+## The idea: maximum margin
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+svm_margin_fig(L, figsize=(12, 3.4))
+```
+:::
+
+- Many lines separate the classes – the SVM picks the one with the **largest distance** to both classes
+- The closest points on the margin are called **support vectors** – they alone determine the solution
+- Large margin → **more robust** to new data
+
+::: {.vertiefung}
+If two classes are linearly separable, there are infinitely many lines (or hyperplanes) that separate them. Which is the best? The **support vector machine** (SVM) chooses the separating line with the **largest distance** to the nearest points of both classes [@cortes1995svm]. This distance is called the **margin**, and such a classifier is a *maximum margin classifier*. The idea behind it: a large safety distance makes it less likely that new points, which lie slightly differently from the training data, end up on the wrong side.
+
+The points lying exactly on the margin are called **support vectors**. They alone determine the position of the separating line: all other points could be moved or removed without changing anything, as long as they do not slip into the margin. This makes the SVM economical – in the example, only three of forty points carry the entire solution.
+
+**Further learning**
+
+- ▶ [StatQuest: "Support Vector Machines Part 1 (of 3): Main Ideas!!!" (YouTube, 20 min)](https://www.youtube.com/watch?v=efR1C6CvhmE)
+:::
+
+## The optimisation problem
+
+:::: {.columns}
+::: {.column width="55%"}
+Hyperplane in normal form: $\mathbf{w}^\top\mathbf{x} + b = 0$
+
+Classes $y^{(i)} \in \{-1, +1\}$, for all points:
+
+$$y^{(i)}\big(\mathbf{w}^\top\mathbf{x}^{(i)} + b\big) \geq 1$$
+
+Margin width $= 2/\|\mathbf{w}\|$ → maximising means:
+
+$$\min_{\mathbf{w}, b} \; \tfrac{1}{2}\|\mathbf{w}\|^2$$
+:::
+::: {.column width="45%"}
+- **Quadratic** objective, **linear** constraints → convex, unique solution
+- Solved with **Lagrange multipliers** $\alpha_i$
+- **Dual problem**: data appear only as **dot products** $\mathbf{x}^{(i)\top}\mathbf{x}^{(j)}$
+- $\alpha_i > 0$ only for **support vectors**
+:::
+::::
+
+::: {.vertiefung}
+The separating plane is described in **normal form**: $\mathbf{w}$ is perpendicular to it, $b$ shifts it. For a point, the sign of $\mathbf{w}^\top\mathbf{x} + b$ tells which side it lies on. Encoding the classes as $-1$ and $+1$, $\mathbf{w}$ and $b$ can be scaled so that $y(\mathbf{w}^\top\mathbf{x} + b) = 1$ holds for the support vectors and is larger for all other points. The distance between the two margin planes is then $2/\|\mathbf{w}\|$. Maximising the margin therefore means minimising $\|\mathbf{w}\|$ – subject to the constraint that all points lie correctly and outside the margin.
+
+This is a **quadratic optimisation problem with linear constraints**. It is convex and has a unique solution. It is solved with **Lagrange multipliers**: for each constraint one introduces an $\alpha_i \geq 0$ and obtains the **dual problem**, in which the data appear only as dot products between pairs of points. The solution has the form $\mathbf{w} = \sum_i \alpha_i y^{(i)} \mathbf{x}^{(i)}$, where $\alpha_i$ is greater than zero only for support vectors. The fact that only dot products occur is the key to the kernel trick two slides further on.
+
+**Further learning**
+
+- 🌐 [scikit-learn: Support Vector Machines (with mathematical formulation)](https://scikit-learn.org/stable/modules/svm.html)
+:::
+
+## Soft margin: dealing with noise
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+svm_soft_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- Real data are rarely cleanly separable → **slack variables** $\xi_i$ allow violations of the margin
+- Objective: $\min \tfrac{1}{2}\|\mathbf{w}\|^2 + C\sum_i \xi_i$ – **C** weighs errors against margin width
+- Small C: wide margin, more tolerant · large C: narrow margin, risk of **overfitting**
+
+::: {.vertiefung}
+If the classes are not cleanly separated – for instance due to measurement noise or individual wrong labels – the original problem has no solution. The **soft-margin SVM** therefore introduces a **slack variable** $\xi_i \geq 0$ for each point, stating how far it violates the margin. Misclassifications are thus penalised linearly. The parameter $C$ determines how costly such violations are.
+
+With small $C$, violations are cheap: the SVM chooses a wide margin and accepts some points inside the margin or on the wrong side; many points become support vectors. With large $C$ it tries to classify every point correctly and is strongly influenced by individual outliers. Like λ in regularisation, $C$ is thus a hyperparameter that controls the balance between fit and robustness and is chosen with validation data.
+:::
+
+## The kernel trick
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+kernel_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- Map the data into a **higher-dimensional space** where they are **linearly separable**
+- The **kernel** $K(\mathbf{x}, \mathbf{x}')$ computes the dot product there **without** performing the mapping
+- Polynomial $(\mathbf{x}^\top\mathbf{x}' + c)^d$ · **RBF** $\exp(-\gamma\|\mathbf{x} - \mathbf{x}'\|^2)$ · sigmoid
+
+::: {.vertiefung}
+An SVM only finds linear separating planes, but few problems are linearly separable. The solution is the same idea as in feature engineering: map the data into a space with more dimensions in which they are linearly separable. In the example on the left, the green points lie between the red ones; no threshold separates them. Mapping $x$ to $(x, x^2)$, a horizontal line is enough.
+
+The **kernel trick** makes this idea practical: because only dot products occur in the dual problem, the mapping never has to be computed. A **kernel function** $K(\mathbf{x}, \mathbf{x}')$ that computes the dot product in the high-dimensional space directly from the original data is sufficient. The most popular kernel, the **RBF kernel** (*radial basis function*), even corresponds to an infinite-dimensional space; it measures similarity via distance. Its parameter $\gamma$ determines how local the similarity is: a large $\gamma$ allows very convoluted boundaries and quickly leads to overfitting. Before neural networks dominated, kernel SVMs were state of the art in many applications – for example in the early detection of sugar beet diseases from hyperspectral data [@rumpf2010svm].
+
+**Further learning**
+
+- ▶ [StatQuest: "Support Vector Machines Part 3: The Radial (RBF) Kernel" (YouTube)](https://www.youtube.com/watch?v=Qc5IyLW_hns)
+- 📖 [Rumpf et al.: "Early detection and classification of plant diseases with Support Vector Machines …" (2010)](https://doi.org/10.1016/j.compag.2010.06.009)
+:::
+
+## More than two classes
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+multiclass_fig(L, figsize=(12, 3.2))
+```
+:::
+
+- **One-vs-rest**: one classifier per class, "this class against all others" → k models
+- **One-vs-one**: one classifier per pair of classes, then voting → k(k−1)/2 models
+- Applies to all **binary** methods; scikit-learn handles this automatically
+
+::: {.vertiefung}
+At its core, the SVM only distinguishes between two classes. For more classes there are two standard strategies. With **one-vs-rest** (also one-vs-all) you train one classifier per class that separates this class from all others, and finally take the class whose classifier is most confident. These are $k$ models, but each is trained on imbalanced data.
+
+With **one-vs-one** you train a separate classifier for each pair of classes; at prediction time they all vote. These are $k(k-1)/2$ models – 45 for ten weed species – but each is trained only on the data of two classes and is therefore faster. scikit-learn uses one-vs-one internally for the SVM. Other methods such as decision trees, k-NN, naive Bayes or neural networks with softmax can handle several classes directly.
+:::
+
+## 5.11 Naive Bayes {#sec-bayes .unterkapitel}
+
+Classifying with probabilities
+
+## Bayes' theorem
+
+$$P(A \mid B) = \frac{P(B \mid A)\, P(A)}{P(B)}$$
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+bayes_tree_fig(L, figsize=(12, 3.4))
+```
+:::
+
+::: {.vertiefung}
+**Bayes' theorem** describes how to invert a probability: from the probability that a test is positive for infected plants, $P(+ \mid \text{infected})$, one obtains the probability that a plant with a positive test is infected, $P(\text{infected} \mid +)$. This requires the **prior probability** $P(\text{infected})$ – how common the infection is in the first place.
+
+The figure works this out with natural frequencies (example values): of 1000 plants, 2 % are infected, i.e. 20. The test detects 90 % of them, i.e. 18. Of the 980 healthy plants, it falsely fires for 5 %, that is 49. In total 67 tests are positive, of which only 18 are real infections: $P(\text{infected} \mid +) \approx 27\,\%$. A test that sounds "90 % reliable" thus mostly produces false alarms for rare events. You will meet this pattern again in chapter 6 (precision with imbalanced classes); it is why, for rare diseases, one only tests when there is suspicion.
+:::
+
+## Naive Bayes classifier
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+nb_fig(L, figsize=(12, 3.2))
+```
+:::
+
+- Choose the class $C$ with the highest **posterior probability** $P(C \mid \mathbf{x})$
+- **Naive**: features are treated as independent **within a class** → simple products
+- Variants: **Gaussian** (continuous features), **multinomial** (word counts, spam), Bernoulli
+
+::: {.vertiefung}
+A **Bayes classifier** chooses for an example $\mathbf{x}$ the class with the highest probability $P(C \mid \mathbf{x})$. By Bayes' theorem, this is proportional to $P(\mathbf{x} \mid C)\,P(C)$. The problem is $P(\mathbf{x} \mid C)$: with many features, you would need enough examples for every combination of values – the curse of dimensionality. The **naive Bayes classifier** therefore makes a simplifying assumption: within a class, the features are independent. Then $P(\mathbf{x} \mid C)$ breaks down into a product of individual probabilities $P(x_j \mid C)$, each of which is easy to estimate from the data.
+
+In **Gaussian naive Bayes**, a normal distribution is assumed for each continuous feature and each class; on the left of the figure for the NDVI of diseased and healthy plants, each weighted by the frequency of the class. The decision boundary lies where the curves intersect. In **multinomial** naive Bayes you count words – the classic spam filter. The independence assumption is almost never met, yet the method often works surprisingly well, is extremely fast, needs little data and provides probabilities, although these are often too extreme.
+
+**Further learning**
+
+- ▶ [StatQuest: "Naive Bayes, Clearly Explained!!!" (YouTube, 15 min)](https://www.youtube.com/watch?v=O2L2Uv9pdDA)
+:::
+
+## 5.12 Which method when? {#sec-auswahl .unterkapitel}
+
+No method is always best
+
+## Choosing a method
+
+| Situation | Good starting point |
+|---|---|
+| **Tabular data**, medium size (soil, weather, farm data) | random forest, gradient boosting |
+| **Explain** a relationship, few features | linear/logistic regression, small tree |
+| **Little data**, many features (spectra) | kernel SVM, regularised linear models |
+| **Images, speech, time series**, lots of data | neural networks (chapters 7–10) |
+| quick **baseline** | k-NN, naive Bayes, logistic regression |
+
+: {.striped}
+
+- **No free lunch**: averaged over all conceivable problems, no method is better than another
+- Therefore: **compare** several methods – fairly, with the same data and cross-validation (chapter 6)
+
+::: {.vertiefung}
+Which method fits depends on the data, the amount of data and the goal. For **tabular data** – one row per field, animal or machine, columns with measurements and categories – tree-based ensembles are usually a very good choice: they need no scaling, cope with mixed features and capture nonlinearities and interactions on their own. If a relationship is to be **explained**, for instance for an advisory recommendation, linear models or small trees are often preferable even if they are somewhat less accurate. For **images, audio and text**, neural networks dominate because they learn the features themselves – provided there is enough data or a pretrained model.
+
+David Wolpert's **no-free-lunch theorem** states, simplified: averaged over all conceivable problems, every learning algorithm performs equally well [@wolpert1996nfl]. A method is only better if its assumptions match the data. In practice this means: start with a simple baseline, compare several methods under equal conditions, and evaluate cleanly on unseen data (chapter 6).
+:::
+
+## Outlook: neural networks
+
+- All methods in this chapter need **good features** – usually designed by people
+- **Neural networks** learn features **themselves** from raw data (pixels, spectra, signals)
+- They build on the same building blocks: **weighted sum**, **sigmoid**, **cross-entropy**, **gradient descent**, **regularisation**
+- → Chapter 7
+
+::: {.vertiefung}
+The classical methods in this chapter have one thing in common: they work with features that someone has defined beforehand – NDVI, growing degree days, leaf wetness. For images from a camera on the sprayer boom this is difficult: which numbers describe whether an image region shows a weed? Neural networks solve this problem by learning from the raw data themselves which features are useful.
+
+You already know many of the building blocks: a single neuron is a logistic regression – weighted sum plus activation function. Training uses cross-entropy and gradient descent, and regularisation helps against overfitting. What is new is that many such neurons are connected in layers one after another, so that each layer builds on the features of the previous one. Chapter 7 shows how this works.
+:::
+
+## Chapter 5 at a glance
+
+:::: {.columns}
+::: {.column width="64%"}
+- **Regression**: predict a number · **classification**: a class
+- **Linear**: $\hat{y} = \mathbf{w}^\top\mathbf{x}$, normal equation, polynomials
+- **Regularisation**: ridge (L2), lasso (L1), parameter λ
+- **Curse of dimensionality**: high dimensions are empty
+- **Logistic regression**: sigmoid, cross-entropy
+- **k-NN**: majority of neighbours · **tree**: Gini, gain
+- **Random forest**: bagging · **boosting**: correct errors
+- **SVM**: maximum margin, C, kernel · **naive Bayes**
+:::
+::: {.column width="36%"}
+**Good resources for further learning**
+
+- 📖 [ISLP (free online)](https://www.statlearning.com/)
+- ▶ [StatQuest: decision trees](https://www.youtube.com/watch?v=_L39rN6gz7Y)
+- ▶ [StatQuest: SVM](https://www.youtube.com/watch?v=efR1C6CvhmE)
+- 🌐 [scikit-learn: Supervised learning](https://scikit-learn.org/stable/supervised_learning.html)
+:::
+::::
+
+::: {.vertiefung}
+**Self-check** – can you …
+
+1. distinguish regression and classification and name three agricultural examples of each?
+2. write down multivariate linear regression in matrix notation and interpret the weights?
+3. explain how polynomial features make a linear model nonlinear?
+4. explain underfitting and overfitting using the polynomial degree and say how to find the right degree?
+5. compare ridge and lasso and explain the role of λ?
+6. name two consequences of the curse of dimensionality?
+7. describe logistic regression with the sigmoid and the decision boundary?
+8. explain why cross-entropy rather than squared error is used for classification?
+9. explain what a local minimum is and when there is none?
+10. describe the k-NN algorithm and explain the effect of k?
+11. read a decision tree and compute the information gain of a split?
+12. explain why decision trees tend to overfit and what can be done about it?
+13. distinguish bagging and boosting and explain why a random forest is better than a single tree?
+14. distinguish impurity importance and permutation importance?
+15. explain the idea of the maximum margin and the role of the support vectors?
+16. describe the effect of C and γ in the SVM?
+17. explain the kernel trick in your own words?
+18. distinguish one-vs-rest and one-vs-one?
+19. calculate with Bayes' theorem and state the assumption of naive Bayes?
+20. suggest and justify a suitable method for a given task?
+:::
+
+## References {.quellen .scrollable}
+
+::: {#refs}
+:::

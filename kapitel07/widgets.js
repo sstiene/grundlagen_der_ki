@@ -4,6 +4,7 @@
  * Verfügbare Widgets: aktivierung, perceptron, optimierer, nnlab (nnlab_mini.js), schwellwert (metriken.js)
  */
 (function () {
+  if (window.KI_KURSMODUS) return;   // Startseite: nur der KI-Tutor
   const LANG = (document.documentElement.lang || 'de').slice(0, 2);
   const TXT = {
     de: { func: 'Funktion', deriv: 'Ableitung zeigen' },
@@ -285,9 +286,17 @@
   const cnn = n => r => window.CNNWIDGETS && window.CNNWIDGETS[n](r);
   const ki = n => r => window.KIWIDGETS && window.KIWIDGETS[n](r);
   const ml = n => r => window.MLWIDGETS && window.MLWIDGETS[n](r);
+  const dat = n => r => window.DATWIDGETS && window.DATWIDGETS[n](r);
+  const uns = n => r => window.UNSUPWIDGETS && window.UNSUPWIDGETS[n](r);
+  const sup = n => r => window.SUPWIDGETS && window.SUPWIDGETS[n](r);
+  const ges = n => r => window.GESWIDGETS && window.GESWIDGETS[n](r);
   const REG = { aktivierung, perceptron, optimierer, nnlab, schwellwert, quantisierung, mlops, sampling: llm('sampling'), rag: llm('rag'), agent: llm('agent'),
     gedaechtnis: seq('gedaechtnis'), embedding: seq('embedding'), attention: seq('attention'), faltung: cnn('faltung'), cnnform: cnn('cnnform'),
-    regeln: ki('regeln'), suche: ki('suche'), modellfit: ml('modellfit'), rl: ml('rl') };
+    regeln: ki('regeln'), suche: ki('suche'), modellfit: ml('modellfit'), rl: ml('rl'),
+    ertragskarte: dat('ertragskarte'), skalierung: dat('skalierung'), lernkurve: dat('lernkurve'),
+    kmeans: uns('kmeans'), hac: uns('hac'), dbscan: uns('dbscan'), pca: uns('pca'),
+    regression: sup('regression'), klassifikator: sup('klassifikator'), baum: sup('baum'),
+    fairness: ges('fairness'), aiact: ges('aiact') };
   function mount() {
     document.querySelectorAll('.nn-widget[data-widget]').forEach(d => {
       if (d.dataset.mounted) return; d.dataset.mounted = '1';
@@ -303,6 +312,7 @@
  * - oben links zeigt eine Plakette "7.3 Beispiel · 2/5" (Klick = zurück zum Unterkapitel-Anfang)
  */
 (function () {
+  if (window.KI_KURSMODUS) return;   // Startseite: nur der KI-Tutor
   function setup() {
     if (!document.querySelector('.reveal')) return;          // HTML-Skript: keine Folien
     if (!window.Reveal || !Reveal.isReady()) return setTimeout(setup, 100);
@@ -347,6 +357,7 @@
 
 /* Folienmenü (Taste M): Unterkapitel hervorheben, Folien darunter einrücken */
 (function () {
+  if (window.KI_KURSMODUS) return;   // Startseite: nur der KI-Tutor
   function mark() {
     const items = document.querySelectorAll('.slide-menu-items li[data-slide-h]');
     if (!items.length || !window.Reveal) return false;
@@ -369,6 +380,7 @@
 /* Vertiefung pro Folie: Inhalt aus ::: {.vertiefung} wird in den Folien ausgeblendet und
  * über den Knopf "📖 Mehr dazu" bzw. Taste I in einem Seitenpanel angezeigt. */
 (function () {
+  if (window.KI_KURSMODUS) return;   // Startseite: nur der KI-Tutor
   if (!document.querySelector('.reveal')) return;
   const DE = (document.documentElement.lang || 'de').startsWith('de');
   const TX = DE ? { btn: '📖 Mehr dazu', skript: 'Im Lernskript weiterlesen →', close: 'Schließen (I / Esc)' }
@@ -411,7 +423,7 @@
  *        Browser (localStorage) gespeichert. Anleitung je Anbieter unter ⚙ im Panel.
  * ---------------------------------------------------------------------------------------------- */
 (function () {
-  if (!document.querySelector('.reveal')) return;
+  if (!document.querySelector('.reveal') && !window.KI_KURSMODUS) return;
   const DE = (document.documentElement.lang || 'de').startsWith('de');
   const A = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t || u.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a>`;
   const TX = DE ? {
@@ -433,6 +445,10 @@
            '<b>Ohne Einrichtung</b> geht schon: „Zeig mir die Folie zu …“ (sucht in allen Kapiteln), „nächste Folie“, „vorige Folie“ – auch per 🎤.',
     quick: ['Erklär mir diese Folie einfacher.', 'Gib mir ein Beispiel aus der Landwirtschaft.', 'Stell mir drei Kontrollfragen zu dieser Folie (ohne Lösungen).', 'Wie hängt das mit dem Rest des Kapitels zusammen?'],
     question: 'Meine Frage: ',
+    kurs: { ph: 'Frage zur Vorlesung … oder: „Zeig mir die Folie zu …“', ctx: 'Startseite – alle Kapitel', first: 'Ich kenne alle Kapitel der Vorlesung. Fragen Sie mich etwas oder lassen Sie sich eine Folie zeigen, z. B. „Zeig mir die Folie zum Gradientenabstieg“ – auch per 🎤. ' +
+        'Antworten direkt hier im Panel gibt es nach Einrichtung über ⚙; zur Folie springen geht auch ohne.', load: '📂 Lernsession laden', noSess: 'Diese Datei ist keine Lernsession.',
+      quick: ['Welche Kapitel gibt es und worum geht es darin?', 'Wo wird der Gradientenabstieg erklärt?', 'Womit sollte ich anfangen?'],
+      sys: 'Der Nutzer ist auf der Startseite der Vorlesung, nicht auf einer Folie. Hilf beim Orientieren: welche Kapitel und Folien zu einer Frage passen, worum es in den Kapiteln geht, wie man sinnvoll lernt.' },
     micT: 'Spracheingabe (Mikrofon)', ttsT: 'Antworten vorlesen',
     v: { privacy: '🎤 <b>Spracheingabe:</b> Die Erkennung übernimmt Ihr Browser. Chrome und Edge schicken die Aufnahme dafür an Server von Google bzw. Microsoft, Safari ggf. an Apple – nicht an die Hochschule. Wer das nicht möchte, tippt die Frage.',
          ok: 'Verstanden – Mikrofon starten', no: 'Ihr Browser unterstützt keine Spracheingabe (geht in Chrome, Edge und Safari). Tipp: Die Diktierfunktion des Betriebssystems funktioniert im Eingabefeld auch.',
@@ -471,6 +487,10 @@
            '<b>Works without setup:</b> “Show me the slide on …” (searches all chapters), “next slide”, “previous slide” – also via 🎤.',
     quick: ['Explain this slide in simpler terms.', 'Give me an example from agriculture.', 'Ask me three check questions about this slide (no solutions).', 'How does this relate to the rest of the chapter?'],
     question: 'My question: ',
+    kurs: { ph: 'Question about the lecture … or: “Show me the slide on …”', ctx: 'home page – all chapters', first: 'I know all chapters of the lecture. Ask me anything or let me show you a slide, e.g. “Show me the slide on gradient descent” – also via 🎤. ' +
+        'Answers right here in the panel need a connection set up via ⚙; jumping to slides works without.', load: '📂 Load learning session', noSess: 'This file is not a learning session.',
+      quick: ['Which chapters are there and what are they about?', 'Where is gradient descent explained?', 'Where should I start?'],
+      sys: 'The user is on the home page of the lecture, not on a slide. Help them find their way: which chapters and slides fit a question, what the chapters cover, how to study effectively.' },
     micT: 'Voice input (microphone)', ttsT: 'Read answers aloud',
     v: { privacy: '🎤 <b>Voice input:</b> recognition is done by your browser. Chrome and Edge send the recording to Google or Microsoft servers, Safari possibly to Apple – not to the university. If you prefer not to, just type your question.',
          ok: 'Understood – start microphone', no: 'Your browser does not support voice input (works in Chrome, Edge and Safari). Tip: your operating system\'s dictation also works in the input field.',
@@ -619,7 +639,16 @@
     const t = c.innerText.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim(); c.remove();
     return t;
   }
+  function kursContext() {
+    const K = window.KI_KURS || [], units = {};
+    (IDX || []).forEach(e => { if (e.u && /^\d+\.\d+ /.test(e.u)) (units[e.k] = units[e.k] || new Set()).add(e.u); });
+    return `# ${DE ? 'Grundlagen der Künstlichen Intelligenz – Kursübersicht' : 'Foundations of Artificial Intelligence – course overview'}\n${TX.kurs.sys}\n\n## ${DE ? 'Kapitel' : 'Chapters'}\n` +
+      K.map(k => { const nn = String(k.nr).padStart(2, '0');
+        return `- ${DE ? 'Kapitel' : 'Chapter'} ${k.nr}: ${DE ? k.de : k.en} (${k.fertig ? (DE ? 'verfügbar' : 'available') : (DE ? 'in Vorbereitung' : 'in preparation')}) – ${DE ? k.tde : k.ten}` +
+          (units[nn] ? `\n  ${DE ? 'Unterkapitel' : 'Sections'}: ${[...units[nn]].join('; ')}` : ''); }).join('\n');
+  }
   function context() {
+    if (KURS) return kursContext();
     const s = Reveal.getCurrentSlide(), all = Reveal.getSlides(), i = all.indexOf(s);
     const title = t => (t.querySelector('h2') && t.querySelector('h2').textContent.trim()) || t.getAttribute('data-menu-title') || '';
     let uk = ''; for (let k = i; k >= 0; k--) if (all[k].classList.contains('unterkapitel')) { uk = title(all[k]); break; }
@@ -716,7 +745,8 @@
 
 
   /* ---------- Foliensteuerung: Suchindex aller Kapitel (folienindex.js, erzeugt von tools/folienindex.py) ---------- */
-  const KAP = (location.pathname.match(/kapitel(\d\d)/) || [])[1] || '';
+  const KURS = !!window.KI_KURSMODUS, ROOT = KURS ? './' : '../';   // KURS: Startseite (index.html) lädt den Tutor ohne Folien
+  const KAP = KURS ? '' : (location.pathname.match(/kapitel(\d\d)/) || [])[1] || '';
   const escH = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   let IDX = null;
   function loadIndex() {
@@ -724,7 +754,7 @@
     return new Promise(res => {
       const done = () => { const a = window.FOLIENINDEX; IDX = a ? (a[DE ? 'de' : 'en'] || []) : []; res(IDX); };
       if (window.FOLIENINDEX) return done();
-      const sc = document.createElement('script'); sc.src = new URL('../folienindex.js', location.href).href;
+      const sc = document.createElement('script'); sc.src = new URL(ROOT + 'folienindex.js', location.href).href;
       sc.onload = done; sc.onerror = () => { IDX = []; res(IDX); }; document.head.append(sc);
     });
   }
@@ -745,7 +775,7 @@
   const byId = (k, id) => (IDX || []).find(e => e.k === k && e.id === id);
   const label = e => `${DE ? 'Kap.' : 'Ch.'} ${+e.k} · ${DE ? 'Folie' : 'slide'} ${e.n}: ${e.t}`;
   const goBtn = (k, id) => { const e = byId(k, id); return e ? `<button type="button" class="ki-go" data-k="${k}" data-id="${escH(id)}">▶ ${escH(label(e))}</button>` : ''; };
-  const chapterUrl = (k, id) => new URL(`../kapitel${k}/kapitel${k}${DE ? '' : '.en'}.html#/${id}`, location.href).href;
+  const chapterUrl = (k, id) => new URL(`${ROOT}kapitel${k}/kapitel${k}${DE ? '' : '.en'}.html#/${id}`, location.href).href;
   function markers(h, done) {        // [[gehe:KK/ID]] und [[folie:KK/ID]] → Knöpfe (nur IDs aus dem Index)
     h = h.replace(/\[\[(?:gehe|folie):\s*(\d\d)\/([\w.-]+)\s*\]\]/g, (m, k, id) => goBtn(k, id));
     return done ? h : h.replace(/\[\[[^\]]*$/, '');
@@ -765,13 +795,13 @@
   }
 
   function init() {
-    if (!window.Reveal || !Reveal.isReady()) return setTimeout(init, 100);
+    if (!KURS && (!window.Reveal || !Reveal.isReady())) return setTimeout(init, 100);
     const btn = document.createElement('button'); btn.className = 'ki-btn'; btn.textContent = TX.btn; btn.dataset.icon = '🤖'; btn.title = TX.btn;
     const p = document.createElement('aside'); p.className = 'ki-panel';
     p.innerHTML = `<button class="vt-x">✕</button><h3>${TX.title}</h3>
       <div class="ki-ctx"></div>
       <div class="ki-chat"><div class="ki-quick"></div><div class="ki-log"></div>
-        <form class="ki-form"><textarea rows="2" placeholder="${TX.ph}"></textarea>
+        <form class="ki-form"><textarea rows="2" placeholder="${KURS ? TX.kurs.ph : TX.ph}"></textarea>
           <div class="ki-row"><button type="submit" class="ki-send">${TX.send}</button>
           <button type="button" class="ki-mic" title="${TX.micT}" aria-label="${TX.micT}">🎤</button>
           <button type="button" class="ki-tts" title="${TX.ttsT}" aria-label="${TX.ttsT}">🔊</button>
@@ -792,7 +822,7 @@
       <div class="ki-note">${TX.note}</div>`;
     document.body.append(btn, p);
     const $ = s => p.querySelector(s), log = $('.ki-log'), ta = $('textarea');
-    TX.quick.forEach(q => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = () => ask(q); $('.ki-quick').append(b); });
+    (KURS ? TX.kurs.quick : TX.quick).forEach(q => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = () => ask(q); $('.ki-quick').append(b); });
 
     /* Weg A: Prompt kopieren und Web-Chat öffnen */
     const prompt = () => TX.sys + '\n\n' + context() + '\n\n' + TX.question + (ta.value.trim() || '');
@@ -862,6 +892,7 @@
 
     /* Foliensteuerung: Knöpfe im Verlauf */
     function goSlide(e, quiet) {
+      if (KURS) { add('ki-info', `${TX.nav.here} ${escH(label(e))} …`); if (!quiet) speak(e.t); setTimeout(() => { location.href = chapterUrl(e.k, e.id); }, quiet ? 400 : 1200); return; }
       if (e.k !== KAP) { const d = add('ki-info', `${TX.nav.other} ` + goBtn(e.k, e.id)); return d; }
       const all = Reveal.getSlides(), i = all.findIndex(x => x.id === e.id); if (i < 0) return;
       const from = all.indexOf(Reveal.getCurrentSlide());
@@ -875,12 +906,13 @@
       const b = ev.target.closest('.ki-go'); if (!b) return;
       if (b.dataset.back !== undefined) { Reveal.slide(+b.dataset.back); return; }
       const e = byId(b.dataset.k, b.dataset.id); if (!e) return;
-      if (e.k === KAP) goSlide(e, true); else location.href = chapterUrl(e.k, e.id);
+      if (e.k === KAP && !KURS) goSlide(e, true); else location.href = chapterUrl(e.k, e.id);
     });
     const NEXT = DE ? /^(nächste|naechste|weiter|vor)( folie)?[.!]?$/i : /^(next|forward)( slide)?[.!]?$/i;
     const PREV = DE ? /^(vorige|vorherige|zurück|zurueck|eine zurück)( folie)?[.!]?$/i : /^(previous|back|go back)( slide)?[.!]?$/i;
     const NAV = DE ? /^(zeig|geh|spring|wo\b|öffne|oeffne|finde|bring)|\bfolien?\b/i : /^(show|go\b|jump|where|open|find|take me)|\bslides?\b/i;
     function command(q) {               // einfache Befehle ohne KI
+      if (KURS) return false;
       if (NEXT.test(q.trim())) { add('ki-q', escH(q)); Reveal.next(); add('ki-info', '→ ' + TX.nav.next); return true; }
       if (PREV.test(q.trim())) { add('ki-q', escH(q)); Reveal.prev(); add('ki-info', '← ' + TX.nav.prev); return true; }
       return false;
@@ -889,12 +921,12 @@
       add('ki-q', escH(q));
       if (!IDX || !IDX.length) { add('ki-info', TX.nav.noIdx); return; }
       if (!hits.length) { add('ki-info', TX.nav.none); speak(TX.nav.none); return; }
-      if (hits[0].e.k === KAP && (hits.length === 1 || hits[0].s > hits[1].s)) { goSlide(hits[0].e); return; }
+      if ((KURS || hits[0].e.k === KAP) && (hits.length === 1 || hits[0].s > hits[1].s)) { goSlide(hits[0].e); return; }
       add('ki-info', `${TX.nav.list}<br>` + hits.slice(0, 5).map(h => goBtn(h.e.k, h.e.id)).join('<br>'));
     }
     function navCtx(hits) {
-      const cur = Reveal.getCurrentSlide();
-      return hits.length ? `\n\n## ${TX.navSys}\n${DE ? 'Aktuelle Folie' : 'Current slide'}: ${KAP}/${cur.id}\n` +
+      const cur = KURS ? null : Reveal.getCurrentSlide();
+      return hits.length ? `\n\n## ${TX.navSys}\n${cur ? `${DE ? 'Aktuelle Folie' : 'Current slide'}: ${KAP}/${cur.id}\n` : ''}` +
         hits.map(h => `- ${h.e.k}/${h.e.id} – ${label(h.e)}${h.e.u && h.e.u !== h.e.t ? ` (${h.e.u})` : ''}`).join('\n') : '';
     }
     loadIndex();
@@ -914,13 +946,30 @@
     let greeted = false;
     const toggle = () => {
       p.classList.toggle('open');
-      if (p.classList.contains('open')) { showCtx(); if (!saved.provider && !greeted) { greeted = true; add('ki-info', TX.first); } if (!p.classList.contains('setting')) ta.focus(); }
+      if (p.classList.contains('open')) { showCtx(); if (!greeted && (KURS || !saved.provider)) { greeted = true; add('ki-info', KURS ? TX.kurs.first : TX.first); } if (!p.classList.contains('setting')) ta.focus(); }
     };
     btn.onclick = toggle; $('.vt-x').onclick = () => p.classList.remove('open');
-    Reveal.addKeyBinding({ keyCode: 75, key: 'K', description: TX.btn }, toggle);
-    Reveal.on('slidechanged', () => { if (p.classList.contains('open')) showCtx(); });
+    if (KURS) {
+      window.KI_TUTOR_OEFFNEN = () => { if (!p.classList.contains('open')) toggle(); };
+      document.addEventListener('keydown', e => { if ((e.key === 'k' || e.key === 'K') && !/input|textarea|select/i.test(e.target.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey) toggle(); });
+      const lb = document.createElement('button'); lb.type = 'button'; lb.textContent = TX.kurs.load; lb.className = 'ki-sess';
+      lb.onclick = () => {     // Lernsession-Datei: passendes Kapitel öffnen, dort wird sie übernommen
+        const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
+        i.onchange = async () => { const f = i.files[0]; if (!f) return;
+          try { const t = await f.text(), d = JSON.parse(t);
+            if (d.format !== 'grundlagen-ki-lernsession' || !/^kapitel\d+$/.test(d.chapter || '')) throw 0;
+            sessionStorage.setItem('lernsession:pending', t);
+            location.href = `${ROOT}${d.chapter}/${d.chapter}${DE ? '' : '.en'}.html`;
+          } catch (e) { add('ki-err', TX.kurs.noSess); } };
+        i.click();
+      };
+      $('.ki-quick').prepend(lb);
+    } else {
+      Reveal.addKeyBinding({ keyCode: 75, key: 'K', description: TX.btn }, toggle);
+      Reveal.on('slidechanged', () => { if (p.classList.contains('open')) showCtx(); });
+    }
     function showCtx() {
-      const s = Reveal.getCurrentSlide(), c = cfg(); const t = (s.querySelector('h2') && s.querySelector('h2').textContent.trim()) || s.getAttribute('data-menu-title') || '–';
+      const s = KURS ? null : Reveal.getCurrentSlide(), c = cfg(); const t = KURS ? TX.kurs.ctx : (s.querySelector('h2') && s.querySelector('h2').textContent.trim()) || s.getAttribute('data-menu-title') || '–';
       const who = saved.provider ? `${PROV[c.provider].name.split(' – ')[0]} · ${c.model || '?'}` : TX.none;
       $('.ki-ctx').innerHTML = `<b>${TX.ctx}:</b> ${t}<br><b>${TX.conn}:</b> <a href="#" class="ki-who" title="${c.ep}">${who}</a>`;
       $('.ki-who').onclick = e => { e.preventDefault(); openSet(true); };
@@ -945,8 +994,8 @@
         speak(text);
         history.push({ role: 'user', content: q }, { role: 'assistant', content: text });
         if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([out]).catch(() => {});
-        const sl = Reveal.getCurrentSlide();
-        document.dispatchEvent(new CustomEvent('lernsession:ki', { detail: { idx: Reveal.getIndices(sl).h, id: sl.id,
+        const sl = KURS ? null : Reveal.getCurrentSlide();
+        if (sl) document.dispatchEvent(new CustomEvent('lernsession:ki', { detail: { idx: Reveal.getIndices(sl).h, id: sl.id,
           title: (sl.querySelector('h2') && sl.querySelector('h2').textContent.trim()) || sl.getAttribute('data-menu-title') || '', q, a: text, t: new Date().toISOString() } }));
       } catch (e) {
         out.className = 'ki-err';
@@ -965,6 +1014,7 @@
  * Python läuft vollständig im Browser; numpy/matplotlib werden beim ersten Import nachgeladen.
  * ---------------------------------------------------------------------------------------------- */
 (function () {
+  if (window.KI_KURSMODUS) return;   // Startseite: nur der KI-Tutor
   const DE = (document.documentElement.lang || 'de').startsWith('de');
   const TX = DE ? { run: '▶ Ausführen', reset: '↺ Zurücksetzen', hint: '💡 Hinweis', sol: '✓ Lösung', loading: 'Python wird geladen … (beim ersten Mal einige Sekunden)',
       pkgs: 'Lade Pakete …', running: 'Läuft …', ok: 'Fertig.', solAsk: 'Musterlösung in den Editor laden? Ihr eigener Code wird ersetzt.', fail: '❌ Noch nicht richtig: ',
@@ -1072,6 +1122,7 @@ def _figs():
  *    In den Folien springt der Fußzeilen-Link „📖 Lernskript“ an die Stelle der aktuellen Folie.
  * ---------------------------------------------------------------------------------------------- */
 (function () {
+  if (window.KI_KURSMODUS) return;   // Startseite: nur der KI-Tutor
   const DE = (document.documentElement.lang || 'de').startsWith('de');
   const HOME = window.KURS_HOME || '../index.html';
   const T = DE ? { home: 'Alle Kapitel (Kursübersicht)', kap: 'Kapitelübersicht (Lernziele)', skript: '← Alle Kapitel',
@@ -1125,6 +1176,7 @@ def _figs():
  *    einschaltet). Lernzettel als Markdown exportieren. Es werden keine Daten an einen Server geschickt.
  * ---------------------------------------------------------------------------------------------- */
 (function () {
+  if (window.KI_KURSMODUS) return;   // Startseite: nur der KI-Tutor
   if (!document.querySelector('.reveal')) return;
   const DE = (document.documentElement.lang || 'de').startsWith('de');
   const FORMAT = 'grundlagen-ki-lernsession', VERSION = 1;
@@ -1432,6 +1484,7 @@ def _figs():
  *    öffnet nur die vorausgefüllte GitHub-Seite; zum Absenden braucht man ein GitHub-Konto.
  * ---------------------------------------------------------------------------------------------- */
 (function () {
+  if (window.KI_KURSMODUS) return;   // Startseite: nur der KI-Tutor
   const REPO = window.KURS_REPO || 'https://github.com/sstiene/grundlagen_der_ki';
   const DE = (document.documentElement.lang || 'de').startsWith('de');
   const SLIDES = !!document.querySelector('.reveal');
@@ -1531,6 +1584,7 @@ def _figs():
  *   Zustimmung kann für die Sitzung gemerkt werden (sessionStorage 'ytOk').
  * ---------------------------------------------------------------------------------------------- */
 (function () {
+  if (window.KI_KURSMODUS) return;   // Startseite: nur der KI-Tutor
   const DE = (document.documentElement.lang || 'de').startsWith('de');
   const T = DE ? { load: '▶ Video laden', remember: 'für diese Sitzung merken', open: 'auf YouTube öffnen ↗',
       note: 'Beim Laden wird ein Video von YouTube (Google) abgespielt. Dabei werden Daten wie Ihre IP-Adresse an Google übertragen. Bis Sie klicken, wird nichts von YouTube geladen.',

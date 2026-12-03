@@ -1,0 +1,589 @@
+```{python}
+from gesfig import *
+L = 'en'
+```
+
+## Learning objectives
+
+::: {.lernziele .zweispaltig}
+In this chapter you will learn about:
+
+- [<span class="nr">12.1</span>Why AI ethics?](#sec-ethik)
+- [<span class="nr">12.2</span>Bias and fairness](#sec-bias)
+- [<span class="nr">12.3</span>Transparency and explainability](#sec-xai)
+- [<span class="nr">12.4</span>Data protection and data sovereignty](#sec-daten)
+- [<span class="nr">12.5</span>The EU AI Act](#sec-aiact)
+- [<span class="nr">12.6</span>Liability and human oversight](#sec-haftung)
+- [<span class="nr">12.7</span>AI and work](#sec-arbeit)
+- [<span class="nr">12.8</span>Energy and sustainability](#sec-energie)
+- [<span class="nr">12.9</span>Dual use and misuse](#sec-dualuse)
+- [<span class="nr">12.10</span>Developing responsibly](#sec-verantwortung)
+:::
+
+## 12.1 Why AI ethics? {#sec-ethik .unterkapitel}
+
+Technology is not neutral
+
+## AI takes part in decisions
+
+- AI systems make or influence decisions about **people, animals, land and money**
+- Errors act **at scale and uniformly** – a model is wrong for everyone in the same way
+- Whoever builds a model makes **value judgements**: target variable, data, threshold, purpose
+- The questions in this chapter are **not an add-on** but part of good engineering
+
+::: {.vertiefung}
+The previous chapters were about how AI systems work and how to build them well. This chapter asks what they do in the world. A weed detection model decides where plant protection products are applied; a yield model influences loans, insurance premiums and land rents; a language model answers farmers' questions about subsidies. In all these cases the model has consequences for people who were not involved in its development.
+
+Two properties distinguish AI decisions from human ones. First, they scale: a person decides a few dozen cases a day, a model millions. Second, their errors are systematic – a model that performs poorly on images from a certain region is wrong there every time. And building a model already involves decisions with ethical content: what is the target variable? Which data count? Where is the threshold between "treat" and "do not treat"? That is why the topics of this chapter – fairness, transparency, data protection, law, work, energy – belong to the craft, not in an appendix.
+:::
+
+## Trustworthy AI: seven requirements
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+trust_fig(L, figsize=(12, 3.8))
+```
+:::
+
+- Guidelines of the independent **High-Level Expert Group** of the European Commission (2019)
+- Lawful, **ethical** and **robust** – across the whole life cycle
+- Foundation for the later **AI Act** (section 12.5)
+
+::: {.vertiefung}
+In April 2019 the High-Level Expert Group on AI (AI HLEG) set up by the European Commission published ethics guidelines for trustworthy AI [@hleg2019]. According to them, AI is trustworthy if it is lawful, ethical and robust. From four ethical principles – respect for human autonomy, prevention of harm, fairness and explicability – the guidelines derive seven concrete requirements, arranged around the circle in the figure.
+
+The requirements are of equal importance and interrelated: without transparency nobody can check whether a system is fair; without data quality it is not robust; without accountability errors have no consequences. The assessment list ALTAI (2020) provides a practical checklist. The guidelines are not legally binding but strongly shaped the structure of the AI Act. The following sections take up the requirements one after another.
+
+**Further learning**
+
+- 🌐 [European Commission: Ethics Guidelines for Trustworthy AI](https://digital-strategy.ec.europa.eu/en/library/ethics-guidelines-trustworthy-ai)
+:::
+
+## 12.2 Bias and fairness {#sec-bias .unterkapitel}
+
+When models treat people unequally
+
+## Where bias comes from
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+bias_sources_fig(L, figsize=(12, 3.4))
+```
+:::
+
+- **Bias** can arise at any point in the life cycle – not only "in the data"
+- The model learns what is in the data, including **past injustice**
+- Remedies depend on the **source**: more data does not always help
+
+::: {.vertiefung}
+**Bias** here does not mean the bias term of a neuron but a systematic skew that makes a model treat certain groups or situations worse. Suresh and Guttag distinguish several sources along the life cycle [@suresh2021harms]. **Historical bias** lies in the world itself: if loans used to go mainly to large farms, a model trained on these data learns that small farms are riskier – even if the data are measured perfectly. **Representation bias** arises when parts of reality are missing or rare in the data, such as images from other regions, varieties or lighting conditions (chapter 3).
+
+**Measurement bias** arises when the label is only an imperfect proxy for what is actually meant: "diseased" only appears in the dataset where someone looked. **Aggregation and evaluation bias** arise when one model is built for very different groups or only tested on unsuitable test data. Finally, **deployment bias** arises when a model is used for a purpose it was not built for. The distinction matters in practice: targeted data collection helps against representation bias, but not against historical bias – there you have to rethink the target variable itself.
+
+**Further learning**
+
+- 📖 [Suresh & Guttag: "A Framework for Understanding Sources of Harm …" (free online)](https://arxiv.org/abs/1901.10002)
+:::
+
+## Evidence: unequal errors
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+evidence_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- **Gender Shades**: commercial face analysis erred on darker-skinned women more than **40 times** as often
+- **PlantVillage**: 99 % in the lab, **31 %** on images taken under other conditions
+- **Overall accuracy** hides such differences → always evaluate **by group and condition**
+
+::: {.vertiefung}
+In 2018 Joy Buolamwini and Timnit Gebru examined three commercial systems that determine gender from face images [@buolamwini2018gendershades]. They found that common benchmark datasets consisted mainly of lighter-skinned people and built a test dataset balanced by gender and skin type. The result: for darker-skinned women the error rate was up to 34.7 %, for lighter-skinned men at most 0.8 %. This difference only became visible through an evaluation separated by group.
+
+The same pattern exists in agriculture, with conditions instead of groups of people. In 2016 Mohanty and colleagues trained a network on more than 54,000 leaf images from the PlantVillage dataset, taken under controlled conditions; on held-out images from the same source it reached 99.35 %. On images from other sources, taken under different conditions, accuracy dropped to 31.4 % [@mohanty2016plantvillage]. The authors stated this openly themselves and called for more diverse data. The lesson from both cases: a single accuracy figure says little. You have to evaluate separately by group, region, variety and imaging conditions (chapter 6).
+
+**Further learning**
+
+- ▶ [Joy Buolamwini: "How I'm fighting bias in algorithms" (TED, 9 min)](https://www.ted.com/talks/joy_buolamwini_how_i_m_fighting_bias_in_algorithms)
+- 📖 [Mohanty et al.: "Using Deep Learning for Image-Based Plant Disease Detection" (2016)](https://doi.org/10.3389/fpls.2016.01419)
+:::
+
+## What is fair?
+
+::: {.fig-h220}
+```{python}
+#| fig-align: center
+fairness_criteria_fig(L, figsize=(12, 3.0))
+```
+:::
+
+| Criterion | Requirement | Idea |
+|---|---|---|
+| **demographic parity** | equal approval rate | outcomes equally distributed |
+| **equal opportunity** | equal true positive rate | those who "deserve" it have equal chances |
+| **calibration** | a score means the same in every group | predictions equally reliable |
+
+: {.striped .spick}
+
+::: {.vertiefung}
+"Fair" can be formalised mathematically in several ways. The example is a credit model for two groups of applicants who differ in their **base rate**: in group A about 60 % repay, in group B about 40 % (synthetic data). The score is **calibrated** in both groups – a score of 0.7 means a 70 % repayment probability in both groups. Applying the same threshold, group A receives approval much more often, and even among the reliable applicants in group B a smaller share is approved than in group A.
+
+**Demographic parity** requires equal approval rates in both groups; **equal opportunity** requires that everyone who would actually repay is approved with the same probability; **calibration** requires that a score means the same in every group. Kleinberg and colleagues proved that calibration and balanced error rates cannot be satisfied simultaneously when base rates differ, except in special cases such as a perfect model [@kleinberg2017tradeoffs]. Which criterion should apply is therefore not a technical but a **normative decision** – it depends on the application and must be made and justified openly.
+
+**Further learning**
+
+- 📖 [Kleinberg, Mullainathan & Raghavan: "Inherent Trade-Offs in the Fair Determination of Risk Scores" (free online)](https://arxiv.org/abs/1609.05807)
+:::
+
+## Interactive: fairness lab
+
+::: {.nl-aufgabe}
+**Task:** Click "same threshold", "equal approval rate" and "equal true positive rate" one after another. Which criteria are satisfied in each case? Is there a setting in which all four rows are green? Which setting would you choose for lending – and how would you justify it?
+:::
+
+::: {.nn-widget data-widget="fairness"}
+:::
+
+::: {.vertiefung}
+The two histograms each show 600 synthetic applicants of groups A and B by their score, green those who repay, red those who default. To the right of the dashed threshold, the application is approved. The score is generated so that it is exactly the repayment probability in both groups – the model is calibrated, and there is no "hidden" discrimination in the score itself. The table shows four metrics per group and whether the difference is smaller than three percentage points.
+
+You will find: with the same threshold, all four metrics differ clearly – even though the score is calibrated in both groups. If you equalise the approval rate, group B gets a much lower threshold; approval rate and true positive rate then match, but false positives rise in group B and precision drops sharply. If you equalise only the true positive rate, approval rate and precision remain unequal. There is no setting in which all rows are green, because the base rates differ. This is not a flaw of the model but a trade-off that people have to decide on – and that should be documented openly.
+:::
+
+## 12.3 Transparency and explainability {#sec-xai .unterkapitel}
+
+What has the model actually learned?
+
+## Clever Hans
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+clever_hans_fig(L, figsize=(12, 3.4))
+```
+:::
+
+- A model can reach high accuracy through a **shortcut** – for the wrong reason
+- Well-known example: a classifier recognises horses by a **copyright tag** in the image
+- **Explanation methods** reveal what a model looks at (cf. Grad-CAM, chapter 8)
+
+::: {.vertiefung}
+"Clever Hans" was a horse in Berlin in the early 20th century that seemed to be able to do arithmetic. In reality it read tiny reactions of the questioner to know when to stop tapping. Lapuschkin and colleagues found the same phenomenon in AI models [@lapuschkin2019cleverhans]: a classifier recognised horse images in the PASCAL VOC dataset almost perfectly – but mainly by a source tag that appeared in the corner of many horse images. Accuracy was high, yet the model was useless.
+
+The figure transfers this schematically to agriculture: if the images of diseased leaves come mainly from one camera that adds a timestamp, the model can learn "timestamp = diseased" – and fail with every other camera. Such shortcuts (*shortcut learning*) are only found if you check what the model pays attention to. **Relevance maps** such as Grad-CAM (chapter 8) or LRP show for an image which pixels contributed to the decision. They are no guarantee, but an important tool for keeping an eye on models – before deployment, not only afterwards.
+
+**Further learning**
+
+- 📖 [Lapuschkin et al.: "Unmasking Clever Hans predictors and assessing what machines really learn" (Nature Communications, 2019)](https://doi.org/10.1038/s41467-019-08987-4)
+:::
+
+## Explanation methods: global and local
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+xai_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- **Global**: which features matter on average? (permutation importance, chapter 5)
+- **Local**: why this one prediction? Contributions per feature, e.g. **SHAP**
+- Explanations describe the **model**, not the causes in the **world**
+
+::: {.vertiefung}
+Explainable AI (XAI) covers methods that make predictions understandable. **Global** explanations describe the behaviour of the model as a whole, for example the permutation importance from chapter 5: in the example, the yield forecast depends mainly on June rainfall and nitrogen fertilisation. **Local** explanations answer the question a farmer actually asks: why does the model predict 7.6 t/ha for *my* field when the average is 8.0?
+
+A widely used local method is **SHAP** [@lundberg2017shap]. It distributes the difference between the prediction and the average fairly among the features – based on a concept from game theory, Shapley values. On the right of the figure, the dry June costs 1.1 t/ha, good fertilisation brings back 0.5 t/ha. An important limitation: an explanation describes how the **model** computes, not how the **world** works. If two features are correlated, the model may use one instead of the other – the explanation then shows a dependency of the model, not a cause-and-effect relationship. The numbers in the figure are example values.
+
+**Further learning**
+
+- 📖 [Lundberg & Lee: "A Unified Approach to Interpreting Model Predictions" (NeurIPS 2017)](https://arxiv.org/abs/1705.07874)
+:::
+
+## 12.4 Data protection and data sovereignty {#sec-daten .unterkapitel}
+
+Who owns the data?
+
+## Personal data: the GDPR
+
+| Principle (Art. 5 GDPR) | Meaning for AI projects |
+|---|---|
+| **lawfulness, transparency** | legal basis, inform data subjects |
+| **purpose limitation** | do not reuse data freely for new models |
+| **data minimisation** | only collect what is necessary |
+| **accuracy** | correct inaccurate data |
+| **storage limitation** | do not keep longer than necessary |
+| **integrity, confidentiality** | protect the data |
+| **accountability** | be able to demonstrate compliance |
+
+: {.striped}
+
+::: {.vertiefung}
+As soon as data can be linked to a person, the General Data Protection Regulation (GDPR) applies. In agriculture this covers more than one might think: a tractor's tracks and working hours reveal when and where a particular person worked; barn cameras film employees; the business data of a sole proprietorship are often data about the owner. The principles in Art. 5 GDPR [@gdpr2016] are therefore also decisive for AI projects.
+
+**Purpose limitation** and **data minimisation** are particularly relevant: data collected for machine maintenance may not simply be used for a model that monitors drivers' performance. Practical remedies are pseudonymisation, aggregation, local processing on the machine (edge, chapter 11) and a clear separation of purposes. When in doubt, involve the data protection officer early in the project.
+
+**Further learning**
+
+- 🌐 [European Commission: Principles of the GDPR](https://commission.europa.eu/law/law-topic/data-protection/rules-business-and-organisations/principles-gdpr)
+:::
+
+## Who owns machine data?
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+data_flow_fig(L, figsize=(12, 3.4))
+```
+:::
+
+- Machines generate valuable data – they often end up with the **manufacturer** first
+- **EU Data Act** (since 12 Sept 2025): users of connected products have a **right of access** and to share
+- **Data sovereignty**: farms decide who uses their data – the basis for fair AI services
+
+::: {.vertiefung}
+A combine with yield mapping, a tractor with telemetry or a soil sensor constantly generates data that are valuable for AI models – for the farm's own management, but also for manufacturers, advisers, dealers or insurers. For a long time it was unclear who may use these data. Many farms had no practical access to the raw data of their own machines, while manufacturers used them for product development. Industry associations therefore agreed in 2018 on a voluntary **EU Code of Conduct** for sharing agricultural data by contractual agreement [@eucodeagri].
+
+Since 12 September 2025 the **EU Data Act** has applied [@dataact]. It gives users of connected products – explicitly including farmers – a right of access to the data generated by their use, and the right to share them with third parties of their choice, such as an independent workshop or an advisory service. The manufacturer may only use non-personal data on the basis of a contract with the user. Products placed on the market from 12 September 2026 must be designed so that this access is easily possible. For AI this means: whoever wants to train models with farm data needs clear contracts – and farms gain a stronger negotiating position.
+
+**Further learning**
+
+- 🌐 [European Commission: Data Act](https://digital-strategy.ec.europa.eu/en/policies/data-act)
+:::
+
+## 12.5 The EU AI Act {#sec-aiact .unterkapitel}
+
+The first comprehensive AI law
+
+## Risk-based approach
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+pyramid_fig(L, figsize=(12, 3.7))
+```
+:::
+
+- **Regulation (EU) 2024/1689** – directly applicable in all EU member states
+- The higher the **risk to health, safety and fundamental rights**, the stricter the obligations
+- Most agricultural applications fall under **minimal risk**
+
+::: {.vertiefung}
+The **AI Act** is the world's first comprehensive regulation of AI [@aiact2024]. It does not regulate the technology as such but its use, graded by risk. At the top are **prohibited practices** with unacceptable risk, such as social scoring, exploiting vulnerabilities through manipulative techniques, or emotion recognition in the workplace and in educational institutions. Below come **high-risk systems**: on the one hand AI in certain areas such as recruitment, creditworthiness assessment, education, critical infrastructure or law enforcement (Annex III), on the other hand AI as a safety component of products that already require a conformity assessment, such as machinery or medical devices (Annex I).
+
+Systems with a **transparency risk** are subject to information obligations: people must be able to tell that they are talking to a chatbot, and deepfakes and AI-generated content must be labelled. For all other systems with **minimal risk** – spam filters, recommender systems, most forecasting and detection models in agriculture – the AI Act adds no new obligations. Separate rules apply to **general-purpose AI models** such as large language models: technical documentation, information for downstream providers, a copyright policy and, in case of systemic risk, additional evaluations.
+
+**Further learning**
+
+- 🌐 [EUR-Lex: Regulation (EU) 2024/1689 (AI Act), with consolidated version](https://eur-lex.europa.eu/eli/reg/2024/1689/oj)
+:::
+
+## Timeline and digital omnibus
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+timeline_fig(L, figsize=(10, 2.9))
+```
+:::
+
+- The AI Act applies **in stages**; prohibitions and AI literacy since February 2025
+- **Digital omnibus** (Reg. 2026/1744, in force since 27 July 2026): high-risk obligations **postponed** to Dec 2027 or Aug 2028
+- Transparency obligations under Art. 50 apply since **2 Aug 2026**
+
+::: {.vertiefung}
+The AI Act entered into force on 1 August 2024, but its obligations apply in stages. Since 2 February 2025 the prohibited practices are banned and the obligation on **AI literacy** applies. Since 2 August 2025 the rules for general-purpose AI models and the penalties apply. Originally, most high-risk obligations were to follow on 2 August 2026. Because harmonised standards and guidelines were not ready in time, the EU adjusted course with the **Digital Omnibus on AI** [@omnibus2026]: Regulation (EU) 2026/1744 was published on 24 July 2026 and entered into force on 27 July 2026.
+
+It postpones the obligations for high-risk systems under Annex III to **2 December 2027** and for high-risk AI in products under Annex I to **2 August 2028**. The prohibitions, the obligations for general-purpose AI and the transparency obligations under Art. 50, which have applied since 2 August 2026, were not postponed. The omnibus also weakened the AI literacy obligation and introduced simplifications for small and medium-sized enterprises. The figure shows the situation as of December 2026 – for legal questions, always check the current consolidated version on EUR-Lex.
+
+**Further learning**
+
+- 🌐 [EUR-Lex: Regulation (EU) 2026/1744 (Digital Omnibus on AI)](https://eur-lex.europa.eu/eli/reg/2026/1744/oj)
+:::
+
+## Obligations, AI literacy and penalties
+
+:::: {.columns}
+::: {.column width="55%"}
+**High-risk systems need, among other things**
+
+- risk management across the life cycle
+- data quality and data governance
+- technical documentation and logging
+- transparency and instructions for use
+- **human oversight**
+- accuracy, robustness, cybersecurity
+:::
+::: {.column width="45%"}
+**For all providers and deployers**
+
+- support the **AI literacy** (Art. 4) of staff
+- transparency obligations (Art. 50)
+
+**Penalties** (Art. 99)
+
+- prohibited practices: up to **€35 million** or **7 %** of worldwide annual turnover
+:::
+::::
+
+::: {.vertiefung}
+For high-risk systems the AI Act requires a whole set of measures that you will recognise from the technical chapters: a risk management system, high-quality and representative training, validation and test data (chapters 3 and 6), technical documentation, automatic logging, understandable instructions for use, effective human oversight and appropriate accuracy, robustness and cybersecurity (chapters 8 and 11). Before placing on the market, a conformity assessment is needed, and afterwards post-market monitoring.
+
+Since February 2025 Art. 4 on **AI literacy** applies to all providers and deployers of AI systems. As rewritten by the digital omnibus, they must take measures to support the AI literacy of their staff and other persons operating AI systems on their behalf; they do not have to guarantee a specific level of literacy for each individual. This lecture is an example of such a measure. Violations of the prohibitions can be fined up to €35 million or 7 % of worldwide annual turnover, whichever is higher [@aiact99]; lower ceilings apply to other obligations.
+
+**Further learning**
+
+- 🌐 [European Commission: AI Act Service Desk, Article 99](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-99)
+:::
+
+## Interactive: which risk class?
+
+::: {.nl-aufgabe}
+**Task:** Assign the ten cases to a risk class. Which cases were you unsure about? For the high-risk cases, consider: which of the obligations on the previous slide would be the most demanding to implement?
+:::
+
+::: {.nn-widget data-widget="aiact"}
+:::
+
+::: {.vertiefung}
+The quiz contains ten short cases that you assign to one of the four risk classes. After each answer you see the solution and a short justification with a reference to the relevant article or annex. The cases are deliberately simple; in practice details often matter – for example whether a system only performs a preparatory auxiliary task (in which case it may not be a high-risk system) or whether it is a safety component of a machine.
+
+Notice a pattern: the risk class almost never depends on the technology – the same image-processing network can detect weeds (minimal) or employees' emotions (prohibited). What matters is the **purpose** and who is affected. The classifications are simplified and are not legal advice.
+:::
+
+## 12.6 Liability and human oversight {#sec-haftung .unterkapitel}
+
+Who is responsible when AI gets it wrong?
+
+## Who is liable?
+
+- **Product Liability Directive (EU) 2024/2853**: software and AI count as a **product** → strict liability of the manufacturer for defects
+- The planned **AI Liability Directive** was **withdrawn** in February 2025
+- National tort law and **contracts** also apply
+- In practice: whoever deploys AI must be able to **detect, document and catch** errors
+
+::: {.vertiefung}
+If an autonomous field robot destroys a crop or a misdetection leads to harvest losses, the question of liability arises. The revised **Product Liability Directive** (EU) 2024/2853 entered into force in December 2024, must be transposed into national law by 9 December 2026 and applies to products placed on the market after that date [@cms2026pld]. It makes clear that software – including AI systems – is a product. Manufacturers are thus strictly liable for damage caused by defective products; updates and a system's ability to continue learning after being placed on the market are also taken into account.
+
+The additionally planned **AI Liability Directive**, which was to give injured parties easier access to evidence in fault-based claims, was withdrawn by the Commission in February 2025 [@birds2025liability]. What remains is an interplay of the AI Act (obligations before placing on the market), product liability, national tort law and contracts. In practice this means: documentation, logging and monitoring (chapter 11) are not only good engineering but also a safeguard.
+
+**Further learning**
+
+- 🌐 [Bird & Bird: "Proposed EU AI liability rules withdrawn" (2025)](https://www.twobirds.com/en/insights/2025/proposed-eu-ai-liability-rules-withdrawn)
+:::
+
+## Human oversight and automation bias
+
+- **Human in the loop**: a person confirms every decision · **on the loop**: a person monitors and intervenes
+- **Automation bias**: people follow recommendations even when they are wrong
+- Affects **novices and experts**; training alone does not prevent it
+- Good oversight needs **time, competence, authority** and an understandable **uncertainty estimate**
+
+::: {.vertiefung}
+The AI Act requires effective human oversight for high-risk systems. That sounds easier than it is. In a review, Parasuraman and Manzey showed that people tend to follow automated recommendations and check less themselves [@parasuraman2010complacency]. This **automation bias** leads to two types of error: problems the system does not report are overlooked, and wrong recommendations are followed. It occurs in novices and experts alike and cannot be prevented by training or instructions alone.
+
+A person who is supposed to "oversee" a thousand decisions per minute on a spot sprayer cannot do so – they are not a controller but a fig leaf. Effective oversight therefore needs suitable design: the system should display its uncertainty (calibration, chapter 6), present uncertain cases specifically, allow spot checks and give the person the authority to stop the system. Responsibility remains with people – but only if it can realistically be exercised.
+:::
+
+## 12.7 AI and work {#sec-arbeit .unterkapitel}
+
+Does AI destroy jobs?
+
+## The new electricity?
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+jobs_fig(L, figsize=(12, 3.2))
+```
+:::
+
+- Andrew Ng (2017): "AI is the new electricity" – a **general-purpose technology** that changes every industry
+- Usually **tasks** are affected, not whole occupations; work shifts
+- Projections: **more new than lost** jobs – but not for the same people
+
+::: {.vertiefung}
+The comparison with electricity is popular. Jeff Bezos drew it as early as 2003 for the internet: just as electricity was first used only for light and the real applications – washing machine, refrigerator, motor – came later, the internet was only at the beginning [@bezos2003]. Andrew Ng transferred the image to AI in 2017: just as electricity transformed almost every industry a hundred years ago, AI would do so today [@ng2017electricity]. Such technologies are called **general-purpose technologies**: they do not change one occupation but the way work is done in many occupations.
+
+What does this mean for jobs? Eloundou and colleagues estimated in 2023 for the USA that for around 80 % of workers at least 10 % of their tasks could be affected by language models, and for around 19 % at least half [@eloundou2023gpts]. "Affected" does not mean "replaced": often a task is done faster and the work shifts. The World Economic Forum's Future of Jobs Report 2025 expects 170 million new and 92 million displaced jobs worldwide by 2030 from all major trends combined, not only AI [@wef2025jobs]. The net balance is positive – but the new jobs require different skills and often arise in other places. In agriculture, where labour is scarce in many places, robots and assistance systems can ease bottlenecks; at the same time they change job profiles on farms, at contractors and in advisory services.
+
+**Further learning**
+
+- 🌐 [WEF: The Future of Jobs Report 2025](https://www.weforum.org/publications/the-future-of-jobs-report-2025/in-full/2-jobs-outlook/)
+- ▶ [Jeff Bezos: "The electricity metaphor for the web's future" (TED, 2003)](https://www.ted.com/talks/jeff_bezos_the_electricity_metaphor_for_the_web_s_future)
+:::
+
+## Invisible work behind AI
+
+- AI needs **people**: labelling data, rating content, checking outputs (chapters 3 and 10)
+- This work is often outsourced to countries with **low wages**
+- Example: Kenyan click workers filtered disturbing texts for ChatGPT – for **less than US$2 per hour**
+- Questions for every project: who created the data? **Under what conditions?**
+
+::: {.vertiefung}
+Behind many AI systems there is a great deal of human work that is rarely visible. Images have to be annotated, texts rated, outputs of language models compared – training with human feedback (chapter 10) requires tens of thousands of such ratings. This work is often contracted out via platforms or service providers, frequently to countries with low wages.
+
+An investigation by TIME magazine showed in 2023 that a service provider working for OpenAI employed Kenyan workers to label text passages containing depictions of violence and other disturbing content, so that ChatGPT would learn to recognise and avoid such content [@perrigo2023]. According to the investigation, depending on their position they earned less than US$2 per hour, and several reported psychological strain. For your own projects – such as labelling field images – this means: fair pay, clear instructions, protection from distressing content, and documenting the annotators' work in the datasheet (section 12.10).
+
+**Further learning**
+
+- 🌐 [TIME: "OpenAI Used Kenyan Workers on Less Than $2 Per Hour to Make ChatGPT Less Toxic" (2023)](https://time.com/6247678/openai-chatgpt-kenya-workers/)
+:::
+
+## 12.8 Energy and sustainability {#sec-energie .unterkapitel}
+
+What does AI cost the environment?
+
+## Electricity demand of data centres
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+energy_fig(L, figsize=(12, 3.2))
+```
+:::
+
+- Data centres: **≈ 415 TWh** (2024, ≈ 1.5 % of electricity) → **≈ 945 TWh** (2030) – AI is the main driver
+- AI becomes **much more efficient** per request – total consumption rises anyway
+- Felt locally: grid connection, **cooling water**, land
+
+::: {.vertiefung}
+The International Energy Agency (IEA) estimates the electricity consumption of all data centres worldwide in 2024 at around 415 terawatt-hours, about 1.5 % of global electricity consumption [@iea2025energyai]. In its Base Case it doubles by 2030 to around 945 TWh, just under 3 % of global electricity – slightly more than Japan's total consumption today. AI is the most important driver; for 2035 the IEA expects around 1,200 TWh. Globally this is a limited share, but locally it is considerable: data centres are concentrated in a few locations, need large grid connections and often a lot of cooling water.
+
+Energy is consumed once in large quantities when **training** a model and in small portions, but billions of times, when **using** it. Efficiency per task is improving very fast – through better chips, smaller models and techniques such as quantisation (chapter 11). Nevertheless, total consumption grows because more and more demanding applications emerge (**rebound effect**). What can you do? Choose the smallest model that solves the task; reuse pretrained models instead of training new ones; compute on the machine rather than in the cloud where it fits; and weigh the benefit honestly against the effort.
+
+**Further learning**
+
+- 🌐 [IEA: Energy and AI – Energy demand from AI](https://www.iea.org/reports/energy-and-ai/energy-demand-from-ai)
+:::
+
+## AI for sustainability
+
+- **Precision farming**: plant protection and fertiliser only where needed (spot spraying, chapter 8)
+- **Early detection** of diseases and pests → fewer losses
+- **Forecasts** for weather, yield, irrigation → better resource planning
+- But: **measure** the benefit instead of claiming it – and consider rebound effects
+
+::: {.vertiefung}
+AI can also support environmental goals. In agriculture this is obvious: a spot sprayer that detects weeds and only sprays there can substantially reduce product use compared with blanket treatment; site-specific fertilisation (chapter 4) reduces surpluses; disease models help to treat in time and in a targeted way. The energy that such a model consumes on the machine is usually small compared with diesel and inputs.
+
+Such promises of benefit should be checked, not simply accepted, though. How much product is actually saved – in field trials, over several years, compared with good professional practice? How often does the system miss weeds, and what does that cost? And does efficiency lead to more treatment overall? An honest assessment accounts for training, hardware, operation and benefit together.
+:::
+
+## 12.9 Dual use and misuse {#sec-dualuse .unterkapitel}
+
+Same technology, different intent
+
+## Dual use: a thought experiment becomes real
+
+- **Dual use**: technology that can help **and** harm
+- 2022: a drug discovery model, with its **objective reversed**, generated tens of thousands of toxic molecules in under 6 hours
+- The authors published **no details** and called for rules for research
+- In agriculture too: **drones**, plant protection models, remote sensing
+
+::: {.vertiefung}
+Many technologies can be used for good and bad purposes; this is called **dual use**. A striking example came in 2022 from a drug discovery company [@urbina2022dualuse]. For a security conference in Switzerland, the researchers asked what would happen if their generative model, which normally avoids toxic molecules, were instead rewarded for toxicity. In less than six hours it generated tens of thousands of candidates, including known chemical warfare agents. The researchers did not synthesise the molecules, published no details and called on the scientific community to think about safeguards.
+
+For developers this implies a duty to think ahead: what could someone do with this model, these data or this code? How can misuse be made harder – for instance through access control, terms of use, logging or not publishing certain parts? Agricultural technology raises such questions too, for example with spraying drones, models of the effects of plant protection products or high-resolution remote sensing of farms.
+
+**Further learning**
+
+- 📖 [Urbina et al.: "Dual use of artificial-intelligence-powered drug discovery" (Nature Machine Intelligence, 2022)](https://doi.org/10.1038/s42256-022-00465-9)
+:::
+
+## Deepfakes, disinformation and manipulation
+
+- Generative AI creates deceptively real **texts, images, voices and videos**
+- Risks: fraud (fake calls), **disinformation**, reputational damage
+- AI Act: **label** deepfakes and AI-generated content (Art. 50, since 2 Aug 2026)
+- Self-protection: **check the source**, call back on a known number, media literacy
+
+::: {.vertiefung}
+With generative models (chapters 9 and 10), realistic images, voices and videos can be created in minutes. This opens up creative possibilities but also misuse: fake calls with the voice of a family member or manager, invented images of events, fabricated statements by politicians. Agricultural topics are affected too, for instance through invented images of livestock farming or plant protection in emotionally charged debates.
+
+Since 2 August 2026 the AI Act requires providers of generative systems to mark AI-generated content in a machine-readable way and deployers to disclose deepfakes (Art. 50). Labelling alone does not solve the problem, however, because labels can partly be removed and not everyone follows rules. Your own media literacy remains important: check the source, call back via a known channel when you receive unusual payment requests, and be sceptical at first of particularly outrageous content.
+:::
+
+## 12.10 Developing responsibly {#sec-verantwortung .unterkapitel}
+
+Ethics as part of the craft
+
+## Tools: datasheets and model cards
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+responsible_fig(L, figsize=(12, 3.4))
+```
+:::
+
+- **Datasheet for datasets**: origin, composition, gaps, consent, labelling (chapter 3)
+- **Model card**: purpose, limits, performance **per group and condition**, unsuitable uses
+- Responsibility across the **whole life cycle** – not only during training
+
+::: {.vertiefung}
+Two simple tools have become established for documentation. A **datasheet for datasets** describes a dataset: what it was created for, where the data come from, who labelled them under which conditions, which groups or conditions are missing, and what it should not be used for [@gebru2021datasheets]. A **model card** does the same for a trained model: intended purpose, training and test data, performance separated by relevant groups and conditions, known limitations and unsuitable uses [@mitchell2019modelcards]. Many model platforms provide templates for this.
+
+The figure places these tools in the life cycle. At the beginning is the question of purpose and stakeholders: who benefits, who bears the risk, which risk class under the AI Act applies? At the end is operation with monitoring for drift, complaints and incidents (chapter 11) – and the lessons feed back. Responsible development is therefore not an additional work step but an attitude that accompanies every step you have learned in this lecture.
+
+**Further learning**
+
+- 📖 [Mitchell et al.: "Model Cards for Model Reporting" (free online)](https://arxiv.org/abs/1810.03993)
+- 📖 [Gebru et al.: "Datasheets for Datasets" (Communications of the ACM, 2021)](https://doi.org/10.1145/3458723)
+:::
+
+## Chapter 12 at a glance
+
+:::: {.columns}
+::: {.column width="64%"}
+- **Trustworthy AI**: lawful, ethical, robust; 7 requirements
+- **Bias** arises across the life cycle → evaluate by group
+- **Fairness criteria** conflict → normative decision
+- **XAI**: global/local, SHAP; explanations show the model
+- **GDPR**, **Data Act**: data protection and data sovereignty
+- **AI Act**: risk classes; high risk from 12/2027 or 8/2028
+- **Liability**: product liability for software; automation bias
+- **Work**, **energy**, **dual use**: think through consequences
+:::
+::: {.column width="36%"}
+**Good resources for further learning**
+
+- 🌐 [HLEG: Ethics Guidelines](https://digital-strategy.ec.europa.eu/en/library/ethics-guidelines-trustworthy-ai)
+- 🌐 [EUR-Lex: AI Act](https://eur-lex.europa.eu/eli/reg/2024/1689/oj)
+- ▶ [TED: Joy Buolamwini](https://www.ted.com/talks/joy_buolamwini_how_i_m_fighting_bias_in_algorithms)
+- 🌐 [IEA: Energy and AI](https://www.iea.org/reports/energy-and-ai/energy-demand-from-ai)
+:::
+::::
+
+::: {.vertiefung}
+**Self-check** – can you …
+
+1. explain why AI decisions raise different ethical questions from individual human decisions?
+2. name the seven requirements for trustworthy AI?
+3. distinguish five sources of bias in the life cycle and give an agricultural example of each?
+4. explain why a single accuracy figure can hide unequal treatment?
+5. distinguish demographic parity, equal opportunity and calibration?
+6. explain why fairness criteria conflict when base rates differ?
+7. explain the "Clever Hans" phenomenon with an example?
+8. distinguish global and local explanations and say what SHAP does – and does not – do?
+9. name the principles of the GDPR and apply them to an AI project?
+10. explain which rights the Data Act gives farmers?
+11. describe the four risk classes of the AI Act with examples?
+12. state the AI Act timeline after the digital omnibus?
+13. name obligations for high-risk systems and link them to chapters of this lecture?
+14. explain the role of the Product Liability Directive for AI?
+15. explain what automation bias is and how to design effective human oversight?
+16. describe the effect of AI on work in a differentiated way (tasks vs. occupations)?
+17. state the order of magnitude and drivers of data centre electricity demand?
+18. explain dual use with an example?
+19. name the contents of a datasheet and a model card?
+20. formulate the most important ethical and legal questions for your own AI project?
+:::
+
+## References {.quellen .scrollable}
+
+::: {#refs}
+:::

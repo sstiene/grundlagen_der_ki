@@ -17,6 +17,10 @@ There are two routes:
 
 ## Navigating and voice
 
+On the **home page** of the course, **🤖 Start AI tutor** opens the tutor for the whole lecture: it knows all chapters and
+sections, answers overview questions and takes you to the matching slide. Learning sessions are loaded there as well
+(**📂 Load learning session**).
+
 The tutor can also move through the course for you:
 
 - **“Show me the slide on …”** (German: „Zeig mir die Folie zu …“) searches all chapters. Without a direct connection

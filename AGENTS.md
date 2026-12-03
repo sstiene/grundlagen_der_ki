@@ -31,8 +31,8 @@ kapitelNN/            one self-contained Quarto project per chapter
   kapitelNN-skript.qmd / kapitelNN.en-skript.qmd   study-notes wrappers (embed-resources)
   kapitelNN-pptx.qmd / kapitelNN.en-pptx.qmd       PowerPoint wrappers (only for tools/downloads.py)
   _inhalt[NN].de.qmd / _inhalt[NN].en.qmd          THE CONTENT – work here
-  *fig.py             Python code for all figures (kifig.py, mlfig.py, nnfig.py, evalfig.py, cnnfig.py, seqfig.py, llmfig.py, optfig.py …), language via L = 'de'/'en'
-  widgets.js, widgets.html, nnlab_mini.js, metriken.js, ki.js, ml.js, cnn.js, seq.js, llm.js, optimierung.js, deployment.js   interactive elements
+  *fig.py             Python code for all figures (kifig.py, mlfig.py, datfig.py, unsfig.py, supfig.py, nnfig.py, evalfig.py, cnnfig.py, seqfig.py, llmfig.py, optfig.py, gesfig.py), language via L = 'de'/'en'
+  widgets.js, widgets.html, nnlab_mini.js, metriken.js, ki.js, ml.js, daten.js, unsup.js, sup.js, cnn.js, seq.js, llm.js, optimierung.js, deployment.js, ges.js   interactive elements
   hsos.scss, skript.css   layout of slides / study notes
   literatur.bib        references (cite with @key)
   libs/mathjax/        local MathJax (do not replace with a CDN)
@@ -132,7 +132,15 @@ loss_example(L, figsize=(10, 3.1))
   checkboxes and step-by-step derivation; grid path search for a field robot with data-algo = bfs | dfs | ucs | greedy | astar,
   clickable obstacles and wet cells), `modellfit`, `rl` (ml.js, ch. 2: fit a line to synthetic N-fertiliser/yield data by
   hand, by gradient descent or by least squares, data-daten = a | b; Q-learning grid world, state = hidden JSON log of episode
-  batches that is replayed with a seeded RNG).
+  batches that is replayed with a seeded RNG), `ertragskarte`, `skalierung`, `lernkurve` (daten.js, ch. 3: yield map cleaning of a simulated
+  combine with filters for turns, duplicates, GPS errors, pass ends and an iterative z-filter; scaling of soil data
+  none | minmax | z with optional outlier and animated k-means; kNN learning curve with label noise), `kmeans`, `hac`,
+  `dbscan`, `pca` (unsup.js, ch. 4: k-means with datasets, init random | ++, Voronoi and elbow; hierarchical clustering with
+  linkage and dendrogram; DBSCAN with eps/minPts and k-distance plot; PCA with angle slider), `regression`,
+  `klassifikator`, `baum` (sup.js, ch. 5: polynomial degree and ridge λ with train/test error; classifier playground with
+  logistic regression, k-NN, tree, random forest and RBF-SVM on blobs | moons | kreise | xor; CART tree growing with
+  gini | entropie), `fairness`, `aiact` (ges.js, ch. 12: credit score for two groups with different base rates and
+  per-group thresholds vs. fairness criteria; quiz assigning ten cases to AI Act risk classes, state in hidden inputs).
 - Widget CSS goes into `hsos.scss` (slides) **and**, without the `.reveal` prefix, into `skript.css` (study notes).
 - **YouTube videos** only as two-click embeds (privacy: nothing is loaded from Google before the click):
   `::: {.yt-video data-video="ID" data-title="…" data-kanal="channel, year" data-dauer="3 min" data-inhalt="summary for the AI tutor"}`
@@ -154,6 +162,10 @@ loss_example(L, figsize=(10, 3.1))
 - **📖 Mehr dazu** (key I), **🤖 KI fragen / Ask AI** (key K): tutor panel with slide context. Route A: copy the prompt and
   open ChatGPT/Claude/Gemini/GWDG Chat AI. Route B: direct connection (Ollama, LM Studio, GWDG SAIA, Gemini, Claude, OpenAI,
   own server); settings and keys only in localStorage (`kiCfg`). Guide: AI-TUTOR.md.
+  Home page: index.html sets `window.KI_KURSMODUS = true` and `window.KI_KURS` (chapter list) and loads
+  `kapitel01/widgets.js`; in course mode only the tutor runs (all other modules return early), its context is the course
+  overview, slide jumps open the chapter, and the panel offers "📂 Lernsession laden". The panel CSS on index.html is a copy
+  of the `.ki-*` rules from hsos.scss – keep it in sync when changing the tutor styles.
   Slide control: the tutor loads `../folienindex.js`, searches it locally (keywords, all chapters) and, with a direct
   connection, passes the top hits to the model, which answers with `[[gehe:KK/ID]]` (jump) or `[[folie:KK/ID]]` (link);
   only IDs from the index are accepted. “nächste/vorige Folie” work without AI. Voice: 🎤 Web Speech API (privacy note
@@ -184,7 +196,7 @@ cd .. && python tools/downloads.py kapitel07   # PDF + PPTX (DE/EN) into kapitel
 python tools/folienindex.py                    # update the slide search index (after every render that changes slides)
 ```
 Requirements: Quarto ≥ 1.5, Python with matplotlib, numpy, jupyter; for downloads additionally
-`pip install playwright python-pptx && playwright install chromium`.
+`pip install playwright python-pptx && playwright install chromium`. Figures need `matplotlib numpy scipy scikit-learn`.
 
 Check before handing over:
 - Render without errors and without warnings about missing references/citations.

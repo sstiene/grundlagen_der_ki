@@ -1,0 +1,589 @@
+```{python}
+from gesfig import *
+L = 'de'
+```
+
+## Lernziele
+
+::: {.lernziele .zweispaltig}
+In diesem Kapitel lernen Sie:
+
+- [<span class="nr">12.1</span>Warum KI-Ethik?](#sec-ethik)
+- [<span class="nr">12.2</span>Bias und Fairness](#sec-bias)
+- [<span class="nr">12.3</span>Transparenz und Erklärbarkeit](#sec-xai)
+- [<span class="nr">12.4</span>Datenschutz und Datensouveränität](#sec-daten)
+- [<span class="nr">12.5</span>Der EU AI Act](#sec-aiact)
+- [<span class="nr">12.6</span>Haftung und menschliche Aufsicht](#sec-haftung)
+- [<span class="nr">12.7</span>KI und Arbeit](#sec-arbeit)
+- [<span class="nr">12.8</span>Energie und Nachhaltigkeit](#sec-energie)
+- [<span class="nr">12.9</span>Dual Use und Missbrauch](#sec-dualuse)
+- [<span class="nr">12.10</span>Verantwortungsvoll entwickeln](#sec-verantwortung)
+:::
+
+## 12.1 Warum KI-Ethik? {#sec-ethik .unterkapitel}
+
+Technik ist nicht neutral
+
+## KI entscheidet mit
+
+- KI-Systeme treffen oder beeinflussen Entscheidungen über **Menschen, Tiere, Flächen und Geld**
+- Fehler wirken **massenhaft und gleichförmig** – ein Modell irrt bei allen auf dieselbe Weise
+- Wer ein Modell baut, trifft **Wertentscheidungen**: Zielgröße, Daten, Schwelle, Einsatzzweck
+- Die Fragen dieses Kapitels sind **keine Zusatzaufgabe**, sondern Teil guter Ingenieursarbeit
+
+::: {.vertiefung}
+In den vorherigen Kapiteln ging es darum, wie KI-Systeme funktionieren und wie man sie gut baut. Dieses Kapitel fragt, was sie in der Welt bewirken. Ein Unkrauterkennungsmodell entscheidet, wo Pflanzenschutzmittel ausgebracht wird; ein Ertragsmodell beeinflusst Kredite, Versicherungsprämien und Pachtpreise; ein Sprachmodell beantwortet Förderfragen von Landwirtinnen. In all diesen Fällen hat das Modell Folgen für Menschen, die an seiner Entwicklung nicht beteiligt waren.
+
+Zwei Eigenschaften unterscheiden KI-Entscheidungen von menschlichen. Erstens skalieren sie: Ein Mensch entscheidet ein paar Dutzend Fälle am Tag, ein Modell Millionen. Zweitens sind ihre Fehler systematisch – ein Modell, das bei Bildern aus einer bestimmten Region schlecht ist, irrt dort jedes Mal. Und schon beim Bau trifft man Entscheidungen mit Wertgehalt: Was ist die Zielgröße? Welche Daten zählen? Wo liegt die Schwelle zwischen „behandeln“ und „nicht behandeln“? Deshalb gehören die Themen dieses Kapitels – Fairness, Transparenz, Datenschutz, Recht, Arbeit, Energie – zum Handwerk, nicht in einen Anhang.
+:::
+
+## Vertrauenswürdige KI: sieben Anforderungen
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+trust_fig(L, figsize=(12, 3.8))
+```
+:::
+
+- Leitlinien der unabhängigen **Hochrangigen Expertengruppe** der EU-Kommission (2019)
+- Rechtmäßig, **ethisch** und **robust** – über den ganzen Lebenszyklus
+- Grundlage für den späteren **AI Act** (Abschnitt 12.5)
+
+::: {.vertiefung}
+Im April 2019 hat die von der EU-Kommission eingesetzte Hochrangige Expertengruppe für KI (HLEG) Ethik-Leitlinien für eine vertrauenswürdige KI veröffentlicht [@hleg2019]. Vertrauenswürdig ist eine KI danach, wenn sie rechtmäßig, ethisch und robust ist. Die Leitlinien leiten aus vier ethischen Grundsätzen – Achtung der menschlichen Autonomie, Schadensvermeidung, Fairness und Erklärbarkeit – sieben konkrete Anforderungen ab, die in der Abbildung um den Kreis angeordnet sind.
+
+Die Anforderungen sind gleichrangig und hängen zusammen: Ohne Transparenz kann niemand prüfen, ob ein System fair ist; ohne Datenqualität ist es nicht robust; ohne Rechenschaftspflicht bleiben Fehler folgenlos. Mit der Bewertungsliste ALTAI (2020) gibt es dazu eine Checkliste für die Praxis. Die Leitlinien sind rechtlich nicht bindend, haben aber den Aufbau des AI Act stark geprägt. Die folgenden Abschnitte greifen die Anforderungen nacheinander auf.
+
+**Weiterlernen**
+
+- 🌐 [EU-Kommission: Ethics Guidelines for Trustworthy AI](https://digital-strategy.ec.europa.eu/en/library/ethics-guidelines-trustworthy-ai)
+:::
+
+## 12.2 Bias und Fairness {#sec-bias .unterkapitel}
+
+Wenn Modelle ungleich behandeln
+
+## Wo Verzerrungen entstehen
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+bias_sources_fig(L, figsize=(12, 3.4))
+```
+:::
+
+- **Bias** kann an jeder Stelle des Lebenszyklus entstehen – nicht nur „in den Daten“
+- Das Modell lernt, was in den Daten steht, auch **vergangene Ungerechtigkeit**
+- Gegenmittel hängen von der **Quelle** ab: mehr Daten helfen nicht immer
+
+::: {.vertiefung}
+Mit **Bias** (Verzerrung) ist hier nicht der Achsenabschnitt eines Neurons gemeint, sondern eine systematische Schieflage, durch die ein Modell bestimmte Gruppen oder Situationen schlechter behandelt. Suresh und Guttag unterscheiden mehrere Quellen entlang des Lebenszyklus [@suresh2021harms]. **Historischer Bias** liegt in der Welt selbst: Wenn Kredite früher vor allem an große Betriebe gingen, lernt ein Modell aus diesen Daten, kleine Betriebe seien riskanter – auch wenn die Daten exakt gemessen sind. **Repräsentationsbias** entsteht, wenn Teile der Wirklichkeit in den Daten fehlen oder zu selten sind, etwa Bilder aus anderen Regionen, Sorten oder Lichtverhältnissen (Kapitel 3).
+
+**Messbias** entsteht, wenn das Label nur ein unvollkommener Stellvertreter des eigentlich Gemeinten ist: „krank“ steht nur dort im Datensatz, wo jemand hingeschaut hat. **Aggregations- und Bewertungsbias** entstehen, wenn ein Modell für sehr verschiedene Gruppen gebaut oder nur auf ungeeigneten Testdaten geprüft wird. **Einsatzbias** schließlich entsteht, wenn ein Modell für einen Zweck verwendet wird, für den es nicht gebaut wurde. Die Unterscheidung ist praktisch wichtig: Gegen Repräsentationsbias helfen gezielt gesammelte Daten, gegen historischen Bias nicht – dort muss man über die Zielgröße selbst nachdenken.
+
+**Weiterlernen**
+
+- 📖 [Suresh & Guttag: „A Framework for Understanding Sources of Harm …“ (frei online)](https://arxiv.org/abs/1901.10002)
+:::
+
+## Belege: ungleiche Fehler
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+evidence_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- **Gender Shades**: kommerzielle Gesichtsanalyse irrte bei dunkelhäutigen Frauen über **40-mal** so oft
+- **PlantVillage**: 99 % im Labor, **31 %** bei Bildern unter anderen Bedingungen
+- Die **Gesamtgenauigkeit** verdeckt solche Unterschiede → immer **nach Gruppen und Bedingungen** auswerten
+
+::: {.vertiefung}
+2018 untersuchten Joy Buolamwini und Timnit Gebru drei kommerzielle Systeme, die aus Gesichtsbildern das Geschlecht bestimmen [@buolamwini2018gendershades]. Sie stellten fest, dass gängige Benchmark-Datensätze überwiegend hellhäutige Personen enthielten, und bauten einen nach Geschlecht und Hauttyp ausgewogenen Testdatensatz. Das Ergebnis: Bei dunkelhäutigen Frauen lag die Fehlerrate bei bis zu 34,7 %, bei hellhäutigen Männern höchstens bei 0,8 %. Sichtbar wurde dieser Unterschied erst durch eine nach Gruppen getrennte Auswertung.
+
+Das gleiche Muster gibt es in der Landwirtschaft, nur mit Bedingungen statt Personengruppen. Mohanty und Kollegen trainierten 2016 ein Netz auf über 54 000 Blattbildern des PlantVillage-Datensatzes, die unter kontrollierten Bedingungen aufgenommen wurden; auf zurückgehaltenen Bildern derselben Quelle erreichte es 99,35 %. Auf Bildern aus anderen Quellen, aufgenommen unter anderen Bedingungen, waren es nur noch 31,4 % [@mohanty2016plantvillage]. Die Autoren haben das selbst offen benannt und vielfältigere Daten gefordert. Die Lehre für beide Fälle: Eine einzelne Genauigkeitszahl sagt wenig. Man muss getrennt nach Gruppen, Regionen, Sorten und Aufnahmebedingungen auswerten (Kapitel 6).
+
+**Weiterlernen**
+
+- ▶ [Joy Buolamwini: „How I'm fighting bias in algorithms“ (TED, 9 min)](https://www.ted.com/talks/joy_buolamwini_how_i_m_fighting_bias_in_algorithms)
+- 📖 [Mohanty et al.: „Using Deep Learning for Image-Based Plant Disease Detection“ (2016)](https://doi.org/10.3389/fpls.2016.01419)
+:::
+
+## Was ist fair?
+
+::: {.fig-h220}
+```{python}
+#| fig-align: center
+fairness_criteria_fig(L, figsize=(12, 3.0))
+```
+:::
+
+| Kriterium | Forderung | Idee |
+|---|---|---|
+| **demografische Parität** | gleiche Zusagequote | Ergebnisse gleich verteilt |
+| **Chancengleichheit** | gleiche Trefferquote | wer es „verdient“, hat gleiche Chancen |
+| **Kalibrierung** | Score bedeutet in jeder Gruppe dasselbe | Vorhersagen gleich verlässlich |
+
+: {.striped .spick}
+
+::: {.vertiefung}
+„Fair“ lässt sich mathematisch auf verschiedene Weisen fassen. Das Beispiel ist ein Kreditmodell für zwei Gruppen von Antragstellern, die sich in der **Grundrate** unterscheiden: In Gruppe A zahlen rund 60 % zurück, in Gruppe B rund 40 % (synthetische Daten). Der Score ist in beiden Gruppen **kalibriert** – ein Score von 0,7 bedeutet in beiden Gruppen eine Rückzahlwahrscheinlichkeit von 70 %. Wendet man dieselbe Schwelle an, erhält Gruppe A viel häufiger eine Zusage, und auch von den zuverlässigen Antragstellern in Gruppe B bekommt ein kleinerer Anteil eine Zusage als in Gruppe A.
+
+**Demografische Parität** verlangt gleiche Zusagequoten in beiden Gruppen; **Chancengleichheit** (*equal opportunity*) verlangt, dass alle, die tatsächlich zurückzahlen würden, mit gleicher Wahrscheinlichkeit eine Zusage bekommen; **Kalibrierung** verlangt, dass ein Score in jeder Gruppe dasselbe bedeutet. Kleinberg und Kollegen haben bewiesen, dass sich Kalibrierung und ausgeglichene Fehlerraten bei unterschiedlichen Grundraten nicht gleichzeitig erfüllen lassen, außer in Sonderfällen wie einem perfekten Modell [@kleinberg2017tradeoffs]. Welches Kriterium gelten soll, ist deshalb keine technische, sondern eine **normative Entscheidung** – sie hängt vom Anwendungsfall ab und muss offen getroffen und begründet werden.
+
+**Weiterlernen**
+
+- 📖 [Kleinberg, Mullainathan & Raghavan: „Inherent Trade-Offs in the Fair Determination of Risk Scores“ (frei online)](https://arxiv.org/abs/1609.05807)
+:::
+
+## Interaktiv: Fairness-Labor
+
+::: {.nl-aufgabe}
+**Aufgabe:** Klicken Sie nacheinander auf „gleiche Schwelle“, „gleiche Zusagequote“ und „gleiche Trefferquote“. Welche Kriterien sind jeweils erfüllt? Gibt es eine Einstellung, bei der alle vier Zeilen grün sind? Welche Einstellung würden Sie für eine Kreditvergabe wählen – und wie begründen Sie das?
+:::
+
+::: {.nn-widget data-widget="fairness"}
+:::
+
+::: {.vertiefung}
+Die beiden Histogramme zeigen je 600 synthetische Antragsteller der Gruppen A und B nach ihrem Score, grün die, die zurückzahlen, rot die, die ausfallen. Rechts der gestrichelten Schwelle gibt es eine Zusage. Der Score ist so erzeugt, dass er in beiden Gruppen genau die Rückzahlwahrscheinlichkeit ist – das Modell ist also kalibriert, und es gibt keine „versteckte“ Diskriminierung im Score selbst. Die Tabelle zeigt vier Kennzahlen je Gruppe und ob die Differenz kleiner als drei Prozentpunkte ist.
+
+Sie werden feststellen: Mit gleicher Schwelle unterscheiden sich alle vier Kennzahlen deutlich – obwohl der Score in beiden Gruppen kalibriert ist. Gleicht man die Zusagequote an, bekommt Gruppe B eine deutlich niedrigere Schwelle; Zusage- und Trefferquote passen dann, aber in Gruppe B steigen die Fehlzusagen, und die Präzision sinkt stark. Gleicht man nur die Trefferquote an, bleiben Zusagequote und Präzision ungleich. Eine Einstellung, bei der alle Zeilen grün sind, gibt es nicht, weil die Grundraten verschieden sind. Das ist kein Fehler des Modells, sondern ein Zielkonflikt, über den Menschen entscheiden müssen – und der offen dokumentiert gehört.
+:::
+
+## 12.3 Transparenz und Erklärbarkeit {#sec-xai .unterkapitel}
+
+Was hat das Modell eigentlich gelernt?
+
+## Der kluge Hans
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+clever_hans_fig(L, figsize=(12, 3.4))
+```
+:::
+
+- Ein Modell kann mit einer **Abkürzung** hohe Genauigkeit erreichen – aus dem falschen Grund
+- Bekanntes Beispiel: Klassifikator erkennt Pferde am **Copyright-Vermerk** im Bild
+- **Erklärmethoden** machen sichtbar, worauf ein Modell schaut (vgl. Grad-CAM, Kapitel 8)
+
+::: {.vertiefung}
+Der „kluge Hans“ war ein Pferd, das Anfang des 20. Jahrhunderts in Berlin scheinbar rechnen konnte. In Wahrheit las es an winzigen Reaktionen des Fragestellers ab, wann es aufhören musste zu klopfen. Lapuschkin und Kollegen fanden dasselbe Phänomen bei KI-Modellen [@lapuschkin2019cleverhans]: Ein Klassifikator erkannte Pferdebilder im Datensatz PASCAL VOC nahezu perfekt – aber vor allem an einem Quellenvermerk, der auf vielen Pferdebildern in der Ecke stand. Die Genauigkeit war hoch, das Modell trotzdem unbrauchbar.
+
+Die Abbildung überträgt das schematisch auf die Landwirtschaft: Stammen die Bilder kranker Blätter vor allem von einer Kamera, die einen Zeitstempel einblendet, kann das Modell lernen, „Zeitstempel = krank“ – und versagt mit jeder anderen Kamera. Solche Abkürzungen (*shortcut learning*) findet man nur, wenn man nachsieht, worauf das Modell achtet. **Relevanzkarten** wie Grad-CAM (Kapitel 8) oder LRP zeigen für ein Bild, welche Pixel zur Entscheidung beigetragen haben. Sie sind keine Garantie, aber ein wichtiges Werkzeug, um Modellen auf die Finger zu schauen – vor dem Einsatz und nicht erst danach.
+
+**Weiterlernen**
+
+- 📖 [Lapuschkin et al.: „Unmasking Clever Hans predictors and assessing what machines really learn“ (Nature Communications, 2019)](https://doi.org/10.1038/s41467-019-08987-4)
+:::
+
+## Erklärmethoden: global und lokal
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+xai_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- **Global**: Welche Merkmale sind im Mittel wichtig? (Permutations-Wichtigkeit, Kapitel 5)
+- **Lokal**: Warum diese eine Vorhersage? Beiträge je Merkmal, z. B. **SHAP**
+- Erklärungen beschreiben das **Modell**, nicht die Ursachen in der **Welt**
+
+::: {.vertiefung}
+Erklärbare KI (*explainable AI*, XAI) umfasst Verfahren, die Vorhersagen nachvollziehbar machen. **Globale** Erklärungen beschreiben das Verhalten des Modells insgesamt, etwa die Permutations-Wichtigkeit aus Kapitel 5: Im Beispiel hängt die Ertragsprognose vor allem vom Juniniederschlag und der Stickstoffdüngung ab. **Lokale** Erklärungen beantworten die Frage, die eine Landwirtin wirklich stellt: Warum sagt das Modell für *meinen* Schlag 7,6 t/ha voraus, obwohl der Durchschnitt 8,0 ist?
+
+Eine verbreitete lokale Methode ist **SHAP** [@lundberg2017shap]. Sie verteilt die Differenz zwischen der Vorhersage und dem Durchschnitt fair auf die Merkmale – nach einem Konzept aus der Spieltheorie, den Shapley-Werten. Rechts in der Abbildung kostet der trockene Juni 1,1 t/ha, die gute Düngung bringt 0,5 t/ha zurück. Wichtig ist eine Einschränkung: Eine Erklärung beschreibt, wie das **Modell** rechnet, nicht, wie die **Welt** funktioniert. Sind zwei Merkmale korreliert, kann das Modell das eine statt des anderen nutzen – die Erklärung zeigt dann eine Abhängigkeit des Modells, keinen Ursache-Wirkungs-Zusammenhang. Die Zahlen in der Abbildung sind Beispielwerte.
+
+**Weiterlernen**
+
+- 📖 [Lundberg & Lee: „A Unified Approach to Interpreting Model Predictions“ (NeurIPS 2017)](https://arxiv.org/abs/1705.07874)
+:::
+
+## 12.4 Datenschutz und Datensouveränität {#sec-daten .unterkapitel}
+
+Wem gehören die Daten?
+
+## Personenbezogene Daten: die DSGVO
+
+| Grundsatz (Art. 5 DSGVO) | Bedeutung für KI-Projekte |
+|---|---|
+| **Rechtmäßigkeit, Transparenz** | Rechtsgrundlage, Betroffene informieren |
+| **Zweckbindung** | Daten nicht beliebig für neue Modelle nutzen |
+| **Datenminimierung** | nur erheben, was nötig ist |
+| **Richtigkeit** | falsche Daten korrigieren |
+| **Speicherbegrenzung** | nicht länger als nötig aufbewahren |
+| **Integrität, Vertraulichkeit** | Daten schützen |
+| **Rechenschaftspflicht** | Einhaltung nachweisen können |
+
+: {.striped}
+
+::: {.vertiefung}
+Sobald Daten sich auf eine Person beziehen lassen, gilt die Datenschutz-Grundverordnung (DSGVO). Das betrifft in der Landwirtschaft mehr, als man denkt: Fahrspuren und Arbeitszeiten eines Traktors verraten, wann und wo eine bestimmte Person gearbeitet hat; Stallkameras filmen Mitarbeitende; Betriebsdaten eines Einzelunternehmens sind oft Daten über den Inhaber. Die Grundsätze in Art. 5 DSGVO [@gdpr2016] sind deshalb auch für KI-Projekte maßgeblich.
+
+Besonders relevant sind **Zweckbindung** und **Datenminimierung**: Daten, die für die Maschinenwartung erhoben wurden, darf man nicht ohne Weiteres für ein Modell zur Leistungsüberwachung von Fahrern verwenden. Praktische Gegenmittel sind Pseudonymisierung, Aggregation, lokale Verarbeitung auf der Maschine (Edge, Kapitel 11) und die klare Trennung von Zwecken. Bei Unsicherheit gehört die oder der Datenschutzbeauftragte früh ins Projekt.
+
+**Weiterlernen**
+
+- 🌐 [EU-Kommission: Grundsätze der DSGVO](https://commission.europa.eu/law/law-topic/data-protection/rules-business-and-organisations/principles-gdpr)
+:::
+
+## Wem gehören die Maschinendaten?
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+data_flow_fig(L, figsize=(12, 3.4))
+```
+:::
+
+- Maschinen erzeugen wertvolle Daten – sie landen oft zuerst beim **Hersteller**
+- **EU Data Act** (seit 12.09.2025): Nutzer vernetzter Produkte haben ein **Recht auf Zugang** und Weitergabe
+- **Datensouveränität**: Betriebe entscheiden selbst, wer ihre Daten nutzt – Grundlage für faire KI-Dienste
+
+::: {.vertiefung}
+Ein Mähdrescher mit Ertragskartierung, ein Traktor mit Telemetrie oder ein Bodensensor erzeugen ständig Daten, die für KI-Modelle wertvoll sind – für die eigene Betriebsführung, aber auch für Hersteller, Berater, Händler oder Versicherer. Lange war unklar, wer diese Daten nutzen darf. Viele Betriebe hatten faktisch keinen Zugriff auf die Rohdaten ihrer eigenen Maschinen, während Hersteller sie zur Produktentwicklung nutzten. Branchenverbände haben deshalb 2018 einen freiwilligen **EU-Verhaltenskodex** für die vertragliche Weitergabe landwirtschaftlicher Daten vereinbart [@eucodeagri].
+
+Seit dem 12. September 2025 ist der **EU Data Act** anwendbar [@dataact]. Er gibt Nutzern vernetzter Produkte – ausdrücklich auch Landwirtinnen und Landwirten – ein Recht auf Zugang zu den Daten, die bei der Nutzung entstehen, und das Recht, sie an Dritte ihrer Wahl weiterzugeben, etwa an eine freie Werkstatt oder einen Beratungsdienst. Der Hersteller darf nicht-personenbezogene Daten nur auf Grundlage eines Vertrags mit dem Nutzer verwenden. Produkte, die ab dem 12. September 2026 auf den Markt kommen, müssen so gebaut sein, dass dieser Zugang einfach möglich ist. Für KI bedeutet das: Wer Modelle mit Betriebsdaten trainieren will, braucht klare Verträge – und Betriebe bekommen eine stärkere Verhandlungsposition.
+
+**Weiterlernen**
+
+- 🌐 [EU-Kommission: Data Act](https://digital-strategy.ec.europa.eu/en/policies/data-act)
+:::
+
+## 12.5 Der EU AI Act {#sec-aiact .unterkapitel}
+
+Das erste umfassende KI-Gesetz
+
+## Risikobasierter Ansatz
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+pyramid_fig(L, figsize=(12, 3.7))
+```
+:::
+
+- **Verordnung (EU) 2024/1689** – gilt unmittelbar in allen EU-Staaten
+- Je höher das **Risiko für Gesundheit, Sicherheit und Grundrechte**, desto strenger die Pflichten
+- Die meisten Agrar-Anwendungen liegen im Bereich **minimales Risiko**
+
+::: {.vertiefung}
+Der **AI Act** ist die erste umfassende Regulierung von KI weltweit [@aiact2024]. Er reguliert nicht die Technik an sich, sondern ihre Anwendung, abgestuft nach Risiko. Ganz oben stehen **verbotene Praktiken** mit unannehmbarem Risiko, etwa Social Scoring, die Ausnutzung von Schwächen durch manipulative Techniken oder Emotionserkennung am Arbeitsplatz und in Bildungseinrichtungen. Darunter folgen **Hochrisiko-Systeme**: zum einen KI in bestimmten Bereichen wie Personalauswahl, Kreditwürdigkeitsprüfung, Bildung, kritischer Infrastruktur oder Strafverfolgung (Anhang III), zum anderen KI als Sicherheitsbauteil von Produkten, die ohnehin eine Konformitätsprüfung brauchen, etwa Maschinen oder Medizinprodukte (Anhang I).
+
+Für Systeme mit **Transparenzrisiko** gelten Informationspflichten: Menschen müssen erkennen können, dass sie mit einem Chatbot sprechen, und Deepfakes sowie KI-generierte Inhalte müssen gekennzeichnet werden. Für alle übrigen Systeme mit **minimalem Risiko** – Spamfilter, Empfehlungssysteme, die meisten Prognose- und Erkennungsmodelle in der Landwirtschaft – bringt der AI Act keine neuen Pflichten. Eigene Regeln gelten für **Allzweck-KI-Modelle** wie große Sprachmodelle: technische Dokumentation, Informationen für nachgelagerte Anbieter, Urheberrechtsstrategie und bei systemischem Risiko zusätzliche Prüfungen.
+
+**Weiterlernen**
+
+- 🌐 [EUR-Lex: Verordnung (EU) 2024/1689 (KI-Verordnung), mit konsolidierter Fassung](https://eur-lex.europa.eu/eli/reg/2024/1689/oj)
+:::
+
+## Zeitplan und Digital-Omnibus
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+timeline_fig(L, figsize=(10, 2.9))
+```
+:::
+
+- Der AI Act gilt **stufenweise**; Verbote und KI-Kompetenz seit Februar 2025
+- **Digital-Omnibus** (VO 2026/1744, in Kraft seit 27.07.2026): Hochrisiko-Pflichten **verschoben** auf Dez. 2027 bzw. Aug. 2028
+- Transparenzpflichten nach Art. 50 gelten seit **02.08.2026**
+
+::: {.vertiefung}
+Der AI Act ist am 1. August 2024 in Kraft getreten, seine Pflichten gelten aber gestaffelt. Seit dem 2. Februar 2025 sind die verbotenen Praktiken untersagt, und die Pflicht zur **KI-Kompetenz** gilt. Seit dem 2. August 2025 gelten die Regeln für Allzweck-KI-Modelle und die Sanktionen. Ursprünglich sollten am 2. August 2026 die meisten Hochrisiko-Pflichten folgen. Weil harmonisierte Normen und Leitlinien nicht rechtzeitig fertig waren, hat die EU mit dem **Digital-Omnibus zur KI** nachgesteuert [@omnibus2026]: Die Verordnung (EU) 2026/1744 wurde am 24. Juli 2026 veröffentlicht und trat am 27. Juli 2026 in Kraft.
+
+Sie verschiebt die Pflichten für Hochrisiko-Systeme nach Anhang III auf den **2. Dezember 2027** und für Hochrisiko-KI in Produkten nach Anhang I auf den **2. August 2028**. Die Verbote, die Pflichten für Allzweck-KI und die Transparenzpflichten nach Art. 50, die seit dem 2. August 2026 gelten, wurden nicht verschoben. Der Omnibus hat außerdem die KI-Kompetenzpflicht abgeschwächt und Erleichterungen für kleine und mittlere Unternehmen eingeführt. Die Abbildung zeigt den Stand vom Dezember 2026 – bei Rechtsfragen sollten Sie immer die aktuelle konsolidierte Fassung auf EUR-Lex prüfen.
+
+**Weiterlernen**
+
+- 🌐 [EUR-Lex: Verordnung (EU) 2026/1744 (Digital-Omnibus zur KI)](https://eur-lex.europa.eu/eli/reg/2026/1744/oj)
+:::
+
+## Pflichten, KI-Kompetenz und Sanktionen
+
+:::: {.columns}
+::: {.column width="55%"}
+**Hochrisiko-Systeme brauchen u. a.**
+
+- Risikomanagement über den Lebenszyklus
+- Datenqualität und Daten-Governance
+- technische Dokumentation und Protokollierung
+- Transparenz und Gebrauchsanweisung
+- **menschliche Aufsicht**
+- Genauigkeit, Robustheit, Cybersicherheit
+:::
+::: {.column width="45%"}
+**Für alle Anbieter und Betreiber**
+
+- **KI-Kompetenz** (Art. 4) des Personals fördern
+- Transparenzpflichten (Art. 50)
+
+**Sanktionen** (Art. 99)
+
+- Verbotene Praktiken: bis **35 Mio. €** oder **7 %** des weltweiten Jahresumsatzes
+:::
+::::
+
+::: {.vertiefung}
+Für Hochrisiko-Systeme verlangt der AI Act ein ganzes Bündel an Maßnahmen, die Sie aus den technischen Kapiteln wiedererkennen: ein Risikomanagementsystem, hochwertige und repräsentative Trainings-, Validierungs- und Testdaten (Kapitel 3 und 6), technische Dokumentation, automatische Protokollierung, eine verständliche Gebrauchsanweisung, wirksame menschliche Aufsicht sowie angemessene Genauigkeit, Robustheit und Cybersicherheit (Kapitel 8 und 11). Vor dem Inverkehrbringen ist eine Konformitätsbewertung nötig, danach eine Beobachtung im Markt.
+
+Für alle Anbieter und Betreiber von KI-Systemen gilt seit Februar 2025 Art. 4 zur **KI-Kompetenz**. Nach der Neufassung durch den Digital-Omnibus müssen sie Maßnahmen ergreifen, um die KI-Kompetenz ihres Personals und anderer Personen, die KI-Systeme in ihrem Auftrag bedienen, zu fördern; ein bestimmtes Kompetenzniveau jeder einzelnen Person müssen sie nicht garantieren. Diese Vorlesung ist ein Beispiel für eine solche Maßnahme. Verstöße gegen die Verbote können mit bis zu 35 Mio. Euro oder 7 % des weltweiten Jahresumsatzes geahndet werden, je nachdem, welcher Betrag höher ist [@aiact99]; für andere Pflichten gelten niedrigere Obergrenzen.
+
+**Weiterlernen**
+
+- 🌐 [EU-Kommission: AI Act Service Desk, Artikel 99](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-99)
+:::
+
+## Interaktiv: Welche Risikoklasse?
+
+::: {.nl-aufgabe}
+**Aufgabe:** Ordnen Sie die zehn Fälle einer Risikoklasse zu. Bei welchen Fällen waren Sie unsicher? Überlegen Sie bei den Fällen mit hohem Risiko: Welche der Pflichten von der vorigen Folie wären am aufwendigsten umzusetzen?
+:::
+
+::: {.nn-widget data-widget="aiact"}
+:::
+
+::: {.vertiefung}
+Das Quiz enthält zehn kurze Fälle, die Sie einer der vier Risikoklassen zuordnen. Nach jeder Antwort sehen Sie die Lösung und eine kurze Begründung mit Verweis auf den einschlägigen Artikel oder Anhang. Die Fälle sind bewusst einfach gehalten; in der Praxis kommt es oft auf Details an – etwa ob ein System nur eine vorbereitende Hilfsaufgabe erfüllt (dann ist es unter Umständen kein Hochrisiko-System) oder ob es sich um ein Sicherheitsbauteil einer Maschine handelt.
+
+Achten Sie auf ein Muster: Die Risikoklasse hängt fast nie von der Technik ab – dasselbe Bildverarbeitungsnetz kann Unkraut erkennen (minimal) oder Emotionen von Mitarbeitenden (verboten). Entscheidend ist der **Einsatzzweck** und wer davon betroffen ist. Die Zuordnungen sind vereinfacht und keine Rechtsberatung.
+:::
+
+## 12.6 Haftung und menschliche Aufsicht {#sec-haftung .unterkapitel}
+
+Wer ist verantwortlich, wenn KI irrt?
+
+## Wer haftet?
+
+- **Produkthaftungsrichtlinie (EU) 2024/2853**: Software und KI gelten als **Produkt** → verschuldensunabhängige Haftung des Herstellers für Fehler
+- Die geplante **KI-Haftungsrichtlinie** wurde im Februar 2025 **zurückgezogen**
+- Daneben gelten nationales Deliktsrecht und **Verträge**
+- Praktisch: Wer KI einsetzt, muss Fehler **erkennen, dokumentieren und abfangen** können
+
+::: {.vertiefung}
+Wenn ein autonomer Feldroboter eine Kultur zerstört oder eine Fehlerkennung zu Ernteausfällen führt, stellt sich die Frage nach der Haftung. Die überarbeitete **Produkthaftungsrichtlinie** (EU) 2024/2853 trat im Dezember 2024 in Kraft, muss bis zum 9. Dezember 2026 in nationales Recht umgesetzt werden und gilt für Produkte, die danach in Verkehr gebracht werden [@cms2026pld]. Sie stellt klar, dass auch Software – einschließlich KI-Systemen – ein Produkt ist. Hersteller haften damit verschuldensunabhängig für Schäden durch fehlerhafte Produkte; berücksichtigt werden dabei auch Updates und die Fähigkeit eines Systems, nach dem Inverkehrbringen weiterzulernen.
+
+Die zusätzlich geplante **KI-Haftungsrichtlinie**, die Geschädigten Beweiserleichterungen bei verschuldensabhängigen Ansprüchen bringen sollte, hat die Kommission im Februar 2025 zurückgezogen [@birds2025liability]. Es bleibt also bei einem Zusammenspiel aus AI Act (Pflichten vor dem Inverkehrbringen), Produkthaftung, nationalem Deliktsrecht und Verträgen. Für die Praxis heißt das: Dokumentation, Protokollierung und Monitoring (Kapitel 11) sind nicht nur gute Technik, sondern auch Absicherung.
+
+**Weiterlernen**
+
+- 🌐 [Bird & Bird: „Proposed EU AI liability rules withdrawn“ (2025)](https://www.twobirds.com/en/insights/2025/proposed-eu-ai-liability-rules-withdrawn)
+:::
+
+## Menschliche Aufsicht und Automation Bias
+
+- **Human in the loop**: Mensch bestätigt jede Entscheidung · **on the loop**: Mensch überwacht und greift ein
+- **Automation Bias**: Menschen folgen Empfehlungen auch dann, wenn sie falsch sind
+- Betrifft **Laien und Experten**; Training allein verhindert es nicht
+- Gute Aufsicht braucht **Zeit, Kompetenz, Befugnis** und eine verständliche **Unsicherheitsangabe**
+
+::: {.vertiefung}
+Der AI Act verlangt für Hochrisiko-Systeme eine wirksame menschliche Aufsicht. Das klingt einfacher, als es ist. Parasuraman und Manzey haben in einer Übersichtsarbeit gezeigt, dass Menschen dazu neigen, automatisierten Empfehlungen zu folgen und weniger selbst zu prüfen [@parasuraman2010complacency]. Dieser **Automation Bias** führt zu zwei Fehlertypen: Man übersieht Probleme, die das System nicht meldet, und man folgt falschen Empfehlungen. Er tritt bei Laien wie Experten auf und lässt sich durch Training oder Anweisungen allein nicht verhindern.
+
+Eine Person, die bei einem Spot-Sprayer tausend Entscheidungen pro Minute „überwachen“ soll, kann das nicht leisten – sie ist kein Kontrolleur, sondern ein Feigenblatt. Wirksame Aufsicht braucht deshalb ein passendes Design: Das System sollte seine Unsicherheit anzeigen (Kalibrierung, Kapitel 6), unsichere Fälle gezielt vorlegen, Stichproben ermöglichen und der Person die Befugnis geben, das System zu stoppen. Die Verantwortung bleibt bei Menschen – aber nur, wenn sie realistisch wahrgenommen werden kann.
+:::
+
+## 12.7 KI und Arbeit {#sec-arbeit .unterkapitel}
+
+Zerstört KI Arbeitsplätze?
+
+## Die neue Elektrizität?
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+jobs_fig(L, figsize=(12, 3.2))
+```
+:::
+
+- Andrew Ng (2017): „KI ist die neue Elektrizität“ – eine **Basistechnologie**, die alle Branchen verändert
+- Betroffen sind meist **Aufgaben**, nicht ganze Berufe; Arbeit verschiebt sich
+- Prognosen: **mehr neue als wegfallende** Stellen – aber nicht für dieselben Menschen
+
+::: {.vertiefung}
+Der Vergleich mit der Elektrizität ist beliebt. Jeff Bezos zog ihn schon 2003 für das Internet: Wie Strom zunächst nur für Licht genutzt wurde und die eigentlichen Anwendungen – Waschmaschine, Kühlschrank, Motor – erst später kamen, stehe auch das Internet erst am Anfang [@bezos2003]. Andrew Ng übertrug das Bild 2017 auf KI: So wie die Elektrizität vor hundert Jahren fast jede Branche verändert habe, werde KI es heute tun [@ng2017electricity]. Solche Technologien heißen **Basistechnologien** (*general-purpose technologies*): Sie verändern nicht einen Beruf, sondern die Art, wie in vielen Berufen gearbeitet wird.
+
+Was heißt das für Arbeitsplätze? Eloundou und Kollegen schätzten 2023 für die USA, dass bei rund 80 % der Beschäftigten mindestens 10 % ihrer Aufgaben von Sprachmodellen betroffen sein könnten, bei rund 19 % mindestens die Hälfte [@eloundou2023gpts]. „Betroffen“ heißt dabei nicht „ersetzt“: Oft wird eine Aufgabe schneller erledigt, und die Arbeit verschiebt sich. Der Future of Jobs Report 2025 des Weltwirtschaftsforums erwartet bis 2030 weltweit 170 Millionen neue und 92 Millionen wegfallende Stellen durch alle großen Trends zusammen, nicht nur KI [@wef2025jobs]. Die Nettobilanz ist positiv – aber die neuen Stellen verlangen andere Fähigkeiten und entstehen oft an anderen Orten. In der Landwirtschaft, wo vielerorts Arbeitskräfte fehlen, können Roboter und Assistenzsysteme Engpässe lindern; zugleich verändern sie Berufsbilder in Betrieben, Lohnunternehmen und Beratung.
+
+**Weiterlernen**
+
+- 🌐 [WEF: The Future of Jobs Report 2025](https://www.weforum.org/publications/the-future-of-jobs-report-2025/in-full/2-jobs-outlook/)
+- ▶ [Jeff Bezos: „The electricity metaphor for the web's future“ (TED, 2003)](https://www.ted.com/talks/jeff_bezos_the_electricity_metaphor_for_the_web_s_future)
+:::
+
+## Unsichtbare Arbeit hinter KI
+
+- KI braucht **Menschen**: Daten labeln, Inhalte bewerten, Ausgaben prüfen (Kapitel 3 und 10)
+- Diese Arbeit wird oft in Länder mit **niedrigen Löhnen** ausgelagert
+- Beispiel: Kenianische Clickworker filterten für ChatGPT verstörende Texte – für **unter 2 US-$ pro Stunde**
+- Fragen an jedes Projekt: Wer hat die Daten erzeugt? **Unter welchen Bedingungen?**
+
+::: {.vertiefung}
+Hinter vielen KI-Systemen steht viel menschliche Arbeit, die selten sichtbar wird. Bilder müssen annotiert, Texte bewertet, Ausgaben von Sprachmodellen verglichen werden – für das Training mit menschlichem Feedback (Kapitel 10) braucht es zehntausende solcher Bewertungen. Diese Arbeit wird häufig über Plattformen oder Dienstleister vergeben, oft in Länder mit niedrigen Löhnen.
+
+Eine Recherche des Magazins TIME zeigte 2023, dass ein Dienstleister im Auftrag von OpenAI kenianische Beschäftigte dafür einsetzte, Textpassagen mit Gewaltdarstellungen und anderen verstörenden Inhalten zu kennzeichnen, damit ChatGPT solche Inhalte erkennen und vermeiden lernt [@perrigo2023]. Laut der Recherche verdienten sie je nach Position weniger als 2 US-Dollar pro Stunde, und mehrere berichteten von psychischen Belastungen. Für eigene Projekte – etwa das Labeln von Feldbildern – heißt das: faire Bezahlung, klare Anleitungen, Schutz vor belastenden Inhalten, und die Arbeit der Annotierenden im Datenblatt dokumentieren (Abschnitt 12.10).
+
+**Weiterlernen**
+
+- 🌐 [TIME: „OpenAI Used Kenyan Workers on Less Than $2 Per Hour to Make ChatGPT Less Toxic“ (2023)](https://time.com/6247678/openai-chatgpt-kenya-workers/)
+:::
+
+## 12.8 Energie und Nachhaltigkeit {#sec-energie .unterkapitel}
+
+Was kostet KI die Umwelt?
+
+## Strombedarf von Rechenzentren
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+energy_fig(L, figsize=(12, 3.2))
+```
+:::
+
+- Rechenzentren: **≈ 415 TWh** (2024, ≈ 1,5 % des Stroms) → **≈ 945 TWh** (2030) – KI ist der wichtigste Treiber
+- Pro Anfrage wird KI **viel effizienter** – der Gesamtverbrauch steigt trotzdem
+- Lokal spürbar: Netzanschluss, **Kühlwasser**, Flächen
+
+::: {.vertiefung}
+Die Internationale Energieagentur (IEA) schätzt den Stromverbrauch aller Rechenzentren weltweit für 2024 auf rund 415 Terawattstunden, etwa 1,5 % des weltweiten Stromverbrauchs [@iea2025energyai]. In ihrem Basisszenario verdoppelt er sich bis 2030 auf rund 945 TWh, knapp 3 % des Weltstroms – etwas mehr als der heutige Gesamtverbrauch Japans. KI ist dabei der wichtigste Treiber; für 2035 rechnet die IEA mit rund 1200 TWh. Global ist das ein begrenzter Anteil, lokal aber erheblich: Rechenzentren konzentrieren sich an wenigen Standorten, brauchen große Netzanschlüsse und oft viel Kühlwasser.
+
+Energie wird beim **Training** eines Modells einmalig in großer Menge verbraucht und bei der **Nutzung** in kleinen Portionen, dafür milliardenfach. Die Effizienz pro Aufgabe steigt sehr schnell – durch bessere Chips, kleinere Modelle und Techniken wie Quantisierung (Kapitel 11). Trotzdem wächst der Gesamtverbrauch, weil mehr und aufwendigere Anwendungen entstehen (**Rebound-Effekt**). Was können Sie tun? Das kleinste Modell wählen, das die Aufgabe löst; vortrainierte Modelle wiederverwenden statt neu zu trainieren; auf der Maschine rechnen statt in der Cloud, wo es passt; und den Nutzen ehrlich gegen den Aufwand abwägen.
+
+**Weiterlernen**
+
+- 🌐 [IEA: Energy and AI – Energy demand from AI](https://www.iea.org/reports/energy-and-ai/energy-demand-from-ai)
+:::
+
+## KI für Nachhaltigkeit
+
+- **Präzisionslandwirtschaft**: Pflanzenschutz und Dünger nur dort, wo nötig (Spot Spraying, Kapitel 8)
+- **Früherkennung** von Krankheiten und Schädlingen → weniger Verluste
+- **Prognosen** für Wetter, Ertrag, Bewässerung → Ressourcen besser planen
+- Aber: Nutzen **messen** statt behaupten – und Rebound-Effekte bedenken
+
+::: {.vertiefung}
+KI kann ökologische Ziele auch unterstützen. In der Landwirtschaft ist das naheliegend: Ein Spot-Sprayer, der Unkraut erkennt und nur dort spritzt, kann den Mitteleinsatz gegenüber der Flächenbehandlung deutlich senken; teilflächenspezifische Düngung (Kapitel 4) verringert Überschüsse; Krankheitsmodelle helfen, rechtzeitig und gezielt zu behandeln. Die Energie, die ein solches Modell auf der Maschine verbraucht, ist im Vergleich zu Diesel und Betriebsmitteln meist gering.
+
+Solche Nutzenversprechen sollte man aber prüfen, nicht einfach übernehmen. Wie viel Mittel wird tatsächlich gespart – im Feldversuch, über mehrere Jahre, im Vergleich zu guter fachlicher Praxis? Wie oft übersieht das System Unkraut, und was kostet das? Und führt Effizienz dazu, dass insgesamt mehr behandelt wird? Eine ehrliche Bilanz rechnet Training, Hardware, Betrieb und Nutzen gemeinsam.
+:::
+
+## 12.9 Dual Use und Missbrauch {#sec-dualuse .unterkapitel}
+
+Dieselbe Technik, andere Absicht
+
+## Dual Use: ein Gedankenexperiment wird real
+
+- **Dual Use**: Technik, die nützen **und** schaden kann
+- 2022: Ein Modell zur Wirkstoffsuche erzeugte nach **Umkehr des Ziels** in unter 6 Stunden zehntausende giftige Moleküle
+- Die Autoren veröffentlichten **keine Details** und forderten Regeln für die Forschung
+- Auch in der Landwirtschaft: **Drohnen**, Pflanzenschutzmodelle, Fernerkundung
+
+::: {.vertiefung}
+Viele Technologien lassen sich für gute und schlechte Zwecke nutzen; man spricht von **Dual Use**. Ein eindrückliches Beispiel lieferte 2022 ein Unternehmen für Wirkstoffforschung [@urbina2022dualuse]. Für eine Sicherheitskonferenz in der Schweiz fragten sich die Forschenden, was passiert, wenn man ihr generatives Modell, das normalerweise giftige Moleküle vermeidet, stattdessen nach Giftigkeit belohnt. In weniger als sechs Stunden erzeugte es zehntausende Kandidaten, darunter bekannte chemische Kampfstoffe. Die Forschenden haben die Moleküle nicht synthetisiert, keine Details veröffentlicht und die Fachwelt aufgefordert, über Schutzmaßnahmen nachzudenken.
+
+Für Entwicklerinnen und Entwickler folgt daraus eine Pflicht zum Mitdenken: Was könnte jemand mit diesem Modell, diesen Daten oder diesem Code anrichten? Wie lässt sich Missbrauch erschweren – etwa durch Zugangskontrolle, Nutzungsbedingungen, Protokollierung oder den Verzicht auf die Veröffentlichung bestimmter Teile? Auch in der Agrartechnik gibt es solche Fragen, etwa bei Sprühdrohnen, Modellen zur Wirkung von Pflanzenschutzmitteln oder hochauflösender Fernerkundung von Betrieben.
+
+**Weiterlernen**
+
+- 📖 [Urbina et al.: „Dual use of artificial-intelligence-powered drug discovery“ (Nature Machine Intelligence, 2022)](https://doi.org/10.1038/s42256-022-00465-9)
+:::
+
+## Deepfakes, Desinformation und Manipulation
+
+- Generative KI erzeugt täuschend echte **Texte, Bilder, Stimmen und Videos**
+- Risiken: Betrug (gefälschte Anrufe), **Desinformation**, Rufschädigung
+- AI Act: Deepfakes und KI-generierte Inhalte **kennzeichnen** (Art. 50, seit 02.08.2026)
+- Selbstschutz: **Quelle prüfen**, Rückruf über bekannte Nummer, Medienkompetenz
+
+::: {.vertiefung}
+Mit generativen Modellen (Kapitel 9 und 10) lassen sich in Minuten realistische Bilder, Stimmen und Videos erzeugen. Das eröffnet kreative Möglichkeiten, aber auch Missbrauch: gefälschte Anrufe mit der Stimme eines Familienmitglieds oder Vorgesetzten, erfundene Bilder von Ereignissen, gefälschte Aussagen von Politikerinnen und Politikern. Auch landwirtschaftliche Themen sind betroffen, etwa durch erfundene Bilder von Tierhaltung oder Pflanzenschutz in emotional aufgeladenen Debatten.
+
+Der AI Act verpflichtet seit dem 2. August 2026 Anbieter generativer Systeme, KI-erzeugte Inhalte maschinenlesbar zu kennzeichnen, und Betreiber, Deepfakes offenzulegen (Art. 50). Kennzeichnung allein löst das Problem aber nicht, weil sie sich teilweise entfernen lässt und nicht jeder sich an Regeln hält. Wichtig bleibt die eigene Medienkompetenz: Quelle prüfen, bei ungewöhnlichen Zahlungsaufforderungen über einen bekannten Kanal zurückrufen, und bei besonders empörenden Inhalten zunächst skeptisch sein.
+:::
+
+## 12.10 Verantwortungsvoll entwickeln {#sec-verantwortung .unterkapitel}
+
+Ethik als Teil des Handwerks
+
+## Werkzeuge: Datasheets und Model Cards
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+responsible_fig(L, figsize=(12, 3.4))
+```
+:::
+
+- **Datasheet for Datasets**: Herkunft, Zusammensetzung, Lücken, Einwilligung, Labeling (Kapitel 3)
+- **Model Card**: Zweck, Grenzen, Güte **je Gruppe und Bedingung**, ungeeignete Einsätze
+- Verantwortung über den **ganzen Lebenszyklus** – nicht nur beim Training
+
+::: {.vertiefung}
+Zwei einfache Werkzeuge haben sich für die Dokumentation durchgesetzt. Ein **Datasheet for Datasets** beschreibt einen Datensatz: Wozu wurde er erstellt, woher stammen die Daten, wer hat sie unter welchen Bedingungen gelabelt, welche Gruppen oder Bedingungen fehlen, und wofür sollte man ihn nicht verwenden [@gebru2021datasheets]. Eine **Model Card** tut dasselbe für ein trainiertes Modell: vorgesehener Einsatzzweck, Trainings- und Testdaten, Güte getrennt nach relevanten Gruppen und Bedingungen, bekannte Grenzen und ungeeignete Einsätze [@mitchell2019modelcards]. Viele Modellplattformen stellen dafür Vorlagen bereit.
+
+Die Abbildung ordnet diese Werkzeuge in den Lebenszyklus ein. Am Anfang steht die Frage nach Zweck und Betroffenen: Wer profitiert, wer trägt das Risiko, welche Risikoklasse nach dem AI Act liegt vor? Am Ende steht der Betrieb mit Monitoring auf Drift, Beschwerden und Vorfälle (Kapitel 11) – und die Erkenntnisse fließen zurück. Verantwortungsvolle Entwicklung ist damit kein zusätzlicher Arbeitsschritt, sondern eine Haltung, die jeden Schritt begleitet, den Sie in dieser Vorlesung kennengelernt haben.
+
+**Weiterlernen**
+
+- 📖 [Mitchell et al.: „Model Cards for Model Reporting“ (frei online)](https://arxiv.org/abs/1810.03993)
+- 📖 [Gebru et al.: „Datasheets for Datasets“ (Communications of the ACM, 2021)](https://doi.org/10.1145/3458723)
+:::
+
+## Kapitel 12 auf einen Blick
+
+:::: {.columns}
+::: {.column width="64%"}
+- **Vertrauenswürdige KI**: rechtmäßig, ethisch, robust; 7 Anforderungen
+- **Bias** entsteht im ganzen Lebenszyklus → nach Gruppen auswerten
+- **Fairness-Kriterien** widersprechen sich → normative Entscheidung
+- **XAI**: global/lokal, SHAP; Erklärungen zeigen das Modell
+- **DSGVO**, **Data Act**: Datenschutz und Datensouveränität
+- **AI Act**: Risikoklassen; Hochrisiko ab 12/2027 bzw. 8/2028
+- **Haftung**: Produkthaftung für Software; Automation Bias
+- **Arbeit**, **Energie**, **Dual Use**: Folgen mitdenken
+:::
+::: {.column width="36%"}
+**Gute Quellen zum Weiterlernen**
+
+- 🌐 [HLEG: Ethics Guidelines](https://digital-strategy.ec.europa.eu/en/library/ethics-guidelines-trustworthy-ai)
+- 🌐 [EUR-Lex: AI Act](https://eur-lex.europa.eu/eli/reg/2024/1689/oj)
+- ▶ [TED: Joy Buolamwini](https://www.ted.com/talks/joy_buolamwini_how_i_m_fighting_bias_in_algorithms)
+- 🌐 [IEA: Energy and AI](https://www.iea.org/reports/energy-and-ai/energy-demand-from-ai)
+:::
+::::
+
+::: {.vertiefung}
+**Zur Selbstkontrolle** – können Sie …
+
+1. erklären, warum KI-Entscheidungen andere ethische Fragen aufwerfen als einzelne menschliche Entscheidungen?
+2. die sieben Anforderungen an vertrauenswürdige KI nennen?
+3. fünf Quellen von Bias im Lebenszyklus unterscheiden und je ein Agrarbeispiel nennen?
+4. erklären, warum eine einzige Genauigkeitszahl Ungleichbehandlung verdecken kann?
+5. demografische Parität, Chancengleichheit und Kalibrierung unterscheiden?
+6. erklären, warum sich Fairness-Kriterien bei unterschiedlichen Grundraten widersprechen?
+7. das Phänomen des „klugen Hans“ an einem Beispiel erklären?
+8. globale und lokale Erklärungen unterscheiden und sagen, was SHAP leistet – und was nicht?
+9. die Grundsätze der DSGVO nennen und auf ein KI-Projekt anwenden?
+10. erklären, welche Rechte der Data Act Landwirtinnen und Landwirten gibt?
+11. die vier Risikoklassen des AI Act mit Beispielen beschreiben?
+12. den Zeitplan des AI Act nach dem Digital-Omnibus wiedergeben?
+13. Pflichten für Hochrisiko-Systeme nennen und mit Kapiteln dieser Vorlesung verbinden?
+14. die Rolle der Produkthaftungsrichtlinie für KI erklären?
+15. erklären, was Automation Bias ist und wie man menschliche Aufsicht wirksam gestaltet?
+16. die Wirkung von KI auf Arbeit differenziert beschreiben (Aufgaben vs. Berufe)?
+17. Größenordnung und Treiber des Strombedarfs von Rechenzentren nennen?
+18. Dual Use an einem Beispiel erklären?
+19. die Inhalte eines Datasheets und einer Model Card nennen?
+20. für ein eigenes KI-Projekt die wichtigsten ethischen und rechtlichen Fragen formulieren?
+:::
+
+## Quellen {.quellen .scrollable}
+
+::: {#refs}
+:::

@@ -1,0 +1,821 @@
+```{python}
+from supfig import *
+L = 'de'
+```
+
+## Lernziele
+
+::: {.lernziele .zweispaltig}
+In diesem Kapitel lernen Sie:
+
+- [<span class="nr">5.1</span>Regression](#sec-regression)
+- [<span class="nr">5.2</span>Mehrdimensionale und nichtlineare Regression](#sec-linreg)
+- [<span class="nr">5.3</span>Fluch der Dimensionalität](#sec-fluch)
+- [<span class="nr">5.4</span>Klassifikation und logistische Regression](#sec-logreg)
+- [<span class="nr">5.5</span>Optimierung](#sec-optimierung)
+- [<span class="nr">5.6</span>Klassifikationsverfahren im Überblick](#sec-uebersicht)
+- [<span class="nr">5.7</span>k-nächste Nachbarn](#sec-knn)
+- [<span class="nr">5.8</span>Entscheidungsbäume](#sec-baum)
+- [<span class="nr">5.9</span>Random Forest und Boosting](#sec-ensemble)
+- [<span class="nr">5.10</span>Support Vector Machines](#sec-svm)
+- [<span class="nr">5.11</span>Naive Bayes](#sec-bayes)
+- [<span class="nr">5.12</span>Welches Verfahren wann?](#sec-auswahl)
+:::
+
+## 5.1 Regression {#sec-regression .unterkapitel}
+
+Zahlen vorhersagen
+
+## Was ist Regression?
+
+- **Regression**: aus Eingabedaten einen **kontinuierlichen Zahlenwert** vorhersagen
+- **Überwacht**: Trainingsdaten enthalten Eingaben **und** gemessene Zielwerte
+- Lineare Regression kennen Sie schon (Kapitel 2): Modell + Fehlerfunktion + Optimierung
+
+| Bereich | Beispiele für Regression |
+|---|---|
+| **Feld** | Ertrag, Erntetermin, Stickstoffbedarf, Bodenfeuchte morgen |
+| **Stall** | Milchleistung, Gewichtszunahme, Futteraufnahme |
+| **Maschine** | Kraftstoffverbrauch, Verschleiß, verbleibende Nutzungsdauer |
+
+: {.striped}
+
+::: {.vertiefung}
+Beim überwachten Lernen gibt es zu jedem Trainingsbeispiel die richtige Antwort. Ist diese Antwort eine **Zahl auf einer kontinuierlichen Skala** – 8,3 t/ha, 31,5 Liter Milch, 14 Tage bis zur Ernte –, spricht man von **Regression**. Ist sie eine Kategorie – gesund oder krank, Weizen oder Gerste –, spricht man von **Klassifikation** (Abschnitt 5.4).
+
+In Kapitel 2 haben Sie den „Machine-Learning-Moment“ erlebt: Eine Gerade wurde an Düngeversuche angepasst, indem eine Fehlerfunktion (der mittlere quadratische Fehler) mit einem Optimierungsverfahren minimiert wurde. Alle Verfahren dieses Kapitels folgen diesem Muster; sie unterscheiden sich in der **Modellstruktur** – Gerade, Baum, Nachbarschaft, Trennfläche – und damit in den Zusammenhängen, die sie abbilden können. Viele Verfahren gibt es in einer Variante für Regression und einer für Klassifikation.
+
+**Weiterlernen**
+
+- 📖 [James et al.: *An Introduction to Statistical Learning* (frei online)](https://www.statlearning.com/)
+- 🌐 [scikit-learn: Supervised learning](https://scikit-learn.org/stable/supervised_learning.html)
+:::
+
+## Beispiel: Wovon hängt der Ertrag ab?
+
+- **Niederschlag**, **Temperatur**, **Boden**, **Düngung**, **Sorte**, **Saattermin**, **Vorfrucht** …
+- Eine Gerade über **einem** Merkmal reicht nicht mehr → **mehrere Merkmale** gleichzeitig
+- Manche Zusammenhänge sind **nichtlinear** (Optimum bei der Düngung) und **wechselwirken** (Dünger wirkt nur mit Wasser)
+
+::: {.vertiefung}
+Ein Ertragsmodell mit nur einem Merkmal – etwa der Stickstoffdüngung – erklärt nur einen kleinen Teil der Unterschiede zwischen Schlägen und Jahren. Der Ertrag hängt von vielen Faktoren gleichzeitig ab: vom Wetter während der Vegetationsperiode, von Bodenart und Nährstoffversorgung, von Sorte, Saattermin und Vorfrucht, von Krankheiten und Schädlingen. Ein brauchbares Modell muss diese Faktoren gemeinsam berücksichtigen.
+
+Zwei Eigenschaften machen das schwierig. Erstens sind viele Zusammenhänge **nichtlinear**: Mehr Stickstoff erhöht den Ertrag zunächst, ab einem Punkt nicht mehr, und zu viel kann sogar schaden (Lager). Zweitens gibt es **Wechselwirkungen**: Die Wirkung der Düngung hängt davon ab, ob genug Wasser verfügbar ist. In den folgenden Abschnitten sehen Sie, wie lineare Modelle mehrere Merkmale verarbeiten, wie man mit Nichtlinearität umgeht und welche Verfahren Wechselwirkungen von selbst erfassen.
+:::
+
+## 5.2 Mehrdimensionale und nichtlineare Regression {#sec-linreg .unterkapitel}
+
+Viele Merkmale, gekrümmte Zusammenhänge
+
+## Mehrdimensionale lineare Regression
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+multireg_fig(L, figsize=(12, 3.6))
+```
+:::
+
+- Statt einer Geraden eine **Ebene** (bzw. Hyperebene): $\hat{y} = \mathbf{w}^\top\mathbf{x}$
+- Jedes Gewicht $w_j$: Änderung der Vorhersage, wenn $x_j$ um 1 steigt und **alle anderen gleich bleiben**
+
+::: {.vertiefung}
+Die lineare Regression lässt sich direkt auf mehrere Merkmale erweitern: Die Vorhersage ist eine gewichtete Summe aller Merkmale plus ein Achsenabschnitt, $\hat{y} = w_0 + w_1 x_1 + \dots + w_n x_n$. Mit zwei Merkmalen ist das eine Ebene im Raum, wie in der Abbildung: Der Ertrag steigt mit der Stickstoffdüngung und mit dem Niederschlag. Mit mehr Merkmalen spricht man von einer Hyperebene, die man sich nicht mehr vorstellen, aber genauso berechnen kann. Schreibt man $x_0 = 1$, wird daraus kompakt das Skalarprodukt $\mathbf{w}^\top\mathbf{x}$.
+
+Ein großer Vorteil linearer Modelle ist ihre **Interpretierbarkeit**: Jedes Gewicht gibt an, um wie viel sich die Vorhersage ändert, wenn das Merkmal um eine Einheit steigt und alle anderen gleich bleiben. Im Beispiel bringt ein zusätzliches Kilogramm Stickstoff je Hektar gut 0,02 t/ha mehr Ertrag. Diese Lesart setzt aber voraus, dass die Merkmale nicht stark korreliert sind (Kapitel 3) und der Zusammenhang tatsächlich linear ist. Die Daten in der Abbildung sind synthetisch.
+:::
+
+## Matrixschreibweise und Lösung
+
+:::: {.columns}
+::: {.column width="50%"}
+$m$ Beispiele, $n$ Merkmale:
+
+$$\mathbf{X} = \begin{pmatrix} 1 & x_1^{(1)} & \cdots & x_n^{(1)} \\ \vdots & & & \vdots \\ 1 & x_1^{(m)} & \cdots & x_n^{(m)} \end{pmatrix}, \quad \hat{\mathbf{y}} = \mathbf{X}\mathbf{w}$$
+:::
+::: {.column width="50%"}
+Fehler minimieren:
+
+$$L(\mathbf{w}) = \frac{1}{m}\,\|\mathbf{y} - \mathbf{X}\mathbf{w}\|^2$$
+
+Normalgleichung:
+
+$$\mathbf{w}^* = (\mathbf{X}^\top\mathbf{X})^{-1}\mathbf{X}^\top\mathbf{y}$$
+:::
+::::
+
+```python
+from sklearn.linear_model import LinearRegression
+modell = LinearRegression().fit(X_train, y_train)   # X: Merkmale je Parzelle, y: Ertrag
+modell.coef_, modell.intercept_                      # Gewichte w1..wn und w0
+```
+
+::: {.vertiefung}
+Schreibt man alle Trainingsbeispiele als Zeilen einer Matrix $\mathbf{X}$ – mit einer zusätzlichen Spalte aus Einsen für den Achsenabschnitt –, werden alle Vorhersagen auf einmal zum Matrix-Vektor-Produkt $\hat{\mathbf{y}} = \mathbf{X}\mathbf{w}$. Die Zeile $i$ ist das Beispiel $\mathbf{x}^{(i)}$, die Spalte $j$ das Merkmal $x_j$ – genau die Notation aus Kapitel 2. Der mittlere quadratische Fehler ist dann die quadrierte Länge des Fehlervektors $\mathbf{y} - \mathbf{X}\mathbf{w}$, geteilt durch $m$.
+
+Für dieses Problem gibt es eine geschlossene Lösung: Setzt man den Gradienten nach $\mathbf{w}$ gleich null, erhält man die **Normalgleichung** $\mathbf{X}^\top\mathbf{X}\,\mathbf{w} = \mathbf{X}^\top\mathbf{y}$. Bibliotheken lösen sie numerisch stabil, ohne die Inverse explizit zu bilden. Bei sehr vielen Merkmalen oder Beispielen ist der Gradientenabstieg aus Kapitel 2 schneller. Ist $\mathbf{X}^\top\mathbf{X}$ fast singulär – etwa weil zwei Merkmale nahezu gleich sind –, werden die Gewichte instabil; dann hilft Regularisierung (nächste Folien).
+
+**Weiterlernen**
+
+- ▶ [StatQuest: „Multiple Regression, Clearly Explained!!!“ (YouTube)](https://www.youtube.com/watch?v=EkAQAi3a4js)
+- 📖 [Jung: *Machine Learning – The Basics*, Kapitel 3 (frei online)](https://arxiv.org/abs/1805.05052)
+:::
+
+## Nichtlineare Zusammenhänge: Polynome
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+poly_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- Neue Merkmale $x^2, x^3, \dots$ → Kurve statt Gerade – das Modell bleibt **linear in den Gewichten**
+- Zu wenig Komplexität: **Unteranpassung** · zu viel: **Überanpassung** (Kapitel 2 und 7)
+
+::: {.vertiefung}
+Wachstumskurven, Ertragskurven und Temperaturverläufe sind selten Geraden. Ein einfacher Weg zu gekrümmten Modellen sind **Polynom-Merkmale**: Man ergänzt zu $x$ die Potenzen $x^2, x^3, \dots, x^d$ und rechnet sonst eine ganz normale lineare Regression. Das Modell ist dann eine Kurve in $x$, aber weiterhin linear in den Gewichten – deshalb funktionieren Normalgleichung und Gradientenabstieg unverändert. Die Abbildung zeigt die Wuchshöhe einer Kultur über die Zeit, eine typische S-Kurve.
+
+Der Polynomgrad steuert die **Modellkomplexität**. Eine Gerade (Grad 1) ist zu einfach und verfehlt die Form: Trainings- und Testfehler sind hoch (**Unteranpassung**). Grad 3 trifft die Form gut. Grad 11 kann sich so stark verbiegen, dass er fast jeden Trainingspunkt trifft – der Trainingsfehler ist minimal –, macht aber zwischen den Punkten und am Rand große Fehler (**Überanpassung**). Entscheidend ist deshalb immer der Fehler auf **Testdaten**, die das Modell nicht gesehen hat (Kapitel 6). Die Daten sind synthetisch.
+:::
+
+## Regularisierung: Ridge und Lasso
+
+$$L(\mathbf{w}) = \underbrace{\frac{1}{m}\|\mathbf{y} - \mathbf{X}\mathbf{w}\|^2}_{\text{Datenfehler}} + \underbrace{\lambda \sum_j w_j^2}_{\text{Ridge (L2)}} \quad \text{bzw.} \quad + \underbrace{\lambda \sum_j |w_j|}_{\text{Lasso (L1)}}$$
+
+- Große Gewichte werden **bestraft** → glattere, robustere Modelle
+- **λ** steuert die Stärke: zu klein → Überanpassung, zu groß → Unteranpassung
+- **Lasso** setzt unwichtige Gewichte auf **genau 0** → Merkmalsauswahl (Kapitel 3)
+
+::: {.vertiefung}
+Überangepasste Polynome erkennt man an riesigen Gewichten mit wechselnden Vorzeichen: Die Terme heben sich an den Trainingspunkten gegenseitig auf und schießen dazwischen in die Höhe. **Regularisierung** setzt hier an. Man ergänzt die Fehlerfunktion um einen Strafterm, der große Gewichte teuer macht. Bei der **Ridge-Regression** ist das die Summe der quadrierten Gewichte (L2-Norm), beim **Lasso** die Summe der Beträge (L1-Norm). Der Achsenabschnitt $w_0$ wird üblicherweise nicht bestraft.
+
+Der Parameter $\lambda$ ist ein Hyperparameter: Bei $\lambda = 0$ erhält man die normale Regression, bei sehr großem $\lambda$ werden alle Gewichte gegen null gedrückt und das Modell wird zu einfach. Man wählt $\lambda$ mit Validierungsdaten oder Kreuzvalidierung (Kapitel 6). Lasso hat eine besondere Eigenschaft: Wegen der Ecken der L1-Norm landen viele Gewichte exakt bei null, das Modell wählt also Merkmale aus. Dieselben Ideen heißen bei neuronalen Netzen *weight decay* (Kapitel 7). Merkmale sollten vor der Regularisierung skaliert werden, sonst werden sie ungleich bestraft.
+
+**Weiterlernen**
+
+- ▶ [StatQuest: „Regularization Part 1: Ridge (L2) Regression“ (YouTube)](https://www.youtube.com/watch?v=Q81RR3yKn30)
+:::
+
+## Interaktiv: Polynomgrad und Regularisierung
+
+::: {.nl-aufgabe}
+**Aufgabe:** Erhöhen Sie den Polynomgrad von 0 bis 12. Bei welchem Grad ist der Testfehler am kleinsten? Stellen Sie Grad 12 ein und erhöhen Sie λ: Was passiert mit der Kurve? Klicken Sie bei Grad 12 und λ = 0 mehrmals auf „neue Messung“.
+:::
+
+::: {.nn-widget data-widget="regression"}
+:::
+
+::: {.vertiefung}
+Links sehen Sie 14 Trainingsmessungen (blau) der Wuchshöhe, 60 Testmessungen (grau) und die wahre Kurve (gestrichelt), aus der die Daten mit einem Messrauschen von 4 cm Standardabweichung erzeugt wurden. Die orangefarbene Kurve ist das angepasste Polynom. Rechts sehen Sie Trainings- und Testfehler für alle Grade von 0 bis 12 auf logarithmischer Skala; der große Punkt markiert die aktuelle Einstellung.
+
+Der Trainingsfehler sinkt mit wachsendem Grad immer weiter – ein komplexeres Modell kann die Trainingsdaten immer besser treffen. Der Testfehler sinkt zunächst und steigt dann wieder: Das ist das typische U-förmige Bild von Unter- und Überanpassung. Mit „neue Messung“ sehen Sie, wie stark ein hochgradiges Polynom von zufälligen Messfehlern abhängt (**hohe Varianz**), während eine Gerade kaum reagiert, aber systematisch daneben liegt (**hoher Bias**). Mit λ zähmen Sie das Polynom: Auch bei Grad 12 entsteht eine glatte Kurve. Besser als ein Messfehler von etwa 16 (Standardabweichung 4 zum Quadrat) kann kein Modell werden.
+:::
+
+## Merkmale gestalten oder Modell verkomplizieren?
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+feature_trick_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- **Feature Engineering**: passendes Merkmal ergänzen → einfaches Modell genügt
+- **Komplexes Modell** (Baum, Kernel, neuronales Netz) lernt die Nichtlinearität selbst – braucht dafür **mehr Daten**
+- Ausprobieren: [TensorFlow Playground](https://playground.tensorflow.org)
+
+::: {.vertiefung}
+Es gibt zwei Wege zu nichtlinearen Modellen. Der erste ist **Feature Engineering** (Kapitel 3): Man überlegt, welche Transformation den Zusammenhang linear macht, und ergänzt sie als Merkmal. In der Abbildung liegen die grünen Punkte in einem Kreis; keine Gerade kann sie von den roten trennen. Ergänzt man das Merkmal $x_1^2 + x_2^2$ – den quadrierten Abstand vom Mittelpunkt –, genügt eine einfache Schwelle. Ebenso machen Wärmesumme, NDVI oder logarithmierte Werte viele Zusammenhänge einfacher.
+
+Der zweite Weg ist ein **flexibleres Modell**, das Nichtlinearitäten selbst lernt: Entscheidungsbäume, Kernel-Methoden wie die SVM oder neuronale Netze (Kapitel 7). Das spart Handarbeit und funktioniert auch, wenn man die richtige Transformation nicht kennt, braucht aber mehr Daten und ist schwerer zu interpretieren. Im TensorFlow Playground können Sie beides ausprobieren: Schalten Sie für den Kreis-Datensatz die Merkmale $x_1^2$ und $x_2^2$ zu, genügt ein Netz ohne versteckte Schicht.
+:::
+
+## 5.3 Fluch der Dimensionalität {#sec-fluch .unterkapitel}
+
+Warum viele Merkmale schwierig sind
+
+## Hohe Dimensionen sind leer
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+curse_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- Um 10 % der Daten zu erfassen, braucht ein Würfel in 10 Dimensionen schon **79 %** der Kantenlänge
+- In vielen Dimensionen sind **alle Abstände ähnlich** groß → „nächster Nachbar“ verliert seine Bedeutung
+- Für gleiche Abdeckung wächst der Datenbedarf **exponentiell** mit der Dimension
+
+::: {.vertiefung}
+Der Begriff **Fluch der Dimensionalität** geht auf Richard Bellman zurück und beschreibt eine Reihe von Effekten, die in hochdimensionalen Räumen gegen die Intuition laufen. Stellen Sie sich Daten vor, die gleichmäßig in einem Einheitswürfel verteilt sind. Will man eine Nachbarschaft bilden, die 10 % der Daten enthält, braucht man in einer Dimension ein Intervall von 10 % der Länge, in zwei Dimensionen ein Quadrat mit 32 % Kantenlänge, in zehn Dimensionen einen Würfel mit 79 % und in hundert Dimensionen mit 98 % Kantenlänge. Eine „lokale“ Nachbarschaft umfasst dann fast den ganzen Raum.
+
+Eine zweite Folge zeigt die rechte Abbildung: In vielen Dimensionen sind der nächste und der fernste Punkt fast gleich weit entfernt. Abstandsbasierte Verfahren wie k-NN oder Clustering verlieren dann ihre Grundlage. Und um den Raum gleich dicht mit Daten abzudecken, wächst die benötigte Datenmenge exponentiell mit der Zahl der Dimensionen – zehn Werte je Merkmal sind bei zwei Merkmalen 100 Kombinationen, bei zehn Merkmalen zehn Milliarden.
+:::
+
+## Was folgt daraus?
+
+- Kein Datensatz deckt alle Dimensionen ab → Modelle müssen **interpolieren und extrapolieren**
+- **Weniger, aber aussagekräftige Merkmale**: Auswahl, Dimensionsreduktion (Kapitel 3 und 4)
+- **Annahmen** ins Modell einbauen: Glattheit, Linearität, Struktur (z. B. Faltung bei Bildern, Kapitel 8)
+- Echte Daten liegen meist auf **niedrigdimensionalen Strukturen** – das rettet uns oft
+
+::: {.vertiefung}
+Kein realer Datensatz bildet alle Kombinationen von Merkmalen gleichmäßig ab. Es gibt eine Dichteverteilung der Trainingsdaten im Merkmalsraum: Bereiche mit vielen Beispielen, in denen das Modell **interpoliert**, und Bereiche ohne Beispiele, in denen es **extrapolieren** muss – mit entsprechend unsicheren Vorhersagen (Kapitel 3, repräsentative Daten).
+
+Gegen den Fluch der Dimensionalität helfen mehrere Strategien. Man reduziert die Zahl der Merkmale durch Auswahl oder Dimensionsreduktion. Man baut Annahmen in das Modell ein, die den Suchraum einschränken: Ein lineares Modell nimmt an, dass sich Effekte addieren; ein Faltungsnetz nimmt an, dass benachbarte Pixel zusammengehören und Muster überall im Bild auftreten können. Und man profitiert davon, dass reale Daten selten den ganzen Raum füllen: Bilder von Pflanzen sind eine winzige, strukturierte Teilmenge aller möglichen Pixelkombinationen. Deshalb funktionieren Bildklassifikatoren mit Millionen von Eingangswerten überhaupt.
+:::
+
+## 5.4 Klassifikation und logistische Regression {#sec-logreg .unterkapitel}
+
+Von Zahlen zu Klassen
+
+## Von der Regression zur Klassifikation
+
+- **Regression**: kontinuierliche Vorhersage, z. B. **6,7 t/ha**
+- **Klassifikation**: diskrete Entscheidung, z. B. **niedriger – mittlerer – hoher** Ertrag
+- **Binär** (2 Klassen: gesund/krank) oder **mehrklassig** (Unkrautart A, B, C …)
+- Der Charakter des Problems wird nicht „vereinfacht“, sondern **verändert**: andere Fehlerfunktion, andere Bewertung
+
+::: {.vertiefung}
+Manchmal braucht man keine exakte Zahl, sondern eine Entscheidung: Ist diese Pflanze ein Unkraut? Muss diese Teilfläche behandelt werden? Liegt der Ertrag voraussichtlich unter der Wirtschaftlichkeitsschwelle? Solche Fragen sind **Klassifikationsprobleme**. Man könnte meinen, man nehme einfach eine Regression und runde das Ergebnis. Das funktioniert aber schlecht, weil Klassen keine Abstände haben – „Distel“ liegt nicht zwischen „Ampfer“ und „Hirse“ – und weil man für Klassen andere Dinge wissen will, etwa wie sicher das Modell ist.
+
+Klassifikation verändert deshalb das Problem: Man braucht Modelle, die Wahrscheinlichkeiten oder Klassen ausgeben, eine passende Fehlerfunktion (Kreuzentropie statt quadratischer Fehler) und passende Bewertungsmaße (Genauigkeit, Precision, Recall – Kapitel 6). Bei **binärer** Klassifikation gibt es zwei Klassen, bei **mehrklassiger** mehrere, von denen genau eine zutrifft. Daneben gibt es **Multi-Label**-Probleme, bei denen mehrere Labels gleichzeitig zutreffen können, etwa mehrere Krankheiten auf einem Blatt.
+:::
+
+## Logistische Regression
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+logistic_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- Lineare Kombination $z = \mathbf{w}^\top\mathbf{x}$ → **Sigmoid** $\sigma(z)$ → Wahrscheinlichkeit zwischen 0 und 1
+- **Klasse 1**, wenn $\sigma(z) \geq 0{,}5$ (oder eine andere Schwelle, Kapitel 6) → Entscheidungsgrenze ist **linear**
+
+::: {.vertiefung}
+Die **logistische Regression** ist trotz ihres Namens ein Klassifikationsverfahren. Sie berechnet wie die lineare Regression eine gewichtete Summe $z = \mathbf{w}^\top\mathbf{x}$ und schickt diese durch die **Sigmoid-Funktion** (logistische Funktion) $\sigma(z) = 1/(1+e^{-z})$. Diese bildet jede Zahl auf den Bereich zwischen 0 und 1 ab und lässt sich als Wahrscheinlichkeit für Klasse 1 lesen. Im Beispiel steigt die Wahrscheinlichkeit, dass eine Pflanze gesund ist, mit dem NDVI.
+
+Setzt man alle Punkte mit $\sigma(z) \geq 0{,}5$ auf Klasse 1, erhält man einen binären Klassifikator. Weil $\sigma(z) = 0{,}5$ genau bei $z = 0$ gilt, ist die **Entscheidungsgrenze** die Menge $\mathbf{w}^\top\mathbf{x} = 0$ – bei zwei Merkmalen eine Gerade, rechts in der Abbildung. Die Schwelle 0,5 muss man nicht nehmen: Ist ein übersehenes krankes Tier teurer als ein Fehlalarm, verschiebt man sie (Kapitel 6). Mit Polynom-Merkmalen wird auch die logistische Regression nichtlinear. Für mehrere Klassen verallgemeinert die **Softmax-Funktion** die Sigmoid-Funktion (Kapitel 7).
+
+**Weiterlernen**
+
+- ▶ [StatQuest: „Logistic Regression“ (YouTube, 9 min)](https://www.youtube.com/watch?v=yIYKR4sgzI8)
+:::
+
+## Wie wird die logistische Regression trainiert?
+
+$$L(\mathbf{w}) = -\frac{1}{m}\sum_{i=1}^{m} \Big[\, y^{(i)} \log \hat{p}^{(i)} + \big(1 - y^{(i)}\big)\log\big(1 - \hat{p}^{(i)}\big) \Big], \qquad \hat{p}^{(i)} = \sigma\big(\mathbf{w}^\top\mathbf{x}^{(i)}\big)$$
+
+- **Kreuzentropie** (Log-Loss): sichere, aber falsche Vorhersagen werden **sehr teuer**
+- Keine geschlossene Lösung → **Gradientenabstieg**; die Fehlerfunktion ist **konvex** (ein Minimum)
+- Gewichte sind interpretierbar: $e^{w_j}$ = Faktor, um den sich die **Chance** ändert
+
+::: {.vertiefung}
+Für die logistische Regression ist der quadratische Fehler ungeeignet. Stattdessen verwendet man die **Kreuzentropie** (auch Log-Loss oder binäre Kreuzentropie), die sich aus dem Prinzip der maximalen Likelihood ergibt: Für ein Beispiel mit $y = 1$ ist der Verlust $-\log \hat{p}$, für $y = 0$ ist er $-\log(1 - \hat{p})$. Sagt das Modell für eine kranke Pflanze 99 % „gesund“ voraus, ist der Verlust groß; bei 51 % „gesund“ ist er moderat. Das Modell wird also dafür bestraft, sich sicher zu irren.
+
+Anders als bei der linearen Regression gibt es keine Formel für die optimalen Gewichte; man verwendet Gradientenabstieg oder verwandte Verfahren. Zum Glück ist die Fehlerfunktion **konvex**: Es gibt nur ein Minimum, das der Gradientenabstieg sicher findet. Die Gewichte lassen sich über **Chancen** (*odds*) interpretieren: Steigt das Merkmal $x_j$ um eins, wird die Chance $p/(1-p)$ mit dem Faktor $e^{w_j}$ multipliziert. In der Medizin und Epidemiologie ist die logistische Regression deshalb ein Standardwerkzeug. Dieselbe Kreuzentropie ist auch die übliche Fehlerfunktion für neuronale Klassifikatoren (Kapitel 7).
+:::
+
+## 5.5 Optimierung {#sec-optimierung .unterkapitel}
+
+Die beste Einstellung finden
+
+## Trainingskreislauf und Verlustlandschaft
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+landscape_fig(L, figsize=(12, 3.4))
+```
+:::
+
+- **Kreislauf**: vorhersagen → Fehler berechnen → Parameter anpassen → wiederholen
+- Der Verlust über allen Parametern bildet eine **Landschaft** – gesucht ist der tiefste Punkt
+- Gradientenabstieg kann in **lokalen Minima** landen – abhängig vom **Startpunkt**
+
+::: {.vertiefung}
+Fast alle Verfahren dieses Kapitels werden nach demselben Kreislauf trainiert: Das Modell macht mit den aktuellen Parametern Vorhersagen, eine Fehlerfunktion misst, wie gut sie sind, und ein Optimierungsverfahren verändert die Parameter so, dass der Fehler sinkt. Stellen Sie sich ein Modell mit zwei Parametern vor. Für jede Kombination der beiden ergibt sich ein Fehlerwert; zusammen bilden sie ein Relief, die **Verlustlandschaft**. Das Ziel der Optimierung ist ihr tiefster Punkt, das globale Minimum.
+
+Der **Gradientenabstieg** (Kapitel 2) tastet sich schrittweise bergab, indem er immer in Richtung des steilsten Gefälles geht. Je nach Startpunkt erreicht er das globale Minimum oder bleibt in einem **lokalen Minimum** hängen, wie die beiden Pfade in der Abbildung zeigen. Für lineare und logistische Regression ist die Landschaft konvex, es gibt also nur ein Minimum. Bei neuronalen Netzen ist sie extrem hochdimensional und voller Täler und Sättel; trotzdem finden Varianten des Gradientenabstiegs dort erstaunlich gute Lösungen (Kapitel 7). Entscheidungsbäume und k-NN werden dagegen gar nicht mit Gradienten trainiert.
+:::
+
+## Optimierungsverfahren im Überblick
+
+| Verfahren | Idee | Beispiel |
+|---|---|---|
+| **geschlossene Lösung** | Formel direkt ausrechnen | lineare Regression (Normalgleichung) |
+| **Gradientenabstieg** | in Richtung des steilsten Gefälles | logistische Regression, neuronale Netze |
+| **stochastischer GD** | Gradient aus kleiner Stichprobe (Mini-Batch) | große Datenmengen (Kapitel 7) |
+| **quadratische Optimierung** | Ziel + Nebenbedingungen | SVM (Abschnitt 5.10) |
+| **gierige Suche** | Schritt für Schritt die beste Teilung | Entscheidungsbäume |
+
+: {.striped}
+
+::: {.vertiefung}
+Welches Optimierungsverfahren zum Einsatz kommt, hängt von Modell und Fehlerfunktion ab. Bei der linearen Regression mit quadratischem Fehler kann man das Optimum direkt ausrechnen. Bei der logistischen Regression und bei neuronalen Netzen geht das nicht; man verwendet den **Gradientenabstieg** und bei großen Datenmengen den **stochastischen Gradientenabstieg**, der den Gradienten nur aus einer kleinen Zufallsstichprobe (Mini-Batch) schätzt und dadurch viel schneller vorankommt. Moderne Varianten wie Adam passen die Schrittweite automatisch an (Kapitel 7).
+
+Die SVM führt auf ein **quadratisches Optimierungsproblem mit Nebenbedingungen**, für das es spezialisierte Verfahren gibt. Entscheidungsbäume werden mit einer **gierigen Suche** gebaut: An jedem Knoten wird die gerade beste Teilung gewählt, ohne zurückzublicken. Gemeinsam ist allen: Es gibt eine Zielgröße, die optimiert wird – und diese Zielgröße bestimmt, was das Modell „gut“ findet.
+:::
+
+## 5.6 Klassifikationsverfahren im Überblick {#sec-uebersicht .unterkapitel}
+
+Sechs Verfahren, sechs Grenzen
+
+## Sechs Verfahren auf denselben Daten
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+methods_fig(L, figsize=(12, 2.9))
+```
+:::
+
+| Verfahren | Idee | Grenze |
+|---|---|---|
+| **logistische Regression** | gewichtete Summe + Sigmoid | linear |
+| **k-NN** | Mehrheit der Nachbarn | beliebig, lokal |
+| **Entscheidungsbaum** | Folge von Ja/Nein-Fragen | achsenparallele Stufen |
+| **Random Forest** | viele Bäume stimmen ab | fein gestuft, robust |
+| **SVM** | maximaler Rand, Kernel | glatt, beliebig mit Kernel |
+| **Naive Bayes** | Wahrscheinlichkeiten je Merkmal | meist glatt gekrümmt |
+
+: {.striped .spick}
+
+::: {.vertiefung}
+Die Abbildung zeigt sechs Klassifikationsverfahren auf denselben Trainingsdaten – zwei verschränkte Halbmonde mit Rauschen. Jede Fläche zeigt, welche Klasse das Modell an diesem Ort vorhersagen würde. Die logistische Regression zieht eine Gerade und kann die Krümmung nicht abbilden. k-NN folgt den Daten lokal. Der Entscheidungsbaum zerlegt den Raum in achsenparallele Rechtecke, der Random Forest mittelt viele solche Zerlegungen zu einer feineren, robusteren Grenze. Die SVM mit RBF-Kernel liefert eine glatte, gekrümmte Grenze, Naive Bayes eine glatte Grenze aus Normalverteilungen.
+
+Keines der Verfahren ist grundsätzlich das beste; jedes hat eine eigene Vorstellung davon, wie eine Grenze aussehen darf – man spricht vom **induktiven Bias** eines Verfahrens. In den folgenden Abschnitten lernen Sie k-NN, Entscheidungsbäume, Random Forests, SVM und Naive Bayes genauer kennen. Neuronale Netze, die ebenfalls beliebige Grenzen lernen können, folgen in Kapitel 7.
+:::
+
+## Interaktiv: Klassifikator-Spielwiese
+
+::: {.nl-aufgabe}
+**Aufgabe:** Probieren Sie alle Modelle auf den Halbmonden. Welches erreicht die beste Testgenauigkeit? Suchen Sie für k-NN und den Entscheidungsbaum die Einstellung mit dem kleinsten Abstand zwischen Training und Test. Welches Modell versagt bei XOR und warum?
+:::
+
+::: {.nn-widget data-widget="klassifikator"}
+:::
+
+::: {.vertiefung}
+Links sehen Sie 160 Trainingspunkte und die Entscheidungsflächen des gewählten Modells. Rechts steht für alle Einstellungen des Modellparameters die Genauigkeit auf den Trainingsdaten (lila) und auf 300 neuen Testpunkten (blau) aus derselben Verteilung. Der große Punkt markiert die aktuelle Einstellung. Bei der SVM sind die Stützvektoren schwarz umrandet. Alle Modelle werden direkt im Browser trainiert.
+
+Achten Sie auf die Lücke zwischen den beiden Kurven: Ist die Trainingsgenauigkeit hoch und die Testgenauigkeit deutlich niedriger, ist das Modell überangepasst (k-NN mit k = 1, sehr tiefe Bäume, SVM mit großem γ). Sind beide niedrig, ist es zu einfach (logistische Regression mit Grad 1 auf den Kreisen). Bei XOR liegen die Klassen in diagonal gegenüberliegenden Quadranten; eine einzelne Gerade kann sie nicht trennen, und auch eine Teilung nach nur einem Merkmal bringt zunächst keinen Gewinn. Mit höherem Rauschen sinkt die erreichbare Genauigkeit für alle Modelle – kein Verfahren kann besser sein als die Daten es zulassen.
+:::
+
+## 5.7 k-nächste Nachbarn {#sec-knn .unterkapitel}
+
+Sag mir, wer deine Nachbarn sind
+
+## Der k-NN-Algorithmus
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+knn_fig(L, figsize=(12, 3.2))
+```
+:::
+
+- Neuer Punkt bekommt die **Mehrheitsklasse** seiner **k nächsten** Trainingspunkte (Regression: Mittelwert)
+- **Kein Training** im eigentlichen Sinn – das Modell **sind die Trainingsdaten** (nichtparametrisch)
+- Kleines k → **überangepasst**, großes k → **zu glatt**, dominante Klasse gewinnt
+
+::: {.vertiefung}
+Der **k-nächste-Nachbarn-Algorithmus** (k-NN) ist eines der einfachsten Verfahren überhaupt [@cover1967knn]. Um einen neuen Punkt zu klassifizieren, sucht man die $k$ Trainingspunkte, die ihm am nächsten liegen, und nimmt die Klasse, die unter ihnen am häufigsten vorkommt. Für Regression nimmt man den Mittelwert ihrer Zielwerte. Ein Beispiel: Für eine neue Pflanze mit gemessenem NDVI und Blatttemperatur sucht man die ähnlichsten bereits begutachteten Pflanzen und übernimmt deren Diagnose.
+
+k-NN lernt keine Parameter; es speichert einfach alle Trainingsdaten und rechnet erst bei der Vorhersage. Man nennt solche Verfahren **nichtparametrisch** oder *lazy learning*. Die Wahl von $k$ steuert die Komplexität: Bei $k = 1$ folgt die Grenze jedem einzelnen Punkt, auch Ausreißern und Labelfehlern (Kapitel 3). Große $k$ glätten die Grenze, bis bei sehr großem $k$ einfach die häufigste Klasse gewinnt. Es gibt keine allgemein gute Strategie; man wählt $k$ mit Validierungsdaten, oft eine ungerade Zahl, um Gleichstände zu vermeiden.
+
+**Weiterlernen**
+
+- ▶ [StatQuest: „K-nearest neighbors, Clearly Explained“ (YouTube, 5 min)](https://www.youtube.com/watch?v=HVXime0nQeI)
+:::
+
+## k-NN in der Praxis
+
+:::: {.columns}
+::: {.column width="50%"}
+**Stärken**
+
+- sehr einfach, keine Trainingsphase
+- beliebige Entscheidungsgrenzen
+- neue Daten einfach hinzufügen
+:::
+::: {.column width="50%"}
+**Schwächen**
+
+- **speicherintensiv**, Vorhersage **langsam** bei vielen Daten
+- **Skalierung** nötig (Kapitel 3)
+- leidet stark am **Fluch der Dimensionalität**
+:::
+::::
+
+- Schnelle Nachbarsuche mit **k-d-Bäumen** oder **approximativen** Verfahren (auch für RAG, Kapitel 10)
+
+::: {.vertiefung}
+k-NN ist ein guter erster Vergleichsmaßstab: Wenn ein aufwendiges Modell nicht besser ist als k-NN, stimmt meist etwas nicht. Für den Einsatz hat es aber Nachteile. Weil alle Trainingsdaten gespeichert und bei jeder Vorhersage durchsucht werden, wachsen Speicherbedarf und Rechenzeit mit der Datenmenge. Datenstrukturen wie der **k-d-Baum** teilen den Raum so auf, dass man nicht alle Punkte prüfen muss; bei sehr vielen Dimensionen verwendet man approximative Suchverfahren, wie sie auch Vektordatenbanken für RAG nutzen (Kapitel 10).
+
+Weil k-NN mit Abständen rechnet, müssen Merkmale vorher skaliert werden, sonst bestimmt das Merkmal mit den größten Zahlen allein, wer Nachbar ist (Kapitel 3). Und in vielen Dimensionen werden alle Abstände ähnlich (Abschnitt 5.3), sodass die Nachbarn kaum noch aussagekräftig sind. k-NN funktioniert deshalb am besten mit wenigen, gut gewählten Merkmalen – oder mit Merkmalsvektoren, die ein neuronales Netz gelernt hat (Embeddings, Kapitel 9).
+
+**Weiterlernen**
+
+- 🌐 [Orange Data Mining – visuelle Werkzeuge zum Ausprobieren von k-NN und Co.](https://orangedatamining.com/)
+:::
+
+## 5.8 Entscheidungsbäume {#sec-baum .unterkapitel}
+
+Eine Folge von Ja/Nein-Fragen
+
+## Aufbau eines Entscheidungsbaums
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+tree_example_fig(L, figsize=(12, 3.6))
+```
+:::
+
+- **Innere Knoten**: Test eines Merkmals · **Kanten**: Ergebnis des Tests · **Blätter**: Vorhersage
+- Teilt den Merkmalsraum in **achsenparallele Rechtecke**
+- Gut **lesbar** – ein kleiner Baum ist ein Regelwerk wie in Kapitel 1
+
+::: {.vertiefung}
+Ein **Entscheidungsbaum** ist ein Baum, dessen innere Knoten mit einem Test eines Merkmals beschriftet sind, etwa „Blattnässe > 10 h?“. Jede Kante steht für ein Ergebnis des Tests, und jedes Blatt enthält eine Vorhersage – eine Klasse oder bei Regressionsbäumen eine Zahl. Um ein Beispiel zu klassifizieren, beginnt man an der Wurzel und folgt den Antworten bis zu einem Blatt. Das Beispiel in der Abbildung ist fiktiv, erinnert aber an Prognosemodelle für Pilzkrankheiten, bei denen Blattnässe und Temperatur eine zentrale Rolle spielen.
+
+Geometrisch teilt jeder Test den Merkmalsraum entlang einer Achse. Ein Baum zerlegt den Raum deshalb in **achsenparallele Rechtecke**, rechts in der Abbildung. Das ist zugleich seine Stärke und seine Schwäche: Die Entscheidungen sind leicht nachzuvollziehen – ein kleiner Baum ist nichts anderes als ein Satz von Wenn-dann-Regeln wie in den Expertensystemen aus Kapitel 1, nur dass er aus Daten gelernt wurde. Schräge oder gekrümmte Grenzen kann er aber nur durch viele kleine Stufen annähern.
+
+**Weiterlernen**
+
+- ▶ [StatQuest: „Decision and Classification Trees, Clearly Explained!!!“ (YouTube, 18 min)](https://www.youtube.com/watch?v=_L39rN6gz7Y)
+:::
+
+## Welche Frage zuerst? Entropie und Gini
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+impurity_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- **Unreinheit** eines Knotens: Entropie $H = -\sum_c p_c \log_2 p_c$ oder Gini $G = 1 - \sum_c p_c^2$
+- **Informationsgewinn** = Unreinheit vorher − gewichtete Unreinheit der Kinder → **größten** Gewinn wählen
+
+::: {.vertiefung}
+Ein Baum wird von oben nach unten aufgebaut. An jedem Knoten sucht das Verfahren unter allen Merkmalen und allen möglichen Schwellen die Teilung, nach der die Kinder möglichst **rein** sind, also möglichst nur eine Klasse enthalten. Die Unreinheit misst man mit der **Entropie** aus der Informationstheorie oder mit dem **Gini-Index**. Beide sind null, wenn ein Knoten nur eine Klasse enthält, und maximal, wenn beide Klassen gleich häufig sind; in der Praxis liefern sie sehr ähnliche Bäume.
+
+Der **Informationsgewinn** einer Teilung ist die Unreinheit des Elternknotens minus der nach Größe gewichteten Unreinheit der Kinder. Im Beispiel hat der Elternknoten 10 Fälle mit hohem und 10 mit geringem Risiko, also Entropie 1. Die Frage „Blattnässe > 10 h?“ teilt in 12 Fälle (9 : 3, Entropie 0,81) und 8 Fälle (1 : 7, Entropie 0,54). Der gewichtete Mittelwert ist 0,70, der Gewinn also 0,30. Das Verfahren probiert alle Teilungen und nimmt die mit dem größten Gewinn – eine **gierige** Strategie, die nicht garantiert den kleinsten Baum findet. Klassische Algorithmen sind ID3 [@quinlan1986id3], C4.5 und CART; scikit-learn verwendet CART mit Gini als Voreinstellung.
+:::
+
+## Interaktiv: Ein Baum wächst
+
+::: {.nl-aufgabe}
+**Aufgabe:** Erhöhen Sie die Tiefe schrittweise. Welche Frage stellt der Baum zuerst, und warum? Ab welcher Tiefe steigt die Testgenauigkeit nicht mehr? Was passiert bei Tiefe 5 mit einzelnen Punkten? Vergleichen Sie Gini und Entropie.
+:::
+
+::: {.nn-widget data-widget="baum"}
+:::
+
+::: {.vertiefung}
+Die 70 Punkte sind fiktive Beobachtungen: Blattnässe und Temperatur an einem Tag und ob danach ein Befall auftrat (rot) oder nicht (grün). Der wahre Zusammenhang ist eine Kombination – Befall bei langer Blattnässe und mittleren Temperaturen –, und 10 % der Labels sind zufällig vertauscht, wie es bei echten Beobachtungen vorkommt. Links sehen Sie, wie jede neue Ebene des Baums die Rechtecke weiter teilt, rechts den Baum selbst mit den Fragen an den Knoten und den Zahlen Befall : kein Befall in den Blättern.
+
+Mit wachsender Tiefe steigt die Trainingsgenauigkeit immer weiter, weil der Baum immer kleinere Rechtecke um einzelne Punkte zieht. Die Testgenauigkeit auf 300 neuen Beobachtungen steigt dagegen nur bis Tiefe 2 und kommt danach nicht mehr voran; bei der Entropie fällt sie zwischenzeitlich sogar: Die zusätzlichen Teilungen lernen das Rauschen. Das ist die typische Überanpassung von Entscheidungsbäumen. Gini und Entropie wählen hier fast dieselben Teilungen.
+:::
+
+## Überanpassung und Pruning
+
+- Ein unbeschränkter Baum wächst, bis jedes Blatt **rein** ist → lernt das **Rauschen**
+- **Vorab begrenzen**: maximale Tiefe, Mindestzahl an Beispielen je Blatt, minimaler Gewinn
+- **Nachträglich beschneiden** (*Pruning*): Äste entfernen, die auf Validierungsdaten nichts bringen
+- Bäume sind **instabil**: kleine Datenänderung → oft ganz anderer Baum → Lösung: **Ensembles**
+
+::: {.vertiefung}
+Lässt man einen Baum ungehindert wachsen, teilt er so lange, bis jedes Blatt nur noch eine Klasse enthält – notfalls ein Blatt pro Trainingsbeispiel. Er hat die Trainingsdaten dann auswendig gelernt, einschließlich aller Messfehler und falschen Labels. Gegen diese Überanpassung gibt es zwei Strategien. Man kann das Wachstum **vorab begrenzen**, etwa durch eine maximale Tiefe, eine Mindestzahl von Beispielen pro Blatt oder einen Mindest-Informationsgewinn für eine Teilung. Oder man lässt den Baum wachsen und **beschneidet** ihn danach (*Pruning*): Äste, die auf Validierungsdaten keine Verbesserung bringen, werden zu einem Blatt zusammengefasst.
+
+Ein weiteres Problem ist die **Instabilität**: Weil die erste Teilung alle folgenden bestimmt, kann schon eine kleine Änderung der Daten zu einem völlig anderen Baum führen. Einzelne Bäume sind deshalb in der Praxis selten die genauesten Modelle. Ihre große Stärke entfalten sie im Verbund: Viele Bäume, geschickt kombiniert, gehören zu den leistungsfähigsten Verfahren für Tabellendaten – das ist Thema des nächsten Abschnitts.
+:::
+
+## 5.9 Random Forest und Boosting {#sec-ensemble .unterkapitel}
+
+Viele Bäume sind klüger als einer
+
+## Random Forest
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+forest_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- **Bagging**: jeder Baum lernt auf einer **Bootstrap-Stichprobe** (Ziehen mit Zurücklegen)
+- An jedem Knoten nur eine **zufällige Teilmenge der Merkmale** → Bäume werden verschieden
+- **Abstimmung** (Klassifikation) bzw. **Mittelwert** (Regression) → geringere Varianz
+
+::: {.vertiefung}
+Ein **Random Forest** ist ein Ensemble aus vielen Entscheidungsbäumen [@breiman2001rf]. Jeder Baum wird auf einer eigenen **Bootstrap-Stichprobe** trainiert: Man zieht aus den Trainingsdaten so viele Beispiele, wie es gibt, aber mit Zurücklegen – manche Beispiele kommen mehrfach vor, etwa ein Drittel gar nicht. Zusätzlich darf jeder Baum an jedem Knoten nur unter einer zufälligen Teilmenge der Merkmale wählen. Beides sorgt dafür, dass sich die Bäume unterscheiden. Für eine Vorhersage stimmen alle Bäume ab; bei Regression wird gemittelt.
+
+Warum hilft das? Jeder einzelne Baum ist überangepasst und macht seine eigenen Fehler. Sind die Fehler verschiedener Bäume wenig korreliert, heben sie sich beim Mitteln teilweise auf – ähnlich wie bei einer Schätzung, für die man viele Menschen unabhängig fragt. Die Varianz sinkt, ohne dass der Bias stark steigt. Ein praktischer Nebeneffekt: Die Beispiele, die ein Baum nicht gesehen hat (*out of bag*), dienen als eingebaute Validierungsdaten. Random Forests sind robust, brauchen wenig Einstellarbeit und keine Skalierung, lassen sich gut parallelisieren und funktionieren für Klassifikation wie Regression.
+
+**Weiterlernen**
+
+- ▶ [StatQuest: „Random Forests Part 1 – Building, Using and Evaluating“ (YouTube, 10 min)](https://www.youtube.com/watch?v=J4Wdy0Wc_xQ)
+:::
+
+## Merkmalswichtigkeit und Anwendungen
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+importance_fig(L, figsize=(12, 3.2))
+```
+:::
+
+- **Wichtigkeit**: Wie stark verbessert ein Merkmal die Teilungen? Besser: **Permutation** auf Testdaten
+- Agrarbeispiel: Random Forests sagen Erträge von Weizen, Mais und Kartoffeln aus Klima- und Bodendaten **genauer** voraus als multiple lineare Regression
+
+::: {.vertiefung}
+Ein Wald aus Hunderten Bäumen ist nicht mehr so leicht zu lesen wie ein einzelner Baum. Man kann aber fragen, welche Merkmale wichtig sind. Die **Unreinheits-Wichtigkeit** summiert, wie viel jedes Merkmal über alle Teilungen aller Bäume zur Verringerung der Unreinheit beigetragen hat. Sie wird aus den Trainingsdaten berechnet und bevorzugt Merkmale mit vielen möglichen Schwellen – selbst eine reine Zufallszahl bekommt im linken Diagramm eine Wichtigkeit. Zuverlässiger ist die **Permutations-Wichtigkeit**: Man mischt die Werte eines Merkmals in den Testdaten zufällig und misst, wie stark die Güte sinkt. Bei der Zufallszahl passiert nichts. Die Daten sind synthetisch.
+
+Random Forests sind in der Agrarforschung weit verbreitet. Jeong und Kollegen haben sie zum Beispiel genutzt, um Erträge von Weizen (global), Mais (US-Counties über dreißig Jahre) sowie Kartoffeln und Silomais (Nordosten der USA) aus Klima- und Bodenmerkmalen vorherzusagen; sie waren in allen Fällen genauer als multiple lineare Regression [@jeong2016rfyield]. Die Autoren weisen aber auch auf eine typische Schwäche hin: Wie alle baumbasierten Modelle kann ein Random Forest nicht über den Wertebereich der Trainingsdaten hinaus extrapolieren – eine wichtige Einschränkung, wenn sich das Klima ändert.
+
+**Weiterlernen**
+
+- 📖 [Jeong et al.: „Random Forests for Global and Regional Crop Yield Predictions“ (PLoS ONE, 2016)](https://doi.org/10.1371/journal.pone.0156571)
+:::
+
+## Boosting
+
+- **Bagging**: viele **unabhängige** Bäume parallel, dann mitteln → senkt **Varianz**
+- **Boosting**: viele **kleine** Bäume **nacheinander** – jeder korrigiert die **Fehler** der bisherigen → senkt **Bias**
+- **Gradient Boosting** (XGBoost, LightGBM, CatBoost): oft **Spitzenreiter** bei Tabellendaten
+- Braucht mehr **Feineinstellung**: Lernrate, Baumtiefe, Anzahl Bäume
+
+::: {.vertiefung}
+**Boosting** kombiniert Bäume auf eine andere Art. Statt viele unabhängige, tiefe Bäume zu mitteln, baut man nacheinander viele flache Bäume. Jeder neue Baum wird darauf trainiert, die verbleibenden Fehler der bisherigen Bäume zu verkleinern; seine Vorhersage wird mit einer kleinen Lernrate zur Gesamtvorhersage addiert. Beim **Gradient Boosting** lernt jeder neue Baum den negativen Gradienten der Fehlerfunktion – bei quadratischem Fehler einfach die Residuen. Das Verfahren ist also ein Gradientenabstieg im Raum der Funktionen.
+
+Implementierungen wie **XGBoost** [@chen2016xgboost], LightGBM und CatBoost gehören seit Jahren zu den erfolgreichsten Verfahren für Tabellendaten und gewinnen viele Wettbewerbe. Eine große Vergleichsstudie auf 45 Datensätzen kam 2022 zu dem Ergebnis, dass baumbasierte Modelle auf mittelgroßen Tabellendatensätzen tiefen neuronalen Netzen weiterhin überlegen sind [@grinsztajn2022tabular]. Boosting ist allerdings empfindlicher gegenüber Überanpassung als ein Random Forest und braucht mehr Feineinstellung; eine kleine Lernrate mit vielen Bäumen und frühem Abbruch auf Validierungsdaten ist ein bewährter Ausgangspunkt.
+
+**Weiterlernen**
+
+- ▶ [StatQuest: „Gradient Boost Part 1 (of 4): Regression Main Ideas“ (YouTube)](https://www.youtube.com/watch?v=3CC4N4z3GJc)
+- 📖 [Grinsztajn et al.: „Why do tree-based models still outperform deep learning on tabular data?“ (NeurIPS 2022)](https://arxiv.org/abs/2207.08815)
+:::
+
+## 5.10 Support Vector Machines {#sec-svm .unterkapitel}
+
+Trennen mit maximalem Abstand
+
+## Die Idee: maximaler Rand
+
+::: {.fig-h300}
+```{python}
+#| fig-align: center
+svm_margin_fig(L, figsize=(12, 3.4))
+```
+:::
+
+- Viele Geraden trennen die Klassen – die SVM wählt die mit dem **größten Abstand** zu beiden Klassen
+- Die nächsten Punkte am Rand heißen **Stützvektoren** – nur sie bestimmen die Lösung
+- Großer Rand → **robuster** gegenüber neuen Daten
+
+::: {.vertiefung}
+Sind zwei Klassen linear trennbar, gibt es unendlich viele Geraden (bzw. Hyperebenen), die sie trennen. Welche ist die beste? Die **Support Vector Machine** (SVM) wählt die Trennlinie, die den **größten Abstand** zu den nächstgelegenen Punkten beider Klassen hat [@cortes1995svm]. Diesen Abstand nennt man **Rand** (*margin*), ein solcher Klassifikator heißt *Maximum Margin Classifier*. Die Idee dahinter: Ein großer Sicherheitsabstand macht es unwahrscheinlicher, dass neue Punkte, die etwas anders liegen als die Trainingsdaten, auf der falschen Seite landen.
+
+Die Punkte, die genau auf dem Rand liegen, heißen **Stützvektoren** (*support vectors*). Sie allein bestimmen die Lage der Trennlinie: Alle anderen Punkte könnte man verschieben oder weglassen, ohne dass sich etwas ändert, solange sie nicht in den Rand rutschen. Das macht die SVM sparsam – im Beispiel tragen nur drei von vierzig Punkten die ganze Lösung.
+
+**Weiterlernen**
+
+- ▶ [StatQuest: „Support Vector Machines Part 1 (of 3): Main Ideas!!!“ (YouTube, 20 min)](https://www.youtube.com/watch?v=efR1C6CvhmE)
+:::
+
+## Das Optimierungsproblem
+
+:::: {.columns}
+::: {.column width="55%"}
+Hyperebene in Normalenform: $\mathbf{w}^\top\mathbf{x} + b = 0$
+
+Klassen $y^{(i)} \in \{-1, +1\}$, für alle Punkte:
+
+$$y^{(i)}\big(\mathbf{w}^\top\mathbf{x}^{(i)} + b\big) \geq 1$$
+
+Randbreite $= 2/\|\mathbf{w}\|$ → maximieren heißt:
+
+$$\min_{\mathbf{w}, b} \; \tfrac{1}{2}\|\mathbf{w}\|^2$$
+:::
+::: {.column width="45%"}
+- **Quadratisches** Ziel, **lineare** Nebenbedingungen → konvex, eindeutige Lösung
+- Lösung mit **Lagrange-Multiplikatoren** $\alpha_i$
+- **Duales Problem**: Daten erscheinen nur als **Skalarprodukte** $\mathbf{x}^{(i)\top}\mathbf{x}^{(j)}$
+- $\alpha_i > 0$ nur für **Stützvektoren**
+:::
+::::
+
+::: {.vertiefung}
+Die Trennebene wird in **Normalenform** beschrieben: $\mathbf{w}$ steht senkrecht auf ihr, $b$ verschiebt sie. Für einen Punkt sagt das Vorzeichen von $\mathbf{w}^\top\mathbf{x} + b$, auf welcher Seite er liegt. Kodiert man die Klassen als $-1$ und $+1$, kann man $\mathbf{w}$ und $b$ so skalieren, dass für die Stützvektoren $y(\mathbf{w}^\top\mathbf{x} + b) = 1$ gilt und für alle anderen Punkte größer. Der Abstand zwischen den beiden Randebenen ist dann $2/\|\mathbf{w}\|$. Den Rand zu maximieren heißt also, $\|\mathbf{w}\|$ zu minimieren – unter der Nebenbedingung, dass alle Punkte richtig und außerhalb des Randes liegen.
+
+Das ist ein **quadratisches Optimierungsproblem mit linearen Nebenbedingungen**. Es ist konvex und hat eine eindeutige Lösung. Man löst es mit **Lagrange-Multiplikatoren**: Für jede Nebenbedingung führt man ein $\alpha_i \geq 0$ ein und erhält das **duale Problem**, in dem die Daten nur noch als Skalarprodukte zwischen Paaren von Punkten vorkommen. Die Lösung hat die Form $\mathbf{w} = \sum_i \alpha_i y^{(i)} \mathbf{x}^{(i)}$, wobei $\alpha_i$ nur für Stützvektoren größer als null ist. Dass nur Skalarprodukte vorkommen, ist der Schlüssel zum Kernel-Trick auf der übernächsten Folie.
+
+**Weiterlernen**
+
+- 🌐 [scikit-learn: Support Vector Machines (mit mathematischer Formulierung)](https://scikit-learn.org/stable/modules/svm.html)
+:::
+
+## Weicher Rand: Umgang mit Rauschen
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+svm_soft_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- Echte Daten sind selten sauber trennbar → **Schlupfvariablen** $\xi_i$ erlauben Verletzungen des Randes
+- Ziel: $\min \tfrac{1}{2}\|\mathbf{w}\|^2 + C\sum_i \xi_i$ – **C** gewichtet Fehler gegen Randbreite
+- Kleines C: breiter Rand, toleranter · großes C: schmaler Rand, Gefahr der **Überanpassung**
+
+::: {.vertiefung}
+Liegen die Klassen nicht sauber getrennt – etwa wegen Messrauschen oder einzelner falscher Labels –, hat das ursprüngliche Problem keine Lösung. Die **Soft-Margin-SVM** führt deshalb für jeden Punkt eine **Schlupfvariable** $\xi_i \geq 0$ ein, die angibt, wie weit er den Rand verletzt. Fehlklassifikationen werden damit linear bestraft. Der Parameter $C$ legt fest, wie teuer solche Verletzungen sind.
+
+Bei kleinem $C$ sind Verletzungen billig: Die SVM wählt einen breiten Rand und nimmt dafür einige Punkte im Rand oder auf der falschen Seite in Kauf; viele Punkte werden zu Stützvektoren. Bei großem $C$ versucht sie, möglichst jeden Punkt richtig zu klassifizieren, und lässt sich dabei von einzelnen Ausreißern stark beeinflussen. $C$ ist damit wie λ bei der Regularisierung ein Hyperparameter, der die Balance zwischen Anpassung und Robustheit steuert und mit Validierungsdaten gewählt wird.
+:::
+
+## Der Kernel-Trick
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+kernel_fig(L, figsize=(12, 3.3))
+```
+:::
+
+- Daten in einen **höherdimensionalen Raum** abbilden, wo sie **linear trennbar** sind
+- Der **Kernel** $K(\mathbf{x}, \mathbf{x}')$ berechnet das Skalarprodukt dort, **ohne** die Abbildung auszuführen
+- Polynomial $(\mathbf{x}^\top\mathbf{x}' + c)^d$ · **RBF** $\exp(-\gamma\|\mathbf{x} - \mathbf{x}'\|^2)$ · Sigmoid
+
+::: {.vertiefung}
+Eine SVM findet nur lineare Trennebenen, aber die wenigsten Probleme lassen sich linear trennen. Die Lösung ist dieselbe Idee wie beim Feature Engineering: Man bildet die Daten in einen Raum mit mehr Dimensionen ab, in dem sie linear trennbar sind. Im Beispiel links liegen die grünen Punkte zwischen den roten; keine Schwelle trennt sie. Bildet man $x$ auf $(x, x^2)$ ab, genügt eine waagerechte Linie.
+
+Der **Kernel-Trick** macht diese Idee praktisch: Weil im dualen Problem nur Skalarprodukte vorkommen, muss man die Abbildung gar nicht ausrechnen. Es genügt eine **Kernelfunktion** $K(\mathbf{x}, \mathbf{x}')$, die das Skalarprodukt im hochdimensionalen Raum direkt aus den Originaldaten berechnet. Der beliebteste Kernel, der **RBF-Kernel** (*radial basis function*), entspricht sogar einem unendlich-dimensionalen Raum; er misst Ähnlichkeit über den Abstand. Sein Parameter $\gamma$ bestimmt, wie lokal die Ähnlichkeit ist: Großes $\gamma$ erlaubt sehr verwinkelte Grenzen und führt schnell zur Überanpassung. Bevor neuronale Netze dominierten, waren SVMs mit Kernel in vielen Anwendungen Stand der Technik – zum Beispiel bei der frühen Erkennung von Zuckerrübenkrankheiten aus Hyperspektraldaten [@rumpf2010svm].
+
+**Weiterlernen**
+
+- ▶ [StatQuest: „Support Vector Machines Part 3: The Radial (RBF) Kernel“ (YouTube)](https://www.youtube.com/watch?v=Qc5IyLW_hns)
+- 📖 [Rumpf et al.: „Early detection and classification of plant diseases with Support Vector Machines …“ (2010)](https://doi.org/10.1016/j.compag.2010.06.009)
+:::
+
+## Mehr als zwei Klassen
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+multiclass_fig(L, figsize=(12, 3.2))
+```
+:::
+
+- **One-vs-Rest**: je Klasse ein Klassifikator „diese Klasse gegen alle anderen“ → k Modelle
+- **One-vs-One**: je Klassenpaar ein Klassifikator, dann Abstimmung → k(k−1)/2 Modelle
+- Gilt für alle **binären** Verfahren; scikit-learn erledigt das automatisch
+
+::: {.vertiefung}
+Die SVM unterscheidet im Grunde nur zwischen zwei Klassen. Für mehr Klassen gibt es zwei Standardstrategien. Bei **One-vs-Rest** (auch One-vs-All) trainiert man für jede Klasse einen Klassifikator, der diese Klasse von allen anderen trennt, und nimmt am Ende die Klasse, deren Klassifikator am sichersten ist. Das sind $k$ Modelle, die aber jeweils auf unausgewogenen Daten trainiert werden.
+
+Bei **One-vs-One** trainiert man für jedes Paar von Klassen einen eigenen Klassifikator; bei der Vorhersage stimmen alle ab. Das sind $k(k-1)/2$ Modelle – bei zehn Unkrautarten 45 –, die aber jeweils nur auf den Daten zweier Klassen trainiert werden und dadurch schneller sind. scikit-learn verwendet für die SVM intern One-vs-One. Andere Verfahren wie Entscheidungsbäume, k-NN, Naive Bayes oder neuronale Netze mit Softmax können mehrere Klassen direkt verarbeiten.
+:::
+
+## 5.11 Naive Bayes {#sec-bayes .unterkapitel}
+
+Klassifizieren mit Wahrscheinlichkeiten
+
+## Der Satz von Bayes
+
+$$P(A \mid B) = \frac{P(B \mid A)\, P(A)}{P(B)}$$
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+bayes_tree_fig(L, figsize=(12, 3.4))
+```
+:::
+
+::: {.vertiefung}
+Der **Satz von Bayes** beschreibt, wie man eine Wahrscheinlichkeit umkehrt: Aus der Wahrscheinlichkeit, dass ein Test bei befallenen Pflanzen positiv ist, $P(+ \mid \text{befallen})$, wird die Wahrscheinlichkeit, dass eine Pflanze mit positivem Test befallen ist, $P(\text{befallen} \mid +)$. Dazu braucht man die **A-priori-Wahrscheinlichkeit** $P(\text{befallen})$ – wie häufig der Befall überhaupt ist.
+
+Die Abbildung rechnet das mit natürlichen Häufigkeiten durch (Beispielwerte): Von 1000 Pflanzen sind 2 % befallen, also 20. Der Test erkennt 90 % davon, also 18. Von den 980 gesunden Pflanzen schlägt er bei 5 % fälschlich an, das sind 49. Insgesamt sind 67 Tests positiv, davon nur 18 echte Befälle: $P(\text{befallen} \mid +) \approx 27\,\%$. Ein Test, der „zu 90 % sicher“ klingt, liefert bei seltenen Ereignissen also überwiegend Fehlalarme. Dieses Muster begegnet Ihnen in Kapitel 6 wieder (Precision bei unausgewogenen Klassen); es ist der Grund, warum man bei seltenen Krankheiten erst bei Verdacht testet.
+:::
+
+## Naive-Bayes-Klassifikator
+
+::: {.fig-h260}
+```{python}
+#| fig-align: center
+nb_fig(L, figsize=(12, 3.2))
+```
+:::
+
+- Wähle die Klasse $C$ mit der höchsten **A-posteriori-Wahrscheinlichkeit** $P(C \mid \mathbf{x})$
+- **Naiv**: Merkmale gelten **innerhalb einer Klasse** als unabhängig → einfache Produkte
+- Varianten: **Gauß** (stetige Merkmale), **multinomial** (Wortanzahlen, Spam), Bernoulli
+
+::: {.vertiefung}
+Ein **Bayes-Klassifikator** wählt für ein Beispiel $\mathbf{x}$ die Klasse mit der höchsten Wahrscheinlichkeit $P(C \mid \mathbf{x})$. Nach dem Satz von Bayes ist diese proportional zu $P(\mathbf{x} \mid C)\,P(C)$. Das Problem ist $P(\mathbf{x} \mid C)$: Bei vielen Merkmalen bräuchte man für jede Kombination von Werten genug Beispiele – der Fluch der Dimensionalität. Der **Naive-Bayes-Klassifikator** macht deshalb eine vereinfachende Annahme: Innerhalb einer Klasse sind die Merkmale unabhängig. Dann zerfällt $P(\mathbf{x} \mid C)$ in ein Produkt einzelner Wahrscheinlichkeiten $P(x_j \mid C)$, die man jeweils leicht aus den Daten schätzen kann.
+
+Beim **Gaußschen Naive Bayes** nimmt man für jedes stetige Merkmal und jede Klasse eine Normalverteilung an; links in der Abbildung für den NDVI kranker und gesunder Pflanzen, jeweils gewichtet mit der Häufigkeit der Klasse. Die Entscheidungsgrenze liegt dort, wo sich die Kurven schneiden. Beim **multinomialen** Naive Bayes zählt man Wörter – der klassische Spamfilter. Die Unabhängigkeitsannahme ist fast nie erfüllt, trotzdem funktioniert das Verfahren oft erstaunlich gut, ist extrem schnell, braucht wenige Daten und liefert Wahrscheinlichkeiten, die allerdings oft zu extrem sind.
+
+**Weiterlernen**
+
+- ▶ [StatQuest: „Naive Bayes, Clearly Explained!!!“ (YouTube, 15 min)](https://www.youtube.com/watch?v=O2L2Uv9pdDA)
+:::
+
+## 5.12 Welches Verfahren wann? {#sec-auswahl .unterkapitel}
+
+Kein Verfahren ist immer das beste
+
+## Auswahlhilfe
+
+| Situation | Guter Startpunkt |
+|---|---|
+| **Tabellendaten**, mittelgroß (Boden, Wetter, Betriebsdaten) | Random Forest, Gradient Boosting |
+| Zusammenhang **erklären**, wenige Merkmale | lineare/logistische Regression, kleiner Baum |
+| **wenige Daten**, viele Merkmale (Spektren) | SVM mit Kernel, regularisierte lineare Modelle |
+| **Bilder, Sprache, Zeitreihen**, viele Daten | neuronale Netze (Kapitel 7–10) |
+| schneller **Vergleichsmaßstab** | k-NN, Naive Bayes, logistische Regression |
+
+: {.striped}
+
+- **No Free Lunch**: Gemittelt über alle denkbaren Probleme ist kein Verfahren besser als ein anderes
+- Deshalb: mehrere Verfahren **vergleichen** – fair, mit denselben Daten und Kreuzvalidierung (Kapitel 6)
+
+::: {.vertiefung}
+Welches Verfahren passt, hängt von den Daten, der Datenmenge und dem Ziel ab. Für **Tabellendaten** – eine Zeile pro Schlag, Tier oder Maschine, Spalten mit Messwerten und Kategorien – sind baumbasierte Ensembles meist eine sehr gute Wahl: Sie brauchen keine Skalierung, kommen mit gemischten Merkmalen zurecht und erfassen Nichtlinearitäten und Wechselwirkungen von selbst. Soll ein Zusammenhang **erklärt** werden, etwa für eine Beratungsempfehlung, sind lineare Modelle oder kleine Bäume oft vorzuziehen, auch wenn sie etwas ungenauer sind. Bei **Bildern, Ton und Text** dominieren neuronale Netze, weil sie die Merkmale selbst lernen – vorausgesetzt, es gibt genug Daten oder ein vortrainiertes Modell.
+
+Das **No-Free-Lunch-Theorem** von David Wolpert besagt vereinfacht: Gemittelt über alle denkbaren Probleme schneidet jeder Lernalgorithmus gleich gut ab [@wolpert1996nfl]. Ein Verfahren ist nur dann besser, wenn seine Annahmen zu den Daten passen. Für die Praxis heißt das: mit einem einfachen Vergleichsmaßstab beginnen, mehrere Verfahren unter gleichen Bedingungen vergleichen, und die Bewertung sauber auf ungesehenen Daten durchführen (Kapitel 6).
+:::
+
+## Ausblick: Neuronale Netze
+
+- Alle Verfahren dieses Kapitels brauchen **gute Merkmale** – meist von Menschen gestaltet
+- **Neuronale Netze** lernen Merkmale **selbst** aus Rohdaten (Pixel, Spektren, Signale)
+- Sie bauen auf denselben Bausteinen auf: **gewichtete Summe**, **Sigmoid**, **Kreuzentropie**, **Gradientenabstieg**, **Regularisierung**
+- → Kapitel 7
+
+::: {.vertiefung}
+Die klassischen Verfahren dieses Kapitels haben eines gemeinsam: Sie arbeiten mit Merkmalen, die jemand vorher definiert hat – NDVI, Wärmesumme, Blattnässe. Für Bilder einer Kamera am Sprühbalken ist das schwierig: Welche Zahlen beschreiben, ob ein Pixelbereich ein Unkraut zeigt? Neuronale Netze lösen dieses Problem, indem sie aus den Rohdaten selbst lernen, welche Merkmale nützlich sind.
+
+Viele Bausteine kennen Sie danach schon: Ein einzelnes Neuron ist eine logistische Regression – gewichtete Summe plus Aktivierungsfunktion. Trainiert wird mit Kreuzentropie und Gradientenabstieg, gegen Überanpassung hilft Regularisierung. Neu ist, dass viele solche Neuronen in Schichten hintereinandergeschaltet werden, sodass jede Schicht auf den Merkmalen der vorherigen aufbaut. Wie das funktioniert, zeigt Kapitel 7.
+:::
+
+## Kapitel 5 auf einen Blick
+
+:::: {.columns}
+::: {.column width="64%"}
+- **Regression**: Zahl vorhersagen · **Klassifikation**: Klasse
+- **Linear**: $\hat{y} = \mathbf{w}^\top\mathbf{x}$, Normalgleichung, Polynome
+- **Regularisierung**: Ridge (L2), Lasso (L1), Parameter λ
+- **Fluch der Dimensionalität**: hohe Dimensionen sind leer
+- **Logistische Regression**: Sigmoid, Kreuzentropie
+- **k-NN**: Mehrheit der Nachbarn · **Baum**: Gini, Gewinn
+- **Random Forest**: Bagging · **Boosting**: Fehler korrigieren
+- **SVM**: maximaler Rand, C, Kernel · **Naive Bayes**
+:::
+::: {.column width="36%"}
+**Gute Quellen zum Weiterlernen**
+
+- 📖 [ISLP (frei online)](https://www.statlearning.com/)
+- ▶ [StatQuest: Entscheidungsbäume](https://www.youtube.com/watch?v=_L39rN6gz7Y)
+- ▶ [StatQuest: SVM](https://www.youtube.com/watch?v=efR1C6CvhmE)
+- 🌐 [scikit-learn: Supervised learning](https://scikit-learn.org/stable/supervised_learning.html)
+:::
+::::
+
+::: {.vertiefung}
+**Zur Selbstkontrolle** – können Sie …
+
+1. Regression und Klassifikation unterscheiden und je drei landwirtschaftliche Beispiele nennen?
+2. die mehrdimensionale lineare Regression in Matrixschreibweise aufschreiben und die Gewichte interpretieren?
+3. erklären, wie Polynom-Merkmale ein lineares Modell nichtlinear machen?
+4. Unter- und Überanpassung am Polynomgrad erklären und sagen, wie man den richtigen Grad findet?
+5. Ridge und Lasso vergleichen und die Rolle von λ erklären?
+6. zwei Folgen des Fluchs der Dimensionalität nennen?
+7. die logistische Regression mit Sigmoid und Entscheidungsgrenze beschreiben?
+8. erklären, warum man für Klassifikation die Kreuzentropie statt des quadratischen Fehlers verwendet?
+9. erklären, was ein lokales Minimum ist und wann es keines gibt?
+10. den k-NN-Algorithmus beschreiben und die Wirkung von k erklären?
+11. einen Entscheidungsbaum lesen und den Informationsgewinn einer Teilung berechnen?
+12. erklären, warum Entscheidungsbäume zur Überanpassung neigen und was man dagegen tut?
+13. Bagging und Boosting unterscheiden und erklären, warum ein Random Forest besser ist als ein einzelner Baum?
+14. Unreinheits- und Permutations-Wichtigkeit unterscheiden?
+15. die Idee des maximalen Randes und die Rolle der Stützvektoren erklären?
+16. die Wirkung von C und γ bei der SVM beschreiben?
+17. den Kernel-Trick in eigenen Worten erklären?
+18. One-vs-Rest und One-vs-One unterscheiden?
+19. mit dem Satz von Bayes rechnen und die Annahme von Naive Bayes nennen?
+20. für eine gegebene Aufgabe ein geeignetes Verfahren vorschlagen und begründen?
+:::
+
+## Quellen {.quellen .scrollable}
+
+::: {#refs}
+:::
