@@ -137,4 +137,5 @@
   }
 
   window.GESWIDGETS = { fairness, aiact };
+  Object.assign(window.NN_WIDGETS = window.NN_WIDGETS || {}, window.GESWIDGETS);   // bei widgets.js anmelden
 })();

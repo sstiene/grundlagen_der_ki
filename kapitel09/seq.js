@@ -236,4 +236,5 @@
   }
 
   window.SEQWIDGETS = { gedaechtnis, embedding, attention };
+  Object.assign(window.NN_WIDGETS = window.NN_WIDGETS || {}, window.SEQWIDGETS);   // bei widgets.js anmelden
 })();

@@ -256,4 +256,5 @@
     draw();
   }
   window.MLOPS = mlops;
+  (window.NN_WIDGETS = window.NN_WIDGETS || {}).mlops = mlops;   // bei widgets.js anmelden
 })();

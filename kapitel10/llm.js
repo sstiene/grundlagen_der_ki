@@ -253,4 +253,5 @@
   }
 
   window.LLMWIDGETS = { sampling, rag, agent };
+  Object.assign(window.NN_WIDGETS = window.NN_WIDGETS || {}, window.LLMWIDGETS);   // bei widgets.js anmelden
 })();

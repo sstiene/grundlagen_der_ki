@@ -192,4 +192,5 @@
   }
 
   window.MLWIDGETS = { modellfit, rl };
+  Object.assign(window.NN_WIDGETS = window.NN_WIDGETS || {}, window.MLWIDGETS);   // bei widgets.js anmelden
 })();

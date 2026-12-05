@@ -329,4 +329,5 @@
   }
 
   window.UNSUPWIDGETS = { kmeans, hac, dbscan, pca };
+  Object.assign(window.NN_WIDGETS = window.NN_WIDGETS || {}, window.UNSUPWIDGETS);   // bei widgets.js anmelden
 })();

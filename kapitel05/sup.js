@@ -271,4 +271,5 @@
   }
 
   window.SUPWIDGETS = { regression, klassifikator, baum };
+  Object.assign(window.NN_WIDGETS = window.NN_WIDGETS || {}, window.SUPWIDGETS);   // bei widgets.js anmelden
 })();

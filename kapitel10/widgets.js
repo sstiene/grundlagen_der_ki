@@ -1,7 +1,9 @@
 /* Interaktive Bausteine für die Vorlesungsfolien – reines JavaScript, läuft offline und auf GitHub Pages.
  * Verwendung im Markdown:   ::: {.nn-widget data-widget="aktivierung"}
  *                           :::
- * Verfügbare Widgets: aktivierung, perceptron, optimierer, nnlab (nnlab_mini.js), schwellwert (metriken.js)
+ * Eingebaut: aktivierung, perceptron, optimierer, nnlab (nnlab_mini.js). Weitere Widgets melden sich in ihrer eigenen Datei an:
+ *   (window.NN_WIDGETS = window.NN_WIDGETS || {}).meinwidget = root => { … };
+ * Kursangaben (Titel, Repository, Tutor-Persona) stehen in ../kurs.js – diese Datei ist in allen Vorlesungen identisch.
  */
 (function () {
   if (window.KI_KURSMODUS) return;   // Startseite: nur der KI-Tutor
@@ -278,25 +280,7 @@
   }
 
   const nnlab = r => window.NNLAB_MINI && window.NNLAB_MINI(r);
-  const schwellwert = r => window.SCHWELLWERT && window.SCHWELLWERT(r);
-  const quantisierung = r => window.QUANTISIERUNG && window.QUANTISIERUNG(r);
-  const mlops = r => window.MLOPS && window.MLOPS(r);
-  const llm = n => r => window.LLMWIDGETS && window.LLMWIDGETS[n](r);
-  const seq = n => r => window.SEQWIDGETS && window.SEQWIDGETS[n](r);
-  const cnn = n => r => window.CNNWIDGETS && window.CNNWIDGETS[n](r);
-  const ki = n => r => window.KIWIDGETS && window.KIWIDGETS[n](r);
-  const ml = n => r => window.MLWIDGETS && window.MLWIDGETS[n](r);
-  const dat = n => r => window.DATWIDGETS && window.DATWIDGETS[n](r);
-  const uns = n => r => window.UNSUPWIDGETS && window.UNSUPWIDGETS[n](r);
-  const sup = n => r => window.SUPWIDGETS && window.SUPWIDGETS[n](r);
-  const ges = n => r => window.GESWIDGETS && window.GESWIDGETS[n](r);
-  const REG = { aktivierung, perceptron, optimierer, nnlab, schwellwert, quantisierung, mlops, sampling: llm('sampling'), rag: llm('rag'), agent: llm('agent'),
-    gedaechtnis: seq('gedaechtnis'), embedding: seq('embedding'), attention: seq('attention'), faltung: cnn('faltung'), cnnform: cnn('cnnform'),
-    regeln: ki('regeln'), suche: ki('suche'), modellfit: ml('modellfit'), rl: ml('rl'),
-    ertragskarte: dat('ertragskarte'), skalierung: dat('skalierung'), lernkurve: dat('lernkurve'),
-    kmeans: uns('kmeans'), hac: uns('hac'), dbscan: uns('dbscan'), pca: uns('pca'),
-    regression: sup('regression'), klassifikator: sup('klassifikator'), baum: sup('baum'),
-    fairness: ges('fairness'), aiact: ges('aiact') };
+  const REG = window.NN_WIDGETS = Object.assign({ aktivierung, perceptron, optimierer, nnlab }, window.NN_WIDGETS || {});
   function mount() {
     document.querySelectorAll('.nn-widget[data-widget]').forEach(d => {
       if (d.dataset.mounted) return; d.dataset.mounted = '1';
@@ -304,6 +288,7 @@
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+  window.addEventListener('load', mount);   // Widgets, deren Datei erst nach widgets.js geladen wird
 })();
 
 /* Unterkapitel ohne vertikale Folien:
@@ -425,6 +410,7 @@
 (function () {
   if (!document.querySelector('.reveal') && !window.KI_KURSMODUS) return;
   const DE = (document.documentElement.lang || 'de').startsWith('de');
+  const KCFG = window.KURS || {}, KT = f => { const o = KCFG[f] || {}; return (DE ? o.de : o.en) || o.de || ''; };
   const A = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t || u.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a>`;
   const TX = DE ? {
     btn: '🤖 KI fragen', title: 'KI-Tutor', ctx: 'Kontext', ph: 'Frage zu dieser Folie … oder: „Zeig mir die Folie zu …“', send: 'Fragen', reset: 'Neues Gespräch',
@@ -443,12 +429,12 @@
     first: 'Noch keine Direktverbindung eingerichtet. <b>Am schnellsten:</b> unten auf <b>ChatGPT</b>, <b>Claude</b>, <b>Gemini</b> oder <b>GWDG Chat AI</b> klicken – der Prompt mit Folienkontext wird kopiert, Sie fügen ihn dort ein. ' +
            '<b>Direkt hier im Panel</b> antworten lassen: über ⚙ einen Anbieter einrichten (z. B. kostenlos mit Ollama oder GWDG).<br>' +
            '<b>Ohne Einrichtung</b> geht schon: „Zeig mir die Folie zu …“ (sucht in allen Kapiteln), „nächste Folie“, „vorige Folie“ – auch per 🎤.',
-    quick: ['Erklär mir diese Folie einfacher.', 'Gib mir ein Beispiel aus der Landwirtschaft.', 'Stell mir drei Kontrollfragen zu dieser Folie (ohne Lösungen).', 'Wie hängt das mit dem Rest des Kapitels zusammen?'],
+    quick: ['Erklär mir diese Folie einfacher.', KT('beispiel') || 'Gib mir ein Beispiel aus der Praxis.', 'Stell mir drei Kontrollfragen zu dieser Folie (ohne Lösungen).', 'Wie hängt das mit dem Rest des Kapitels zusammen?'],
     question: 'Meine Frage: ',
-    kurs: { ph: 'Frage zur Vorlesung … oder: „Zeig mir die Folie zu …“', ctx: 'Startseite – alle Kapitel', first: 'Ich kenne alle Kapitel der Vorlesung. Fragen Sie mich etwas oder lassen Sie sich eine Folie zeigen, z. B. „Zeig mir die Folie zum Gradientenabstieg“ – auch per 🎤. ' +
+    kurs: { ph: `Frage ${KT('artZu') || 'zum Kurs'} … oder: „Zeig mir die Folie zu …“`, ctx: 'Startseite – alle Kapitel', first: `Ich kenne alle Kapitel ${KT('artGen')}. Fragen Sie mich etwas oder lassen Sie sich eine Folie zeigen, z. B. „Zeig mir die Folie ${KT('thema')}“ – auch per 🎤. ` +
         'Antworten direkt hier im Panel gibt es nach Einrichtung über ⚙; zur Folie springen geht auch ohne.', load: '📂 Lernsession laden', noSess: 'Diese Datei ist keine Lernsession.',
-      quick: ['Welche Kapitel gibt es und worum geht es darin?', 'Wo wird der Gradientenabstieg erklärt?', 'Womit sollte ich anfangen?'],
-      sys: 'Der Nutzer ist auf der Startseite der Vorlesung, nicht auf einer Folie. Hilf beim Orientieren: welche Kapitel und Folien zu einer Frage passen, worum es in den Kapiteln geht, wie man sinnvoll lernt.' },
+      quick: ['Welche Kapitel gibt es und worum geht es darin?', KT('themaWo'), 'Womit sollte ich anfangen?'],
+      sys: `Der Nutzer ist auf der Startseite ${KT('artGen')}, nicht auf einer Folie. Hilf beim Orientieren: welche Kapitel und Folien zu einer Frage passen, worum es in den Kapiteln geht, wie man sinnvoll lernt.` },
     micT: 'Spracheingabe (Mikrofon)', ttsT: 'Antworten vorlesen',
     v: { privacy: '🎤 <b>Spracheingabe:</b> Die Erkennung übernimmt Ihr Browser. Chrome und Edge schicken die Aufnahme dafür an Server von Google bzw. Microsoft, Safari ggf. an Apple – nicht an die Hochschule. Wer das nicht möchte, tippt die Frage.',
          ok: 'Verstanden – Mikrofon starten', no: 'Ihr Browser unterstützt keine Spracheingabe (geht in Chrome, Edge und Safari). Tipp: Die Diktierfunktion des Betriebssystems funktioniert im Eingabefeld auch.',
@@ -464,8 +450,8 @@
       rate: 'Zu viele Anfragen oder Guthaben/Kontingent aufgebraucht (HTTP 429). Kurz warten bzw. Guthaben prüfen.',
       other: 'Fehler vom Server (HTTP {s}).', fallback: 'Alternative ohne Einrichtung: die Buttons unten (Prompt kopieren & ChatGPT/Claude/Gemini/GWDG öffnen).', fix: 'Verbindung prüfen ⚙'
     },
-    sys: 'Du bist ein geduldiger KI-Tutor für die Vorlesung „Grundlagen der Künstlichen Intelligenz“ (Prof. Dr. Stefan Stiene, Hochschule Osnabrück, Studiengang mit Agrar-Bezug). ' +
-         'Beantworte Fragen auf Grundlage der aktuellen Folie und des Kapitelkontexts unten. Erkläre anschaulich und schrittweise, auf Bachelor-Niveau, auf Deutsch. ' +
+    sys: `Du bist ein geduldiger KI-Tutor für die ${KT('art')} „${KT('titel')}“ (Prof. Dr. Stefan Stiene, Hochschule Osnabrück, ${KT('kontext')}). ` +
+         `Beantworte Fragen auf Grundlage der aktuellen Folie und des Kapitelkontexts unten. Erkläre anschaulich und schrittweise, auf ${KT('niveau')}, auf Deutsch. ` +
          'Verweise auf Folien bzw. die verlinkten Quellen, wenn es passt. Bei Übungs- oder Prüfungsaufgaben gib gestufte Hinweise statt fertiger Lösungen. ' +
          'Wenn eine Frage nichts mit dem Kursinhalt zu tun hat, sag das freundlich. Erfinde keine Quellen. Formeln in LaTeX zwischen $…$.'
   } : {
@@ -485,12 +471,12 @@
     first: 'No direct connection set up yet. <b>Quickest:</b> click <b>ChatGPT</b>, <b>Claude</b>, <b>Gemini</b> or <b>GWDG Chat AI</b> below – the prompt with slide context is copied and you paste it there. ' +
            '<b>To get answers right here in the panel</b>, set up a provider via ⚙ (e.g. free with Ollama or GWDG).<br>' +
            '<b>Works without setup:</b> “Show me the slide on …” (searches all chapters), “next slide”, “previous slide” – also via 🎤.',
-    quick: ['Explain this slide in simpler terms.', 'Give me an example from agriculture.', 'Ask me three check questions about this slide (no solutions).', 'How does this relate to the rest of the chapter?'],
+    quick: ['Explain this slide in simpler terms.', KT('beispiel') || 'Give me a practical example.', 'Ask me three check questions about this slide (no solutions).', 'How does this relate to the rest of the chapter?'],
     question: 'My question: ',
-    kurs: { ph: 'Question about the lecture … or: “Show me the slide on …”', ctx: 'home page – all chapters', first: 'I know all chapters of the lecture. Ask me anything or let me show you a slide, e.g. “Show me the slide on gradient descent” – also via 🎤. ' +
+    kurs: { ph: `Question about ${KT('artGen')} … or: “Show me the slide on …”`, ctx: 'home page – all chapters', first: `I know all chapters of ${KT('artGen')}. Ask me anything or let me show you a slide, e.g. “Show me the slide ${KT('thema')}” – also via 🎤. ` +
         'Answers right here in the panel need a connection set up via ⚙; jumping to slides works without.', load: '📂 Load learning session', noSess: 'This file is not a learning session.',
-      quick: ['Which chapters are there and what are they about?', 'Where is gradient descent explained?', 'Where should I start?'],
-      sys: 'The user is on the home page of the lecture, not on a slide. Help them find their way: which chapters and slides fit a question, what the chapters cover, how to study effectively.' },
+      quick: ['Which chapters are there and what are they about?', KT('themaWo'), 'Where should I start?'],
+      sys: `The user is on the home page of ${KT('artGen')}, not on a slide. Help them find their way: which chapters and slides fit a question, what the chapters cover, how to study effectively.` },
     micT: 'Voice input (microphone)', ttsT: 'Read answers aloud',
     v: { privacy: '🎤 <b>Voice input:</b> recognition is done by your browser. Chrome and Edge send the recording to Google or Microsoft servers, Safari possibly to Apple – not to the university. If you prefer not to, just type your question.',
          ok: 'Understood – start microphone', no: 'Your browser does not support voice input (works in Chrome, Edge and Safari). Tip: your operating system\'s dictation also works in the input field.',
@@ -506,8 +492,8 @@
       rate: 'Too many requests or credit/quota used up (HTTP 429). Wait a moment or check your credit.',
       other: 'Server error (HTTP {s}).', fallback: 'Alternative without setup: the buttons below (copy prompt & open ChatGPT/Claude/Gemini/GWDG).', fix: 'Check connection ⚙'
     },
-    sys: 'You are a patient AI tutor for the lecture "Foundations of Artificial Intelligence" (Prof. Dr. Stefan Stiene, Osnabrück University of Applied Sciences, programme with an agricultural focus). ' +
-         'Answer based on the current slide and the chapter context below. Explain step by step at bachelor level, in English. ' +
+    sys: `You are a patient AI tutor for the ${KT('art')} "${KT('titel')}" (Prof. Dr. Stefan Stiene, Osnabrück University of Applied Sciences, ${KT('kontext')}). ` +
+         `Answer based on the current slide and the chapter context below. Explain step by step at ${KT('niveau')}, in English. ` +
          'Refer to slides or the linked sources where helpful. For exercises or exam questions give graded hints instead of full solutions. ' +
          'If a question is unrelated to the course, say so kindly. Never invent sources. Write formulas in LaTeX between $…$.'
   };
@@ -642,7 +628,7 @@
   function kursContext() {
     const K = window.KI_KURS || [], units = {};
     (IDX || []).forEach(e => { if (e.u && /^\d+\.\d+ /.test(e.u)) (units[e.k] = units[e.k] || new Set()).add(e.u); });
-    return `# ${DE ? 'Grundlagen der Künstlichen Intelligenz – Kursübersicht' : 'Foundations of Artificial Intelligence – course overview'}\n${TX.kurs.sys}\n\n## ${DE ? 'Kapitel' : 'Chapters'}\n` +
+    return `# ${KT('titel')} – ${DE ? 'Kursübersicht' : 'course overview'}\n${TX.kurs.sys}\n\n## ${DE ? 'Kapitel' : 'Chapters'}\n` +
       K.map(k => { const nn = String(k.nr).padStart(2, '0');
         return `- ${DE ? 'Kapitel' : 'Chapter'} ${k.nr}: ${DE ? k.de : k.en} (${k.fertig ? (DE ? 'verfügbar' : 'available') : (DE ? 'in Vorbereitung' : 'in preparation')}) – ${DE ? k.tde : k.ten}` +
           (units[nn] ? `\n  ${DE ? 'Unterkapitel' : 'Sections'}: ${[...units[nn]].join('; ')}` : ''); }).join('\n');
@@ -816,7 +802,7 @@
           <button type="button" class="ki-delkey">${TX.delKey}</button></div>
         <div class="ki-status"></div>
         <p class="ki-keynote">${TX.keyNote}</p>
-        <p class="ki-keynote">📄 ${A('https://github.com/sstiene/grundlagen_der_ki/blob/main/AI-TUTOR.md', TX.full)}</p>
+        <p class="ki-keynote">📄 ${A((KCFG.repo || 'https://github.com/sstiene/grundlagen_der_ki') + '/blob/main/AI-TUTOR.md', TX.full)}</p>
         <button type="button" class="ki-back">${TX.back}</button></div>
       <div class="ki-web"><span>${TX.web}</span></div>
       <div class="ki-note">${TX.note}</div>`;
@@ -957,7 +943,7 @@
         const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
         i.onchange = async () => { const f = i.files[0]; if (!f) return;
           try { const t = await f.text(), d = JSON.parse(t);
-            if (d.format !== 'grundlagen-ki-lernsession' || !/^kapitel\d+$/.test(d.chapter || '')) throw 0;
+            if (d.format !== (KCFG.sessionFormat || (KCFG.id || 'kurs') + '-lernsession') || !/^kapitel\d+$/.test(d.chapter || '')) throw 0;
             sessionStorage.setItem('lernsession:pending', t);
             location.href = `${ROOT}${d.chapter}/${d.chapter}${DE ? '' : '.en'}.html`;
           } catch (e) { add('ki-err', TX.kurs.noSess); } };
@@ -1179,7 +1165,9 @@ def _figs():
   if (window.KI_KURSMODUS) return;   // Startseite: nur der KI-Tutor
   if (!document.querySelector('.reveal')) return;
   const DE = (document.documentElement.lang || 'de').startsWith('de');
-  const FORMAT = 'grundlagen-ki-lernsession', VERSION = 1;
+  const KCFG = window.KURS || {};
+  const FORMAT = KCFG.sessionFormat || (KCFG.id || 'kurs') + '-lernsession', VERSION = 1;
+  const P = KCFG.speicherPraefix != null ? KCFG.speicherPraefix : (KCFG.id ? KCFG.id + ':' : '');   // je Vorlesung eigene Schlüssel
   const CHAPTER = (location.pathname.match(/(kapitel\d+)/) || [, 'kapitel'])[1];
   const T = DE ? {
     notes: 'Notizen', notesKey: '📝 Notizen (W)', session: '💾 Lernsession', notesFor: 'Notizen zu', ph: 'Eigene Notizen zu dieser Folie …',
@@ -1207,7 +1195,7 @@ def _figs():
     checkHint: 'Tick what you can already do – saved in the learning session.',
   };
   const store = (() => { try { return window.localStorage; } catch (e) { return null; } })();
-  const KEY = 'lernsession:' + CHAPTER, AUTOKEY = 'lernsession:auto';
+  const KEY = 'lernsession:' + P + CHAPTER, AUTOKEY = 'lernsession:' + P + 'auto';
   const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const when = iso => new Date(iso).toLocaleString(DE ? 'de-DE' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' });
   const fresh = () => ({ format: FORMAT, version: VERSION, chapter: CHAPTER, lang: DE ? 'de' : 'en', created: new Date().toISOString(),
@@ -1434,7 +1422,7 @@ def _figs():
     const auto = panel.querySelector('.ls-auto input'); auto.checked = autoOn();
     auto.onchange = () => { if (!store) return; store.setItem(AUTOKEY, auto.checked ? '1' : '0'); if (auto.checked) try { store.setItem(KEY, snapshot()); } catch (e) { } };
     panel.querySelector('.ls-wipe').onclick = () => {
-      if (store) Object.keys(store).filter(k => k.startsWith('lernsession:') && k !== AUTOKEY).forEach(k => store.removeItem(k));
+      if (store) Object.keys(store).filter(k => /^kapitel\d+$/.test(k.slice(('lernsession:' + P).length)) && k.startsWith('lernsession:' + P)).forEach(k => store.removeItem(k));
       if (store) store.setItem(AUTOKEY, '0'); auto.checked = false; updateUi(T.wiped);
     };
 
@@ -1485,14 +1473,15 @@ def _figs():
  * ---------------------------------------------------------------------------------------------- */
 (function () {
   if (window.KI_KURSMODUS) return;   // Startseite: nur der KI-Tutor
-  const REPO = window.KURS_REPO || 'https://github.com/sstiene/grundlagen_der_ki';
+  const KCFG = window.KURS || {};
+  const REPO = window.KURS_REPO || KCFG.repo || 'https://github.com/sstiene/grundlagen_der_ki';
   const DE = (document.documentElement.lang || 'de').startsWith('de');
   const SLIDES = !!document.querySelector('.reveal');
   const CHAPTER = (location.pathname.match(/(kapitel\d+)/) || [, 'kapitel'])[1];
   const NR = (CHAPTER.match(/\d+/) || [''])[0].replace(/^0/, '');
   const T = DE ? {
     btn: '✏️ Hinweis zu dieser Folie', btnSkript: '✏️ Hinweis geben', title: '✏️ Hinweis zu dieser Folie', titleSkript: '✏️ Hinweis zu diesem Abschnitt',
-    intro: 'Fehler gefunden, eine Idee oder etwas unklar? Ihr Hinweis landet als Issue im GitHub-Repository der Vorlesung.',
+    intro: 'Fehler gefunden, eine Idee oder etwas unklar? Ihr Hinweis landet als Issue im GitHub-Repository ' + ((KCFG.artGen || {}).de || 'der Vorlesung') + '.',
     types: [['bug', '🐞 Fehler', 'Error'], ['suggestion', '💡 Ergänzung / Idee', 'Suggestion'], ['question', '❓ Unklar / Frage', 'Question']],
     ph: 'Ihr Hinweis (optional – Sie können ihn auch auf GitHub schreiben) …', auto: 'Wird automatisch eingetragen:',
     slide: 'Folie', section: 'Abschnitt', go: 'Weiter zu GitHub ↗', pick: 'Bitte zuerst die Art des Hinweises wählen.',

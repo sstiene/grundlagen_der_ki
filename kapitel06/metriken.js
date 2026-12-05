@@ -132,4 +132,5 @@
     draw();
   }
   window.SCHWELLWERT = schwellwert;
+  (window.NN_WIDGETS = window.NN_WIDGETS || {}).schwellwert = schwellwert;   // bei widgets.js anmelden
 })();

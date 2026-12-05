@@ -187,4 +187,5 @@
   }
 
   window.KIWIDGETS = { regeln, suche };
+  Object.assign(window.NN_WIDGETS = window.NN_WIDGETS || {}, window.KIWIDGETS);   // bei widgets.js anmelden
 })();

@@ -182,4 +182,5 @@
   }
 
   window.CNNWIDGETS = { faltung, cnnform };
+  Object.assign(window.NN_WIDGETS = window.NN_WIDGETS || {}, window.CNNWIDGETS);   // bei widgets.js anmelden
 })();

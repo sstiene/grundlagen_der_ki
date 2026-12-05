@@ -60,8 +60,14 @@ HINWEIS = {'de': 'Automatisch generierte Folien – für ein besseres Erlebnis m
            'en': 'Auto-generated slides – for a better experience with AI support visit:'}
 
 
+def kurs_url():
+    """Veröffentlichte Adresse aus kurs.js (Feld url), sonst aus dem Ordnernamen."""
+    m = re.search(r"url:\s*'([^']+)'", (ROOT / 'kurs.js').read_text(encoding='utf-8')) if (ROOT / 'kurs.js').exists() else None
+    return (m.group(1) if m else f'https://sstiene.github.io/{ROOT.name}/').rstrip('/') + '/'
+
+
 def online_url(kap, sfx):
-    return f'https://sstiene.github.io/grundlagen_der_ki/{kap.name}/{kap.name}{sfx}.html'
+    return f'{kurs_url()}{kap.name}/{kap.name}{sfx}.html'
 
 
 def titel_hinweis_pptx(datei, url, lang):

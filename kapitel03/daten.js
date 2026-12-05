@@ -309,4 +309,5 @@
   }
 
   window.DATWIDGETS = { ertragskarte, skalierung, lernkurve };
+  Object.assign(window.NN_WIDGETS = window.NN_WIDGETS || {}, window.DATWIDGETS);   // bei widgets.js anmelden
 })();

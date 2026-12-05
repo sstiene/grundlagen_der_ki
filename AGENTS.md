@@ -20,6 +20,7 @@ the human wins.
 
 ```
 index.html            overview page with chapter tiles (array KAP in the script)
+kurs.js               course settings for the shared engine: title, repository, AI tutor persona, learning-session format
 README.md, LICENSE, AI-TUTOR.md (student guide for the AI tutor), AGENTS.md, CLAUDE.md
 .github/ISSUE_TEMPLATE/  issue forms for student feedback (see section 10)
 tools/                download generation (PDF/PPTX): downloads.py, pptx.lua, pptx_fix.py, make_vorlage.py, hsos-vorlage.pptx;
@@ -44,8 +45,13 @@ kapitelNN/            one self-contained Quarto project per chapter
 **Shared files are copied into every chapter folder** (widgets.js, hsos.scss, skript.css, nnlab_mini.js,
 libs/mathjax, bilder). If you change one of them, apply the change **identically to all chapter folders**
 (`diff kapitel06/widgets.js kapitel07/widgets.js` must be empty). Only `widgets.html` differs per chapter
-(it loads the scripts the chapter needs). The study notes embed CSS and JS, so after changing a shared file
-re-render **all** chapters.
+(it loads the chapter's widget scripts, then `../kurs.js`, then `widgets.js`). The study notes embed CSS and JS, so after changing a shared file
+or `kurs.js` re-render **all** chapters.
+
+**The engine is shared between lectures.** `widgets.js`, `hsos.scss`, `skript.css`, `nnlab_mini.js`, `libs/mathjax` and `tools/` are identical in
+all lecture repositories (grundlagen_der_ki, advanced_AI, agriculture_robotics, fachseminar). Everything course-specific belongs in
+`kurs.js`, `index.html`, the chapter folders' own widget scripts and the content files – never in `widgets.js`. If you improve the engine,
+copy the changed files to the other lecture repositories as well.
 
 ## 3. Golden rules
 
@@ -117,7 +123,7 @@ loss_example(L, figsize=(10, 3.1))
 
 ## 5. Interactive elements
 
-- Embed with `::: {.nn-widget data-widget="NAME" …}` + `:::`. Registered widgets (`REG` in widgets.js):
+- Embed with `::: {.nn-widget data-widget="NAME" …}` + `:::`. Widgets of this lecture (each registers itself in `window.NN_WIDGETS`; built into widgets.js: aktivierung, perceptron, optimierer, nnlab):
   `aktivierung`, `perceptron`, `optimierer`, `nnlab` (NN Lab Mini, nnlab_mini.js; data attributes dataset, layers, act, opt,
   lr, noise, batch, wd, train, speed), `schwellwert` (metriken.js, ch. 6), `faltung` (cnn.js, ch. 8: 3×3 convolution on a generated image; data-bild = pflanze | reihen | kante,
   data-filter = id | blur | schaerfen | sobelx | sobely | laplace | eigen), `cnnform` (cnn.js, ch. 8: output shapes, parameters and
@@ -152,7 +158,7 @@ loss_example(L, figsize=(10, 3.1))
 - Learning session: widget state is saved via the `input`/`select`/`textarea` elements inside the widget and restored
   with `input`/`change` events – so keep state in form elements (`type=hidden` if necessary).
 - New widget: plain vanilla JS without external libraries/CDN, bilingual via `document.documentElement.lang`,
-  register in `REG`, put the state as text into `data-ki-state` (goes to the AI tutor), shield keyboard input from
+  register at the end of the widget file with `(window.NN_WIDGETS = window.NN_WIDGETS || {}).NAME = fn` (or `Object.assign(…)` for several), put the state as text into `data-ki-state` (goes to the AI tutor), shield keyboard input from
   reveal.js with `stopPropagation()`. Must work offline and on GitHub Pages (static).
 - Standalone animations as HTML in `widgets/`, embedded as background iframe (see DataLoader animation 7.10).
 - An interactive slide always has an `.nl-aufgabe`.
@@ -178,8 +184,8 @@ loss_example(L, figsize=(10, 3.1))
   study notes having the same section IDs (both are built from the same `_inhalt*` file) – do not give slides IDs that differ.
 - **💾 Learning session / 📝 Notes** (footer bottom left, notes also key **W**): notes per slide, AI history, widget state
   (all `input`/`select` in the widget, generic), ticked self-check questions (list “Zur Selbstkontrolle”/“Self-check”
-  in “Mehr dazu”) and drawings of the chalkboard plugin are saved/loaded as a JSON file (format `grundlagen-ki-lernsession`,
-  version 1). Optional browser copy (`localStorage`, key `lernsession:kapitelNN`, off by default).
+  in “Mehr dazu”) and drawings of the chalkboard plugin are saved/loaded as a JSON file (format from `kurs.js`, here `grundlagen-ki-lernsession`,
+  version 1). Optional browser copy (`localStorage`, key `lernsession:<prefix>kapitelNN`, prefix from `kurs.js` – empty here, `<repo>:` in the other lectures; off by default).
   Study sheet export as Markdown. Slides are matched by ID, otherwise by index – inserting/deleting slides may shift
   drawings (the chalkboard plugin stores by slide index). New widgets need nothing extra as long as their state is in form elements.
 - **✏️ Feedback** (footer on the slides, bottom right in the study notes): opens a pre-filled GitHub issue, see section 10.
@@ -235,4 +241,4 @@ Check before handing over:
 - When working on an issue: find the slide via `chapter`/`slide` in `_inhaltNN.de.qmd` **and** `_inhaltNN.en.qmd`, verify
   the claim (sources!), fix both languages, render and check, rebuild the downloads. Commit message with `fixes #<nr>`.
 - Slide numbers shift when slides are added – if in doubt, search by slide title or by the link (slide ID).
-- The button code is at the end of `widgets.js` (constant `REPO`); template names and field IDs there must match the forms.
+- The button code is at the end of `widgets.js` (constant `REPO`, taken from `kurs.js`); template names and field IDs there must match the forms.

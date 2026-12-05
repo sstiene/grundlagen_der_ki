@@ -128,4 +128,5 @@
     draw();
   }
   window.QUANTISIERUNG = quantisierung;
+  (window.NN_WIDGETS = window.NN_WIDGETS || {}).quantisierung = quantisierung;   // bei widgets.js anmelden
 })();
