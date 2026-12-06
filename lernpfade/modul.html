@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modul · Lernpfade</title>
+<meta name="description" content="Lernpfade zur Vorlesung Grundlagen der Künstlichen Intelligenz – kleine Übungsmodule mit Ergebniskontrolle (DE/EN). CC BY 4.0.">
+<link rel="stylesheet" href="lernpfade.css">
+</head>
+<body>
+<header><div class="kopf">
+  <div class="leiste">
+    <div class="links"><a href="../index.html" data-de="← Vorlesung" data-en="← Lecture">← Vorlesung</a><a href="index.html" data-de="Lernpfade" data-en="Learning paths">Lernpfade</a></div>
+    <div class="sprache" role="group" aria-label="Sprache / Language"><button type="button" data-l="de" aria-pressed="true">DE</button><button type="button" data-l="en" aria-pressed="false">EN</button></div>
+  </div>
+  <p class="kicker" data-de="Lernpfad-Modul" data-en="Learning path module">Lernpfad-Modul</p>
+  
+  
+  <div id="lp-xp"></div>
+</div></header>
+<main><div id="lp-modul"></div></main>
+<footer data-de="Grundlagen der Künstlichen Intelligenz · Lernpfade · Texte: &lt;a href='https://creativecommons.org/licenses/by/4.0/deed.de'&gt;CC BY 4.0&lt;/a&gt; · Fortschritt wird nur in Ihrem Browser gespeichert."
+        data-en="Foundations of Artificial Intelligence · Learning paths · Text: &lt;a href='https://creativecommons.org/licenses/by/4.0/'&gt;CC BY 4.0&lt;/a&gt; · Progress is stored in your browser only.">Grundlagen der Künstlichen Intelligenz · Lernpfade</footer>
+<script src="../kurs.js"></script>
+<script src="lernpfade.js"></script>
+<script src="module/ergaenzungen.js"></script>
+<script src="module/blatt1-daten.js"></script>
+<script src="module/blatt2-bereinigung.js"></script>
+<script src="module/blatt3-clustering.js"></script>
+<script src="module/blatt4-klassifikation.js"></script>
+<script src="module/blatt5-pytorch.js"></script>
+<script src="module/blatt6-agenten.js"></script>
+<script src="pfade.js"></script>
+<script>
+/* KI-Tutor aus dem gemeinsamen Motor (Kursmodus, ohne Folien): kennt die Kapitel, springt zu Folien; Lernpfade füllen ihn über KI_TUTOR_FRAGE */
+window.KI_KURSMODUS = true;
+window.KI_ROOT = '../';
+window.KI_KURS = [{"nr": 1, "de": "Was ist KI?", "en": "What is AI?", "tde": "", "ten": "", "fertig": true}, {"nr": 2, "de": "Modellbildung & Maschinelles Lernen", "en": "Modelling & machine learning", "tde": "", "ten": "", "fertig": true}, {"nr": 3, "de": "Daten & Training", "en": "Data & training", "tde": "", "ten": "", "fertig": true}, {"nr": 4, "de": "Unüberwachtes Lernen", "en": "Unsupervised learning", "tde": "", "ten": "", "fertig": true}, {"nr": 5, "de": "Überwachtes Lernen", "en": "Supervised learning", "tde": "", "ten": "", "fertig": true}, {"nr": 6, "de": "Modellbewertung", "en": "Model evaluation", "tde": "", "ten": "", "fertig": true}, {"nr": 7, "de": "Neuronale Netze", "en": "Neural networks", "tde": "", "ten": "", "fertig": true}, {"nr": 8, "de": "Convolutional Neural Networks", "en": "Convolutional neural networks", "tde": "", "ten": "", "fertig": true}, {"nr": 9, "de": "Sequenzen & Transformer", "en": "Sequences & transformers", "tde": "", "ten": "", "fertig": true}, {"nr": 10, "de": "LLMs, RAG & KI-Agenten", "en": "LLMs, RAG & AI agents", "tde": "", "ten": "", "fertig": true}, {"nr": 11, "de": "Modelloptimierung und Deployment", "en": "Model optimisation and deployment", "tde": "", "ten": "", "fertig": true}, {"nr": 12, "de": "KI & Gesellschaft", "en": "AI & society", "tde": "", "ten": "", "fertig": true}];
+(function () { const s = document.createElement('script'); s.src = '../kapitel01/widgets.js'; document.body.append(s); })();
+</script>
+</body>
+</html>

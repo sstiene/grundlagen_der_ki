@@ -729,6 +729,40 @@ Gleichzeitig gibt es echte Grenzen und offene Fragen. Modelle, die unter bestimm
 15. drei Gründe nennen, warum maschinelles Lernen seit etwa 2012 so erfolgreich ist?
 :::
 
+## Lernkarten
+
+::: {.nl-aufgabe}
+**Aufgabe:** Beantworten Sie die Frage zuerst im Kopf, decken Sie dann die Antwort auf und bewerten Sie sich ehrlich. Gewusste Karten wandern ein Fach weiter, nicht gewusste zurück in Fach 1 – bis alle Karten in Fach 3 liegen.
+:::
+
+::: {.nn-widget data-widget="lernkarten"}
+:::
+
+::: {.vertiefung}
+Lernkarten nutzen zwei gut belegte Lerneffekte. Wer eine Antwort aktiv aus dem Gedächtnis abruft, behält sie besser als jemand, der den Stoff nur noch einmal liest (*Abrufübung*). Und wer in zeitlichen Abständen wiederholt, behält mehr als bei einmaligem Pauken (*verteiltes Lernen*). Eine große Übersichtsarbeit bewertet genau diese beiden Techniken als die wirksamsten unter zehn verbreiteten Lerntechniken – deutlich wirksamer als Markieren oder erneutes Lesen.
+
+Das Fächersystem verbindet beides: Was Sie schon können, kommt seltener dran, was Sie noch nicht können, häufiger. „📖 zur Folie“ führt zu der Stelle im Kapitel, an der das Thema erklärt wird, „🤖 KI fragen“ öffnet den KI-Tutor mit der Karte als Frage. Ihr Stand wird mit der Lernsession (💾) gespeichert.
+
+**Weiterlernen**
+
+- 📖 [Dunlosky et al. (2013): Improving Students' Learning With Effective Learning Techniques](https://www.psychologicalscience.org/journals/pspi/1529100612453266/) – Übersicht über zehn Lerntechniken und ihre Wirksamkeit (englisch)
+:::
+
+## Selbsttest
+
+::: {.nl-aufgabe}
+**Aufgabe:** Beantworten Sie die acht Fragen. Nach jeder Antwort sehen Sie, ob sie stimmt, und eine kurze Erklärung. Die Auswertung am Ende führt zu den Folien, die Sie sich noch einmal ansehen sollten.
+:::
+
+::: {.nn-widget data-widget="selbsttest"}
+:::
+
+::: {.vertiefung}
+Der Selbsttest prüft, ob Sie die Kernideen des Kapitels nicht nur wiedererkennen, sondern anwenden können: einen Roboter als Agenten zerlegen, einen logischen Schluss ziehen, das passende Suchverfahren wählen. Ein Fehler ist dabei kein Problem, sondern ein nützlicher Hinweis – gerade die Fragen, bei denen Sie danebenliegen, zeigen, wo sich ein zweiter Blick lohnt.
+
+Vor dem Antworten können Sie mit „🤖 KI fragen“ einen Hinweis bekommen, ohne dass die Lösung verraten wird; nach dem Antworten erklärt der KI-Tutor auf Wunsch, warum eine Antwort richtig ist. Ihre Antworten werden mit der Lernsession (💾) gespeichert.
+:::
+
 ## Quellen {.quellen .scrollable}
 
 ::: {#refs}

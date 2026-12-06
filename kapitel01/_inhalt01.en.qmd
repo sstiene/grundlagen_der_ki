@@ -729,6 +729,40 @@ At the same time there are real limits and open questions. Models trained under 
 15. give three reasons why machine learning has been so successful since about 2012?
 :::
 
+## Flashcards
+
+::: {.nl-aufgabe}
+**Task:** Answer the question in your head first, then reveal the answer and rate yourself honestly. Cards you knew move up one box, the others go back to box 1 – until all cards are in box 3.
+:::
+
+::: {.nn-widget data-widget="lernkarten"}
+:::
+
+::: {.vertiefung}
+Flashcards use two well-documented learning effects. Actively retrieving an answer from memory makes it stick better than simply rereading the material (*retrieval practice*). And repeating at intervals helps more than cramming once (*distributed practice*). A large review rates exactly these two techniques as the most effective of ten common learning techniques – clearly more effective than highlighting or rereading.
+
+The box system combines both: what you already know comes up less often, what you do not know yet comes up more often. “📖 to the slide” takes you to the place in the chapter where the topic is explained, “🤖 Ask AI” opens the AI tutor with the card as a question. Your progress is saved with the learning session (💾).
+
+**Further learning**
+
+- 📖 [Dunlosky et al. (2013): Improving Students' Learning With Effective Learning Techniques](https://www.psychologicalscience.org/journals/pspi/1529100612453266/) – review of ten learning techniques and their effectiveness
+:::
+
+## Self-test
+
+::: {.nl-aufgabe}
+**Task:** Answer the eight questions. After each answer you see whether it is correct and a short explanation. The results at the end take you to the slides you should look at again.
+:::
+
+::: {.nn-widget data-widget="selbsttest"}
+:::
+
+::: {.vertiefung}
+The self-test checks whether you can not only recognise the key ideas of the chapter but apply them: break a robot down into an agent, draw a logical conclusion, choose the right search method. A mistake is not a problem here but a useful hint – the questions you get wrong show where a second look is worthwhile.
+
+Before answering, “🤖 Ask AI” gives you a hint without revealing the solution; after answering, the AI tutor explains on request why an answer is correct. Your answers are saved with the learning session (💾).
+:::
+
 ## References {.quellen .scrollable}
 
 ::: {#refs}

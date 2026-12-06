@@ -97,6 +97,11 @@
     background: #fff; border: 1px solid #c9d4dc; border-bottom-width: 3px; border-radius: 6px; padding: 1px 6px; margin-right: 2px; }
 
 
+  .lernpfade { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; background: linear-gradient(135deg, #eafaf2, #fff); border: 1px solid #bfe8d3; border-radius: 16px; padding: 20px 24px; }
+  .lernpfade > div { flex: 1 1 420px; font-size: 14.5px; color: var(--grau); }
+  .lernpfade h3 { margin: 0 0 6px; font-size: 20px; color: var(--ink); }
+  .lernpfade a.k { text-decoration: none; font-weight: 700; font-size: 15px; border-radius: 10px; padding: 9px 18px; background: #1f9d6b; color: #fff; box-shadow: 0 3px 0 #14724c; }
+  .lernpfade a.k:hover { background: #22ad77; }
   /* ---------- Mitmachen ---------- */
   .mitmachen { display: flex; flex-wrap: wrap; gap: 18px 28px; align-items: center; background: linear-gradient(135deg, #fff8f1, #fff); border: 1px solid #f3dcc7; border-radius: 16px; padding: 20px 24px; }
   .mitmachen > div { flex: 1 1 420px; font-size: 14.5px; color: var(--grau); }
@@ -201,6 +206,17 @@
 
 <main>
   <div class="gitter" id="gitter"></div>
+
+  <section class="abschnitt">
+    <div class="lernpfade">
+      <div>
+        <h3 data-de="🧭 Lernpfade zum Praktikum" data-en="🧭 Learning paths for the lab course">🧭 Lernpfade zum Praktikum</h3>
+        <span data-de="Die Aufgabenblätter in 35 kleinen Modulen: Aufgabe in Ihrer eigenen Python-Umgebung lösen, Ergebnis eintragen – ein richtiges Ergebnis schaltet den nächsten Schritt frei. Mit Hinweisen, KI-Tutor, XP und Abzeichen; der Fortschritt bleibt in Ihrem Browser."
+              data-en="The exercise sheets in 35 small modules: solve the task in your own Python environment, enter the result – a correct result unlocks the next step. With hints, AI tutor, XP and badges; your progress stays in your browser.">Die Aufgabenblätter in 35 kleinen Modulen.</span>
+      </div>
+      <a class="k" href="lernpfade/index.html" data-de="Lernpfade öffnen ▶" data-en="Open learning paths ▶">Lernpfade öffnen ▶</a>
+    </div>
+  </section>
 
   <section class="abschnitt">
     <h3 data-de="So arbeiten Sie mit den Folien" data-en="How to use the slides">So arbeiten Sie mit den Folien</h3>

@@ -163,6 +163,27 @@ loss_example(L, figsize=(10, 3.1))
 - Standalone animations as HTML in `widgets/`, embedded as background iframe (see DataLoader animation 7.10).
 - An interactive slide always has an `.nl-aufgabe`.
 
+### Flashcards and self-test (built into widgets.js)
+
+- `::: {.nn-widget data-widget="lernkarten"}` (flashcards with three boxes, Leitner style) and `::: {.nn-widget data-widget="selbsttest"}`
+  (multiple choice with immediate feedback and results) read their content from `kapitelNN/lernen.js` (`window.LERNEN`), which
+  `widgets.html` loads before `../kurs.js`. Without that file the widgets show a short notice.
+- Format – German and English in ONE entry, `[de, en]`; HTML allowed (`<b>`), no Markdown:
+  ```js
+  window.LERNEN = {
+    karten: [ { folie: ['idDE', 'idEN'], f: ['Frage', 'question'], a: ['Antwort', 'answer'] } ],
+    fragen: [ { folie: ['idDE', 'idEN'], f: ['Frage', 'question'], o: [['A de', 'A en'], ['B de', 'B en']], r: 1, e: ['Erklärung', 'explanation'] } ]
+  };
+  ```
+  `folie` = the slide ID in each language exactly as in `folienindex.js` (German and English IDs usually differ); `r` = index of the
+  correct option; `e` explains why. Every ID must exist – check against `folienindex.js` after rendering.
+- Content rules: cards and questions only from what the chapter's slides and “Mehr dazu” texts say (no new facts); one idea per card;
+  answers 1–3 sentences; 12–20 cards and 6–10 questions per chapter; wrong options plausible, never jokes; same order in both languages.
+- Slides: “Lernkarten” / “Flashcards” and “Selbsttest” / “Self-test” after the chapter summary, before the references, each with
+  `.nl-aufgabe` and “Mehr dazu”. The state (box per card, chosen answers) is kept in a hidden input, so the learning session saves it.
+- “🤖 KI fragen” calls `window.KI_TUTOR_FRAGE(text)` (defined by the tutor in widgets.js): it opens the tutor with a prepared question.
+  Before a self-test question is answered, the prepared text asks only for a hint, never for the solution.
+
 ## 6. Fixed features in widgets.js (do not remove)
 
 - **📖 Mehr dazu** (key I), **🤖 KI fragen / Ask AI** (key K): tutor panel with slide context. Route A: copy the prompt and
@@ -242,3 +263,23 @@ Check before handing over:
   the claim (sources!), fix both languages, render and check, rebuild the downloads. Commit message with `fixes #<nr>`.
 - Slide numbers shift when slides are added – if in doubt, search by slide title or by the link (slide ID).
 - The button code is at the end of `widgets.js` (constant `REPO`, taken from `kurs.js`); template names and field IDs there must match the forms.
+
+## 11. Learning paths (`lernpfade/`)
+
+- Coddy-style practice for the lab course: the exercise sheets are broken into small modules. Students compute in their own
+  Python environment and only enter the result; a correct result unlocks the next step. Pages: `lernpfade/index.html`
+  (paths and path map), `lernpfade/modul.html?m=<module>&p=<path>` (one module step by step). Engine: `lernpfade/lernpfade.js`,
+  styles `lernpfade/lernpfade.css` (contains a copy of the `.ki-*` tutor rules from index.html). The AI tutor runs in course mode
+  (`KI_KURSMODUS`, `KI_ROOT = '../'`, loaded from `../kapitel01/widgets.js`); steps prefill it via `window.KI_TUTOR_FRAGE`.
+- Content: `lernpfade/module/*.js` (one file per exercise sheet plus `ergaenzungen.js`), each `LP.modul({...})` in **strict JSON**,
+  texts as `[de, en]`. Step types: `info`, `zahl` (`nachkomma`), `text`, `wahl` (`optionen`), `reflexion` (`pruefpunkte`, free text, not checked).
+  Paths: `lernpfade/pfade.js`, `LP.pfad({...})`; a module may appear in several paths; "All modules" is generated automatically.
+- **Answers are never stored in plain text** – the repository is public and the sheets are graded. Field `ok` holds checksums
+  (cyrb53 over `module|step|normalised answer`), created with `python tools/lernpfad_hash.py <module> <step> --zahl 0.957 --nachkomma 3 --toleranz 1`
+  (or `--text …`, `--wahl <index>`). Explanations (`erklaerung`) appear only after a correct answer; reflection steps show check points,
+  not model answers. Do not copy text from the private model solutions.
+- Results must be reproducible: fix seeds (`random_state=42`), state rounding, prefer quantities that do not depend on library
+  versions or hardware. Data that cannot be published (course files) are only referenced in `daten`; `lernpfade/daten/` holds own files only.
+- Check after every change: `python tools/lernpfad_hash.py --pruefen` (structure, unique IDs, path references), then open the pages.
+- Progress is stored only in the browser (`localStorage` key `lernpfade:<course id>`) and can be exported/imported as a file.
+

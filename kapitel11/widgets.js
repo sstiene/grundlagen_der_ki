@@ -1,7 +1,7 @@
 /* Interaktive Bausteine für die Vorlesungsfolien – reines JavaScript, läuft offline und auf GitHub Pages.
  * Verwendung im Markdown:   ::: {.nn-widget data-widget="aktivierung"}
  *                           :::
- * Eingebaut: aktivierung, perceptron, optimierer, nnlab (nnlab_mini.js). Weitere Widgets melden sich in ihrer eigenen Datei an:
+ * Eingebaut: aktivierung, perceptron, optimierer, nnlab (nnlab_mini.js), lernkarten und selbsttest (Daten in lernen.js). Weitere Widgets melden sich in ihrer eigenen Datei an:
  *   (window.NN_WIDGETS = window.NN_WIDGETS || {}).meinwidget = root => { … };
  * Kursangaben (Titel, Repository, Tutor-Persona) stehen in ../kurs.js – diese Datei ist in allen Vorlesungen identisch.
  */
@@ -279,8 +279,148 @@
     run();
   }
 
+  // ---------- Lernkarten und Selbsttest – Daten je Kapitel in lernen.js (window.LERNEN), DE/EN in einem Eintrag ----------
+  // Karte: { folie: [idDE, idEN], f: [de, en], a: [de, en] } · Frage: { folie, f, o: [[de, en], …], r: Index der richtigen Option, e: [de, en] }
+  const LX = LANG === 'de' ? 0 : 1;
+  const LT = LANG === 'de' ? {
+    zeigen: 'Antwort zeigen', gewusst: '✓ gewusst', nochmal: '✗ nochmal', folie: '📖 zur Folie', ki: '🤖 KI fragen', karte: 'Karte', fach: 'Fach',
+    regel: 'gewusst → ein Fach weiter · nicht gewusst → zurück in Fach 1', fertig: 'Alle Karten liegen in Fach 3 – sehr gut!', neu: 'von vorn ↺',
+    frage: 'Frage', weiter: 'weiter ▶', zurueck: '◀ zurück', auswertung: 'Auswertung ▶', richtig: 'Richtig.', falsch: 'Nicht ganz.', von: 'von', richtigAnz: 'richtig',
+    ergebnis: n => `Ergebnis: ${n}`, nachlesen: 'Diese Folien sollten Sie sich noch einmal ansehen:', alleRichtig: 'Alle Fragen richtig beantwortet – sehr gut!',
+    offen: 'noch nicht beantwortet', keine: 'Für dieses Kapitel gibt es noch keine Lernkarten oder Fragen (lernen.js).', kopiert: 'Frage für die KI in die Zwischenablage kopiert.',
+    kiKarte: (f, a) => `Ich lerne mit einer Lernkarte. Frage: „${f}“ Antwort laut Folien: „${a}“ Erkläre mir das bitte genauer, mit einem Beispiel aus der Landwirtschaft.`,
+    kiHinweis: (f, o) => `Gib mir einen Hinweis zu dieser Selbsttest-Frage, ohne die Lösung zu verraten: „${f}“ Antwortmöglichkeiten: ${o}`,
+    kiFrage: (f, o, w) => `Im Selbsttest lautet eine Frage: „${f}“ Richtig ist „${o}“. ${w ? `Ich hatte „${w}“ gewählt. ` : ''}Erkläre mir bitte, warum.`,
+  } : {
+    zeigen: 'Show answer', gewusst: '✓ knew it', nochmal: '✗ again', folie: '📖 to the slide', ki: '🤖 Ask AI', karte: 'Card', fach: 'Box',
+    regel: 'knew it → one box up · did not → back to box 1', fertig: 'All cards are in box 3 – well done!', neu: 'start over ↺',
+    frage: 'Question', weiter: 'next ▶', zurueck: '◀ back', auswertung: 'Results ▶', richtig: 'Correct.', falsch: 'Not quite.', von: 'of', richtigAnz: 'correct',
+    ergebnis: n => `Result: ${n}`, nachlesen: 'You should look at these slides again:', alleRichtig: 'All questions answered correctly – well done!',
+    offen: 'not answered yet', keine: 'There are no flashcards or questions for this chapter yet (lernen.js).', kopiert: 'Question for the AI copied to the clipboard.',
+    kiKarte: (f, a) => `I am studying with a flashcard. Question: “${f}” Answer according to the slides: “${a}” Please explain this in more detail, with an example from agriculture.`,
+    kiHinweis: (f, o) => `Give me a hint for this self-test question without revealing the answer: “${f}” Options: ${o}`,
+    kiFrage: (f, o, w) => `A self-test question reads: “${f}” The correct answer is “${o}”. ${w ? `I had chosen “${w}”. ` : ''}Please explain why.`,
+  };
+  const plain = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
+  const setzen = r => { if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([r]).catch(() => {}); };
+  const knopf = (t, f, cls) => { const b = el('button', { type: 'button', class: cls || '' }, [t]); b.onclick = e => { e.stopPropagation(); f(); }; return b; };
+  function zurFolie(id) {                       // Folien: zur Folie springen · Lernskript: zum Abschnitt scrollen
+    if (window.Reveal && document.querySelector('.reveal .slides')) {
+      const s = Reveal.getSlides().find(x => x.id === id); if (s) Reveal.slide(Reveal.getIndices(s).h);
+    } else { const t = document.getElementById(id); if (t) t.scrollIntoView({ behavior: 'smooth' }); }
+  }
+  function kiFragen(q, root) {
+    if (window.KI_TUTOR_FRAGE) return window.KI_TUTOR_FRAGE(q);
+    try { navigator.clipboard.writeText(q); const n = root.querySelector('.lk-meldung'); if (n) n.textContent = LT.kopiert; } catch (e) { }
+  }
+
+  function lernkarten(root) {
+    const K = (window.LERNEN && window.LERNEN.karten) || [];
+    if (!K.length) { root.textContent = LT.keine; return; }
+    const stand = el('input', { type: 'hidden', value: '1'.repeat(K.length) });       // je Karte das Fach 1–3 (für die Lernsession)
+    const info = el('div', { class: 'lk-info' }), karte = el('div', { class: 'lk-karte', tabindex: '0' }),
+      leiste = el('div', { class: 'lk-knoepfe' }), meldung = el('div', { class: 'lk-meldung' });
+    root.append(info, karte, leiste, meldung, stand);
+    root.addEventListener('keydown', e => {
+      e.stopPropagation();
+      if ((e.key === ' ' || e.key === 'Enter') && !offen && cur >= 0 && e.target === karte) { e.preventDefault(); offen = true; zeige(); }
+    });
+    let cur = -1, offen = false, zug = 0; const zuletzt = K.map(() => -1);
+    const faecher = () => stand.value.padEnd(K.length, '1').slice(0, K.length).split('').map(c => Math.min(3, Math.max(1, Number(c) || 1)));
+    function waehle() {
+      const f = faecher(), kand = K.map((_, i) => i).filter(i => f[i] < 3);
+      if (!kand.length) return -1;
+      const nach = a => a.sort((x, y) => f[x] - f[y] || zuletzt[x] - zuletzt[y]);
+      const ohne = kand.filter(i => i !== cur), pool = ohne.length ? ohne : kand;
+      const f2 = pool.filter(i => f[i] === 2);                // jede dritte Karte aus Fach 2, damit es nicht vergessen wird
+      return (zug % 3 === 2 && f2.length ? nach(f2) : nach(pool))[0];
+    }
+    function zeige() {
+      const f = faecher(), n = [1, 2, 3].map(x => f.filter(y => y === x).length);
+      info.innerHTML = [1, 2, 3].map(x => `<span class="lk-fach f${x}">${LT.fach} ${x}: <b>${n[x - 1]}</b></span>`).join('') + `<span class="lk-regel">${LT.regel}</span>`;
+      karte.innerHTML = ''; leiste.innerHTML = ''; meldung.textContent = '';
+      if (cur < 0) {
+        karte.append(el('div', { class: 'lk-f' }, [LT.fertig]));
+        leiste.append(knopf(LT.neu, () => { stand.value = '1'.repeat(K.length); zuletzt.fill(-1); cur = waehle(); offen = false; los(); }));
+        root.setAttribute('data-ki-state', LT.fertig); return;
+      }
+      const k = K[cur], fq = el('div', { class: 'lk-f' }); fq.innerHTML = k.f[LX];
+      karte.append(el('div', { class: 'lk-nr' }, [`${LT.karte} ${cur + 1} / ${K.length} · ${LT.fach} ${f[cur]}`]), fq);
+      if (offen) {
+        const a = el('div', { class: 'lk-a' }); a.innerHTML = k.a[LX]; karte.append(a);
+        leiste.append(knopf(LT.nochmal, () => bewerte(false), 'lk-nein'), knopf(LT.gewusst, () => bewerte(true), 'lk-ja'));
+      } else leiste.append(knopf(LT.zeigen, () => { offen = true; zeige(); }, 'lk-zeigen'));
+      leiste.append(el('span', { class: 'lk-sep' }), knopf(LT.folie, () => zurFolie(k.folie[LX])),
+        knopf(LT.ki, () => kiFragen(LT.kiKarte(plain(k.f[LX]), plain(k.a[LX])), root)));
+      root.setAttribute('data-ki-state', `${LT.karte} ${cur + 1}: ${plain(k.f[LX])}` + (offen ? ` → ${plain(k.a[LX])}` : '') + ` (${n.map((x, i) => `${LT.fach} ${i + 1}: ${x}`).join(', ')})`);
+      setzen(karte);
+    }
+    function los() { stand.dispatchEvent(new Event('input', { bubbles: true })); }
+    function bewerte(ok) {
+      const f = faecher(); f[cur] = ok ? Math.min(3, f[cur] + 1) : 1;
+      stand.value = f.join(''); zuletzt[cur] = zug++; offen = false; cur = waehle(); los();
+    }
+    karte.onclick = () => { if (!offen && cur >= 0) { offen = true; zeige(); } };
+    stand.addEventListener('input', () => { if (cur < 0 || faecher()[cur] === 3) { cur = waehle(); offen = false; } zeige(); });   // auch beim Laden einer Lernsession
+    cur = waehle(); zeige();
+  }
+
+  function selbsttest(root) {
+    const Q = (window.LERNEN && window.LERNEN.fragen) || [];
+    if (!Q.length) { root.textContent = LT.keine; return; }
+    const stand = el('input', { type: 'hidden', value: '-'.repeat(Q.length) });       // je Frage die gewählte Option (0–9) oder '-'
+    const kopf = el('div', { class: 'st-kopf' }), body = el('div', { class: 'st-body' }), leiste = el('div', { class: 'lk-knoepfe' }), meldung = el('div', { class: 'lk-meldung' });
+    root.append(kopf, body, leiste, meldung, stand);
+    root.addEventListener('keydown', e => e.stopPropagation());
+    let cur = 0;
+    const antw = () => stand.value.padEnd(Q.length, '-').slice(0, Q.length).split('').map(c => (c === '-' ? -1 : Number(c)));
+    const los = () => stand.dispatchEvent(new Event('input', { bubbles: true }));
+    function zeige() {
+      const A = antw(), beantw = A.filter(x => x >= 0).length, ok = A.filter((x, i) => x === Q[i].r).length;
+      kopf.innerHTML = ''; body.innerHTML = ''; leiste.innerHTML = ''; meldung.textContent = '';
+      Q.forEach((q, i) => {
+        const d = knopf(String(i + 1), () => { cur = i; zeige(); }, 'st-punkt' + (i === cur ? ' akt' : '') + (A[i] < 0 ? '' : A[i] === q.r ? ' ok' : ' nok'));
+        d.title = `${LT.frage} ${i + 1}`; kopf.append(d);
+      });
+      kopf.append(el('span', { class: 'lk-info' }, [`${ok} ${LT.von} ${beantw} ${LT.richtigAnz}`]));
+      if (cur >= Q.length) {                                   // Auswertung
+        const erg = el('div', { class: 'st-erg' });
+        erg.innerHTML = `<div class="lk-f">${LT.ergebnis(`${ok} ${LT.von} ${Q.length} ${LT.richtigAnz}`)}</div>`;
+        const falsch = Q.map((q, i) => i).filter(i => A[i] !== Q[i].r);
+        if (!falsch.length) erg.append(el('p', {}, [LT.alleRichtig]));
+        else {
+          erg.append(el('p', {}, [LT.nachlesen])); const ul = el('ul');
+          falsch.forEach(i => { const a = el('a', { href: '#' }); a.innerHTML = `${LT.frage} ${i + 1}: ${Q[i].f[LX]}`; a.onclick = e => { e.preventDefault(); zurFolie(Q[i].folie[LX]); };
+            ul.append(el('li', {}, [a, A[i] < 0 ? ` (${LT.offen})` : ''])); });
+          erg.append(ul);
+        }
+        body.append(erg);
+        leiste.append(knopf(LT.zurueck, () => { cur = Q.length - 1; zeige(); }), knopf(LT.neu, () => { stand.value = '-'.repeat(Q.length); cur = 0; los(); }));
+        root.setAttribute('data-ki-state', `${LT.ergebnis(`${ok} ${LT.von} ${Q.length}`)}`); setzen(body); return;
+      }
+      const q = Q[cur], a = A[cur], ft = el('div', { class: 'st-f' });
+      ft.innerHTML = `<span class="lk-nr">${LT.frage} ${cur + 1} / ${Q.length}</span><br>${q.f[LX]}`; body.append(ft);
+      const opts = el('div', { class: 'st-opts' });
+      q.o.forEach((o, j) => {
+        const b = knopf('', () => { const v = antw(); v[cur] = j; stand.value = v.map(x => (x < 0 ? '-' : x)).join(''); los(); },
+          'st-o' + (a < 0 ? '' : j === q.r ? ' ok' : j === a ? ' nok' : ' aus'));
+        b.innerHTML = `<b>${'ABCDEFGH'[j]}</b> ${o[LX]}`; if (a >= 0) b.disabled = true; opts.append(b);
+      });
+      body.append(opts);
+      if (a >= 0) { const e = el('div', { class: 'st-e' + (a === q.r ? '' : ' nok') }); e.innerHTML = `<b>${a === q.r ? LT.richtig : LT.falsch}</b> ${q.e[LX]}`; body.append(e); }
+      leiste.append(knopf(LT.zurueck, () => { cur = Math.max(0, cur - 1); zeige(); }), knopf(cur === Q.length - 1 ? LT.auswertung : LT.weiter, () => { cur++; zeige(); }),
+        el('span', { class: 'lk-sep' }), knopf(LT.folie, () => zurFolie(q.folie[LX])),
+        knopf(LT.ki, () => kiFragen(a < 0 ? LT.kiHinweis(plain(q.f[LX]), q.o.map((o, j) => `${'ABCDEFGH'[j]}) ${plain(o[LX])}`).join(' · '))
+          : LT.kiFrage(plain(q.f[LX]), plain(q.o[q.r][LX]), a !== q.r ? plain(q.o[a][LX]) : ''), root)));
+      root.setAttribute('data-ki-state', `${LT.frage} ${cur + 1}: ${plain(q.f[LX])} – ` + (a < 0 ? LT.offen : `${'ABCDEFGH'[a]} (${a === q.r ? LT.richtig : LT.falsch})`) + ` · ${ok} ${LT.von} ${beantw} ${LT.richtigAnz}`);
+      setzen(body);
+    }
+    stand.addEventListener('input', zeige);                   // auch beim Laden einer Lernsession
+    zeige();
+  }
+
   const nnlab = r => window.NNLAB_MINI && window.NNLAB_MINI(r);
-  const REG = window.NN_WIDGETS = Object.assign({ aktivierung, perceptron, optimierer, nnlab }, window.NN_WIDGETS || {});
+  const REG = window.NN_WIDGETS = Object.assign({ aktivierung, perceptron, optimierer, nnlab, lernkarten, selbsttest }, window.NN_WIDGETS || {});
   function mount() {
     document.querySelectorAll('.nn-widget[data-widget]').forEach(d => {
       if (d.dataset.mounted) return; d.dataset.mounted = '1';
@@ -731,7 +871,7 @@
 
 
   /* ---------- Foliensteuerung: Suchindex aller Kapitel (folienindex.js, erzeugt von tools/folienindex.py) ---------- */
-  const KURS = !!window.KI_KURSMODUS, ROOT = KURS ? './' : '../';   // KURS: Startseite (index.html) lädt den Tutor ohne Folien
+  const KURS = !!window.KI_KURSMODUS, ROOT = KURS ? (window.KI_ROOT || './') : '../';   // KURS: Startseite (index.html) lädt den Tutor ohne Folien
   const KAP = KURS ? '' : (location.pathname.match(/kapitel(\d\d)/) || [])[1] || '';
   const escH = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   let IDX = null;
@@ -935,6 +1075,7 @@
       if (p.classList.contains('open')) { showCtx(); if (!greeted && (KURS || !saved.provider)) { greeted = true; add('ki-info', KURS ? TX.kurs.first : TX.first); } if (!p.classList.contains('setting')) ta.focus(); }
     };
     btn.onclick = toggle; $('.vt-x').onclick = () => p.classList.remove('open');
+    window.KI_TUTOR_FRAGE = q => { if (!p.classList.contains('open')) toggle(); ta.value = q; ta.focus(); };   // Lernkarten/Selbsttest: Frage vorbereiten
     if (KURS) {
       window.KI_TUTOR_OEFFNEN = () => { if (!p.classList.contains('open')) toggle(); };
       document.addEventListener('keydown', e => { if ((e.key === 'k' || e.key === 'K') && !/input|textarea|select/i.test(e.target.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey) toggle(); });

@@ -318,3 +318,38 @@ a.zur-folie:hover { background: #00B0F0; color: #fff; }
 .yt-ph a { color: #cfe0ff; }
 .yt-ph label { font-size: 13px; cursor: pointer; }
 .yt-video .yt-alt { position: absolute; left: 0; right: 0; bottom: -22px; text-align: center; font-size: 13px; }
+
+.nn-widget[data-widget="lernkarten"], .nn-widget[data-widget="selbsttest"] { font-size: 16px; text-align: left; }
+/* Lernkarten und Selbsttest (widgets.js, Daten in lernen.js) */
+.lk-info { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: .8em; color: #555; margin-bottom: 8px; }
+.lk-fach { border-radius: 10px; padding: 1px 9px; background: #eef2f6; }
+.lk-fach.f2 { background: #fff4e0; } .lk-fach.f3 { background: #e7f7ef; }
+.lk-regel { color: #888; margin-left: auto; }
+.lk-karte { border: 1px solid #cfd8e3; border-radius: 12px; padding: 14px 20px; min-height: 170px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.06); cursor: pointer; text-align: left; }
+.lk-nr { font-size: .7em; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #0070A0; }
+.lk-f { font-weight: 600; margin: .35em 0; }
+.lk-a { border-top: 1px dashed #cfd8e3; margin-top: .6em; padding-top: .6em; }
+.lk-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.lk-knoepfe button, .st-punkt { font-family: inherit; font-size: .8em; padding: 4px 12px; border: 1px solid #bbb; border-radius: 8px; background: #fff; color: #222; cursor: pointer; }
+.lk-knoepfe button:hover, .st-punkt:hover { background: #EAF8FE; }
+.lk-knoepfe .lk-zeigen { background: #0070A0; border-color: #0070A0; color: #fff; }
+.lk-knoepfe .lk-zeigen:hover { background: #005a82; }
+.lk-knoepfe .lk-ja { border-color: #1a7f37; color: #1a7f37; font-weight: 600; }
+.lk-knoepfe .lk-nein { border-color: #c0392b; color: #c0392b; font-weight: 600; }
+.lk-sep { flex: 1; }
+.lk-meldung { font-size: .75em; color: #3d2a8a; min-height: 1em; }
+.st-kopf { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-bottom: 8px; }
+.st-kopf .lk-info { margin: 0 0 0 auto; }
+.st-punkt { padding: 2px 6px; min-width: 2.1em; }
+.st-punkt.akt { outline: 2px solid #0070A0; outline-offset: 1px; }
+.st-punkt.ok { background: #e7f7ef; border-color: #1a7f37; } .st-punkt.nok { background: #fdecea; border-color: #c0392b; }
+.st-f { font-weight: 600; margin-bottom: 8px; text-align: left; }
+.st-opts { display: grid; gap: 6px; }
+.st-o { font-family: inherit; font-size: .85em; text-align: left; padding: 6px 12px; border: 1px solid #cfd8e3; border-radius: 8px; background: #fff; color: #222; cursor: pointer; }
+.st-o b { color: #0070A0; margin-right: 6px; }
+.st-o:not(:disabled):hover { background: #EAF8FE; }
+.st-o:disabled { cursor: default; }
+.st-o.ok { background: #e7f7ef; border-color: #1a7f37; } .st-o.nok { background: #fdecea; border-color: #c0392b; } .st-o.aus { opacity: .55; }
+.st-e { margin-top: 8px; padding: 6px 12px; border-left: 4px solid #1a7f37; background: #f3fbf6; font-size: .82em; text-align: left; }
+.st-e.nok { border-color: #c0392b; background: #fdf3f2; }
+.st-erg { text-align: left; } .st-erg p { margin: .3em 0; } .st-erg ul { margin: .2em 0 0 1.2em; font-size: .85em; }

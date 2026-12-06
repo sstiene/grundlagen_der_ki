@@ -22,6 +22,12 @@ Slides (reveal.js) and study notes are generated from Markdown with [Quarto](htt
 | 11 Model optimization and deployment | [German](kapitel11/kapitel11.html) · [English](kapitel11/kapitel11.en.html) | [German](kapitel11/kapitel11-skript.html) · [English](kapitel11/kapitel11.en-skript.html) |
 | 12 AI and society | [German](kapitel12/kapitel12.html) · [English](kapitel12/kapitel12.en.html) | [German](kapitel12/kapitel12-skript.html) · [English](kapitel12/kapitel12.en-skript.html) |
 
+
+## Learning paths
+
+[lernpfade/](lernpfade/index.html) breaks the lab course exercise sheets into small modules with result checks, hints, AI tutor, XP and badges
+(German and English). Details for authors: section 11 of [AGENTS.md](AGENTS.md).
+
 ## Using the slides
 
 - Arrow keys / space: next · **F**: full screen · **S**: speaker view · **O** / Esc: overview · **M** or ☰: menu
