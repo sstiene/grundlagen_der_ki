@@ -451,6 +451,7 @@
     groups.forEach(g => {
       if (g.head.querySelector('.uk-inhalt') || !g.items.length) return;
       const ul = document.createElement('ul'); ul.className = 'uk-inhalt';
+      if (g.items.length > 8) ul.style.cssText = 'column-count: 2; column-gap: 2.5em;';   // lange Unterkapitel: zweispaltig, damit nichts überläuft
       g.items.forEach(s => {
         const h = s.querySelector('h2'), t = (h && h.textContent.trim()) || s.getAttribute('data-menu-title'); if (!t) return;
         const li = document.createElement('li'), a = document.createElement('a');

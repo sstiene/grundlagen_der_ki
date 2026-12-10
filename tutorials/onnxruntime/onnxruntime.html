@@ -2350,7 +2350,7 @@ transform: translateX(105%); transition: transform .3s ease; font: 16px/1.5 Aria
 <p><strong>Voraussetzungen</strong></p>
 <p>Python-Umgebung wie in Blatt 1 (<a href="../../lernpfade/modul.html?m=umgebung&amp;lang=de">Lernpfad-Modul</a>); Folien 11.2 (Quantisierung), 11.4 (Werkzeugkette) und 11.6 (Messen)</p>
 <p><strong>Getestet mit</strong></p>
-<p>Python 3.13.18, onnxruntime 1.29.0, numpy 2.5.3, Pillow 13.0.0 · 09.12.2026 · Server mit 2 CPU-Kernen</p>
+<p>Python 3.13.18, onnxruntime 1.29.0, numpy 2.5.3, Pillow 13.0.0 · 10.12.2026 · Server mit 2 CPU-Kernen</p>
 </div>
 <p><strong>Das Szenario.</strong> Eine Kamera am Spritzbalken liefert Bildausschnitte von 96 × 96 Pixeln. Ein kleines CNN entscheidet für jeden Ausschnitt: <em>Kulturpflanze</em> oder <em>Unkraut</em>. Nur bei Unkraut öffnet die Düse. Bei 12 km/h und 0,5 m zwischen Kamera und Düse bleiben für das Netz vielleicht 50–60 ms – und ein Kamerabild enthält viele solcher Ausschnitte (<a href="../../kapitel11/kapitel11.html#/das-zeitbudget-beim-spot-spraying">Folie „Das Zeitbudget beim Spot Spraying“</a>). Das Modell ist schon trainiert und liegt als ONNX-Datei vor. Ihre Aufgabe: es außerhalb von PyTorch ausführen, messen, ob es schnell genug ist, und es für ein Edge-Gerät verkleinern.</p>
 <div class="callout callout-style-default callout-note callout-titled">
@@ -2378,7 +2378,7 @@ transform: translateX(105%); transition: transform .3s ease; font: 16px/1.5 Aria
 <section id="modell-laden-und-ansehen" class="level2">
 <h2 class="anchored" data-anchor-id="modell-laden-und-ansehen"><span class="schritt">1</span> Modell laden und ansehen</h2>
 <p>Eine <code>InferenceSession</code> lädt das Modell und bereitet es für die Ausführung vor. Mit <code>providers</code> wählen Sie, <em>worauf</em> gerechnet wird – hier auf der CPU.</p>
-<div id="18ba40b3" class="cell" data-execution_count="2">
+<div id="090584f7" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> json</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> onnxruntime <span class="im">as</span> ort</span>
@@ -2423,7 +2423,7 @@ Version: 1.0.0 · Klassen: [&#39;kultur&#39;, &#39;unkraut&#39;]</code></pre>
 </figure>
 </div>
 <p>Das Modell rechnet nicht mit einem Bild, sondern mit einem Tensor. Die <strong>Vorverarbeitung</strong> muss genau der aus dem Training entsprechen: Größe 96 × 96, RGB, Werte durch 255 geteilt, Achsen in der Reihenfolge Kanal–Höhe–Breite, davor die Batch-Achse.</p>
-<div id="e6cf9c89" class="cell" data-execution_count="3">
+<div id="cc57a36f" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> PIL <span class="im">import</span> Image</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> vorverarbeiten(bild: Image.Image) <span class="op">-&gt;</span> np.ndarray:</span>
@@ -2458,7 +2458,7 @@ Vorhersage: unkraut (98.4%)</code></pre>
 </div>
 <div class="callout-body-container callout-body">
 <p>NumPy rechnet standardmäßig mit <code>float64</code>. onnxruntime wandelt nicht automatisch um:</p>
-<div id="fe8016f6" class="cell" data-execution_count="4">
+<div id="68860ebd" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>sitzung.run(<span class="va">None</span>, {<span class="st">&quot;image&quot;</span>: x.astype(np.float64)})</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-error">
 <div class="ansi-escaped-output">
@@ -2485,7 +2485,7 @@ Vorhersage: unkraut (98.4%)</code></pre>
 <section id="genauigkeit-auf-den-testdaten" class="level2">
 <h2 class="anchored" data-anchor-id="genauigkeit-auf-den-testdaten"><span class="schritt">3</span> Genauigkeit auf den Testdaten</h2>
 <p>Weil die Batch-Achse variabel ist, können Sie alle 200 Testbilder auf einmal durch das Modell schicken:</p>
-<div id="25dce709" class="cell" data-execution_count="5">
+<div id="5c6c068a" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>daten <span class="op">=</span> np.load(<span class="st">&quot;test.npz&quot;</span>)</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Bilder: uint8 [200, 96, 96, 3] -&gt; float32 [200, 3, 96, 96]; Labels: 0 = Kultur, 1 = Unkraut</span></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> daten[<span class="st">&quot;images&quot;</span>].astype(np.float32).transpose(<span class="dv">0</span>, <span class="dv">3</span>, <span class="dv">1</span>, <span class="dv">2</span>) <span class="op">/</span> <span class="fl">255.0</span></span>
@@ -2514,7 +2514,7 @@ Vorhersage: unkraut (98.4%)</code></pre>
 <section id="latenz-richtig-messen" class="level2">
 <h2 class="anchored" data-anchor-id="latenz-richtig-messen"><span class="schritt">4</span> Latenz richtig messen</h2>
 <p>Ein einzelner Aufruf mit <code>time.time()</code> sagt wenig (<a href="../../kapitel11/kapitel11.html#/latenz-richtig-messen">Folie „Latenz richtig messen“</a>). Richtig ist: erst <strong>aufwärmen</strong> (der erste Aufruf reserviert Speicher und ist langsam), dann <strong>viele Durchläufe</strong> mit einer genauen Uhr messen und <strong>Median und p95</strong> berichten – nicht den Mittelwert, denn einzelne Ausreißer verzerren ihn.</p>
-<div id="f0730988" class="cell" data-execution_count="6">
+<div id="7cd8afab" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> messen(sitzung, x, n<span class="op">=</span><span class="dv">200</span>, aufwaermen<span class="op">=</span><span class="dv">20</span>):</span>
@@ -2531,23 +2531,23 @@ Vorhersage: unkraut (98.4%)</code></pre>
 <span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>med, p95 <span class="op">=</span> messen(sitzung, X[:<span class="dv">1</span>])</span>
 <span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;FP32, 1 Bild: Median </span><span class="sc">{</span>med<span class="sc">:.2f}</span><span class="ss"> ms, p95 </span><span class="sc">{</span>p95<span class="sc">:.2f}</span><span class="ss"> ms&quot;</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>FP32, 1 Bild: Median 1.38 ms, p95 1.52 ms</code></pre>
+<pre><code>FP32, 1 Bild: Median 1.40 ms, p95 1.90 ms</code></pre>
 </div>
 </div>
 <p><strong>Latenz oder Durchsatz?</strong> Schickt man mehrere Bilder gemeinsam, dauert ein Aufruf länger, dafür <em>kann</em> jedes einzelne Bild billiger werden (<a href="../../kapitel11/kapitel11.html#/latenz-oder-durchsatz">Folie „Latenz oder Durchsatz?“</a>):</p>
-<div id="129b0653" class="cell" data-execution_count="7">
+<div id="93a0b8d0" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> b <span class="kw">in</span> [<span class="dv">1</span>, <span class="dv">8</span>, <span class="dv">32</span>]:</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    med, _ <span class="op">=</span> messen(sitzung, X[:b], n<span class="op">=</span><span class="dv">50</span>)</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;Batch </span><span class="sc">{</span>b<span class="sc">:2}</span><span class="ss">: </span><span class="sc">{</span>med<span class="sc">:6.2f}</span><span class="ss"> ms pro Aufruf · </span><span class="sc">{</span><span class="dv">1000</span> <span class="op">*</span> b <span class="op">/</span> med<span class="sc">:6.0f}</span><span class="ss"> Bilder/s&quot;</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Batch  1:   1.37 ms pro Aufruf ·    728 Bilder/s
-Batch  8:  10.91 ms pro Aufruf ·    734 Bilder/s
-Batch 32:  44.39 ms pro Aufruf ·    721 Bilder/s</code></pre>
+<pre><code>Batch  1:   1.36 ms pro Aufruf ·    736 Bilder/s
+Batch  8:  11.26 ms pro Aufruf ·    711 Bilder/s
+Batch 32:  45.79 ms pro Aufruf ·    699 Bilder/s</code></pre>
 </div>
 </div>
 <p>Auf einer GPU steigt der Durchsatz mit der Batch-Größe meist deutlich, auf einer CPU mit diesem kleinen Modell oft kaum – die CPU ist schon mit einem Bild ausgelastet. Genau deshalb muss man messen statt raten.</p>
 <p>Und wie verhält sich das Modell auf einem kleinen Gerät mit nur einem Kern? Über <code>SessionOptions</code> lässt sich die Zahl der Threads begrenzen:</p>
-<div id="fd3dfccf" class="cell" data-execution_count="8">
+<div id="cca47441" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>optionen <span class="op">=</span> ort.SessionOptions()</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>optionen.intra_op_num_threads <span class="op">=</span> <span class="dv">1</span></span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>sitzung_1kern <span class="op">=</span> ort.InferenceSession(<span class="st">&quot;weed_cnn.onnx&quot;</span>, optionen,</span>
@@ -2555,7 +2555,7 @@ Batch 32:  44.39 ms pro Aufruf ·    721 Bilder/s</code></pre>
 <span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>med, p95 <span class="op">=</span> messen(sitzung_1kern, X[:<span class="dv">1</span>])</span>
 <span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;FP32, 1 Thread: Median </span><span class="sc">{</span>med<span class="sc">:.2f}</span><span class="ss"> ms, p95 </span><span class="sc">{</span>p95<span class="sc">:.2f}</span><span class="ss"> ms&quot;</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>FP32, 1 Thread: Median 1.39 ms, p95 1.63 ms</code></pre>
+<pre><code>FP32, 1 Thread: Median 1.36 ms, p95 1.77 ms</code></pre>
 </div>
 </div>
 <p>Bei einem so kleinen Modell bringen weitere Kerne für <em>ein</em> Bild wenig; bei größeren Modellen und Bildern ist der Unterschied deutlich.</p>
@@ -2565,8 +2565,8 @@ Batch 32:  44.39 ms pro Aufruf ·    721 Bilder/s</code></pre>
 </section>
 <section id="quantisieren-int8-mit-kalibrierung" class="level2">
 <h2 class="anchored" data-anchor-id="quantisieren-int8-mit-kalibrierung"><span class="schritt">5</span> Quantisieren: INT8 mit Kalibrierung</h2>
-<p>Jetzt wird das Modell kleiner und schneller: Gewichte <strong>und</strong> Aktivierungen werden von 32-Bit-Gleitkomma auf 8-Bit-Ganzzahlen abgebildet (<a href="../../kapitel11/kapitel11.html#/quantisierung-die-idee">Folie „Quantisierung: die Idee“</a>). Für die Aktivierungen muss onnxruntime wissen, in welchem Wertebereich sie liegen. Das lernt es aus <strong>Kalibrierdaten</strong>: einigen repräsentativen Bildern, die nicht in den Testdaten sind (<a href="../../kapitel11/kapitel11.html#/feinheiten-bereich-granularität-kalibrierung">Folie „Feinheiten: Bereich, Granularität, Kalibrierung“</a>). Das ist <em>Post-Training Quantization</em> (PTQ) – es wird nicht neu trainiert.</p>
-<div id="34a591e7" class="cell" data-execution_count="9">
+<p>Jetzt wird das Modell kleiner und schneller: Gewichte <strong>und</strong> Aktivierungen werden von 32-Bit-Gleitkomma auf 8-Bit-Ganzzahlen abgebildet (<a href="../../kapitel11/kapitel11.html#/quantisierung-die-idee">Folie „Quantisierung: die Idee“</a>). Für die Aktivierungen muss onnxruntime wissen, in welchem Wertebereich sie liegen. Das lernt es aus <strong>Kalibrierdaten</strong>: einigen repräsentativen Bildern, die nicht in den Testdaten sind (<a href="../../kapitel11/kapitel11.html#/kalibrierung-wertebereiche-der-aktivierungen">Folie „Kalibrierung: Wertebereiche der Aktivierungen“</a>). Das ist <em>Post-Training Quantization</em> (PTQ) – es wird nicht neu trainiert.</p>
+<div id="3b643105" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> onnxruntime.quantization <span class="im">import</span> CalibrationDataReader, QuantFormat, quantize_static</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> onnxruntime.quantization.shape_inference <span class="im">import</span> quant_pre_process</span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -2593,10 +2593,10 @@ Batch 32:  44.39 ms pro Aufruf ·    721 Bilder/s</code></pre>
 <ul>
 <li><code>quant_pre_process</code> bereitet das Modell vor (Formen ableiten, Schichten zusammenfassen) – von der Dokumentation empfohlen.</li>
 <li><code>QuantFormat.QDQ</code> fügt vor und nach den Operatoren Quantize-/Dequantize-Knoten ein; die Laufzeit fasst sie zu INT8-Operationen zusammen. Das ist das empfohlene Standardformat.</li>
-<li><code>per_channel=True</code> bestimmt für jeden Filter einer Faltung einen eigenen Skalierungsfaktor (feinere Granularität, meist genauer).</li>
+<li><code>per_channel=True</code> bestimmt für jeden Filter einer Faltung einen eigenen Skalierungsfaktor (feinere Granularität, meist genauer; <a href="../../kapitel11/kapitel11.html#/pro-tensor-oder-pro-kanal">Folie „Pro Tensor oder pro Kanal?“</a>).</li>
 </ul>
 <p>Der Vergleich der drei Kenngrößen – Größe, Latenz, Genauigkeit:</p>
-<div id="a979be4a" class="cell" data-execution_count="10">
+<div id="4294c2aa" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> vergleichen(pfade):</span>
@@ -2612,8 +2612,8 @@ Batch 32:  44.39 ms pro Aufruf ·    721 Bilder/s</code></pre>
 <span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>vergleichen([<span class="st">&quot;weed_cnn.onnx&quot;</span>, <span class="st">&quot;weed_cnn_int8.onnx&quot;</span>])</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Modell                  Größe    Median       p95 Genauigk.  wie FP32
-weed_cnn.onnx         2.36 MB   1.38 ms   1.46 ms     0.945    100.0%
-weed_cnn_int8.onnx    0.62 MB   0.49 ms   0.64 ms     0.945    100.0%</code></pre>
+weed_cnn.onnx         2.36 MB   1.38 ms   1.90 ms     0.945    100.0%
+weed_cnn_int8.onnx    0.62 MB   0.55 ms   1.48 ms     0.945    100.0%</code></pre>
 </div>
 </div>
 <p>Die Datei ist etwa viermal kleiner – 8 statt 32 Bit pro Gewicht. Wie viel schneller das Modell wird, hängt von der CPU ab: Prozessoren mit Befehlen für INT8-Skalarprodukte (bei x86 z. B. <em>VNNI</em>) profitieren deutlich, ältere kaum (<a href="https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html">onnxruntime-Dokumentation</a>).</p>
@@ -2624,16 +2624,16 @@ weed_cnn_int8.onnx    0.62 MB   0.49 ms   0.64 ms     0.945    100.0%</code></pr
 <section id="gegenprobe-dynamische-quantisierung" class="level2">
 <h2 class="anchored" data-anchor-id="gegenprobe-dynamische-quantisierung"><span class="schritt">6</span> Gegenprobe: dynamische Quantisierung</h2>
 <p>Es gibt eine noch bequemere Variante ohne Kalibrierdaten: Bei der <strong>dynamischen</strong> Quantisierung werden nur die Gewichte vorab quantisiert, die Skalierung der Aktivierungen wird bei jedem Aufruf neu berechnet. Klingt praktisch – messen wir nach:</p>
-<div id="f37ed3c5" class="cell" data-execution_count="11">
+<div id="bd3e43b8" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> onnxruntime.quantization <span class="im">import</span> QuantType, quantize_dynamic</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>quantize_dynamic(<span class="st">&quot;weed_cnn_pre.onnx&quot;</span>, <span class="st">&quot;weed_cnn_dyn.onnx&quot;</span>, weight_type<span class="op">=</span>QuantType.QInt8)</span>
 <span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>vergleichen([<span class="st">&quot;weed_cnn.onnx&quot;</span>, <span class="st">&quot;weed_cnn_int8.onnx&quot;</span>, <span class="st">&quot;weed_cnn_dyn.onnx&quot;</span>])</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Modell                  Größe    Median       p95 Genauigk.  wie FP32
-weed_cnn.onnx         2.36 MB   1.41 ms   1.61 ms     0.945    100.0%
-weed_cnn_int8.onnx    0.62 MB   0.48 ms   0.62 ms     0.945    100.0%
-weed_cnn_dyn.onnx     0.61 MB   9.51 ms  12.81 ms     0.945    100.0%</code></pre>
+weed_cnn.onnx         2.36 MB   1.38 ms   1.52 ms     0.945    100.0%
+weed_cnn_int8.onnx    0.62 MB   0.47 ms   0.56 ms     0.945    100.0%
+weed_cnn_dyn.onnx     0.61 MB   9.34 ms  11.70 ms     0.945    100.0%</code></pre>
 </div>
 </div>
 <p>Klein ist das Modell auch, aber für dieses CNN ist es <strong>deutlich langsamer</strong> als das Original. Die zusätzliche Arbeit bei jedem Aufruf frisst den Gewinn auf. Die onnxruntime-Dokumentation empfiehlt deshalb dynamische Quantisierung für RNNs und Transformer, statische für CNNs.</p>

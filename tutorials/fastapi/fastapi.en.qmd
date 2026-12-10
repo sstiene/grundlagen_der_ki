@@ -17,7 +17,8 @@ shutil.copy(os.path.join(_here, "serve_en.py"), _folder)
 os.chdir(_folder)
 sys.path.insert(0, _folder)
 logging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(message)s", force=True)
-logging.getLogger("httpx").setLevel(logging.WARNING)
+for _n in ("httpx", "httpx2"):       # hide the test client log
+    logging.getLogger(_n).setLevel(logging.WARNING)
 import fastapi as _fa, onnxruntime as _ort, pydantic as _pd
 TESTED = (f"Python {sys.version.split()[0]}, FastAPI {_fa.__version__}, Pydantic {_pd.__version__}, "
           f"onnxruntime {_ort.__version__} · {datetime.date.today():%Y-%m-%d}")

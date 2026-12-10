@@ -17,7 +17,8 @@ shutil.copy(os.path.join(_hier, "serve.py"), _ordner)
 os.chdir(_ordner)
 sys.path.insert(0, _ordner)
 logging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(message)s", force=True)
-logging.getLogger("httpx").setLevel(logging.WARNING)
+for _n in ("httpx", "httpx2"):       # Protokoll des Testclients ausblenden
+    logging.getLogger(_n).setLevel(logging.WARNING)
 import fastapi as _fa, onnxruntime as _ort, pydantic as _pd
 GETESTET = (f"Python {sys.version.split()[0]}, FastAPI {_fa.__version__}, Pydantic {_pd.__version__}, "
             f"onnxruntime {_ort.__version__} · {datetime.date.today():%d.%m.%Y}")

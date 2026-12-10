@@ -258,7 +258,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="the-time-budget-in-spot-spraying" class="slide level2">
 <h2>The time budget in spot spraying</h2>
 <div class="fig-h260">
-<div id="7c46f2d9" class="cell" data-execution_count="2">
+<div id="4c351594" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -348,7 +348,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 </ul>
 </div><div class="column" style="width:60%;">
 <div class="fig-h260">
-<div id="cec5f50a" class="cell" data-execution_count="3">
+<div id="18acd1d8" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -544,68 +544,164 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 </ul>
 </div>
 </section>
-<section id="details-range-granularity-calibration" class="slide level2">
-<h2>Details: range, granularity, calibration</h2>
-<div class="columns">
-<div class="column" style="width:50%;">
-<p><strong>Symmetric or asymmetric?</strong></p>
-<ul>
-<li>Weights: distributed around 0 → <strong>symmetric</strong> (<span class="math inline">\(z = 0\)</span>, simpler to compute)</li>
-<li>Activations after ReLU: only ≥ 0 → <strong>asymmetric</strong> with a zero point</li>
+<section id="symmetric-or-asymmetric" class="slide level2">
+<h2>Symmetric or asymmetric?</h2>
+
+<img data-src="kapitel11.en_files/figure-revealjs/cell-7-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><ul>
+<li><strong>Weights</strong> lie around 0 → <strong>symmetric</strong> with <span class="math inline">\(z = 0\)</span>: <span class="math inline">\(\hat x = s\,q\)</span>, simpler to compute</li>
+<li><strong>Activations after ReLU</strong> are never negative → <strong>asymmetric</strong>: all levels lie where there are values</li>
+<li>➜ Each tensor gets its <strong>own</strong> values for <span class="math inline">\(s\)</span> and <span class="math inline">\(z\)</span> – a network is <strong>not uniformly</strong> quantised</li>
 </ul>
-<p><strong>Granularity</strong></p>
+<div class="vertiefung">
+<p>The figure shows three cases with only 3 bits so that the individual levels are visible; in practice it is usually 8 bits, the principle is the same.</p>
+<p><strong>Left:</strong> the weights of a layer are usually distributed roughly symmetrically around zero. A symmetric grid with levels −3 … 3 covers them well, and with the zero point <span class="math inline">\(z = 0\)</span> the computation becomes simpler: <span class="math inline">\(\hat x = s \cdot q\)</span>, the zero point never has to be subtracted.</p>
+<p><strong>Middle:</strong> activations after a ReLU are never negative – many are exactly 0, the rest are positive. A symmetric grid ranges from <span class="math inline">\(-\max\)</span> to <span class="math inline">\(+\max\)</span>; half of the levels lie in the grey area where there are no values at all. Only the levels 0 … 3 remain for the actual values.</p>
+<p><strong>Right:</strong> the asymmetric grid places all 8 levels in the range from 0 to the maximum. The step size <span class="math inline">\(s\)</span> halves, so every value is represented twice as precisely – without an additional bit. The zero point <span class="math inline">\(z\)</span> states which level corresponds to the real 0; here it is level 0 because the range starts exactly at 0.</p>
+<p>Because weights and activations are different tensors, each gets the scheme that suits it. In the same layer, the weights are typically quantised symmetrically and the input activations asymmetrically. A quantised network is therefore not a “network with one grid” but a collection of many grids – the next slide takes this one step further.</p>
+</div>
+</section>
+<section id="per-tensor-or-per-channel" class="slide level2">
+<h2>Per tensor or per channel?</h2>
+
+<img data-src="kapitel11.en_files/figure-revealjs/cell-8-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><div class="columns">
+<div class="column" style="width:52%;">
 <ul>
-<li><strong>per tensor</strong>: one <span class="math inline">\(s\)</span> for the whole layer</li>
-<li><strong>per channel</strong>: one <span class="math inline">\(s\)</span> per output channel → more accurate, standard for weights</li>
+<li><strong>per tensor:</strong> one <span class="math inline">\(s\)</span> for the whole layer → the largest filter sets the grid, small filters fall onto 1–2 levels</li>
+<li><strong>per channel:</strong> one <span class="math inline">\(s\)</span> per filter → all use the grid; <strong>standard for weights</strong></li>
 </ul>
-</div><div class="column" style="width:50%;">
-<p><strong>Calibration</strong></p>
-<ul>
-<li>Weights are known – activations depend on the <strong>input data</strong></li>
-<li>Determine activation ranges with a few hundred <strong>representative images</strong></li>
-<li>Calibration images from all conditions: fields, light, growth stages</li>
-</ul>
-<p>⚠️ Calibrating only with images from the sunny test field → problems with back light</p>
+</div><div class="column" style="width:48%;">
+<p><span class="math display">\[y_j \approx s_{w,j}\, s_x \sum_i q_{w,ji}\, q_{x,i}\]</span></p>
+<p><span class="math inline">\(s_{w,j}\)</span> depends only on filter <span class="math inline">\(j\)</span> → <strong>in front of the sum</strong>, the sum runs in integers. Activations mostly <strong>per tensor</strong>.</p>
 </div></div>
 <div class="vertiefung">
-<p>For <strong>weights</strong>, the range is known exactly after training. They are usually distributed symmetrically around zero, so symmetric quantisation is used. Because different output channels of a layer can have very different ranges, each channel gets its own scale factor (<strong>per channel</strong>). This costs almost nothing and noticeably improves accuracy.</p>
-<p>For <strong>activations</strong> – the intermediate results during computation – the range depends on the input. In <strong>static</strong> quantisation you therefore pass a few hundred typical images through the network beforehand and measure the ranges (<strong>calibration</strong>). These images must cover the operating conditions: if you calibrate only with bright images, the ranges will be wrong for dark or high-contrast scenes. In <strong>dynamic</strong> quantisation the activation ranges are determined anew for each input during inference – this needs no calibration but costs some compute time and is used mainly for language models.</p>
+<p>A convolutional layer has many filters (output channels), and their weights can differ greatly in size. The figure shows four filters of one layer, again with 3 bits.</p>
+<p><strong>Left – per tensor:</strong> the whole layer shares one grid. Its step size is set by the largest weight, i.e.&nbsp;by filter 2. Filter 1 has only small weights; almost all of them end up on the same level 0 – after quantisation the filter is practically deleted. It is the same effect as with the outliers in the widget: a large value range makes the grid coarse for everyone.</p>
+<p><strong>Right – per channel:</strong> each filter gets its own scale factor <span class="math inline">\(s_{w,j}\)</span>, its grid adapts to its value range, and all filters use (almost) all levels. Only one additional factor per filter has to be stored – negligible compared with hundreds of thousands of weights.</p>
+<p><strong>Why only for weights?</strong> An output <span class="math inline">\(y_j\)</span> of a layer is the sum <span class="math inline">\(\sum_i w_{ji} x_i\)</span>. With quantised values this becomes <span class="math inline">\(\sum_i s_{w,j} q_{w,ji} \cdot s_x q_{x,i}\)</span>. Because <span class="math inline">\(s_{w,j}\)</span> and <span class="math inline">\(s_x\)</span> do not depend on the summation index <span class="math inline">\(i\)</span>, they can be pulled in front of the sum: the sum itself runs entirely in fast integer operations, and at the end it is multiplied once by <span class="math inline">\(s_{w,j} \cdot s_x\)</span>. If each input <span class="math inline">\(x_i\)</span> had its own factor, this would no longer work – every term would have to be converted individually. That is why weights are quantised per channel, but activations per tensor.</p>
+<p><strong>Mixed precision.</strong> You can even exclude individual layers from quantisation entirely. The first and the last layer often stay in FP16 or FP32 because small errors have a particularly strong effect there. The tools offer lists of nodes or operators that are not quantised.</p>
+</div>
+</section>
+<section id="calibration-value-ranges-of-the-activations" class="slide level2">
+<h2>Calibration: value ranges of the activations</h2>
+<div class="columns">
+<div class="column" style="width:52%;">
+<div id="16b59b3e" class="cell" data-execution_count="8">
+<div class="cell-output cell-output-display">
+<div>
+<figure>
+<p><img data-src="kapitel11.en_files/figure-revealjs/cell-9-output-1.svg"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:48%;">
+<ul>
+<li>Weights are <strong>known</strong> after training</li>
+<li>Activations depend on the <strong>input data</strong></li>
+<li><strong>Calibration:</strong> pass a few hundred <strong>representative images</strong> through the network, measure the value ranges</li>
+<li>Images from all conditions: fields, light, growth stages</li>
+</ul>
+<p>⚠️ Calibrated only on the sunny test field → with backlight many values are <strong>clipped</strong></p>
+</div></div>
+<div class="vertiefung">
+<p>For <strong>weights</strong>, the range is known exactly after training – it can simply be read off. For <strong>activations</strong>, the intermediate results during computation, it depends on the input: a dark image produces different values than a bright one. In <strong>static</strong> quantisation you therefore pass a few hundred typical images through the network beforehand and measure the range in which the activations of each layer lie (<strong>calibration</strong>). These ranges are written into the model permanently.</p>
+<p>The figure (schematic) shows what goes wrong if the calibration images are not representative. Calibration used only images from the sunny test field (blue); the orange range is the result. In operation there is backlight, and the activations become larger (purple). Everything to the right of the orange line is set to the outermost level – the network no longer “sees” these differences, and detection gets worse. The calibration images must therefore cover the operating conditions: different fields, lighting, growth stages, cameras. Good tools also do not simply choose the range as minimum and maximum, but so that single outliers do not stretch it unnecessarily (e.g.&nbsp;via percentiles or the smallest error).</p>
+<p>In <strong>dynamic</strong> quantisation the activation ranges are determined anew for each input during inference. This needs no calibration but costs compute time on every call and is used mainly for language models – the onnxruntime tutorial shows that it can even make a CNN slower.</p>
 <p><strong>Further learning</strong></p>
 <ul>
 <li>🌐 <a href="https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html">ONNX Runtime: “Quantize ONNX Models”</a> – static vs.&nbsp;dynamic quantisation, calibration, per channel</li>
+<li>📖 <a href="https://arxiv.org/abs/2106.08295">Nagel et al.: “A White Paper on Neural Network Quantization”</a> – section 2 on granularity and symmetric/asymmetric quantisation, section 3 on calibration</li>
+<li>🛠 <a href="../tutorials/onnxruntime/onnxruntime.en.html">onnxruntime tutorial, step 5</a> – static quantisation with your own calibration images</li>
 </ul>
+</div>
+</section>
+<section id="ptq-quantising-after-training" class="slide level2">
+<h2>PTQ: quantising after training</h2>
+
+<img data-src="kapitel11.en_files/figure-revealjs/cell-10-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><ul>
+<li><strong>Choose the range:</strong> min/max is sensitive to outliers → better a percentile or the smallest error</li>
+<li><strong>Bias correction:</strong> compensates the shift caused by rounding the weights</li>
+<li><strong>AdaRound:</strong> decides for each weight whether to round up or down</li>
+<li><strong>INT8</strong> usually close to FP32; language models: own methods (GPTQ, AWQ) down to 4 bits</li>
+</ul>
+<div class="vertiefung">
+<p><strong>Post-training quantization</strong> (PTQ) quantises a fully trained model without training it again. The figure shows the procedure. All you need is the model and a small set of typical inputs – a few hundred to a thousand images, <strong>without labels</strong>, because no errors against the correct answer are computed; only value ranges are measured.</p>
+<p><strong>① Measure ranges.</strong> The calibration images are passed through the network, and for each layer the values taken by the activations are recorded (slide “Calibration”). The ranges of the weights can be read off directly.</p>
+<p><strong>② Choose the range.</strong> The simplest approach takes minimum and maximum. A single outlier then stretches the whole grid – as seen in the widget. It is better to choose the range somewhat narrower: for example so that 99.99 % of the values fit (percentile), or so that the mean squared error between original and quantised value is smallest. TensorRT also offers calibration based on the entropy of the distribution. The tools have settings for this; which fits best is again shown only by measuring.</p>
+<p><strong>③ Fine-tuning.</strong> Advanced PTQ methods get even more out without training <span class="citation" data-cites="nagel2021whitepaper">(<a href="#/references" role="doc-biblioref" onclick="">Nagel et al. 2021</a>)</span>. <strong>Bias correction</strong> exploits the fact that the rounding error of the weights can shift the outputs of a layer on average; this shift is measured and subtracted from the bias. <strong>AdaRound</strong> (<em>adaptive rounding</em>) asks whether “round to the nearest level” is optimal at all: it decides for each weight whether to round up or down so that the output of the layer deviates as little as possible from the original – with the same unlabelled images. Add to this the choice of granularity (per channel) and excluding sensitive layers.</p>
+<p><strong>Afterwards:</strong> re-measure the INT8 model on validation data – not only the overall accuracy but the recall per class; a weed that is missed more often after quantisation hardly shows up in the overall accuracy. At 8 bits, PTQ is close to the floating-point model in most cases. For large language models there are dedicated PTQ methods such as GPTQ or AWQ that bring the weights down to 4 bits while keeping the error of the outputs small layer by layer.</p>
+</div>
+</section>
+<section id="qat-simulating-rounding-during-training" class="slide level2">
+<h2>QAT: simulating rounding during training</h2>
+
+<img data-src="kapitel11.en_files/figure-revealjs/cell-11-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><ul>
+<li><strong>Fake quantisation</strong> steps are inserted into the network: quantise and convert straight back – computing stays in FP32, but with rounded values</li>
+<li>Rounding has derivative 0 almost everywhere → <strong>straight-through estimator</strong> (STE): in the backward pass pretend it is not there</li>
+<li>Start from the trained FP32 model, <strong>fine-tune</strong>: few epochs, small learning rate, <strong>labelled</strong> data</li>
+</ul>
+<div class="vertiefung">
+<p>In <strong>quantization-aware training</strong> (QAT) the network learns to live with the rounding error. To do so, artificial quantisation steps are inserted before the weights and activations (<em>fake quantisation</em>): a value is rounded onto the grid and immediately converted back into a floating-point number, <span class="math inline">\(\hat x = s \cdot (\operatorname{round}(x/s + z) - z)\)</span>. Computation still happens in FP32, but every layer already sees the rounded values it will later get on the hardware. The figure on the left shows the resulting staircase.</p>
+<p><strong>The learning problem.</strong> Training needs gradients: how does the error change if a weight changes slightly? The staircase, however, is flat almost everywhere – its derivative is 0, only at the jumps is it infinite (middle). With this derivative no gradient would reach any weight, and the network would learn nothing.</p>
+<p><strong>The solution: straight-through estimator.</strong> In the backward pass one pretends there is no rounding and passes the gradient through unchanged (derivative 1, right). Only values outside the value range, which are clipped, get gradient 0. Forward, the computation uses the rounding; backward, the identity. Mathematically this is an approximation, but in practice it works well: the weights move so that the network performs as well as possible despite rounding – for example away from the midpoints between two levels. Many tools also learn the scales <span class="math inline">\(s\)</span> themselves.</p>
+<p><strong>In practice.</strong> You do not train from scratch but start from the finished FP32 model and fine-tune for a few epochs with a small learning rate <span class="citation" data-cites="nagel2021whitepaper">(<a href="#/references" role="doc-biblioref" onclick="">Nagel et al. 2021</a>)</span>. This needs the training data <strong>with labels</strong>, a GPU and time – considerably more effort than PTQ. Batch normalisation is folded into the convolution weights beforehand so that training sees the same weights as the hardware later. QAT pays off when PTQ costs too much accuracy: for very small, compact networks, at 4 bits and below, or when one class is recognised considerably worse after PTQ.</p>
 </div>
 </section>
 <section id="ptq-or-qat" class="slide level2">
 <h2>PTQ or QAT?</h2>
-<div class="columns">
-<div class="column" style="width:50%;">
-<p><strong>Post-Training Quantization (PTQ)</strong></p>
-<ul>
-<li>finished model + calibration data → quantised model</li>
-<li>minutes instead of hours, <strong>no labels</strong> needed</li>
-<li>for <strong>INT8</strong> usually close to FP32</li>
-<li>first step in practice</li>
-</ul>
-</div><div class="column" style="width:50%;">
-<p><strong>Quantization-Aware Training (QAT)</strong></p>
-<ul>
-<li>quantisation is <strong>simulated</strong> during training (“fake quantization”)</li>
-<li>the network learns to cope with the rounding error</li>
-<li>needs training data and compute time</li>
-<li>when PTQ loses too much or for <strong>≤ 4 bits</strong></li>
-</ul>
-</div></div>
-<div class="fragment">
-<p><strong>Procedure:</strong> FP16 → INT8 PTQ → re-measure (recall!) → only if necessary: QAT</p>
-</div>
-<div class="vertiefung">
-<p>There are two routes to a quantised model. In <strong>post-training quantization</strong> you take the fully trained model, calibrate the ranges with a small set of images and convert the weights. This takes minutes, needs no labelled data and, according to <span class="citation" data-cites="nagel2021whitepaper">Nagel et al. (<a href="#/references" role="doc-biblioref" onclick="">2021</a>)</span>, reaches accuracy close to the floating-point model at 8 bits in most cases.</p>
-<p>In <strong>quantization-aware training</strong> you insert artificial quantisation steps into the network during training (or a short fine-tuning): in the forward pass values are rounded, in the backward pass the gradients are treated as if there were no rounding (<em>straight-through estimator</em>). The weights thus learn to be robust to the rounding error. This pays off when PTQ costs too much accuracy – typically for very small networks or at 4 bits and below.</p>
+<table class="table-striped spick caption-top">
+<colgroup>
+<col style="width: 21%">
+<col style="width: 39%">
+<col style="width: 39%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;"><strong>PTQ</strong></th>
+<th style="text-align: left;"><strong>QAT</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Data</td>
+<td style="text-align: left;">100–1000 images, <strong>without labels</strong></td>
+<td style="text-align: left;">training data <strong>with labels</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Effort</td>
+<td style="text-align: left;">minutes, no training</td>
+<td style="text-align: left;">fine-tuning: hours, GPU</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">INT8</td>
+<td style="text-align: left;">usually close to FP32</td>
+<td style="text-align: left;">close to FP32</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4 bits and below</td>
+<td style="text-align: left;">often clear losses</td>
+<td style="text-align: left;">usually clearly better than PTQ</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Tools (examples)</td>
+<td style="text-align: left;">ONNX Runtime, TensorRT, OpenVINO/NNCF</td>
+<td style="text-align: left;">PyTorch (torchao), NNCF, TensorFlow Model Optimization</td>
+</tr>
+</tbody>
+</table>
+
+<img data-src="kapitel11.en_files/figure-revealjs/cell-12-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><div class="vertiefung">
+<p>The table compares the two routes. PTQ is fast, needs no labelled data and is sufficient for INT8 in most cases. QAT costs a fine-tuning run but gets considerably more out at low bit widths.</p>
+<p>This leads to a step-by-step procedure (figure) in which effort only increases when necessary. Start with <strong>INT8 PTQ</strong> per channel and good calibration data and re-measure – with the metrics from chapter 6, per class and per field. If the result is good enough, you are done. If not, first improve the PTQ: more representative calibration images, a different range choice and, above all, a <strong>sensitivity analysis</strong> – quantise the layers one at a time and see which costs the most accuracy; these stay in FP16 (mixed precision). Only if that is not enough either does <strong>QAT</strong> follow. <span class="citation" data-cites="nagel2021whitepaper">Nagel et al. (<a href="#/references" role="doc-biblioref" onclick="">2021</a>)</span> recommend this procedure as well.</p>
+<p>What matters is the link to the application: for spot spraying, the main thing is that weeds are not missed. A model that loses 0.5 percentage points of overall accuracy after quantisation can still be unusable if the loss lies precisely in the recall of a rare weed species.</p>
 <p><strong>Further learning</strong></p>
 <ul>
 <li>📖 <a href="https://arxiv.org/abs/2106.08295">Nagel et al.: “A White Paper on Neural Network Quantization”</a> – sections 3 (PTQ) and 4 (QAT) with recommended pipelines</li>
+<li>📖 <a href="https://arxiv.org/abs/1712.05877">Jacob et al.: “Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference”</a> – the foundational paper on INT8 and quantisation-aware training</li>
 <li>🌐 <a href="https://docs.openvino.ai/nncf">OpenVINO / NNCF: “Model Optimization Guide”</a> – PTQ and QAT in one tool</li>
+<li>🛠 <a href="../tutorials/onnxruntime/onnxruntime.en.html">onnxruntime tutorial</a> – PTQ to try out</li>
+<li>🛠 <a href="../tutorials/pytorch/pytorch.en.html">PyTorch quantisation tutorial</a> – PTQ and QAT at 3 bits compared directly</li>
 </ul>
 </div>
 </section>
@@ -616,22 +712,26 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <span id="cb1-3"><a href="" aria-label="3"></a>model <span class="op">=</span> YOLO(<span class="st">"best.pt"</span>)</span>
 <span id="cb1-4"><a href="" aria-label="4"></a>model.export(<span class="bu">format</span><span class="op">=</span><span class="st">"engine"</span>, quantize<span class="op">=</span><span class="dv">8</span>, data<span class="op">=</span><span class="st">"weeds.yaml"</span>)   <span class="co"># 16 = FP16</span></span>
 <span id="cb1-5"><a href="" aria-label="5"></a></span>
-<span id="cb1-6"><a href="" aria-label="6"></a><span class="co"># PyTorch (torchao): weights of linear layers to INT8</span></span>
-<span id="cb1-7"><a href="" aria-label="7"></a><span class="im">from</span> torchao.quantization <span class="im">import</span> quantize_, Int8WeightOnlyConfig</span>
-<span id="cb1-8"><a href="" aria-label="8"></a>quantize_(model, Int8WeightOnlyConfig())</span>
-<span id="cb1-9"><a href="" aria-label="9"></a></span>
-<span id="cb1-10"><a href="" aria-label="10"></a><span class="co"># ONNX Runtime: static quantisation, calibration images via a CalibrationDataReader</span></span>
-<span id="cb1-11"><a href="" aria-label="11"></a><span class="im">from</span> onnxruntime.quantization <span class="im">import</span> quantize_static</span>
-<span id="cb1-12"><a href="" aria-label="12"></a>quantize_static(<span class="st">"model.onnx"</span>, <span class="st">"model_int8.onnx"</span>, calibration_data)   <span class="co"># CNNs: static</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-6"><a href="" aria-label="6"></a><span class="co"># PyTorch (torchao, PT2E): static, weights per channel, with calibration – the route for CNNs</span></span>
+<span id="cb1-7"><a href="" aria-label="7"></a>graph <span class="op">=</span> torch.export.export(model, example).module()</span>
+<span id="cb1-8"><a href="" aria-label="8"></a>prepared <span class="op">=</span> prepare_pt2e(graph, X86InductorQuantizer().set_global(config))</span>
+<span id="cb1-9"><a href="" aria-label="9"></a><span class="cf">for</span> images <span class="kw">in</span> calibration_data: prepared(images)               <span class="co"># measure value ranges</span></span>
+<span id="cb1-10"><a href="" aria-label="10"></a>model_int8 <span class="op">=</span> torch.<span class="bu">compile</span>(convert_pt2e(prepared))             <span class="co"># real INT8 kernels</span></span>
+<span id="cb1-11"><a href="" aria-label="11"></a></span>
+<span id="cb1-12"><a href="" aria-label="12"></a><span class="co"># ONNX Runtime: static quantisation, calibration images via a CalibrationDataReader</span></span>
+<span id="cb1-13"><a href="" aria-label="13"></a><span class="im">from</span> onnxruntime.quantization <span class="im">import</span> quantize_static</span>
+<span id="cb1-14"><a href="" aria-label="14"></a>quantize_static(<span class="st">"model.onnx"</span>, <span class="st">"model_int8.onnx"</span>, calibration_data)   <span class="co"># CNNs: static</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>⚠️ Afterwards <strong>always</strong> re-measure with the metrics from Chapter 6 on the validation data – per class and per field</p>
+<p>🛠 Hands-on: <a href="../tutorials/pytorch/pytorch.en.html">PyTorch quantisation tutorial</a> (PTQ, <code>torch.compile</code>, QAT at 3 bits) · <a href="../tutorials/onnxruntime/onnxruntime.en.html">onnxruntime tutorial</a></p>
 <div class="vertiefung">
-<p>In practice you rarely program quantisation yourself. The tools of the respective platform do it: Ultralytics exports YOLO models directly as quantised TensorRT, OpenVINO or LiteRT models with one argument and uses the given data for calibration. In PyTorch, quantisation has moved to the <strong>torchao</strong> library; the older functions under <code>torch.ao.quantization</code> are being phased out. ONNX Runtime provides its own functions for static and dynamic quantisation of ONNX models. For CNNs the documentation recommends the static variant with calibration data, for transformers and RNNs the dynamic one – the onnxruntime tutorial shows that dynamic quantisation can even make a CNN slower.</p>
+<p>In practice you rarely program quantisation yourself. The tools of the respective platform do it: Ultralytics exports YOLO models directly as quantised TensorRT, OpenVINO or LiteRT models with one argument and uses the given data for calibration. In PyTorch, quantisation has moved to the <strong>torchao</strong> library; the older functions under <code>torch.ao.quantization</code> are being phased out. torchao offers two routes: <code>quantize_</code> quantises the weights of linear layers and is intended for language models – for a CNN almost everything would stay in FP32. For CNNs there is <strong>PT2E</strong>: <code>torch.export</code> captures the whole network as a graph, a quantizer for the target hardware (here x86) specifies that weights are quantised symmetrically per channel and activations asymmetrically, <code>prepare_pt2e</code> inserts observers, the calibration images provide the value ranges, and <code>convert_pt2e</code> produces the quantised model. It only becomes fast when a compiler such as <code>torch.compile</code> turns it into real INT8 operations. How this works in detail – with measurements, and with QAT when PTQ is no longer enough at 3 bits – is shown in the PyTorch quantisation tutorial. ONNX Runtime provides its own functions for static and dynamic quantisation of ONNX models. For CNNs the documentation recommends the static variant with calibration data, for transformers and RNNs the dynamic one – the onnxruntime tutorial shows that dynamic quantisation can even make a CNN slower.</p>
 <p>The most important step comes afterwards: <strong>re-measure</strong>. A quantised model can be just as good on average but considerably worse for a rare class or under difficult conditions. You therefore compare recall, precision or mAP before and after quantisation – per class and separately for different fields, as discussed in Chapter 6. The code examples show the state of the tools at the end of 2026; argument names change occasionally – when in doubt, the linked documentation applies.</p>
 <p><strong>Further learning</strong></p>
 <ul>
 <li>🌐 <a href="https://docs.ultralytics.com/modes/export/">Ultralytics: “Model Export”</a> – export formats and quantisation options for YOLO</li>
 <li>🌐 <a href="https://docs.pytorch.org/ao/stable/index.html">torchao documentation</a> – quantisation and sparsity in PyTorch</li>
 <li>🌐 <a href="https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html">ONNX Runtime: “Quantize ONNX Models”</a></li>
+<li>🛠 <a href="../tutorials/pytorch/pytorch.en.html">PyTorch quantisation tutorial</a> – PTQ with PT2E, <code>torch.compile</code>, QAT, hands-on</li>
 <li>🛠 <a href="../tutorials/onnxruntime/onnxruntime.en.html">onnxruntime tutorial</a> – run a model, measure latency, quantise statically and dynamically, hands-on</li>
 </ul>
 </div>
@@ -643,7 +743,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="pruning-dropping-what-is-unimportant" class="slide level2">
 <h2>Pruning: dropping what is unimportant</h2>
 
-<img data-src="kapitel11.en_files/figure-revealjs/cell-7-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><ul>
+<img data-src="kapitel11.en_files/figure-revealjs/cell-13-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><ul>
 <li><strong>Magnitude pruning</strong>: set the weights with the smallest absolute value to 0 – they contribute little to the result</li>
 <li>Then <strong>fine-tune</strong> so that the remaining weights compensate for the loss; often in several rounds</li>
 </ul>
@@ -662,11 +762,11 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <h2>Unstructured or structured?</h2>
 <div class="columns">
 <div class="column" style="width:45%;">
-<div id="05c5c6bf" class="cell" data-execution_count="7">
+<div id="92bdfb3b" class="cell" data-execution_count="13">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="kapitel11.en_files/figure-revealjs/cell-8-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+<p><img data-src="kapitel11.en_files/figure-revealjs/cell-14-output-1.svg" class="quarto-figure quarto-figure-center"></p>
 </figure>
 </div>
 </div>
@@ -718,11 +818,11 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="knowledge-distillation" class="slide level2">
 <h2>Knowledge distillation</h2>
 <div class="fig-h260">
-<div id="88aaf1cb" class="cell" data-execution_count="8">
+<div id="b8cd8681" class="cell" data-execution_count="14">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="kapitel11.en_files/figure-revealjs/cell-9-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+<p><img data-src="kapitel11.en_files/figure-revealjs/cell-15-output-1.svg" class="quarto-figure quarto-figure-center"></p>
 </figure>
 </div>
 </div>
@@ -797,7 +897,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="from-pytorch-model-to-inference-engine" class="slide level2">
 <h2>From PyTorch model to inference engine</h2>
 
-<img data-src="kapitel11.en_files/figure-revealjs/cell-10-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><ul>
+<img data-src="kapitel11.en_files/figure-revealjs/cell-16-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><ul>
 <li><strong>ONNX</strong> (Open Neural Network Exchange): open exchange format – one model, many target platforms</li>
 <li>The <strong>runtime</strong> optimises the model for exactly one piece of hardware: precision, memory, kernels</li>
 </ul>
@@ -814,11 +914,11 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="what-the-compiler-optimises" class="slide level2">
 <h2>What the compiler optimises</h2>
 <div class="fig-h260">
-<div id="5d4a5113" class="cell" data-execution_count="10">
+<div id="e71a5cfe" class="cell" data-execution_count="16">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="kapitel11.en_files/figure-revealjs/cell-11-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+<p><img data-src="kapitel11.en_files/figure-revealjs/cell-17-output-1.svg" class="quarto-figure quarto-figure-center"></p>
 </figure>
 </div>
 </div>
@@ -929,11 +1029,11 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <h2>Compute units compared</h2>
 <div class="columns">
 <div class="column" style="width:45%;">
-<div id="77ecdcc2" class="cell" data-execution_count="11">
+<div id="c120d141" class="cell" data-execution_count="17">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="kapitel11.en_files/figure-revealjs/cell-12-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+<p><img data-src="kapitel11.en_files/figure-revealjs/cell-18-output-1.svg" class="quarto-figure quarto-figure-center"></p>
 </figure>
 </div>
 </div>
@@ -1023,11 +1123,11 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 </ul>
 </div><div class="column" style="width:50%;">
 <div class="fig-h300">
-<div id="9949dd16" class="cell" data-execution_count="12">
+<div id="72c09198" class="cell" data-execution_count="18">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="kapitel11.en_files/figure-revealjs/cell-13-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+<p><img data-src="kapitel11.en_files/figure-revealjs/cell-19-output-1.svg" class="quarto-figure quarto-figure-center"></p>
 </figure>
 </div>
 </div>
@@ -1072,11 +1172,11 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 </ul>
 </div><div class="column" style="width:48%;">
 <div class="fig-h300">
-<div id="bf85e1c7" class="cell" data-execution_count="13">
+<div id="e3bf9168" class="cell" data-execution_count="19">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="kapitel11.en_files/figure-revealjs/cell-14-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+<p><img data-src="kapitel11.en_files/figure-revealjs/cell-20-output-1.svg" class="quarto-figure quarto-figure-center"></p>
 </figure>
 </div>
 </div>
@@ -1097,11 +1197,11 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <h2>Latency or throughput?</h2>
 <div class="columns">
 <div class="column" style="width:50%;">
-<div id="335fa671" class="cell" data-execution_count="14">
+<div id="0a0f29ea" class="cell" data-execution_count="20">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="kapitel11.en_files/figure-revealjs/cell-15-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+<p><img data-src="kapitel11.en_files/figure-revealjs/cell-21-output-1.svg" class="quarto-figure quarto-figure-center"></p>
 </figure>
 </div>
 </div>
@@ -1127,11 +1227,11 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <h2>Accuracy versus speed</h2>
 <div class="columns">
 <div class="column" style="width:58%;">
-<div id="3a98e882" class="cell" data-execution_count="15">
+<div id="a1c77e18" class="cell" data-execution_count="21">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="kapitel11.en_files/figure-revealjs/cell-16-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+<p><img data-src="kapitel11.en_files/figure-revealjs/cell-22-output-1.svg" class="quarto-figure quarto-figure-center"></p>
 </figure>
 </div>
 </div>
@@ -1215,11 +1315,11 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="the-model-is-only-a-small-part" class="slide level2">
 <h2>The model is only a small part</h2>
 <div class="fig-h300">
-<div id="fd40fe19" class="cell" data-execution_count="16">
+<div id="890d2330" class="cell" data-execution_count="22">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="kapitel11.en_files/figure-revealjs/cell-17-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+<p><img data-src="kapitel11.en_files/figure-revealjs/cell-23-output-1.svg" class="quarto-figure quarto-figure-center"></p>
 </figure>
 </div>
 </div>
@@ -1419,7 +1519,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="edge-and-cloud-together" class="slide level2">
 <h2>Edge and cloud together</h2>
 
-<img data-src="kapitel11.en_files/figure-revealjs/cell-18-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><div class="vertiefung">
+<img data-src="kapitel11.en_files/figure-revealjs/cell-24-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><div class="vertiefung">
 <p>The figure shows a typical <strong>hybrid architecture</strong> for a connected agricultural machine (schematic). The time-critical inference runs on the <strong>machine</strong>: camera → engine → valves, entirely without network. Alongside, the machine buffers images and logs and uploads them whenever a connection is available – in the field the network is often patchy. An <strong>update agent</strong> receives new models and installs them in a fail-safe way (next slides).</p>
 <p>The <strong>backend</strong> (cloud or own data centre) runs the blocks from the widget: ingest, data storage with versioning, training pipeline, registry, monitoring and an <strong>OTA server</strong> that distributes updates to the fleet. For applications without hard real-time requirements – such as analysing drone images in a farm management app – there is an <strong>inference service</strong>: the model runs in containers whose number grows or shrinks automatically with the load (e.g.&nbsp;with Kubernetes); an <strong>API gateway</strong> in front handles authentication, access rights and load balancing. Specialised servers such as NVIDIA Triton (now “Dynamo-Triton”) or KServe serve several models at once, group requests into batches and provide metrics for monitoring.</p>
 <p><strong>Further learning</strong></p>
@@ -1511,11 +1611,11 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="why-models-age" class="slide level2">
 <h2>Why models age</h2>
 <div class="fig-h300">
-<div id="e2bfa2bb" class="cell" data-execution_count="18">
+<div id="4f77f5bc" class="cell" data-execution_count="24">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="kapitel11.en_files/figure-revealjs/cell-19-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+<p><img data-src="kapitel11.en_files/figure-revealjs/cell-25-output-1.svg" class="quarto-figure quarto-figure-center"></p>
 </figure>
 </div>
 </div>
@@ -1568,11 +1668,11 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="rolling-out-new-models-safely" class="slide level2">
 <h2>Rolling out new models safely</h2>
 <div class="fig-h300">
-<div id="0c8c4c30" class="cell" data-execution_count="19">
+<div id="197f13e0" class="cell" data-execution_count="25">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="kapitel11.en_files/figure-revealjs/cell-20-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+<p><img data-src="kapitel11.en_files/figure-revealjs/cell-26-output-1.svg" class="quarto-figure quarto-figure-center"></p>
 </figure>
 </div>
 </div>
@@ -1595,11 +1695,11 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="updates-to-the-machine-over-the-air" class="slide level2">
 <h2>Updates to the machine: over the air</h2>
 <div class="fig-h260">
-<div id="b7c954b3" class="cell" data-execution_count="20">
+<div id="e0a829a8" class="cell" data-execution_count="26">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="kapitel11.en_files/figure-revealjs/cell-21-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+<p><img data-src="kapitel11.en_files/figure-revealjs/cell-27-output-1.svg" class="quarto-figure quarto-figure-center"></p>
 </figure>
 </div>
 </div>

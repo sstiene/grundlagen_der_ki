@@ -230,75 +230,168 @@ Zwei Beobachtungen sind wichtig. **Ausreißer**: Wenige sehr große Werte dehnen
 - 📖 [Nagel et al.: „A White Paper on Neural Network Quantization“](https://arxiv.org/abs/2106.08295) – Abschnitt 3 behandelt Bereichswahl, Ausreißer und Kalibrierung
 :::
 
-## Feinheiten: Bereich, Granularität, Kalibrierung
+## Symmetrisch oder asymmetrisch?
+
+```{python}
+#| fig-align: center
+schema_fig(L)
+```
+
+- **Gewichte** liegen um 0 → **symmetrisch** mit $z = 0$: $\hat x = s\,q$, einfacher zu rechnen
+- **Aktivierungen nach ReLU** sind nie negativ → **asymmetrisch**: alle Stufen liegen dort, wo es Werte gibt
+- ➜ Jeder Tensor bekommt **eigene** Werte für $s$ und $z$ – ein Netz ist **nicht einheitlich** quantisiert
+
+::: {.vertiefung}
+Die Abbildung zeigt drei Fälle mit nur 3 Bit, damit man die einzelnen Stufen sehen kann; in der Praxis sind es meist 8 Bit, das Prinzip ist dasselbe.
+
+**Links:** Gewichte einer Schicht sind meist ungefähr symmetrisch um null verteilt. Ein symmetrisches Raster mit den Stufen −3 … 3 deckt sie gut ab, und mit dem Nullpunkt $z = 0$ wird die Rechnung einfacher: $\hat x = s \cdot q$, der Nullpunkt muss nirgends abgezogen werden.
+
+**Mitte:** Aktivierungen nach einer ReLU sind nie negativ – viele sind genau 0, der Rest ist positiv. Ein symmetrisches Raster reicht von $-\max$ bis $+\max$; die Hälfte der Stufen liegt im grauen Bereich, in dem es überhaupt keine Werte gibt. Für die echten Werte bleiben nur die Stufen 0 … 3.
+
+**Rechts:** Das asymmetrische Raster legt alle 8 Stufen in den Bereich von 0 bis zum Maximum. Die Schrittweite $s$ halbiert sich, jeder Wert wird also doppelt so genau dargestellt – und das ohne ein zusätzliches Bit. Der Nullpunkt $z$ gibt an, welche Stufe der reellen 0 entspricht; hier ist das Stufe 0, weil der Bereich genau bei 0 beginnt.
+
+Weil Gewichte und Aktivierungen verschiedene Tensoren sind, wählt man für jeden das passende Schema. In derselben Schicht werden typischerweise die Gewichte symmetrisch und die Eingangsaktivierungen asymmetrisch quantisiert. Ein quantisiertes Netz ist also kein „Netz mit einem Raster“, sondern eine Sammlung vieler Raster – auf der nächsten Folie geht das noch einen Schritt weiter.
+:::
+
+## Pro Tensor oder pro Kanal?
+
+```{python}
+#| fig-align: center
+kanal_fig(L)
+```
 
 :::: {.columns}
-::: {.column width="50%"}
-**Symmetrisch oder asymmetrisch?**
-
-- Gewichte: um 0 verteilt → **symmetrisch** ($z = 0$, einfacher zu rechnen)
-- Aktivierungen nach ReLU: nur ≥ 0 → **asymmetrisch** mit Nullpunkt
-
-**Granularität**
-
-- **pro Tensor**: ein $s$ für die ganze Schicht
-- **pro Kanal**: ein $s$ je Ausgabekanal → genauer, Standard für Gewichte
+::: {.column width="52%"}
+- **pro Tensor:** ein $s$ für die ganze Schicht → der größte Filter bestimmt das Raster, kleine Filter fallen auf 1–2 Stufen
+- **pro Kanal:** ein $s$ je Filter → alle nutzen das Raster; **Standard für Gewichte**
 :::
-::: {.column width="50%"}
-**Kalibrierung**
+::: {.column width="48%"}
+$$y_j \approx s_{w,j}\, s_x \sum_i q_{w,ji}\, q_{x,i}$$
 
-- Gewichte sind bekannt – Aktivierungen hängen von den **Eingabedaten** ab
-- Wertebereiche der Aktivierungen mit einigen hundert **repräsentativen Bildern** bestimmen
-- Kalibrierbilder aus allen Bedingungen: Felder, Licht, Wachstumsstadien
-
-⚠️ Kalibrieren mit Bildern nur vom sonnigen Testfeld → Probleme bei Gegenlicht
+$s_{w,j}$ hängt nur vom Filter $j$ ab → **vor die Summe**, die Summe läuft in Ganzzahlen. Aktivierungen meist **pro Tensor**.
 :::
 ::::
 
 ::: {.vertiefung}
-Für **Gewichte** kennt man den Wertebereich nach dem Training genau. Sie sind meist symmetrisch um null verteilt, deshalb nimmt man symmetrische Quantisierung. Weil verschiedene Ausgabekanäle einer Schicht sehr unterschiedliche Wertebereiche haben können, bekommt jeder Kanal seinen eigenen Skalierungsfaktor (**pro Kanal**). Das kostet fast nichts und verbessert die Genauigkeit spürbar.
+Eine Faltungsschicht hat viele Filter (Ausgabekanäle), und deren Gewichte können sehr unterschiedlich groß sein. Die Abbildung zeigt vier Filter einer Schicht, wieder mit 3 Bit.
 
-Für **Aktivierungen** – die Zwischenergebnisse beim Rechnen – hängt der Wertebereich von der Eingabe ab. Bei der **statischen** Quantisierung schickt man deshalb vorab einige hundert typische Bilder durch das Netz und misst die Bereiche (**Kalibrierung**). Diese Bilder müssen die Einsatzbedingungen abdecken: Kalibriert man nur mit hellen Bildern, sind die Bereiche für dunkle oder kontrastreiche Szenen falsch gewählt. Bei der **dynamischen** Quantisierung werden die Bereiche der Aktivierungen während der Inferenz für jede Eingabe neu bestimmt – das braucht keine Kalibrierung, kostet aber etwas Rechenzeit und wird vor allem bei Sprachmodellen genutzt.
+**Links – pro Tensor:** Die ganze Schicht teilt sich ein Raster. Seine Schrittweite richtet sich nach dem größten Gewicht, also nach Filter 2. Filter 1 hat nur kleine Gewichte; sie landen fast alle auf derselben Stufe 0 – der Filter ist nach der Quantisierung praktisch gelöscht. Es ist derselbe Effekt wie bei den Ausreißern im Widget: Ein großer Wertebereich macht das Raster für alle grob.
+
+**Rechts – pro Kanal:** Jeder Filter bekommt seinen eigenen Skalierungsfaktor $s_{w,j}$, sein Raster passt sich seinem Wertebereich an, und alle Filter nutzen (fast) alle Stufen. Gespeichert werden muss dafür nur ein zusätzlicher Faktor pro Filter – bei Hunderttausenden Gewichten vernachlässigbar.
+
+**Warum nur bei Gewichten?** Ein Ausgang $y_j$ einer Schicht ist die Summe $\sum_i w_{ji} x_i$. Mit quantisierten Werten wird daraus $\sum_i s_{w,j} q_{w,ji} \cdot s_x q_{x,i}$. Weil $s_{w,j}$ und $s_x$ nicht vom Summenindex $i$ abhängen, kann man sie vor die Summe ziehen: Die Summe selbst läuft komplett in schnellen Ganzzahl-Operationen, und am Ende wird einmal mit $s_{w,j} \cdot s_x$ multipliziert. Hätte jeder Eingang $x_i$ einen eigenen Faktor, ginge das nicht mehr – jeder Summand müsste einzeln umgerechnet werden. Deshalb werden Gewichte pro Kanal, Aktivierungen aber pro Tensor quantisiert.
+
+**Gemischte Präzision.** Man kann sogar einzelne Schichten ganz von der Quantisierung ausnehmen. Oft bleiben die erste und die letzte Schicht in FP16 oder FP32, weil kleine Fehler dort besonders stark durchschlagen. Die Werkzeuge bieten dafür Listen von Knoten oder Operatoren, die nicht quantisiert werden.
+:::
+
+## Kalibrierung: Wertebereiche der Aktivierungen
+
+:::: {.columns}
+::: {.column width="52%"}
+```{python}
+kalib_fig(L)
+```
+:::
+::: {.column width="48%"}
+- Gewichte sind nach dem Training **bekannt**
+- Aktivierungen hängen von den **Eingabedaten** ab
+- **Kalibrierung:** einige hundert **repräsentative Bilder** durch das Netz schicken, Wertebereiche messen
+- Bilder aus allen Bedingungen: Felder, Licht, Wachstumsstadien
+
+⚠️ Nur mit dem sonnigen Testfeld kalibriert → bei Gegenlicht werden viele Werte **abgeschnitten**
+:::
+::::
+
+::: {.vertiefung}
+Für **Gewichte** kennt man den Wertebereich nach dem Training genau – man kann ihn einfach ablesen. Für **Aktivierungen**, die Zwischenergebnisse beim Rechnen, hängt er von der Eingabe ab: Ein dunkles Bild erzeugt andere Werte als ein helles. Bei der **statischen** Quantisierung schickt man deshalb vorab einige hundert typische Bilder durch das Netz und misst, in welchem Bereich die Aktivierungen jeder Schicht liegen (**Kalibrierung**). Diese Bereiche werden fest ins Modell geschrieben.
+
+Die Abbildung (schematisch) zeigt, was schiefgeht, wenn die Kalibrierbilder nicht repräsentativ sind. Kalibriert wurde nur mit Bildern vom sonnigen Testfeld (blau); der orange Bereich ist das Ergebnis. Im Einsatz kommt Gegenlicht vor, die Aktivierungen werden größer (lila). Alles rechts der orangen Linie wird auf die äußerste Stufe gesetzt – das Netz „sieht“ diese Unterschiede nicht mehr, und die Erkennung wird schlechter. Die Kalibrierbilder müssen also die Einsatzbedingungen abdecken: verschiedene Felder, Lichtverhältnisse, Wachstumsstadien, Kameras. Gute Werkzeuge wählen den Bereich außerdem nicht einfach als Minimum und Maximum, sondern so, dass einzelne Ausreißer den Bereich nicht unnötig dehnen (z. B. über Perzentile oder den kleinsten Fehler).
+
+Bei der **dynamischen** Quantisierung werden die Bereiche der Aktivierungen während der Inferenz für jede Eingabe neu bestimmt. Das braucht keine Kalibrierung, kostet aber bei jedem Aufruf Rechenzeit und wird vor allem bei Sprachmodellen genutzt – im Tutorial onnxruntime sieht man, dass ein CNN dadurch sogar langsamer werden kann.
 
 **Weiterlernen**
 
 - 🌐 [ONNX Runtime: „Quantize ONNX Models“](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html) – statische vs. dynamische Quantisierung, Kalibrierung, pro Kanal
+- 📖 [Nagel et al.: „A White Paper on Neural Network Quantization“](https://arxiv.org/abs/2106.08295) – Abschnitt 2 zu Granularität und symmetrischer/asymmetrischer Quantisierung, Abschnitt 3 zur Kalibrierung
+- 🛠 [Tutorial onnxruntime, Schritt 5](../tutorials/onnxruntime/onnxruntime.html) – statische Quantisierung mit eigenen Kalibrierbildern
+:::
+
+## PTQ: nachträglich quantisieren
+
+```{python}
+#| fig-align: center
+ptq_fig(L)
+```
+
+- **Bereich wählen:** Min/Max ist anfällig für Ausreißer → besser Perzentil oder kleinster Fehler
+- **Bias-Korrektur:** gleicht die Verschiebung durch das Runden der Gewichte aus
+- **AdaRound:** entscheidet je Gewicht, ob auf- oder abgerundet wird
+- **INT8** meist nahe an FP32; Sprachmodelle: eigene Verfahren (GPTQ, AWQ) bis 4 Bit
+
+::: {.vertiefung}
+**Post-Training Quantization** (PTQ) quantisiert ein fertig trainiertes Modell, ohne es noch einmal zu trainieren. Die Abbildung zeigt den Ablauf. Man braucht nur das Modell und eine kleine Menge typischer Eingaben – einige hundert bis tausend Bilder, **ohne Labels**, denn es werden keine Fehler gegen die richtige Antwort berechnet, sondern nur Wertebereiche gemessen.
+
+**① Bereiche messen.** Die Kalibrierbilder werden durch das Netz geschickt, und für jede Schicht wird notiert, welche Werte die Aktivierungen annehmen (Folie „Kalibrierung“). Die Bereiche der Gewichte lassen sich direkt ablesen.
+
+**② Bereich wählen.** Der einfachste Ansatz nimmt Minimum und Maximum. Ein einziger Ausreißer dehnt dann aber das ganze Raster – wie im Widget zu sehen. Besser ist es, den Bereich etwas enger zu wählen: zum Beispiel so, dass 99,99 % der Werte hineinpassen (Perzentil), oder so, dass der mittlere quadratische Fehler zwischen Original und quantisiertem Wert am kleinsten wird. TensorRT bietet außerdem eine Kalibrierung über die Entropie der Verteilung. Die Werkzeuge haben dafür Einstellungen; welche am besten passt, zeigt wieder nur die Messung.
+
+**③ Feinschliff.** Fortgeschrittene PTQ-Verfahren holen ohne Training noch mehr heraus [@nagel2021whitepaper]. Die **Bias-Korrektur** nutzt aus, dass der Rundungsfehler der Gewichte die Ausgänge einer Schicht im Mittel verschieben kann; diese Verschiebung wird gemessen und vom Bias abgezogen. **AdaRound** (*adaptive rounding*) stellt die Frage, ob „zur nächsten Stufe runden“ überhaupt optimal ist: Es entscheidet für jedes Gewicht, ob auf- oder abgerundet wird, sodass der Ausgang der Schicht möglichst wenig vom Original abweicht – mit denselben ungelabelten Bildern. Dazu kommt die Wahl der Granularität (pro Kanal) und das Ausnehmen empfindlicher Schichten.
+
+**Danach:** das INT8-Modell auf Validierungsdaten nachmessen, und zwar nicht nur die Gesamtgenauigkeit, sondern den Recall je Klasse – ein Unkraut, das nach der Quantisierung häufiger übersehen wird, fällt in der Gesamtgenauigkeit kaum auf. Bei 8 Bit liegt PTQ in den meisten Fällen nahe am Gleitkomma-Modell. Für große Sprachmodelle gibt es eigene PTQ-Verfahren wie GPTQ oder AWQ, die die Gewichte auf 4 Bit bringen und dabei Schicht für Schicht den Fehler der Ausgänge klein halten.
+:::
+
+## QAT: Rundung im Training simulieren
+
+```{python}
+#| fig-align: center
+ste_fig(L)
+```
+
+- Ins Netz kommen **Fake-Quantization**-Schritte: quantisieren und sofort zurückrechnen – gerechnet wird in FP32, aber mit gerundeten Werten
+- Rundung hat fast überall die Ableitung 0 → **Straight-Through Estimator** (STE): rückwärts so tun, als gäbe es sie nicht
+- Start vom trainierten FP32-Modell, **Nachtraining**: wenige Epochen, kleine Lernrate, **gelabelte** Daten
+
+::: {.vertiefung}
+Beim **Quantization-Aware Training** (QAT) lernt das Netz, mit dem Rundungsfehler zu leben. Dazu werden vor den Gewichten und den Aktivierungen künstliche Quantisierungsschritte eingefügt (*fake quantization*): Ein Wert wird auf das Raster gerundet und sofort wieder in eine Gleitkommazahl zurückgerechnet, $\hat x = s \cdot (\operatorname{round}(x/s + z) - z)$. Gerechnet wird weiterhin in FP32, aber jede Schicht sieht schon die gerundeten Werte, die sie später auf der Hardware bekommt. Die Abbildung links zeigt die Treppe, die dabei entsteht.
+
+**Das Problem beim Lernen.** Training braucht Gradienten: Wie ändert sich der Fehler, wenn sich ein Gewicht ein wenig ändert? Die Treppe ist aber fast überall flach – ihre Ableitung ist 0, nur an den Sprungstellen ist sie unendlich (Mitte). Mit dieser Ableitung käme bei keinem Gewicht ein Gradient an, das Netz würde nichts lernen.
+
+**Die Lösung: Straight-Through Estimator.** Im Rückwärtsdurchlauf tut man so, als gäbe es die Rundung nicht, und reicht den Gradienten unverändert durch (Ableitung 1, rechts). Nur Werte außerhalb des Wertebereichs, die abgeschnitten werden, bekommen den Gradienten 0. Vorwärts wird also mit der Rundung gerechnet, rückwärts mit der Identität. Mathematisch ist das eine Näherung, in der Praxis funktioniert sie gut: Die Gewichte bewegen sich so, dass das Netz trotz Rundung möglichst gut wird – zum Beispiel weg von den Mitten zwischen zwei Stufen. Viele Werkzeuge lernen dabei auch die Skalierungen $s$ selbst mit.
+
+**Praxis.** Man trainiert nicht von vorn, sondern startet vom fertigen FP32-Modell und trainiert einige Epochen mit kleiner Lernrate nach [@nagel2021whitepaper]. Dafür braucht man die Trainingsdaten **mit Labels**, eine GPU und Zeit – deutlich mehr Aufwand als PTQ. Batch-Normalisierung wird vorher in die Gewichte der Faltung eingerechnet, damit das Training dieselben Gewichte sieht wie später die Hardware. QAT lohnt sich, wenn PTQ zu viel Genauigkeit kostet: bei sehr kleinen, kompakten Netzen, bei 4 Bit und weniger oder wenn eine Klasse nach PTQ deutlich schlechter erkannt wird.
 :::
 
 ## PTQ oder QAT?
 
-:::: {.columns}
-::: {.column width="50%"}
-**Post-Training Quantization (PTQ)**
+| | **PTQ** | **QAT** |
+|:-------|:--------------|:--------------|
+| Daten | 100–1000 Bilder, **ohne Labels** | Trainingsdaten **mit Labels** |
+| Aufwand | Minuten, kein Training | Nachtraining: Stunden, GPU |
+| INT8 | meist nahe an FP32 | nahe an FP32 |
+| 4 Bit und weniger | oft deutliche Verluste | meist deutlich besser als PTQ |
+| Werkzeuge (Beispiele) | ONNX Runtime, TensorRT, OpenVINO/NNCF | PyTorch (torchao), NNCF, TensorFlow Model Optimization |
 
-- fertiges Modell + Kalibrierdaten → quantisiertes Modell
-- Minuten statt Stunden, **keine Labels** nötig
-- für **INT8** meist nahe an FP32
-- erster Schritt in der Praxis
-:::
-::: {.column width="50%"}
-**Quantization-Aware Training (QAT)**
+: {.striped .spick}
 
-- Quantisierung wird beim Training **simuliert** („fake quantization“)
-- das Netz lernt, mit dem Rundungsfehler umzugehen
-- braucht Trainingsdaten und Rechenzeit
-- wenn PTQ zu viel verliert oder für **≤ 4 Bit**
-:::
-::::
-
-::: {.fragment}
-**Vorgehen:** FP16 → INT8-PTQ → nachmessen (Recall!) → nur wenn nötig: QAT
-:::
+```{python}
+#| fig-align: center
+qat_weg_fig(L)
+```
 
 ::: {.vertiefung}
-Es gibt zwei Wege zu einem quantisierten Modell. Bei der **Post-Training Quantization** nimmt man das fertig trainierte Modell, kalibriert die Wertebereiche mit einer kleinen Bildmenge und rechnet die Gewichte um. Das dauert Minuten, braucht keine gelabelten Daten und erreicht laut @nagel2021whitepaper bei 8 Bit in den meisten Fällen eine Genauigkeit nahe am Gleitkomma-Modell.
+Die Tabelle stellt die beiden Wege gegenüber. PTQ ist schnell, braucht keine gelabelten Daten und reicht bei INT8 in den meisten Fällen. QAT kostet ein Nachtraining, holt aber bei niedrigen Bitbreiten deutlich mehr heraus.
 
-Beim **Quantization-Aware Training** fügt man während des Trainings (oder eines kurzen Nachtrainings) künstliche Quantisierungsschritte in das Netz ein: Im Vorwärtsdurchlauf wird gerundet, im Rückwärtsdurchlauf werden die Gradienten so behandelt, als gäbe es die Rundung nicht (*straight-through estimator*). So lernen die Gewichte, robust gegen den Rundungsfehler zu sein. Das lohnt sich, wenn PTQ zu viel Genauigkeit kostet – typischerweise bei sehr kleinen Netzen oder bei 4 Bit und weniger.
+Daraus ergibt sich ein Vorgehen in Stufen (Abbildung), bei dem der Aufwand nur steigt, wenn es nötig ist. Man beginnt mit **INT8-PTQ** pro Kanal und guten Kalibrierdaten und misst nach – mit den Metriken aus Kapitel 6, je Klasse und je Feld. Reicht das Ergebnis, ist man fertig. Wenn nicht, verbessert man zuerst die PTQ: repräsentativere Kalibrierbilder, eine andere Bereichswahl, und vor allem eine **Empfindlichkeitsanalyse** – man quantisiert die Schichten einzeln und schaut, welche die Genauigkeit am meisten kostet; diese bleiben in FP16 (gemischte Präzision). Erst wenn auch das nicht reicht, folgt **QAT**. Dieses Vorgehen empfehlen auch @nagel2021whitepaper.
+
+Wichtig ist der Bezug zur Anwendung: Für das Spot Spraying zählt vor allem, dass Unkraut nicht übersehen wird. Ein Modell, das nach der Quantisierung 0,5 Prozentpunkte Gesamtgenauigkeit verliert, kann trotzdem unbrauchbar sein, wenn der Verlust genau beim Recall einer seltenen Unkrautart liegt.
 
 **Weiterlernen**
 
 - 📖 [Nagel et al.: „A White Paper on Neural Network Quantization“](https://arxiv.org/abs/2106.08295) – Abschnitte 3 (PTQ) und 4 (QAT) mit empfohlenen Abläufen
+- 📖 [Jacob et al.: „Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference“](https://arxiv.org/abs/1712.05877) – das Grundlagenpapier zu INT8 und quantisierungsbewusstem Training
 - 🌐 [OpenVINO / NNCF: „Model Optimization Guide“](https://docs.openvino.ai/nncf) – PTQ und QAT in einem Werkzeug
+- 🛠 [Tutorial onnxruntime](../tutorials/onnxruntime/onnxruntime.html) – PTQ zum Ausprobieren
+- 🛠 [Tutorial PyTorch-Quantisierung](../tutorials/pytorch/pytorch.html) – PTQ und QAT bei 3 Bit im direkten Vergleich
 :::
 
 ## Quantisierung in der Praxis
@@ -309,9 +402,11 @@ from ultralytics import YOLO
 model = YOLO("best.pt")
 model.export(format="engine", quantize=8, data="unkraut.yaml")   # 16 = FP16
 
-# PyTorch (torchao): Gewichte von Linear-Schichten auf INT8
-from torchao.quantization import quantize_, Int8WeightOnlyConfig
-quantize_(model, Int8WeightOnlyConfig())
+# PyTorch (torchao, PT2E): statisch, Gewichte pro Kanal, mit Kalibrierung – der Weg für CNNs
+graph = torch.export.export(model, beispiel).module()
+vorbereitet = prepare_pt2e(graph, X86InductorQuantizer().set_global(konfig))
+for bilder in kalibrierdaten: vorbereitet(bilder)              # Wertebereiche messen
+modell_int8 = torch.compile(convert_pt2e(vorbereitet))         # echte INT8-Kernel
 
 # ONNX Runtime: statisch quantisieren, Kalibrierbilder über einen CalibrationDataReader
 from onnxruntime.quantization import quantize_static
@@ -320,8 +415,10 @@ quantize_static("modell.onnx", "modell_int8.onnx", kalibrierdaten)   # CNNs: sta
 
 ⚠️ Danach **immer** mit den Metriken aus Kapitel 6 auf den Validierungsdaten nachmessen – pro Klasse und pro Feld
 
+🛠 Zum Mitmachen: [Tutorial PyTorch-Quantisierung](../tutorials/pytorch/pytorch.html) (PTQ, `torch.compile`, QAT bei 3 Bit) · [Tutorial onnxruntime](../tutorials/onnxruntime/onnxruntime.html)
+
 ::: {.vertiefung}
-In der Praxis programmiert man Quantisierung selten selbst. Die Werkzeuge der jeweiligen Plattform erledigen das: Ultralytics exportiert YOLO-Modelle mit einem Argument direkt als quantisierte TensorRT-, OpenVINO- oder LiteRT-Modelle und nutzt die angegebenen Daten zur Kalibrierung. In PyTorch ist die Quantisierung in die Bibliothek **torchao** umgezogen; die älteren Funktionen unter `torch.ao.quantization` werden abgelöst. ONNX Runtime bietet eigene Funktionen für statische und dynamische Quantisierung von ONNX-Modellen. Für CNNs empfiehlt die Dokumentation die statische Variante mit Kalibrierdaten, für Transformer und RNNs die dynamische – im Tutorial onnxruntime sieht man, dass ein CNN durch dynamische Quantisierung sogar langsamer werden kann.
+In der Praxis programmiert man Quantisierung selten selbst. Die Werkzeuge der jeweiligen Plattform erledigen das: Ultralytics exportiert YOLO-Modelle mit einem Argument direkt als quantisierte TensorRT-, OpenVINO- oder LiteRT-Modelle und nutzt die angegebenen Daten zur Kalibrierung. In PyTorch ist die Quantisierung in die Bibliothek **torchao** umgezogen; die älteren Funktionen unter `torch.ao.quantization` werden abgelöst. torchao bietet zwei Wege: `quantize_` quantisiert die Gewichte linearer Schichten und ist für Sprachmodelle gedacht – bei einem CNN bliebe damit fast alles in FP32. Für CNNs gibt es **PT2E**: `torch.export` erfasst das ganze Netz als Graph, ein Quantizer für die Zielhardware (hier x86) legt fest, dass Gewichte symmetrisch pro Kanal und Aktivierungen asymmetrisch quantisiert werden, `prepare_pt2e` setzt Beobachter ein, die Kalibrierbilder liefern die Wertebereiche, und `convert_pt2e` erzeugt das quantisierte Modell. Schnell wird es erst, wenn ein Compiler wie `torch.compile` daraus echte INT8-Operationen macht. Wie das im Einzelnen geht – mit Messungen, und mit QAT, wenn PTQ bei 3 Bit nicht mehr reicht –, zeigt das Tutorial PyTorch-Quantisierung. ONNX Runtime bietet eigene Funktionen für statische und dynamische Quantisierung von ONNX-Modellen. Für CNNs empfiehlt die Dokumentation die statische Variante mit Kalibrierdaten, für Transformer und RNNs die dynamische – im Tutorial onnxruntime sieht man, dass ein CNN durch dynamische Quantisierung sogar langsamer werden kann.
 
 Der wichtigste Schritt kommt danach: **nachmessen**. Ein quantisiertes Modell kann im Mittel genauso gut sein, aber bei einer seltenen Klasse oder unter schwierigen Bedingungen deutlich schlechter. Deshalb vergleicht man Recall, Precision bzw. mAP vor und nach der Quantisierung – pro Klasse und getrennt für verschiedene Felder, wie in Kapitel 6 besprochen. Die Code-Beispiele zeigen den Stand der Werkzeuge Ende 2026; Argumentnamen ändern sich gelegentlich, im Zweifel gilt die verlinkte Dokumentation.
 
@@ -330,6 +427,7 @@ Der wichtigste Schritt kommt danach: **nachmessen**. Ein quantisiertes Modell ka
 - 🌐 [Ultralytics: „Model Export“](https://docs.ultralytics.com/modes/export/) – Exportformate und Quantisierungsoptionen für YOLO
 - 🌐 [torchao-Dokumentation](https://docs.pytorch.org/ao/stable/index.html) – Quantisierung und Sparsity in PyTorch
 - 🌐 [ONNX Runtime: „Quantize ONNX Models“](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html)
+- 🛠 [Tutorial PyTorch-Quantisierung](../tutorials/pytorch/pytorch.html) – PTQ mit PT2E, `torch.compile`, QAT, zum Mitmachen
 - 🛠 [Tutorial onnxruntime](../tutorials/onnxruntime/onnxruntime.html) – Modell ausführen, Latenz messen, statisch und dynamisch quantisieren, zum Mitmachen
 :::
 

@@ -155,6 +155,190 @@ def quant_fig(lang='de', bits=3, figsize=(10.5, 3.0)):
     fig.tight_layout()
 
 
+# ------------------------------------------------------------------ 11.2 Symmetrisch oder asymmetrisch? (3 Bit, damit man die Stufen sieht)
+def _grid(ax, levels, labels, ymax, color=ORANGE, lw=1.6, fs=10):
+    for x, l in zip(levels, labels):
+        ax.plot([x, x], [0, ymax], color=color, lw=lw, alpha=0.9, zorder=3)
+        ax.text(x, ymax * 1.03, str(l), ha='center', va='bottom', fontsize=fs, color='#C0601A')
+
+
+@_show
+def schema_fig(lang='de', figsize=(12.5, 3.2)):
+    rng = np.random.default_rng(5)
+    w = rng.normal(0, 0.05, 4000)
+    a = np.maximum(0, rng.normal(0.15, 0.6, 4000))
+    fig, axs = plt.subplots(1, 3, figsize=figsize)
+    bins_w = np.linspace(-0.2, 0.2, 61)
+    # (a) Gewichte, symmetrisch
+    ax = axs[0]; h, _, _ = ax.hist(w, bins=bins_w, color=BLUE, alpha=0.85, zorder=2); ym = h.max() * 1.05
+    m = np.abs(w).max(); s = m / 3
+    _grid(ax, [k * s for k in range(-3, 4)], range(-3, 4), ym)
+    ax.set_title(_de(lang, 'Gewichte · symmetrisch ($z = 0$)', 'weights · symmetric ($z = 0$)'), fontsize=13, pad=16)
+    ax.text(0.5, -0.24, _de(lang, 'alle 7 Stufen liegen dort, wo es Werte gibt', 'all 7 levels lie where there are values'),
+            transform=ax.transAxes, ha='center', va='top', fontsize=11, color=GREEN)
+    # ReLU-Aktivierungen: Balken bei 0 abschneiden, damit die Verteilung sichtbar bleibt
+    bins_a = np.linspace(-2.2, 2.2, 89)
+    for k, ax in enumerate(axs[1:]):
+        h, _, _ = ax.hist(a, bins=bins_a, color=BLUE, alpha=0.85, zorder=2)
+        ym = np.sort(h)[-2] * 1.4; ax.set_ylim(0, ym * 1.18)
+        ax.text(0.05, ym * 0.97, _de(lang, '↑ viele Nullen', '↑ many zeros'), fontsize=10, color=BLUE, va='top')
+    m = a.max()
+    ax = axs[1]; ym = ax.get_ylim()[1] / 1.18; s = m / 3
+    ax.axvspan(-m - 0.1, 0, color='#bbbbbb', alpha=0.35, zorder=1)
+    _grid(ax, [k * s for k in range(-3, 4)], range(-3, 4), ym)
+    ax.text(-m / 2, ym * 0.55, _de(lang, 'verschenkt:\nhier gibt es\nkeine Werte', 'wasted:\nno values\nhere'), ha='center', va='center', fontsize=11, color=RED)
+    ax.set_title(_de(lang, 'ReLU · symmetrisch', 'ReLU · symmetric'), fontsize=13, pad=16)
+    ax.text(0.5, -0.24, _de(lang, f'nur 4 Stufen nutzbar, $s = {s:.2f}$'.replace('.', '{,}'), f'only 4 levels usable, $s = {s:.2f}$'),
+            transform=ax.transAxes, ha='center', va='top', fontsize=11, color=RED)
+    ax = axs[2]; s = m / 7
+    _grid(ax, [k * s for k in range(8)], range(8), ym, lw=1.3)
+    ax.set_title(_de(lang, 'ReLU · asymmetrisch (Stufe 0 = reelle 0)', 'ReLU · asymmetric (level 0 = real 0)'), fontsize=13, pad=16)
+    ax.text(0.5, -0.24, _de(lang, f'alle 8 Stufen genutzt, $s = {s:.2f}$: doppelt so fein'.replace('.', '{,}'),
+                            f'all 8 levels used, $s = {s:.2f}$: twice as fine'), transform=ax.transAxes, ha='center', va='top', fontsize=11, color=GREEN)
+    for ax in axs:
+        ax.set_yticks([]); ax.spines['left'].set_visible(False); ax.tick_params(labelsize=10)
+    axs[0].set_xlim(-0.2, 0.2); axs[1].set_xlim(-m - 0.1, m + 0.1); axs[2].set_xlim(-m - 0.1, m + 0.1)
+    fig.tight_layout(w_pad=2.5)
+
+
+# ------------------------------------------------------------------ 11.2 Granularität: pro Tensor oder pro Kanal
+@_show
+def kanal_fig(lang='de', figsize=(12.5, 3.0)):
+    rng = np.random.default_rng(8)
+    sig = [0.02, 0.30, 0.07, 0.14]
+    W = [np.clip(rng.normal(0, sg, 24), -2.6 * sg, 2.6 * sg) for sg in sig]
+    fig, axs = plt.subplots(1, 2, figsize=figsize, sharey=True)
+    m_all = max(np.abs(w).max() for w in W)
+    for p, ax in enumerate(axs):
+        for r, w in enumerate(W):
+            y = len(W) - 1 - r
+            m = m_all if p == 0 else np.abs(w).max()
+            s = m / 3
+            lv = np.arange(-3, 4) * s
+            for x in lv:
+                ax.plot([x, x], [y - 0.32, y + 0.32], color=ORANGE, lw=1.6, zorder=2)
+            ax.plot(w, np.full_like(w, y) + rng.uniform(-0.12, 0.12, w.size), 'o', ms=4, color=BLUE, alpha=0.8, zorder=3)
+            used = len(set(np.round(w / s).astype(int)))
+            ax.text(m_all * 1.12, y, _de(lang, f'{used} von 7 Stufen', f'{used} of 7 levels'), va='center', fontsize=11,
+                    color=GREEN if used >= 5 else RED)
+        ax.set_yticks(range(len(W))); ax.set_yticklabels([_de(lang, f'Filter {len(W) - i}', f'filter {len(W) - i}') for i in range(len(W))], fontsize=11)
+        ax.set_xlim(-m_all * 1.08, m_all * 1.65); ax.set_ylim(-0.6, len(W) - 0.4)
+        ax.spines['left'].set_visible(False); ax.tick_params(axis='y', length=0); ax.tick_params(axis='x', labelsize=10)
+        ax.set_xlabel(_de(lang, 'Gewicht', 'weight'), fontsize=11)
+    axs[0].set_title(_de(lang, 'pro Tensor: ein Raster für die ganze Schicht', 'per tensor: one grid for the whole layer'), fontsize=13)
+    axs[1].set_title(_de(lang, 'pro Kanal: eigenes Raster für jeden Filter', 'per channel: own grid for each filter'), fontsize=13)
+    fig.tight_layout(w_pad=3)
+
+
+# ------------------------------------------------------------------ 11.2 Kalibrierung (schematisch)
+@_show
+def kalib_fig(lang='de', figsize=(6.6, 3.6)):
+    rng = np.random.default_rng(4)
+    sonne = np.maximum(0, rng.normal(1.0, 0.45, 6000))
+    gegen = np.maximum(0, rng.normal(1.7, 0.8, 6000))
+    hi = np.percentile(sonne, 99.9)
+    fig, ax = plt.subplots(figsize=figsize)
+    bins = np.linspace(0, 4.5, 70)
+    ax.hist(sonne, bins=bins, color=BLUE, alpha=0.75, label=_de(lang, 'Kalibrierbilder: nur sonniges Testfeld', 'calibration images: sunny test field only'))
+    ax.hist(gegen, bins=bins, histtype='step', lw=2.2, color=PURPLE, label=_de(lang, 'im Einsatz: Gegenlicht', 'in operation: backlight'))
+    ax.axvspan(0, hi, color=ORANGE, alpha=0.12)
+    ax.axvline(hi, color=ORANGE, lw=2.5)
+    ax.axvspan(hi, 4.5, color=RED, alpha=0.08)
+    frac = (gegen > hi).mean()
+    yt = ax.get_ylim()[1] * 1.15; ax.set_ylim(0, yt)
+    ax.text(hi / 2, yt * 0.95, _de(lang, 'kalibrierter Bereich', 'calibrated range'), ha='center', va='top', fontsize=11, color='#C0601A', fontweight='bold')
+    txt = _de(lang, f'{frac * 100:.0f} % der Werte\nwerden abgeschnitten', f'{frac * 100:.0f} % of values\nare clipped')
+    ax.text((hi + 4.5) / 2, yt * 0.62, txt, ha='center', fontsize=12, color=RED, fontweight='bold')
+    ax.set_xlabel(_de(lang, 'Wert einer Aktivierung', 'value of an activation'), fontsize=11)
+    ax.set_yticks([]); ax.spines['left'].set_visible(False); ax.set_xlim(0, 4.5)
+    ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.22), ncol=1, fontsize=10, frameon=False)
+    fig.tight_layout()
+
+
+# ------------------------------------------------------------------ 11.2 PTQ: Ablauf
+@_show
+def ptq_fig(lang='de', figsize=(12.5, 2.9)):
+    fig, ax = plt.subplots(figsize=figsize)
+    D = lambda de, en: _de(lang, de, en)
+    _box(ax, 0.0, 1.25, 1.9, 0.75, D('trainiertes\nModell (FP32)', 'trained\nmodel (FP32)'), BLUE, fs=11.5)
+    _box(ax, 0.0, 0.15, 1.9, 0.75, D('100–1000 Bilder\nohne Labels', '100–1000 images\nwithout labels'), GREY, fs=11.5)
+    steps = [(D('1 Bereiche\nmessen', '1 measure\nranges'), D('Bilder durchs Netz,\nAktivierungen notieren', 'images through the net,\nrecord activations')),
+             (D('2 Bereich\nwählen', '2 choose\nrange'), D('Min/Max, Perzentil\noder kleinster Fehler', 'min/max, percentile\nor smallest error')),
+             (D('3 Feinschliff\n(optional)', '3 fine-tuning\n(optional)'), D('Bias-Korrektur,\nAdaRound', 'bias correction,\nAdaRound'))]
+    x = 2.55
+    _arrow(ax, (1.95, 1.62), (x - 0.05, 1.2)); _arrow(ax, (1.95, 0.52), (x - 0.05, 0.95))
+    for i, (t, sub) in enumerate(steps):
+        _box(ax, x, 0.62, 1.75, 0.9, t, ORANGE, fs=12)
+        ax.text(x + 0.875, 0.45, sub, ha='center', va='top', fontsize=10, color='#555')
+        if i < len(steps) - 1: _arrow(ax, (x + 1.8, 1.07), (x + 2.15, 1.07))
+        x += 2.2
+    _arrow(ax, (x - 0.4, 1.07), (x - 0.05, 1.07))
+    _box(ax, x, 0.62, 1.55, 0.9, D('INT8-\nModell', 'INT8\nmodel'), GREEN, fs=12)
+    _arrow(ax, (x + 1.6, 1.07), (x + 1.95, 1.07))
+    _box(ax, x + 2.0, 0.62, 1.75, 0.9, D('nachmessen:\nRecall je Klasse', 're-measure:\nrecall per class'), PURPLE, fs=11.5)
+    ax.text(5.8, 2.18, D('kein Training · keine Labels · Minuten', 'no training · no labels · minutes'), ha='center', fontsize=12, color=GREEN, fontweight='bold')
+    ax.set_xlim(-0.1, x + 3.85); ax.set_ylim(-0.35, 2.35); ax.axis('off')
+    fig.tight_layout()
+
+
+# ------------------------------------------------------------------ 11.2 QAT: Fake Quantization und Straight-Through Estimator
+@_show
+def ste_fig(lang='de', figsize=(12.5, 3.1)):
+    D = lambda de, en: _de(lang, de, en)
+    x = np.linspace(-4.4, 4.4, 2000); s = 1.0; qmax = 3
+    xq = np.clip(np.round(x / s), -qmax, qmax) * s
+    fig, axs = plt.subplots(1, 3, figsize=figsize)
+    ax = axs[0]
+    ax.plot(x, x, '--', color=GREY, lw=1.2, label=D('ohne Rundung', 'without rounding'))
+    ax.plot(x, xq, color=ORANGE, lw=2.4, label=D('mit Fake Quantization', 'with fake quantisation'))
+    ax.set_title(D('Vorwärts: Werte werden gerundet', 'forward: values are rounded'), fontsize=12.5)
+    ax.set_xlabel('x', fontsize=11); ax.set_ylabel('x̂', fontsize=11); ax.legend(fontsize=9.5, loc='upper left', frameon=False)
+    ax = axs[1]
+    ax.plot(x, np.zeros_like(x), color=RED, lw=2.4)
+    for k in np.arange(-qmax + 0.5, qmax, 1.0):
+        ax.annotate('', xy=(k, 1.05), xytext=(k, 0), arrowprops=dict(arrowstyle='-|>', color=RED, lw=1.2))
+    ax.set_ylim(-0.25, 1.35)
+    ax.set_title(D('echte Ableitung: fast überall 0', 'true derivative: almost everywhere 0'), fontsize=12.5)
+    ax.text(0, 0.62, D('→ kein Gradient,\nnichts wird gelernt', '→ no gradient,\nnothing is learned'), ha='center', fontsize=11, color=RED,
+            bbox=dict(fc='white', ec='none', alpha=0.9))
+    ax.set_xlabel('x', fontsize=11); ax.set_ylabel(D('∂x̂ / ∂x', '∂x̂ / ∂x'), fontsize=11)
+    ax = axs[2]
+    ste = ((x >= -qmax - 0.5) & (x <= qmax + 0.5)).astype(float)
+    ax.plot(x, ste, color=GREEN, lw=2.4); ax.set_ylim(-0.25, 1.35)
+    ax.axvspan(-4.4, -qmax - 0.5, color='#bbb', alpha=0.3); ax.axvspan(qmax + 0.5, 4.4, color='#bbb', alpha=0.3)
+    ax.set_title(D('Rückwärts mit STE: so tun, als ob x̂ = x', 'backward with STE: pretend x̂ = x'), fontsize=12.5)
+    ax.text(0, 0.62, D('Gradient fließt durch;\nabgeschnittene Werte: 0', 'gradient flows through;\nclipped values: 0'), ha='center', fontsize=11, color=GREEN)
+    ax.set_xlabel('x', fontsize=11); ax.set_ylabel(D('verwendete Ableitung', 'derivative used'), fontsize=11)
+    for ax in axs: ax.tick_params(labelsize=9.5)
+    fig.tight_layout(w_pad=2.2)
+
+
+# ------------------------------------------------------------------ 11.2 PTQ oder QAT? Entscheidungsweg
+@_show
+def qat_weg_fig(lang='de', figsize=(12.5, 3.1)):
+    D = lambda de, en: _de(lang, de, en)
+    fig, ax = plt.subplots(figsize=figsize)
+    y = 1.0
+    _box(ax, 0.0, y - 0.45, 1.8, 0.9, D('INT8-PTQ\npro Kanal', 'INT8 PTQ\nper channel'), ORANGE, fs=12)
+    _arrow(ax, (1.85, y), (2.25, y))
+    _box(ax, 2.3, y - 0.45, 1.8, 0.9, D('nachmessen\nreicht es?', 're-measure\ngood enough?'), PURPLE, fs=12)
+    _arrow(ax, (3.2, y + 0.5), (3.2, y + 0.95)); _box(ax, 2.55, y + 1.0, 1.3, 0.55, D('fertig', 'done'), GREEN, fs=12)
+    ax.text(3.27, y + 0.68, D('ja', 'yes'), fontsize=10.5, color=GREEN)
+    _arrow(ax, (4.15, y), (4.6, y)); ax.text(4.2, y + 0.1, D('nein', 'no'), fontsize=10.5, color=RED)
+    _box(ax, 4.65, y - 0.45, 2.4, 0.9, D('PTQ verbessern:\nKalibrierdaten, Bereich,\nempfindl. Schichten FP16', 'improve PTQ:\ncalibration data, range,\nsensitive layers FP16'), ORANGE, fs=10.5)
+    _arrow(ax, (7.1, y), (7.5, y))
+    _box(ax, 7.55, y - 0.45, 1.8, 0.9, D('nachmessen\nreicht es?', 're-measure\ngood enough?'), PURPLE, fs=12)
+    _arrow(ax, (8.45, y + 0.5), (8.45, y + 0.95)); _box(ax, 7.8, y + 1.0, 1.3, 0.55, D('fertig', 'done'), GREEN, fs=12)
+    ax.text(8.52, y + 0.68, D('ja', 'yes'), fontsize=10.5, color=GREEN)
+    _arrow(ax, (9.4, y), (9.85, y)); ax.text(9.45, y + 0.1, D('nein', 'no'), fontsize=10.5, color=RED)
+    _box(ax, 9.9, y - 0.45, 2.3, 0.9, D('QAT: Nachtraining,\nwenige Epochen,\nkleine Lernrate', 'QAT: fine-tuning,\nfew epochs,\nsmall learning rate'), BLUE, fs=10.5)
+    ax.annotate('', xy=(0.9, y - 0.5), xytext=(0.9, -0.2), arrowprops=dict(arrowstyle='-|>', color='#444', lw=1.6))
+    ax.text(0.9, -0.32, D('FP32-Modell', 'FP32 model'), ha='center', va='top', fontsize=11)
+    ax.text(6.1, -0.32, D('Aufwand steigt  →', 'effort increases  →'), ha='center', va='top', fontsize=11, color='#666')
+    ax.set_xlim(-0.1, 12.3); ax.set_ylim(-0.75, 2.65); ax.axis('off')
+    fig.tight_layout()
+
+
 # ------------------------------------------------------------------ 11.3 Pruning
 def _net(ax, x0, mask_w=None, drop_nodes=(), title=''):
     layers = [3, 5, 2]

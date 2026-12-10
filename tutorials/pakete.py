@@ -13,6 +13,8 @@ BILDER = [f"daten/img{i}.png" for i in range(1, 7)] + ["daten/labels.txt"]
 PAKETE = {
     "onnxruntime": ["daten/weed_cnn.onnx", "daten/test.npz", "daten/calib.npz", *BILDER,
                     "onnxruntime/ort_tutorial.py", "onnxruntime/ort_tutorial_en.py"],
+    "pytorch": ["daten/weed_model.py", "daten/weed_cnn.pt", "daten/test.npz", "daten/calib.npz", "daten/erzeuge_modell.py",
+                "pytorch/pytorch_quant.py", "pytorch/pytorch_quant_en.py"],
     "fastapi": ["daten/weed_cnn.onnx", *BILDER,
                 "fastapi/serve.py", "fastapi/serve_en.py", "fastapi/client.py", "fastapi/client_en.py"],
 }

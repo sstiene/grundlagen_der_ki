@@ -1,6 +1,6 @@
 
-pytorch2.15.0+cu132:ÛÁè
-’
+pytorch2.15.0+cu132:‹‚è
+Ø
 image
 
 0.0.weight
@@ -10,10 +10,10 @@
 auto_pad"NOTSET†*
 strides@@†*
 	dilations@@†*
-kernel_shape@@†J‚
-	namespace‘: torch.nn.modules.container.Sequential/0: torch.nn.modules.container.Sequential/0.1: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training: aten._native_batch_norm_legit_no_training.defaultJV
-!pkg.onnxscript.rewriter.rule_name1FuseBatchNormIntoConv, RemoveOptionalBiasFromConvJ‘
-pkg.torch.onnx.class_hierarchy±['torch.nn.modules.container.Sequential', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jî
+kernel_shape@@†Jœ
+	namespace¡: weed_model.WeedCNN/0: torch.nn.modules.container.Sequential/0.1: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training: aten._native_batch_norm_legit_no_training.defaultJV
+!pkg.onnxscript.rewriter.rule_name1FuseBatchNormIntoConv, RemoveOptionalBiasFromConvJ¡
+pkg.torch.onnx.class_hierarchyû['weed_model.WeedCNN', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jî
 pkg.torch.onnx.fx_node˘%_native_batch_norm_legit_no_training : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%conv2d, %p_0_1_weight, %p_0_1_bias, %b_0_1_running_mean, %b_0_1_running_var, 0.1, 1e-05), kwargs = {})JV
 pkg.torch.onnx.name_scopes8['', '0', '0.1', '_native_batch_norm_legit_no_training']Jò
 pkg.torch.onnx.stack_trace˘File "/usr/local/lib/python3.13/site-packages/torch/nn/modules/container.py", line 259, in forward
@@ -22,10 +22,10 @@
     input = module(input)
   File "/usr/local/lib/python3.13/site-packages/torch/nn/modules/batchnorm.py", line 210, in forward
     return F.batch_norm(
-·
-getitemrelu	node_relu"ReluJú
-	namespaceé: torch.nn.modules.container.Sequential/0: torch.nn.modules.container.Sequential/0.2: torch.nn.modules.activation.ReLU/relu: aten.relu.defaultJÆ
-pkg.torch.onnx.class_hierarchyã['torch.nn.modules.container.Sequential', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']JÑ
+π
+getitemrelu	node_relu"ReluJà
+	namespace{: weed_model.WeedCNN/0: torch.nn.modules.container.Sequential/0.2: torch.nn.modules.activation.ReLU/relu: aten.relu.defaultJö
+pkg.torch.onnx.class_hierarchyx['weed_model.WeedCNN', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']JÑ
 pkg.torch.onnx.fx_nodej%relu : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%getitem,), kwargs = {})J6
 pkg.torch.onnx.name_scopes['', '0', '0.2', 'relu']JØ
 pkg.torch.onnx.stack_traceêFile "/usr/local/lib/python3.13/site-packages/torch/nn/modules/container.py", line 259, in forward
@@ -34,7 +34,7 @@
     input = module(input)
   File "/usr/local/lib/python3.13/site-packages/torch/nn/modules/activation.py", line 143, in forward
     return F.relu(input, inplace=self.inplace)
-ﬁ
+∏
 relu
 
 1.0.weight
@@ -44,10 +44,10 @@
 auto_pad"NOTSET†*
 strides@@†*
 	dilations@@†*
-kernel_shape@@†J‰
-	namespace÷: torch.nn.modules.container.Sequential/1: torch.nn.modules.container.Sequential/1.1: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_1: aten._native_batch_norm_legit_no_training.defaultJV
-!pkg.onnxscript.rewriter.rule_name1FuseBatchNormIntoConv, RemoveOptionalBiasFromConvJ‘
-pkg.torch.onnx.class_hierarchy±['torch.nn.modules.container.Sequential', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jò
+kernel_shape@@†J—
+	namespace√: weed_model.WeedCNN/1: torch.nn.modules.container.Sequential/1.1: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_1: aten._native_batch_norm_legit_no_training.defaultJV
+!pkg.onnxscript.rewriter.rule_name1FuseBatchNormIntoConv, RemoveOptionalBiasFromConvJ¡
+pkg.torch.onnx.class_hierarchyû['weed_model.WeedCNN', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jò
 pkg.torch.onnx.fx_node˝%_native_batch_norm_legit_no_training_1 : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%conv2d_1, %p_1_1_weight, %p_1_1_bias, %b_1_1_running_mean, %b_1_1_running_var, 0.1, 1e-05), kwargs = {})JX
 pkg.torch.onnx.name_scopes:['', '1', '1.1', '_native_batch_norm_legit_no_training_1']Jò
 pkg.torch.onnx.stack_trace˘File "/usr/local/lib/python3.13/site-packages/torch/nn/modules/container.py", line 259, in forward
@@ -56,10 +56,10 @@
     input = module(input)
   File "/usr/local/lib/python3.13/site-packages/torch/nn/modules/batchnorm.py", line 210, in forward
     return F.batch_norm(
-Ô
-	getitem_3relu_1node_relu_1"ReluJû
-	namespaceê: torch.nn.modules.container.Sequential/1: torch.nn.modules.container.Sequential/1.2: torch.nn.modules.activation.ReLU/relu_1: aten.relu.defaultJÆ
-pkg.torch.onnx.class_hierarchyã['torch.nn.modules.container.Sequential', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Jà
+«
+	getitem_3relu_1node_relu_1"ReluJä
+	namespace}: weed_model.WeedCNN/1: torch.nn.modules.container.Sequential/1.2: torch.nn.modules.activation.ReLU/relu_1: aten.relu.defaultJö
+pkg.torch.onnx.class_hierarchyx['weed_model.WeedCNN', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Jà
 pkg.torch.onnx.fx_noden%relu_1 : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%getitem_3,), kwargs = {})J8
 pkg.torch.onnx.name_scopes['', '1', '1.2', 'relu_1']JØ
 pkg.torch.onnx.stack_traceêFile "/usr/local/lib/python3.13/site-packages/torch/nn/modules/container.py", line 259, in forward
@@ -68,7 +68,7 @@
     input = module(input)
   File "/usr/local/lib/python3.13/site-packages/torch/nn/modules/activation.py", line 143, in forward
     return F.relu(input, inplace=self.inplace)
-‡
+∫
 relu_1
 
 2.0.weight
@@ -78,10 +78,10 @@
 auto_pad"NOTSET†*
 strides@@†*
 	dilations@@†*
-kernel_shape@@†J‰
-	namespace÷: torch.nn.modules.container.Sequential/2: torch.nn.modules.container.Sequential/2.1: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_2: aten._native_batch_norm_legit_no_training.defaultJV
-!pkg.onnxscript.rewriter.rule_name1FuseBatchNormIntoConv, RemoveOptionalBiasFromConvJ‘
-pkg.torch.onnx.class_hierarchy±['torch.nn.modules.container.Sequential', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jò
+kernel_shape@@†J—
+	namespace√: weed_model.WeedCNN/2: torch.nn.modules.container.Sequential/2.1: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_2: aten._native_batch_norm_legit_no_training.defaultJV
+!pkg.onnxscript.rewriter.rule_name1FuseBatchNormIntoConv, RemoveOptionalBiasFromConvJ¡
+pkg.torch.onnx.class_hierarchyû['weed_model.WeedCNN', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jò
 pkg.torch.onnx.fx_node˝%_native_batch_norm_legit_no_training_2 : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%conv2d_2, %p_2_1_weight, %p_2_1_bias, %b_2_1_running_mean, %b_2_1_running_var, 0.1, 1e-05), kwargs = {})JX
 pkg.torch.onnx.name_scopes:['', '2', '2.1', '_native_batch_norm_legit_no_training_2']Jò
 pkg.torch.onnx.stack_trace˘File "/usr/local/lib/python3.13/site-packages/torch/nn/modules/container.py", line 259, in forward
@@ -90,10 +90,10 @@
     input = module(input)
   File "/usr/local/lib/python3.13/site-packages/torch/nn/modules/batchnorm.py", line 210, in forward
     return F.batch_norm(
-Ô
-	getitem_6relu_2node_relu_2"ReluJû
-	namespaceê: torch.nn.modules.container.Sequential/2: torch.nn.modules.container.Sequential/2.2: torch.nn.modules.activation.ReLU/relu_2: aten.relu.defaultJÆ
-pkg.torch.onnx.class_hierarchyã['torch.nn.modules.container.Sequential', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Jà
+«
+	getitem_6relu_2node_relu_2"ReluJä
+	namespace}: weed_model.WeedCNN/2: torch.nn.modules.container.Sequential/2.2: torch.nn.modules.activation.ReLU/relu_2: aten.relu.defaultJö
+pkg.torch.onnx.class_hierarchyx['weed_model.WeedCNN', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Jà
 pkg.torch.onnx.fx_noden%relu_2 : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%getitem_6,), kwargs = {})J8
 pkg.torch.onnx.name_scopes['', '2', '2.2', 'relu_2']JØ
 pkg.torch.onnx.stack_traceêFile "/usr/local/lib/python3.13/site-packages/torch/nn/modules/container.py", line 259, in forward
@@ -102,7 +102,7 @@
     input = module(input)
   File "/usr/local/lib/python3.13/site-packages/torch/nn/modules/activation.py", line 143, in forward
     return F.relu(input, inplace=self.inplace)
-‡
+∫
 relu_2
 
 3.0.weight
@@ -112,10 +112,10 @@
 auto_pad"NOTSET†*
 strides@@†*
 	dilations@@†*
-kernel_shape@@†J‰
-	namespace÷: torch.nn.modules.container.Sequential/3: torch.nn.modules.container.Sequential/3.1: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_3: aten._native_batch_norm_legit_no_training.defaultJV
-!pkg.onnxscript.rewriter.rule_name1FuseBatchNormIntoConv, RemoveOptionalBiasFromConvJ‘
-pkg.torch.onnx.class_hierarchy±['torch.nn.modules.container.Sequential', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jò
+kernel_shape@@†J—
+	namespace√: weed_model.WeedCNN/3: torch.nn.modules.container.Sequential/3.1: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_3: aten._native_batch_norm_legit_no_training.defaultJV
+!pkg.onnxscript.rewriter.rule_name1FuseBatchNormIntoConv, RemoveOptionalBiasFromConvJ¡
+pkg.torch.onnx.class_hierarchyû['weed_model.WeedCNN', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jò
 pkg.torch.onnx.fx_node˝%_native_batch_norm_legit_no_training_3 : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%conv2d_3, %p_3_1_weight, %p_3_1_bias, %b_3_1_running_mean, %b_3_1_running_var, 0.1, 1e-05), kwargs = {})JX
 pkg.torch.onnx.name_scopes:['', '3', '3.1', '_native_batch_norm_legit_no_training_3']Jò
 pkg.torch.onnx.stack_trace˘File "/usr/local/lib/python3.13/site-packages/torch/nn/modules/container.py", line 259, in forward
@@ -124,10 +124,10 @@
     input = module(input)
   File "/usr/local/lib/python3.13/site-packages/torch/nn/modules/batchnorm.py", line 210, in forward
     return F.batch_norm(
-Ô
-	getitem_9relu_3node_relu_3"ReluJû
-	namespaceê: torch.nn.modules.container.Sequential/3: torch.nn.modules.container.Sequential/3.2: torch.nn.modules.activation.ReLU/relu_3: aten.relu.defaultJÆ
-pkg.torch.onnx.class_hierarchyã['torch.nn.modules.container.Sequential', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Jà
+«
+	getitem_9relu_3node_relu_3"ReluJä
+	namespace}: weed_model.WeedCNN/3: torch.nn.modules.container.Sequential/3.2: torch.nn.modules.activation.ReLU/relu_3: aten.relu.defaultJö
+pkg.torch.onnx.class_hierarchyx['weed_model.WeedCNN', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Jà
 pkg.torch.onnx.fx_noden%relu_3 : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%getitem_9,), kwargs = {})J8
 pkg.torch.onnx.name_scopes['', '3', '3.2', 'relu_3']JØ
 pkg.torch.onnx.stack_traceêFile "/usr/local/lib/python3.13/site-packages/torch/nn/modules/container.py", line 259, in forward
@@ -136,7 +136,7 @@
     input = module(input)
   File "/usr/local/lib/python3.13/site-packages/torch/nn/modules/activation.py", line 143, in forward
     return F.relu(input, inplace=self.inplace)
-·
+ª
 relu_3
 
 4.0.weight
@@ -147,10 +147,10 @@ getitem_12node_Conv_118"Conv*
 auto_pad"NOTSET†*
 strides@@†*
 	dilations@@†*
-kernel_shape@@†J‰
-	namespace÷: torch.nn.modules.container.Sequential/4: torch.nn.modules.container.Sequential/4.1: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_4: aten._native_batch_norm_legit_no_training.defaultJV
-!pkg.onnxscript.rewriter.rule_name1FuseBatchNormIntoConv, RemoveOptionalBiasFromConvJ‘
-pkg.torch.onnx.class_hierarchy±['torch.nn.modules.container.Sequential', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jò
+kernel_shape@@†J—
+	namespace√: weed_model.WeedCNN/4: torch.nn.modules.container.Sequential/4.1: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_4: aten._native_batch_norm_legit_no_training.defaultJV
+!pkg.onnxscript.rewriter.rule_name1FuseBatchNormIntoConv, RemoveOptionalBiasFromConvJ¡
+pkg.torch.onnx.class_hierarchyû['weed_model.WeedCNN', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jò
 pkg.torch.onnx.fx_node˝%_native_batch_norm_legit_no_training_4 : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%conv2d_4, %p_4_1_weight, %p_4_1_bias, %b_4_1_running_mean, %b_4_1_running_var, 0.1, 1e-05), kwargs = {})JX
 pkg.torch.onnx.name_scopes:['', '4', '4.1', '_native_batch_norm_legit_no_training_4']Jò
 pkg.torch.onnx.stack_trace˘File "/usr/local/lib/python3.13/site-packages/torch/nn/modules/container.py", line 259, in forward
@@ -159,11 +159,11 @@ getitem_12node_Conv_118"Conv*
     input = module(input)
   File "/usr/local/lib/python3.13/site-packages/torch/nn/modules/batchnorm.py", line 210, in forward
     return F.batch_norm(
-Ò
+…
 
-getitem_12relu_4node_relu_4"ReluJû
-	namespaceê: torch.nn.modules.container.Sequential/4: torch.nn.modules.container.Sequential/4.2: torch.nn.modules.activation.ReLU/relu_4: aten.relu.defaultJÆ
-pkg.torch.onnx.class_hierarchyã['torch.nn.modules.container.Sequential', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Jâ
+getitem_12relu_4node_relu_4"ReluJä
+	namespace}: weed_model.WeedCNN/4: torch.nn.modules.container.Sequential/4.2: torch.nn.modules.activation.ReLU/relu_4: aten.relu.defaultJö
+pkg.torch.onnx.class_hierarchyx['weed_model.WeedCNN', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Jâ
 pkg.torch.onnx.fx_nodeo%relu_4 : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%getitem_12,), kwargs = {})J8
 pkg.torch.onnx.name_scopes['', '4', '4.2', 'relu_4']JØ
 pkg.torch.onnx.stack_traceêFile "/usr/local/lib/python3.13/site-packages/torch/nn/modules/container.py", line 259, in forward
@@ -172,7 +172,7 @@ getitem_12relu_4node_relu_4"ReluJû
     input = module(input)
   File "/usr/local/lib/python3.13/site-packages/torch/nn/modules/activation.py", line 143, in forward
     return F.relu(input, inplace=self.inplace)
-·
+ª
 relu_4
 
 5.0.weight
@@ -183,10 +183,10 @@ getitem_15node_Conv_120"Conv*
 auto_pad"NOTSET†*
 strides@@†*
 	dilations@@†*
-kernel_shape@@†J‰
-	namespace÷: torch.nn.modules.container.Sequential/5: torch.nn.modules.container.Sequential/5.1: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_5: aten._native_batch_norm_legit_no_training.defaultJV
-!pkg.onnxscript.rewriter.rule_name1FuseBatchNormIntoConv, RemoveOptionalBiasFromConvJ‘
-pkg.torch.onnx.class_hierarchy±['torch.nn.modules.container.Sequential', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jò
+kernel_shape@@†J—
+	namespace√: weed_model.WeedCNN/5: torch.nn.modules.container.Sequential/5.1: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_5: aten._native_batch_norm_legit_no_training.defaultJV
+!pkg.onnxscript.rewriter.rule_name1FuseBatchNormIntoConv, RemoveOptionalBiasFromConvJ¡
+pkg.torch.onnx.class_hierarchyû['weed_model.WeedCNN', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jò
 pkg.torch.onnx.fx_node˝%_native_batch_norm_legit_no_training_5 : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%conv2d_5, %p_5_1_weight, %p_5_1_bias, %b_5_1_running_mean, %b_5_1_running_var, 0.1, 1e-05), kwargs = {})JX
 pkg.torch.onnx.name_scopes:['', '5', '5.1', '_native_batch_norm_legit_no_training_5']Jò
 pkg.torch.onnx.stack_trace˘File "/usr/local/lib/python3.13/site-packages/torch/nn/modules/container.py", line 259, in forward
@@ -195,11 +195,11 @@ getitem_15node_Conv_120"Conv*
     input = module(input)
   File "/usr/local/lib/python3.13/site-packages/torch/nn/modules/batchnorm.py", line 210, in forward
     return F.batch_norm(
-Ò
+…
 
-getitem_15relu_5node_relu_5"ReluJû
-	namespaceê: torch.nn.modules.container.Sequential/5: torch.nn.modules.container.Sequential/5.2: torch.nn.modules.activation.ReLU/relu_5: aten.relu.defaultJÆ
-pkg.torch.onnx.class_hierarchyã['torch.nn.modules.container.Sequential', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Jâ
+getitem_15relu_5node_relu_5"ReluJä
+	namespace}: weed_model.WeedCNN/5: torch.nn.modules.container.Sequential/5.2: torch.nn.modules.activation.ReLU/relu_5: aten.relu.defaultJö
+pkg.torch.onnx.class_hierarchyx['weed_model.WeedCNN', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Jâ
 pkg.torch.onnx.fx_nodeo%relu_5 : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%getitem_15,), kwargs = {})J8
 pkg.torch.onnx.name_scopes['', '5', '5.2', 'relu_5']JØ
 pkg.torch.onnx.stack_traceêFile "/usr/local/lib/python3.13/site-packages/torch/nn/modules/container.py", line 259, in forward
@@ -208,7 +208,7 @@ getitem_15relu_5node_relu_5"ReluJû
     input = module(input)
   File "/usr/local/lib/python3.13/site-packages/torch/nn/modules/activation.py", line 143, in forward
     return F.relu(input, inplace=self.inplace)
-·
+ª
 relu_5
 
 6.0.weight
@@ -219,10 +219,10 @@ getitem_18node_Conv_122"Conv*
 auto_pad"NOTSET†*
 strides@@†*
 	dilations@@†*
-kernel_shape@@†J‰
-	namespace÷: torch.nn.modules.container.Sequential/6: torch.nn.modules.container.Sequential/6.1: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_6: aten._native_batch_norm_legit_no_training.defaultJV
-!pkg.onnxscript.rewriter.rule_name1FuseBatchNormIntoConv, RemoveOptionalBiasFromConvJ‘
-pkg.torch.onnx.class_hierarchy±['torch.nn.modules.container.Sequential', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jò
+kernel_shape@@†J—
+	namespace√: weed_model.WeedCNN/6: torch.nn.modules.container.Sequential/6.1: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_6: aten._native_batch_norm_legit_no_training.defaultJV
+!pkg.onnxscript.rewriter.rule_name1FuseBatchNormIntoConv, RemoveOptionalBiasFromConvJ¡
+pkg.torch.onnx.class_hierarchyû['weed_model.WeedCNN', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jò
 pkg.torch.onnx.fx_node˝%_native_batch_norm_legit_no_training_6 : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%conv2d_6, %p_6_1_weight, %p_6_1_bias, %b_6_1_running_mean, %b_6_1_running_var, 0.1, 1e-05), kwargs = {})JX
 pkg.torch.onnx.name_scopes:['', '6', '6.1', '_native_batch_norm_legit_no_training_6']Jò
 pkg.torch.onnx.stack_trace˘File "/usr/local/lib/python3.13/site-packages/torch/nn/modules/container.py", line 259, in forward
@@ -231,11 +231,11 @@ getitem_18node_Conv_122"Conv*
     input = module(input)
   File "/usr/local/lib/python3.13/site-packages/torch/nn/modules/batchnorm.py", line 210, in forward
     return F.batch_norm(
-Ò
+…
 
-getitem_18relu_6node_relu_6"ReluJû
-	namespaceê: torch.nn.modules.container.Sequential/6: torch.nn.modules.container.Sequential/6.2: torch.nn.modules.activation.ReLU/relu_6: aten.relu.defaultJÆ
-pkg.torch.onnx.class_hierarchyã['torch.nn.modules.container.Sequential', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Jâ
+getitem_18relu_6node_relu_6"ReluJä
+	namespace}: weed_model.WeedCNN/6: torch.nn.modules.container.Sequential/6.2: torch.nn.modules.activation.ReLU/relu_6: aten.relu.defaultJö
+pkg.torch.onnx.class_hierarchyx['weed_model.WeedCNN', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Jâ
 pkg.torch.onnx.fx_nodeo%relu_6 : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%getitem_18,), kwargs = {})J8
 pkg.torch.onnx.name_scopes['', '6', '6.2', 'relu_6']JØ
 pkg.torch.onnx.stack_traceêFile "/usr/local/lib/python3.13/site-packages/torch/nn/modules/container.py", line 259, in forward
@@ -244,43 +244,43 @@ getitem_18relu_6node_relu_6"ReluJû
     input = module(input)
   File "/usr/local/lib/python3.13/site-packages/torch/nn/modules/activation.py", line 143, in forward
     return F.relu(input, inplace=self.inplace)
-ﬁ
+∑
 relu_6
 val_83mean	node_mean"
 ReduceMean*
 noop_with_empty_axes †*
-keepdims†Jv
-	namespacei: torch.nn.modules.container.Sequential/7: torch.nn.modules.pooling.AdaptiveAvgPool2d/mean: aten.mean.dimJä
-pkg.torch.onnx.class_hierarchyh['torch.nn.modules.container.Sequential', 'torch.nn.modules.pooling.AdaptiveAvgPool2d', 'aten.mean.dim']Jé
+keepdims†Jc
+	namespaceV: weed_model.WeedCNN/7: torch.nn.modules.pooling.AdaptiveAvgPool2d/mean: aten.mean.dimJw
+pkg.torch.onnx.class_hierarchyU['weed_model.WeedCNN', 'torch.nn.modules.pooling.AdaptiveAvgPool2d', 'aten.mean.dim']Jé
 pkg.torch.onnx.fx_nodet%mean : [num_users=1] = call_function[target=torch.ops.aten.mean.dim](args = (%relu_6, [-1, -2], True), kwargs = {})J/
 pkg.torch.onnx.name_scopes['', '7', 'mean']Jπ
 pkg.torch.onnx.stack_traceöFile "/usr/local/lib/python3.13/site-packages/torch/nn/modules/container.py", line 259, in forward
     input = module(input)
   File "/usr/local/lib/python3.13/site-packages/torch/nn/modules/pooling.py", line 1514, in forward
     return F.adaptive_avg_pool2d(input, self.output_size)
-˚
+‘
 mean
 val_88viewnode_Reshape_125"Reshape*
-	allowzero†Jp
-	namespacec: torch.nn.modules.container.Sequential/8: torch.nn.modules.flatten.Flatten/view: aten.view.defaultJ<
-!pkg.onnxscript.rewriter.rule_nameMaterializeReshapeShapeJÑ
-pkg.torch.onnx.class_hierarchyb['torch.nn.modules.container.Sequential', 'torch.nn.modules.flatten.Flatten', 'aten.view.default']Jò
+	allowzero†J]
+	namespaceP: weed_model.WeedCNN/8: torch.nn.modules.flatten.Flatten/view: aten.view.defaultJ<
+!pkg.onnxscript.rewriter.rule_nameMaterializeReshapeShapeJq
+pkg.torch.onnx.class_hierarchyO['weed_model.WeedCNN', 'torch.nn.modules.flatten.Flatten', 'aten.view.default']Jò
 pkg.torch.onnx.fx_node~%view : [num_users=1] = call_function[target=torch.ops.aten.view.default](args = (%mean, [%sym_size_int_1, 256]), kwargs = {})J/
 pkg.torch.onnx.name_scopes['', '8', 'view']J¥
 pkg.torch.onnx.stack_traceïFile "/usr/local/lib/python3.13/site-packages/torch/nn/modules/container.py", line 259, in forward
     input = module(input)
   File "/usr/local/lib/python3.13/site-packages/torch/nn/modules/flatten.py", line 55, in forward
     return input.flatten(self.start_dim, self.end_dim)
-Û
+Ã
 view
 9.weight
 9.biaslogitsnode_linear"Gemm*
 beta  Ä?†*
 transB†*
 alpha  Ä?†*
-transA †Jr
-	namespacee: torch.nn.modules.container.Sequential/9: torch.nn.modules.linear.Linear/linear: aten.linear.defaultJÑ
-pkg.torch.onnx.class_hierarchyb['torch.nn.modules.container.Sequential', 'torch.nn.modules.linear.Linear', 'aten.linear.default']Jù
+transA †J_
+	namespaceR: weed_model.WeedCNN/9: torch.nn.modules.linear.Linear/linear: aten.linear.defaultJq
+pkg.torch.onnx.class_hierarchyO['weed_model.WeedCNN', 'torch.nn.modules.linear.Linear', 'aten.linear.default']Jù
 pkg.torch.onnx.fx_nodeÇ%linear : [num_users=1] = call_function[target=torch.ops.aten.linear.default](args = (%view, %p_9_weight, %p_9_bias), kwargs = {})J1
 pkg.torch.onnx.name_scopes['', '9', 'linear']J∞
 pkg.torch.onnx.stack_traceëFile "/usr/local/lib/python3.13/site-packages/torch/nn/modules/container.py", line 259, in forward

@@ -230,75 +230,168 @@ Two observations are important. **Outliers**: a few very large values stretch th
 - 📖 [Nagel et al.: “A White Paper on Neural Network Quantization”](https://arxiv.org/abs/2106.08295) – section 3 covers range setting, outliers and calibration
 :::
 
-## Details: range, granularity, calibration
+## Symmetric or asymmetric?
+
+```{python}
+#| fig-align: center
+schema_fig(L)
+```
+
+- **Weights** lie around 0 → **symmetric** with $z = 0$: $\hat x = s\,q$, simpler to compute
+- **Activations after ReLU** are never negative → **asymmetric**: all levels lie where there are values
+- ➜ Each tensor gets its **own** values for $s$ and $z$ – a network is **not uniformly** quantised
+
+::: {.vertiefung}
+The figure shows three cases with only 3 bits so that the individual levels are visible; in practice it is usually 8 bits, the principle is the same.
+
+**Left:** the weights of a layer are usually distributed roughly symmetrically around zero. A symmetric grid with levels −3 … 3 covers them well, and with the zero point $z = 0$ the computation becomes simpler: $\hat x = s \cdot q$, the zero point never has to be subtracted.
+
+**Middle:** activations after a ReLU are never negative – many are exactly 0, the rest are positive. A symmetric grid ranges from $-\max$ to $+\max$; half of the levels lie in the grey area where there are no values at all. Only the levels 0 … 3 remain for the actual values.
+
+**Right:** the asymmetric grid places all 8 levels in the range from 0 to the maximum. The step size $s$ halves, so every value is represented twice as precisely – without an additional bit. The zero point $z$ states which level corresponds to the real 0; here it is level 0 because the range starts exactly at 0.
+
+Because weights and activations are different tensors, each gets the scheme that suits it. In the same layer, the weights are typically quantised symmetrically and the input activations asymmetrically. A quantised network is therefore not a “network with one grid” but a collection of many grids – the next slide takes this one step further.
+:::
+
+## Per tensor or per channel?
+
+```{python}
+#| fig-align: center
+kanal_fig(L)
+```
 
 :::: {.columns}
-::: {.column width="50%"}
-**Symmetric or asymmetric?**
-
-- Weights: distributed around 0 → **symmetric** ($z = 0$, simpler to compute)
-- Activations after ReLU: only ≥ 0 → **asymmetric** with a zero point
-
-**Granularity**
-
-- **per tensor**: one $s$ for the whole layer
-- **per channel**: one $s$ per output channel → more accurate, standard for weights
+::: {.column width="52%"}
+- **per tensor:** one $s$ for the whole layer → the largest filter sets the grid, small filters fall onto 1–2 levels
+- **per channel:** one $s$ per filter → all use the grid; **standard for weights**
 :::
-::: {.column width="50%"}
-**Calibration**
+::: {.column width="48%"}
+$$y_j \approx s_{w,j}\, s_x \sum_i q_{w,ji}\, q_{x,i}$$
 
-- Weights are known – activations depend on the **input data**
-- Determine activation ranges with a few hundred **representative images**
-- Calibration images from all conditions: fields, light, growth stages
-
-⚠️ Calibrating only with images from the sunny test field → problems with back light
+$s_{w,j}$ depends only on filter $j$ → **in front of the sum**, the sum runs in integers. Activations mostly **per tensor**.
 :::
 ::::
 
 ::: {.vertiefung}
-For **weights**, the range is known exactly after training. They are usually distributed symmetrically around zero, so symmetric quantisation is used. Because different output channels of a layer can have very different ranges, each channel gets its own scale factor (**per channel**). This costs almost nothing and noticeably improves accuracy.
+A convolutional layer has many filters (output channels), and their weights can differ greatly in size. The figure shows four filters of one layer, again with 3 bits.
 
-For **activations** – the intermediate results during computation – the range depends on the input. In **static** quantisation you therefore pass a few hundred typical images through the network beforehand and measure the ranges (**calibration**). These images must cover the operating conditions: if you calibrate only with bright images, the ranges will be wrong for dark or high-contrast scenes. In **dynamic** quantisation the activation ranges are determined anew for each input during inference – this needs no calibration but costs some compute time and is used mainly for language models.
+**Left – per tensor:** the whole layer shares one grid. Its step size is set by the largest weight, i.e. by filter 2. Filter 1 has only small weights; almost all of them end up on the same level 0 – after quantisation the filter is practically deleted. It is the same effect as with the outliers in the widget: a large value range makes the grid coarse for everyone.
+
+**Right – per channel:** each filter gets its own scale factor $s_{w,j}$, its grid adapts to its value range, and all filters use (almost) all levels. Only one additional factor per filter has to be stored – negligible compared with hundreds of thousands of weights.
+
+**Why only for weights?** An output $y_j$ of a layer is the sum $\sum_i w_{ji} x_i$. With quantised values this becomes $\sum_i s_{w,j} q_{w,ji} \cdot s_x q_{x,i}$. Because $s_{w,j}$ and $s_x$ do not depend on the summation index $i$, they can be pulled in front of the sum: the sum itself runs entirely in fast integer operations, and at the end it is multiplied once by $s_{w,j} \cdot s_x$. If each input $x_i$ had its own factor, this would no longer work – every term would have to be converted individually. That is why weights are quantised per channel, but activations per tensor.
+
+**Mixed precision.** You can even exclude individual layers from quantisation entirely. The first and the last layer often stay in FP16 or FP32 because small errors have a particularly strong effect there. The tools offer lists of nodes or operators that are not quantised.
+:::
+
+## Calibration: value ranges of the activations
+
+:::: {.columns}
+::: {.column width="52%"}
+```{python}
+kalib_fig(L)
+```
+:::
+::: {.column width="48%"}
+- Weights are **known** after training
+- Activations depend on the **input data**
+- **Calibration:** pass a few hundred **representative images** through the network, measure the value ranges
+- Images from all conditions: fields, light, growth stages
+
+⚠️ Calibrated only on the sunny test field → with backlight many values are **clipped**
+:::
+::::
+
+::: {.vertiefung}
+For **weights**, the range is known exactly after training – it can simply be read off. For **activations**, the intermediate results during computation, it depends on the input: a dark image produces different values than a bright one. In **static** quantisation you therefore pass a few hundred typical images through the network beforehand and measure the range in which the activations of each layer lie (**calibration**). These ranges are written into the model permanently.
+
+The figure (schematic) shows what goes wrong if the calibration images are not representative. Calibration used only images from the sunny test field (blue); the orange range is the result. In operation there is backlight, and the activations become larger (purple). Everything to the right of the orange line is set to the outermost level – the network no longer “sees” these differences, and detection gets worse. The calibration images must therefore cover the operating conditions: different fields, lighting, growth stages, cameras. Good tools also do not simply choose the range as minimum and maximum, but so that single outliers do not stretch it unnecessarily (e.g. via percentiles or the smallest error).
+
+In **dynamic** quantisation the activation ranges are determined anew for each input during inference. This needs no calibration but costs compute time on every call and is used mainly for language models – the onnxruntime tutorial shows that it can even make a CNN slower.
 
 **Further learning**
 
 - 🌐 [ONNX Runtime: “Quantize ONNX Models”](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html) – static vs. dynamic quantisation, calibration, per channel
+- 📖 [Nagel et al.: “A White Paper on Neural Network Quantization”](https://arxiv.org/abs/2106.08295) – section 2 on granularity and symmetric/asymmetric quantisation, section 3 on calibration
+- 🛠 [onnxruntime tutorial, step 5](../tutorials/onnxruntime/onnxruntime.en.html) – static quantisation with your own calibration images
+:::
+
+## PTQ: quantising after training
+
+```{python}
+#| fig-align: center
+ptq_fig(L)
+```
+
+- **Choose the range:** min/max is sensitive to outliers → better a percentile or the smallest error
+- **Bias correction:** compensates the shift caused by rounding the weights
+- **AdaRound:** decides for each weight whether to round up or down
+- **INT8** usually close to FP32; language models: own methods (GPTQ, AWQ) down to 4 bits
+
+::: {.vertiefung}
+**Post-training quantization** (PTQ) quantises a fully trained model without training it again. The figure shows the procedure. All you need is the model and a small set of typical inputs – a few hundred to a thousand images, **without labels**, because no errors against the correct answer are computed; only value ranges are measured.
+
+**① Measure ranges.** The calibration images are passed through the network, and for each layer the values taken by the activations are recorded (slide “Calibration”). The ranges of the weights can be read off directly.
+
+**② Choose the range.** The simplest approach takes minimum and maximum. A single outlier then stretches the whole grid – as seen in the widget. It is better to choose the range somewhat narrower: for example so that 99.99 % of the values fit (percentile), or so that the mean squared error between original and quantised value is smallest. TensorRT also offers calibration based on the entropy of the distribution. The tools have settings for this; which fits best is again shown only by measuring.
+
+**③ Fine-tuning.** Advanced PTQ methods get even more out without training [@nagel2021whitepaper]. **Bias correction** exploits the fact that the rounding error of the weights can shift the outputs of a layer on average; this shift is measured and subtracted from the bias. **AdaRound** (*adaptive rounding*) asks whether “round to the nearest level” is optimal at all: it decides for each weight whether to round up or down so that the output of the layer deviates as little as possible from the original – with the same unlabelled images. Add to this the choice of granularity (per channel) and excluding sensitive layers.
+
+**Afterwards:** re-measure the INT8 model on validation data – not only the overall accuracy but the recall per class; a weed that is missed more often after quantisation hardly shows up in the overall accuracy. At 8 bits, PTQ is close to the floating-point model in most cases. For large language models there are dedicated PTQ methods such as GPTQ or AWQ that bring the weights down to 4 bits while keeping the error of the outputs small layer by layer.
+:::
+
+## QAT: simulating rounding during training
+
+```{python}
+#| fig-align: center
+ste_fig(L)
+```
+
+- **Fake quantisation** steps are inserted into the network: quantise and convert straight back – computing stays in FP32, but with rounded values
+- Rounding has derivative 0 almost everywhere → **straight-through estimator** (STE): in the backward pass pretend it is not there
+- Start from the trained FP32 model, **fine-tune**: few epochs, small learning rate, **labelled** data
+
+::: {.vertiefung}
+In **quantization-aware training** (QAT) the network learns to live with the rounding error. To do so, artificial quantisation steps are inserted before the weights and activations (*fake quantisation*): a value is rounded onto the grid and immediately converted back into a floating-point number, $\hat x = s \cdot (\operatorname{round}(x/s + z) - z)$. Computation still happens in FP32, but every layer already sees the rounded values it will later get on the hardware. The figure on the left shows the resulting staircase.
+
+**The learning problem.** Training needs gradients: how does the error change if a weight changes slightly? The staircase, however, is flat almost everywhere – its derivative is 0, only at the jumps is it infinite (middle). With this derivative no gradient would reach any weight, and the network would learn nothing.
+
+**The solution: straight-through estimator.** In the backward pass one pretends there is no rounding and passes the gradient through unchanged (derivative 1, right). Only values outside the value range, which are clipped, get gradient 0. Forward, the computation uses the rounding; backward, the identity. Mathematically this is an approximation, but in practice it works well: the weights move so that the network performs as well as possible despite rounding – for example away from the midpoints between two levels. Many tools also learn the scales $s$ themselves.
+
+**In practice.** You do not train from scratch but start from the finished FP32 model and fine-tune for a few epochs with a small learning rate [@nagel2021whitepaper]. This needs the training data **with labels**, a GPU and time – considerably more effort than PTQ. Batch normalisation is folded into the convolution weights beforehand so that training sees the same weights as the hardware later. QAT pays off when PTQ costs too much accuracy: for very small, compact networks, at 4 bits and below, or when one class is recognised considerably worse after PTQ.
 :::
 
 ## PTQ or QAT?
 
-:::: {.columns}
-::: {.column width="50%"}
-**Post-Training Quantization (PTQ)**
+| | **PTQ** | **QAT** |
+|:-------|:--------------|:--------------|
+| Data | 100–1000 images, **without labels** | training data **with labels** |
+| Effort | minutes, no training | fine-tuning: hours, GPU |
+| INT8 | usually close to FP32 | close to FP32 |
+| 4 bits and below | often clear losses | usually clearly better than PTQ |
+| Tools (examples) | ONNX Runtime, TensorRT, OpenVINO/NNCF | PyTorch (torchao), NNCF, TensorFlow Model Optimization |
 
-- finished model + calibration data → quantised model
-- minutes instead of hours, **no labels** needed
-- for **INT8** usually close to FP32
-- first step in practice
-:::
-::: {.column width="50%"}
-**Quantization-Aware Training (QAT)**
+: {.striped .spick}
 
-- quantisation is **simulated** during training (“fake quantization”)
-- the network learns to cope with the rounding error
-- needs training data and compute time
-- when PTQ loses too much or for **≤ 4 bits**
-:::
-::::
-
-::: {.fragment}
-**Procedure:** FP16 → INT8 PTQ → re-measure (recall!) → only if necessary: QAT
-:::
+```{python}
+#| fig-align: center
+qat_weg_fig(L)
+```
 
 ::: {.vertiefung}
-There are two routes to a quantised model. In **post-training quantization** you take the fully trained model, calibrate the ranges with a small set of images and convert the weights. This takes minutes, needs no labelled data and, according to @nagel2021whitepaper, reaches accuracy close to the floating-point model at 8 bits in most cases.
+The table compares the two routes. PTQ is fast, needs no labelled data and is sufficient for INT8 in most cases. QAT costs a fine-tuning run but gets considerably more out at low bit widths.
 
-In **quantization-aware training** you insert artificial quantisation steps into the network during training (or a short fine-tuning): in the forward pass values are rounded, in the backward pass the gradients are treated as if there were no rounding (*straight-through estimator*). The weights thus learn to be robust to the rounding error. This pays off when PTQ costs too much accuracy – typically for very small networks or at 4 bits and below.
+This leads to a step-by-step procedure (figure) in which effort only increases when necessary. Start with **INT8 PTQ** per channel and good calibration data and re-measure – with the metrics from chapter 6, per class and per field. If the result is good enough, you are done. If not, first improve the PTQ: more representative calibration images, a different range choice and, above all, a **sensitivity analysis** – quantise the layers one at a time and see which costs the most accuracy; these stay in FP16 (mixed precision). Only if that is not enough either does **QAT** follow. @nagel2021whitepaper recommend this procedure as well.
+
+What matters is the link to the application: for spot spraying, the main thing is that weeds are not missed. A model that loses 0.5 percentage points of overall accuracy after quantisation can still be unusable if the loss lies precisely in the recall of a rare weed species.
 
 **Further learning**
 
 - 📖 [Nagel et al.: “A White Paper on Neural Network Quantization”](https://arxiv.org/abs/2106.08295) – sections 3 (PTQ) and 4 (QAT) with recommended pipelines
+- 📖 [Jacob et al.: “Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference”](https://arxiv.org/abs/1712.05877) – the foundational paper on INT8 and quantisation-aware training
 - 🌐 [OpenVINO / NNCF: “Model Optimization Guide”](https://docs.openvino.ai/nncf) – PTQ and QAT in one tool
+- 🛠 [onnxruntime tutorial](../tutorials/onnxruntime/onnxruntime.en.html) – PTQ to try out
+- 🛠 [PyTorch quantisation tutorial](../tutorials/pytorch/pytorch.en.html) – PTQ and QAT at 3 bits compared directly
 :::
 
 ## Quantisation in practice
@@ -309,9 +402,11 @@ from ultralytics import YOLO
 model = YOLO("best.pt")
 model.export(format="engine", quantize=8, data="weeds.yaml")   # 16 = FP16
 
-# PyTorch (torchao): weights of linear layers to INT8
-from torchao.quantization import quantize_, Int8WeightOnlyConfig
-quantize_(model, Int8WeightOnlyConfig())
+# PyTorch (torchao, PT2E): static, weights per channel, with calibration – the route for CNNs
+graph = torch.export.export(model, example).module()
+prepared = prepare_pt2e(graph, X86InductorQuantizer().set_global(config))
+for images in calibration_data: prepared(images)               # measure value ranges
+model_int8 = torch.compile(convert_pt2e(prepared))             # real INT8 kernels
 
 # ONNX Runtime: static quantisation, calibration images via a CalibrationDataReader
 from onnxruntime.quantization import quantize_static
@@ -320,8 +415,10 @@ quantize_static("model.onnx", "model_int8.onnx", calibration_data)   # CNNs: sta
 
 ⚠️ Afterwards **always** re-measure with the metrics from Chapter 6 on the validation data – per class and per field
 
+🛠 Hands-on: [PyTorch quantisation tutorial](../tutorials/pytorch/pytorch.en.html) (PTQ, `torch.compile`, QAT at 3 bits) · [onnxruntime tutorial](../tutorials/onnxruntime/onnxruntime.en.html)
+
 ::: {.vertiefung}
-In practice you rarely program quantisation yourself. The tools of the respective platform do it: Ultralytics exports YOLO models directly as quantised TensorRT, OpenVINO or LiteRT models with one argument and uses the given data for calibration. In PyTorch, quantisation has moved to the **torchao** library; the older functions under `torch.ao.quantization` are being phased out. ONNX Runtime provides its own functions for static and dynamic quantisation of ONNX models. For CNNs the documentation recommends the static variant with calibration data, for transformers and RNNs the dynamic one – the onnxruntime tutorial shows that dynamic quantisation can even make a CNN slower.
+In practice you rarely program quantisation yourself. The tools of the respective platform do it: Ultralytics exports YOLO models directly as quantised TensorRT, OpenVINO or LiteRT models with one argument and uses the given data for calibration. In PyTorch, quantisation has moved to the **torchao** library; the older functions under `torch.ao.quantization` are being phased out. torchao offers two routes: `quantize_` quantises the weights of linear layers and is intended for language models – for a CNN almost everything would stay in FP32. For CNNs there is **PT2E**: `torch.export` captures the whole network as a graph, a quantizer for the target hardware (here x86) specifies that weights are quantised symmetrically per channel and activations asymmetrically, `prepare_pt2e` inserts observers, the calibration images provide the value ranges, and `convert_pt2e` produces the quantised model. It only becomes fast when a compiler such as `torch.compile` turns it into real INT8 operations. How this works in detail – with measurements, and with QAT when PTQ is no longer enough at 3 bits – is shown in the PyTorch quantisation tutorial. ONNX Runtime provides its own functions for static and dynamic quantisation of ONNX models. For CNNs the documentation recommends the static variant with calibration data, for transformers and RNNs the dynamic one – the onnxruntime tutorial shows that dynamic quantisation can even make a CNN slower.
 
 The most important step comes afterwards: **re-measure**. A quantised model can be just as good on average but considerably worse for a rare class or under difficult conditions. You therefore compare recall, precision or mAP before and after quantisation – per class and separately for different fields, as discussed in Chapter 6. The code examples show the state of the tools at the end of 2026; argument names change occasionally – when in doubt, the linked documentation applies.
 
@@ -330,6 +427,7 @@ The most important step comes afterwards: **re-measure**. A quantised model can 
 - 🌐 [Ultralytics: “Model Export”](https://docs.ultralytics.com/modes/export/) – export formats and quantisation options for YOLO
 - 🌐 [torchao documentation](https://docs.pytorch.org/ao/stable/index.html) – quantisation and sparsity in PyTorch
 - 🌐 [ONNX Runtime: “Quantize ONNX Models”](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html)
+- 🛠 [PyTorch quantisation tutorial](../tutorials/pytorch/pytorch.en.html) – PTQ with PT2E, `torch.compile`, QAT, hands-on
 - 🛠 [onnxruntime tutorial](../tutorials/onnxruntime/onnxruntime.en.html) – run a model, measure latency, quantise statically and dynamically, hands-on
 :::
 

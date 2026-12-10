@@ -295,6 +295,7 @@ Check before handing over:
   (`*.py` German, `*_en.py` English – German/English identifiers like the slides). Shared model and data in `tutorials/daten/`
   (own files only, English file names so both languages use the same files; `daten/erzeuge_modell.py` regenerates them, needs PyTorch).
   `index.html` lists the tutorials (array `TUT`), `tutorial.css` styles the pages, `tutor.html` loads the AI tutor in course mode.
+  The PyTorch tutorial's download scripts are generated from its code cells: `python pytorch/skript_aus_qmd.py`.
 - Every tutorial has the same structure: navigation line (all tutorials, slides, study notes, other language), *Steckbrief*
   (goal, duration, prerequisites, “tested with” – filled in automatically from the library versions), scenario, preparation with
   downloads, numbered steps (`## [N]{.schritt} …`) with checkpoints (`callout-tip`), at least one `.aufgabe` for the lecture,

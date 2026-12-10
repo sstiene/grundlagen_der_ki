@@ -2350,7 +2350,7 @@ transform: translateX(105%); transition: transform .3s ease; font: 16px/1.5 Aria
 <p><strong>Prerequisites</strong></p>
 <p>Python environment as in sheet 1 (<a href="../../lernpfade/modul.html?m=umgebung&amp;lang=en">learning-path module</a>); slides 11.2 (quantisation), 11.4 (tool chain) and 11.6 (measuring)</p>
 <p><strong>Tested with</strong></p>
-<p>Python 3.13.18, onnxruntime 1.29.0, numpy 2.5.3, Pillow 13.0.0 · 2026-12-09 · server with 2 CPU cores</p>
+<p>Python 3.13.18, onnxruntime 1.29.0, numpy 2.5.3, Pillow 13.0.0 · 2026-12-10 · server with 2 CPU cores</p>
 </div>
 <p><strong>The scenario.</strong> A camera on the spray boom delivers image patches of 96 × 96 pixels. A small CNN decides for each patch: <em>crop</em> or <em>weed</em>. The nozzle only opens for weeds. At 12 km/h and 0.5 m between camera and nozzle, the network gets perhaps 50–60 ms – and one camera image contains many such patches (<a href="../../kapitel11/kapitel11.en.html#/the-time-budget-in-spot-spraying">slide “The time budget in spot spraying”</a>). The model has already been trained and is available as an ONNX file. Your job: run it outside PyTorch, measure whether it is fast enough, and shrink it for an edge device.</p>
 <div class="callout callout-style-default callout-note callout-titled">
@@ -2378,7 +2378,7 @@ transform: translateX(105%); transition: transform .3s ease; font: 16px/1.5 Aria
 <section id="load-and-inspect-the-model" class="level2">
 <h2 class="anchored" data-anchor-id="load-and-inspect-the-model"><span class="schritt">1</span> Load and inspect the model</h2>
 <p>An <code>InferenceSession</code> loads the model and prepares it for execution. With <code>providers</code> you choose <em>what</em> it runs on – here the CPU.</p>
-<div id="84155656" class="cell" data-execution_count="2">
+<div id="8f70bb74" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> json</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> onnxruntime <span class="im">as</span> ort</span>
@@ -2423,7 +2423,7 @@ Version: 1.0.0 · classes: [&#39;crop&#39;, &#39;weed&#39;]</code></pre>
 </figure>
 </div>
 <p>The model does not compute with an image but with a tensor. The <strong>pre-processing</strong> must match training exactly: size 96 × 96, RGB, values divided by 255, axes in the order channel–height–width, with the batch axis in front.</p>
-<div id="a298f331" class="cell" data-execution_count="3">
+<div id="20c29a34" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> PIL <span class="im">import</span> Image</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> preprocess(img: Image.Image) <span class="op">-&gt;</span> np.ndarray:</span>
@@ -2458,7 +2458,7 @@ Prediction: weed (98.4%)</code></pre>
 </div>
 <div class="callout-body-container callout-body">
 <p>NumPy computes with <code>float64</code> by default. onnxruntime does not convert automatically:</p>
-<div id="1e714d42" class="cell" data-execution_count="4">
+<div id="00060bdf" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>session.run(<span class="va">None</span>, {<span class="st">&quot;image&quot;</span>: x.astype(np.float64)})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-error">
 <div class="ansi-escaped-output">
@@ -2485,7 +2485,7 @@ Prediction: weed (98.4%)</code></pre>
 <section id="accuracy-on-the-test-data" class="level2">
 <h2 class="anchored" data-anchor-id="accuracy-on-the-test-data"><span class="schritt">3</span> Accuracy on the test data</h2>
 <p>Because the batch axis is variable, you can send all 200 test images through the model at once:</p>
-<div id="5e22bc7b" class="cell" data-execution_count="5">
+<div id="f32c85c9" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>data <span class="op">=</span> np.load(<span class="st">&quot;test.npz&quot;</span>)</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co"># images: uint8 [200, 96, 96, 3] -&gt; float32 [200, 3, 96, 96]; labels: 0 = crop, 1 = weed</span></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> data[<span class="st">&quot;images&quot;</span>].astype(np.float32).transpose(<span class="dv">0</span>, <span class="dv">3</span>, <span class="dv">1</span>, <span class="dv">2</span>) <span class="op">/</span> <span class="fl">255.0</span></span>
@@ -2514,7 +2514,7 @@ Prediction: weed (98.4%)</code></pre>
 <section id="measure-latency-properly" class="level2">
 <h2 class="anchored" data-anchor-id="measure-latency-properly"><span class="schritt">4</span> Measure latency properly</h2>
 <p>A single call timed with <code>time.time()</code> says little (<a href="../../kapitel11/kapitel11.en.html#/measuring-latency-correctly">slide “Measuring latency correctly”</a>). The right way: <strong>warm up</strong> first (the first call allocates memory and is slow), then time <strong>many runs</strong> with a precise clock and report <strong>median and p95</strong> – not the mean, because single outliers distort it.</p>
-<div id="b5d2dfe0" class="cell" data-execution_count="6">
+<div id="cabaff2a" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> measure(session, x, n<span class="op">=</span><span class="dv">200</span>, warmup<span class="op">=</span><span class="dv">20</span>):</span>
@@ -2531,23 +2531,23 @@ Prediction: weed (98.4%)</code></pre>
 <span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>med, p95 <span class="op">=</span> measure(session, X[:<span class="dv">1</span>])</span>
 <span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;FP32, 1 image: median </span><span class="sc">{</span>med<span class="sc">:.2f}</span><span class="ss"> ms, p95 </span><span class="sc">{</span>p95<span class="sc">:.2f}</span><span class="ss"> ms&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>FP32, 1 image: median 1.44 ms, p95 3.04 ms</code></pre>
+<pre><code>FP32, 1 image: median 1.40 ms, p95 1.71 ms</code></pre>
 </div>
 </div>
 <p><strong>Latency or throughput?</strong> If you send several images together, one call takes longer, but each individual image <em>can</em> become cheaper (<a href="../../kapitel11/kapitel11.en.html#/latency-or-throughput">slide “Latency or throughput?”</a>):</p>
-<div id="73e9cd5d" class="cell" data-execution_count="7">
+<div id="f85db009" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> b <span class="kw">in</span> [<span class="dv">1</span>, <span class="dv">8</span>, <span class="dv">32</span>]:</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    med, _ <span class="op">=</span> measure(session, X[:b], n<span class="op">=</span><span class="dv">50</span>)</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;Batch </span><span class="sc">{</span>b<span class="sc">:2}</span><span class="ss">: </span><span class="sc">{</span>med<span class="sc">:6.2f}</span><span class="ss"> ms per call · </span><span class="sc">{</span><span class="dv">1000</span> <span class="op">*</span> b <span class="op">/</span> med<span class="sc">:6.0f}</span><span class="ss"> images/s&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Batch  1:   1.48 ms per call ·    674 images/s
-Batch  8:  11.18 ms per call ·    716 images/s
-Batch 32:  46.89 ms per call ·    682 images/s</code></pre>
+<pre><code>Batch  1:   1.39 ms per call ·    720 images/s
+Batch  8:  11.50 ms per call ·    696 images/s
+Batch 32:  43.98 ms per call ·    728 images/s</code></pre>
 </div>
 </div>
 <p>On a GPU, throughput usually rises clearly with the batch size; on a CPU with this small model often hardly at all – the CPU is already busy with one image. That is exactly why you measure instead of guessing.</p>
 <p>And how does the model behave on a small device with only one core? <code>SessionOptions</code> lets you limit the number of threads:</p>
-<div id="d4d90930" class="cell" data-execution_count="8">
+<div id="c0647ae1" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>options <span class="op">=</span> ort.SessionOptions()</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>options.intra_op_num_threads <span class="op">=</span> <span class="dv">1</span></span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>session_1core <span class="op">=</span> ort.InferenceSession(<span class="st">&quot;weed_cnn.onnx&quot;</span>, options,</span>
@@ -2555,7 +2555,7 @@ Batch 32:  46.89 ms per call ·    682 images/s</code></pre>
 <span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>med, p95 <span class="op">=</span> measure(session_1core, X[:<span class="dv">1</span>])</span>
 <span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;FP32, 1 thread: median </span><span class="sc">{</span>med<span class="sc">:.2f}</span><span class="ss"> ms, p95 </span><span class="sc">{</span>p95<span class="sc">:.2f}</span><span class="ss"> ms&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>FP32, 1 thread: median 1.43 ms, p95 2.36 ms</code></pre>
+<pre><code>FP32, 1 thread: median 1.37 ms, p95 1.46 ms</code></pre>
 </div>
 </div>
 <p>For such a small model, more cores help little for <em>one</em> image; for larger models and images the difference is clear.</p>
@@ -2565,8 +2565,8 @@ Batch 32:  46.89 ms per call ·    682 images/s</code></pre>
 </section>
 <section id="quantise-int8-with-calibration" class="level2">
 <h2 class="anchored" data-anchor-id="quantise-int8-with-calibration"><span class="schritt">5</span> Quantise: INT8 with calibration</h2>
-<p>Now the model becomes smaller and faster: weights <strong>and</strong> activations are mapped from 32-bit floating point to 8-bit integers (<a href="../../kapitel11/kapitel11.en.html#/quantisation-the-idea">slide “Quantisation: the idea”</a>). For the activations, onnxruntime needs to know their value range. It learns this from <strong>calibration data</strong>: some representative images that are not in the test data (<a href="../../kapitel11/kapitel11.en.html#/details-range-granularity-calibration">slide “Details: range, granularity, calibration”</a>). This is <em>post-training quantisation</em> (PTQ) – nothing is retrained.</p>
-<div id="a10d8cb0" class="cell" data-execution_count="9">
+<p>Now the model becomes smaller and faster: weights <strong>and</strong> activations are mapped from 32-bit floating point to 8-bit integers (<a href="../../kapitel11/kapitel11.en.html#/quantisation-the-idea">slide “Quantisation: the idea”</a>). For the activations, onnxruntime needs to know their value range. It learns this from <strong>calibration data</strong>: some representative images that are not in the test data (<a href="../../kapitel11/kapitel11.en.html#/calibration-value-ranges-of-the-activations">slide “Calibration: value ranges of the activations”</a>). This is <em>post-training quantisation</em> (PTQ) – nothing is retrained.</p>
+<div id="441dfd9e" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> onnxruntime.quantization <span class="im">import</span> CalibrationDataReader, QuantFormat, quantize_static</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> onnxruntime.quantization.shape_inference <span class="im">import</span> quant_pre_process</span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -2593,10 +2593,10 @@ Batch 32:  46.89 ms per call ·    682 images/s</code></pre>
 <ul>
 <li><code>quant_pre_process</code> prepares the model (infers shapes, fuses layers) – recommended by the documentation.</li>
 <li><code>QuantFormat.QDQ</code> inserts quantize/dequantize nodes around the operators; the runtime fuses them into INT8 operations. This is the recommended default format.</li>
-<li><code>per_channel=True</code> determines a separate scale factor for each filter of a convolution (finer granularity, usually more accurate).</li>
+<li><code>per_channel=True</code> determines a separate scale factor for each filter of a convolution (finer granularity, usually more accurate; <a href="../../kapitel11/kapitel11.en.html#/per-tensor-or-per-channel">slide “Per tensor or per channel?”</a>).</li>
 </ul>
 <p>Comparing the three key figures – size, latency, accuracy:</p>
-<div id="79c0305b" class="cell" data-execution_count="10">
+<div id="0a07b037" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> compare(paths):</span>
@@ -2612,8 +2612,8 @@ Batch 32:  46.89 ms per call ·    682 images/s</code></pre>
 <span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>compare([<span class="st">&quot;weed_cnn.onnx&quot;</span>, <span class="st">&quot;weed_cnn_int8.onnx&quot;</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Model                    Size    Median       p95  Accuracy   as FP32
-weed_cnn.onnx         2.36 MB   1.38 ms   1.56 ms     0.945    100.0%
-weed_cnn_int8.onnx    0.62 MB   0.49 ms   0.59 ms     0.945    100.0%</code></pre>
+weed_cnn.onnx         2.36 MB   1.37 ms   1.45 ms     0.945    100.0%
+weed_cnn_int8.onnx    0.62 MB   0.48 ms   0.67 ms     0.945    100.0%</code></pre>
 </div>
 </div>
 <p>The file is about four times smaller – 8 instead of 32 bits per weight. How much faster the model becomes depends on the CPU: processors with instructions for INT8 dot products (e.g. <em>VNNI</em> on x86) benefit clearly, older ones hardly (<a href="https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html">onnxruntime documentation</a>).</p>
@@ -2624,16 +2624,16 @@ weed_cnn_int8.onnx    0.62 MB   0.49 ms   0.59 ms     0.945    100.0%</code></pr
 <section id="cross-check-dynamic-quantisation" class="level2">
 <h2 class="anchored" data-anchor-id="cross-check-dynamic-quantisation"><span class="schritt">6</span> Cross-check: dynamic quantisation</h2>
 <p>There is an even more convenient variant without calibration data: with <strong>dynamic</strong> quantisation only the weights are quantised in advance; the scaling of the activations is recomputed on every call. Sounds practical – let’s measure:</p>
-<div id="51163441" class="cell" data-execution_count="11">
+<div id="72bb5f7d" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> onnxruntime.quantization <span class="im">import</span> QuantType, quantize_dynamic</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>quantize_dynamic(<span class="st">&quot;weed_cnn_pre.onnx&quot;</span>, <span class="st">&quot;weed_cnn_dyn.onnx&quot;</span>, weight_type<span class="op">=</span>QuantType.QInt8)</span>
 <span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>compare([<span class="st">&quot;weed_cnn.onnx&quot;</span>, <span class="st">&quot;weed_cnn_int8.onnx&quot;</span>, <span class="st">&quot;weed_cnn_dyn.onnx&quot;</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Model                    Size    Median       p95  Accuracy   as FP32
-weed_cnn.onnx         2.36 MB   1.42 ms   2.77 ms     0.945    100.0%
-weed_cnn_int8.onnx    0.62 MB   0.49 ms   0.55 ms     0.945    100.0%
-weed_cnn_dyn.onnx     0.61 MB   9.81 ms  13.05 ms     0.945    100.0%</code></pre>
+weed_cnn.onnx         2.36 MB   1.36 ms   1.46 ms     0.945    100.0%
+weed_cnn_int8.onnx    0.62 MB   0.49 ms   0.66 ms     0.945    100.0%
+weed_cnn_dyn.onnx     0.61 MB   9.38 ms  13.47 ms     0.945    100.0%</code></pre>
 </div>
 </div>
 <p>The model is small too, but for this CNN it is <strong>considerably slower</strong> than the original. The extra work on every call eats up the gain. The onnxruntime documentation therefore recommends dynamic quantisation for RNNs and transformers, static quantisation for CNNs.</p>

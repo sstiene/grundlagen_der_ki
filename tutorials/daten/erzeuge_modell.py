@@ -7,6 +7,7 @@ Erzeugt synthetische Bildausschnitte 96 × 96 px „Kulturpflanze“ (schmale, a
 
 Ergebnis in diesem Ordner:
     weed_cnn.onnx   Modell (Eingang "image": float32 [N, 3, 96, 96] in [0, 1], Ausgang "logits": [N, 2])
+    weed_cnn.pt     dieselben Gewichte für PyTorch (state_dict, Architektur in weed_model.py)
     test.npz        200 Testbilder ("images": uint8, N × 96 × 96 × 3) und "labels" (0 = Kultur, 1 = Unkraut)
     calib.npz       100 weitere Bilder ohne Labels für die Kalibrierung der Quantisierung
     img1.png …      sechs Einzelbilder für die Tutorials (Klassen siehe labels.txt)
@@ -129,16 +130,10 @@ def main():
     def tensor(a):
         return torch.tensor(a, dtype=torch.float32).permute(0, 3, 1, 2) / 255.0
 
-    def block(i, o, s):
-        return nn.Sequential(nn.Conv2d(i, o, 3, s, 1, bias=False), nn.BatchNorm2d(o), nn.ReLU())
-
-    model = nn.Sequential(
-        block(3, 32, 2), block(32, 32, 1),
-        block(32, 64, 2), block(64, 64, 1),
-        block(64, 128, 2), block(128, 128, 1),
-        block(128, 256, 2),
-        nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Linear(256, 2),
-    )
+    import sys
+    sys.path.insert(0, str(HIER))
+    from weed_model import WeedCNN
+    model = WeedCNN()
     EPOCHEN = 10
     opt = torch.optim.AdamW(model.parameters(), 2e-3)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, 4e-3, total_steps=EPOCHEN * ((len(X) + 63) // 64))
@@ -155,6 +150,7 @@ def main():
             acc = (model(tensor(Xt)).argmax(1).numpy() == yt).mean()
         print(f"Epoche {epoche + 1}: Test-Genauigkeit {acc:.3f}")
 
+    torch.save(model.state_dict(), HIER / "weed_cnn.pt")    # Gewichte für das PyTorch-Tutorial
     beispiel = torch.zeros(1, 3, GROESSE, GROESSE)
     torch.onnx.export(model, beispiel, HIER / "weed_cnn.onnx", input_names=["image"], output_names=["logits"],
                       dynamic_shapes={"input": {0: "batch"}}, dynamo=True, external_data=False)

@@ -206,7 +206,7 @@ Measure on your laptop and compare with your neighbours. How large is the differ
 
 ## [5]{.schritt} Quantise: INT8 with calibration
 
-Now the model becomes smaller and faster: weights **and** activations are mapped from 32-bit floating point to 8-bit integers ([slide “Quantisation: the idea”](../../kapitel11/kapitel11.en.html#/quantisation-the-idea)). For the activations, onnxruntime needs to know their value range. It learns this from **calibration data**: some representative images that are not in the test data ([slide “Details: range, granularity, calibration”](../../kapitel11/kapitel11.en.html#/details-range-granularity-calibration)). This is *post-training quantisation* (PTQ) – nothing is retrained.
+Now the model becomes smaller and faster: weights **and** activations are mapped from 32-bit floating point to 8-bit integers ([slide “Quantisation: the idea”](../../kapitel11/kapitel11.en.html#/quantisation-the-idea)). For the activations, onnxruntime needs to know their value range. It learns this from **calibration data**: some representative images that are not in the test data ([slide “Calibration: value ranges of the activations”](../../kapitel11/kapitel11.en.html#/calibration-value-ranges-of-the-activations)). This is *post-training quantisation* (PTQ) – nothing is retrained.
 
 ```{python}
 from onnxruntime.quantization import CalibrationDataReader, QuantFormat, quantize_static
@@ -232,7 +232,7 @@ print("done")
 
 - `quant_pre_process` prepares the model (infers shapes, fuses layers) – recommended by the documentation.
 - `QuantFormat.QDQ` inserts quantize/dequantize nodes around the operators; the runtime fuses them into INT8 operations. This is the recommended default format.
-- `per_channel=True` determines a separate scale factor for each filter of a convolution (finer granularity, usually more accurate).
+- `per_channel=True` determines a separate scale factor for each filter of a convolution (finer granularity, usually more accurate; [slide “Per tensor or per channel?”](../../kapitel11/kapitel11.en.html#/per-tensor-or-per-channel)).
 
 Comparing the three key figures – size, latency, accuracy:
 

@@ -8,6 +8,8 @@ project:
     - onnxruntime/onnxruntime.en.qmd
     - fastapi/fastapi.qmd
     - fastapi/fastapi.en.qmd
+    - pytorch/pytorch.qmd
+    - pytorch/pytorch.en.qmd
 
 execute:
   freeze: auto          # nur neu ausführen, wenn sich die .qmd ändert

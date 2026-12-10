@@ -2351,7 +2351,7 @@ transform: translateX(105%); transition: transform .3s ease; font: 16px/1.5 Aria
 <p><strong>Prerequisites</strong></p>
 <p><a href="../onnxruntime/onnxruntime.en.html">onnxruntime tutorial</a> (steps 1–2 are enough); slides 11.8 (backend architectures) and 11.9 (updating models)</p>
 <p><strong>Tested with</strong></p>
-<p>Python 3.13.18, FastAPI 0.166.0, Pydantic 2.13.5, onnxruntime 1.29.0 · 2026-12-09</p>
+<p>Python 3.13.18, FastAPI 0.166.0, Pydantic 2.13.5, onnxruntime 1.29.0 · 2026-12-10</p>
 </div>
 <p><strong>The scenario.</strong> On the machine, the model runs directly inside the camera program. Often, however, it should also be available to other programs: the control room, an app, a second device on the farm. Then you wrap it in a <strong>service</strong> that accepts requests over HTTP (<a href="../../kapitel11/kapitel11.en.html#/how-is-a-model-served">slide “How is a model served?”</a>). <a href="https://fastapi.tiangolo.com">FastAPI</a> is the most common way to do this in Python: you write ordinary Python functions, and FastAPI turns them into a web interface with input validation and automatic documentation.</p>
 <section id="preparation" class="level2">
@@ -2584,7 +2584,7 @@ transform: translateX(105%); transition: transform .3s ease; font: 16px/1.5 Aria
 <span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f&quot;model </span><span class="sc">{</span>p[<span class="st">&#39;latency_ms&#39;</span>]<span class="sc">:5.1f}</span><span class="ss"> ms · total incl. network </span><span class="sc">{</span>total<span class="sc">:6.1f}</span><span class="ss"> ms&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The response looks like this. (For this page the service is called with FastAPI’s <code>TestClient</code>; it behaves like <code>requests</code> but does not need a running server.)</p>
-<div id="05b2ec4b" class="cell" data-execution_count="6">
+<div id="a8d6f873" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> fastapi.testclient <span class="im">import</span> TestClient</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> serve_en</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -2594,11 +2594,9 @@ transform: translateX(105%); transition: transform .3s ease; font: 16px/1.5 Aria
 <span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    response <span class="op">=</span> client.post(<span class="st">&quot;/predict&quot;</span>, files<span class="op">=</span>{<span class="st">&quot;file&quot;</span>: (<span class="st">&quot;img1.png&quot;</span>, f, <span class="st">&quot;image/png&quot;</span>)})</span>
 <span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(response.status_code, response.json())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>HTTP Request: GET http://testserver/health &quot;HTTP/1.1 200 OK&quot;
-{&#39;status&#39;: &#39;ok&#39;, &#39;model&#39;: &#39;weed_cnn.onnx&#39;, &#39;model_version&#39;: &#39;1.0.0&#39;}
-prediction file=img1.png label=weed p=0.984 latency_ms=7.84 version=1.0.0
-HTTP Request: POST http://testserver/predict &quot;HTTP/1.1 200 OK&quot;
-200 {&#39;label&#39;: &#39;weed&#39;, &#39;probability&#39;: 0.9843, &#39;model_version&#39;: &#39;1.0.0&#39;, &#39;latency_ms&#39;: 7.837}</code></pre>
+<pre><code>{&#39;status&#39;: &#39;ok&#39;, &#39;model&#39;: &#39;weed_cnn.onnx&#39;, &#39;model_version&#39;: &#39;1.0.0&#39;}
+prediction file=img1.png label=weed p=0.984 latency_ms=2.64 version=1.0.0
+200 {&#39;label&#39;: &#39;weed&#39;, &#39;probability&#39;: 0.9843, &#39;model_version&#39;: &#39;1.0.0&#39;, &#39;latency_ms&#39;: 2.643}</code></pre>
 </div>
 </div>
 <p>In the terminal where the service runs, a log line appears for every prediction – with file, result, latency and model version.</p>
@@ -2619,16 +2617,14 @@ HTTP Request: POST http://testserver/predict &quot;HTTP/1.1 200 OK&quot;
 <section id="handle-errors-cleanly" class="level2">
 <h2 class="anchored" data-anchor-id="handle-errors-cleanly"><span class="schritt">5</span> Handle errors cleanly</h2>
 <p>A service must expect wrong input. What happens if someone sends a text file – or nothing at all?</p>
-<div id="d7b42daa" class="cell" data-execution_count="7">
+<div id="3d3817d7" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>response <span class="op">=</span> client.post(<span class="st">&quot;/predict&quot;</span>, files<span class="op">=</span>{<span class="st">&quot;file&quot;</span>: (<span class="st">&quot;notes.txt&quot;</span>, <span class="st">b&quot;not an image&quot;</span>, <span class="st">&quot;text/plain&quot;</span>)})</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(response.status_code, response.json())</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>response <span class="op">=</span> client.post(<span class="st">&quot;/predict&quot;</span>)</span>
 <span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(response.status_code, response.json()[<span class="st">&quot;detail&quot;</span>][<span class="dv">0</span>][<span class="st">&quot;msg&quot;</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>HTTP Request: POST http://testserver/predict &quot;HTTP/1.1 415 Unsupported Media Type&quot;
-415 {&#39;detail&#39;: &#39;The file is not a readable image (PNG or JPEG).&#39;}
-HTTP Request: POST http://testserver/predict &quot;HTTP/1.1 422 Unprocessable Content&quot;
+<pre><code>415 {&#39;detail&#39;: &#39;The file is not a readable image (PNG or JPEG).&#39;}
 422 Field required</code></pre>
 </div>
 </div>

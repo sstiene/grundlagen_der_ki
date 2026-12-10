@@ -2351,7 +2351,7 @@ transform: translateX(105%); transition: transform .3s ease; font: 16px/1.5 Aria
 <p><strong>Voraussetzungen</strong></p>
 <p><a href="../onnxruntime/onnxruntime.html">Tutorial onnxruntime</a> (Schritte 1–2 genügen); Folien 11.8 (Backend-Architekturen) und 11.9 (Modelle aktualisieren)</p>
 <p><strong>Getestet mit</strong></p>
-<p>Python 3.13.18, FastAPI 0.166.0, Pydantic 2.13.5, onnxruntime 1.29.0 · 09.12.2026</p>
+<p>Python 3.13.18, FastAPI 0.166.0, Pydantic 2.13.5, onnxruntime 1.29.0 · 10.12.2026</p>
 </div>
 <p><strong>Das Szenario.</strong> Auf der Maschine läuft das Modell direkt im Programm der Kamera. Oft soll es aber auch anderen Programmen zur Verfügung stehen: dem Leitstand, einer App, einem zweiten Gerät auf dem Hof. Dann verpackt man es in einen <strong>Dienst</strong>, der über HTTP Anfragen annimmt (<a href="../../kapitel11/kapitel11.html#/wie-wird-ein-modell-angeboten">Folie „Wie wird ein Modell angeboten?“</a>). <a href="https://fastapi.tiangolo.com">FastAPI</a> ist dafür in Python der verbreitetste Weg: Sie schreiben normale Python-Funktionen, FastAPI macht daraus eine Web-Schnittstelle mit Prüfung der Eingaben und automatischer Dokumentation.</p>
 <section id="vorbereitung" class="level2">
@@ -2443,18 +2443,19 @@ transform: translateX(105%); transition: transform .3s ease; font: 16px/1.5 Aria
 <span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
 <span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>        bild <span class="op">=</span> Image.<span class="bu">open</span>(io.BytesIO(inhalt))</span>
 <span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> UnidentifiedImageError:</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> HTTPException(status_code<span class="op">=</span><span class="dv">415</span>, detail<span class="op">=</span><span class="st">&quot;Die Datei ist kein lesbares Bild (PNG oder JPEG).&quot;</span>)</span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    t0 <span class="op">=</span> time.perf_counter()</span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    logits <span class="op">=</span> sitzung.run(<span class="va">None</span>, {<span class="st">&quot;image&quot;</span>: vorverarbeiten(bild)})[<span class="dv">0</span>][<span class="dv">0</span>]</span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    latenz <span class="op">=</span> (time.perf_counter() <span class="op">-</span> t0) <span class="op">*</span> <span class="dv">1000</span></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> np.exp(logits <span class="op">-</span> logits.<span class="bu">max</span>())</span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    p <span class="op">/=</span> p.<span class="bu">sum</span>()</span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    k <span class="op">=</span> <span class="bu">int</span>(p.argmax())</span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Jede Vorhersage protokollieren: Grundlage für Monitoring und Feedback (Kapitel 11.10)</span></span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    log.info(<span class="st">&quot;vorhersage datei=</span><span class="sc">%s</span><span class="st"> klasse=</span><span class="sc">%s</span><span class="st"> p=</span><span class="sc">%.3f</span><span class="st"> latenz_ms=</span><span class="sc">%.2f</span><span class="st"> version=</span><span class="sc">%s</span><span class="st">&quot;</span>,</span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>             datei.filename, KLASSEN[k], p[k], latenz, VERSION)</span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Vorhersage(klasse<span class="op">=</span>KLASSEN[k], wahrscheinlichkeit<span class="op">=</span><span class="bu">round</span>(<span class="bu">float</span>(p[k]), <span class="dv">4</span>),</span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>                      modellversion<span class="op">=</span>VERSION, latenz_ms<span class="op">=</span><span class="bu">round</span>(latenz, <span class="dv">3</span>))</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> HTTPException(status_code<span class="op">=</span><span class="dv">415</span>,</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>                            detail<span class="op">=</span><span class="st">&quot;Die Datei ist kein lesbares Bild (PNG oder JPEG).&quot;</span>)</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    t0 <span class="op">=</span> time.perf_counter()</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    logits <span class="op">=</span> sitzung.run(<span class="va">None</span>, {<span class="st">&quot;image&quot;</span>: vorverarbeiten(bild)})[<span class="dv">0</span>][<span class="dv">0</span>]</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    latenz <span class="op">=</span> (time.perf_counter() <span class="op">-</span> t0) <span class="op">*</span> <span class="dv">1000</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> np.exp(logits <span class="op">-</span> logits.<span class="bu">max</span>())</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    p <span class="op">/=</span> p.<span class="bu">sum</span>()</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    k <span class="op">=</span> <span class="bu">int</span>(p.argmax())</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Jede Vorhersage protokollieren: Grundlage für Monitoring und Feedback (Kapitel 11.10)</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    log.info(<span class="st">&quot;vorhersage datei=</span><span class="sc">%s</span><span class="st"> klasse=</span><span class="sc">%s</span><span class="st"> p=</span><span class="sc">%.3f</span><span class="st"> latenz_ms=</span><span class="sc">%.2f</span><span class="st"> version=</span><span class="sc">%s</span><span class="st">&quot;</span>,</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>             datei.filename, KLASSEN[k], p[k], latenz, VERSION)</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Vorhersage(klasse<span class="op">=</span>KLASSEN[k], wahrscheinlichkeit<span class="op">=</span><span class="bu">round</span>(<span class="bu">float</span>(p[k]), <span class="dv">4</span>),</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>                      modellversion<span class="op">=</span>VERSION, latenz_ms<span class="op">=</span><span class="bu">round</span>(latenz, <span class="dv">3</span>))</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Drei Dinge, die FastAPI hier für Sie erledigt:</p>
 <ul>
@@ -2539,18 +2540,19 @@ transform: translateX(105%); transition: transform .3s ease; font: 16px/1.5 Aria
 <span id="cb7-58"><a href="#cb7-58" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
 <span id="cb7-59"><a href="#cb7-59" aria-hidden="true" tabindex="-1"></a>        bild <span class="op">=</span> Image.<span class="bu">open</span>(io.BytesIO(inhalt))</span>
 <span id="cb7-60"><a href="#cb7-60" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> UnidentifiedImageError:</span>
-<span id="cb7-61"><a href="#cb7-61" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> HTTPException(status_code<span class="op">=</span><span class="dv">415</span>, detail<span class="op">=</span><span class="st">&quot;Die Datei ist kein lesbares Bild (PNG oder JPEG).&quot;</span>)</span>
-<span id="cb7-62"><a href="#cb7-62" aria-hidden="true" tabindex="-1"></a>    t0 <span class="op">=</span> time.perf_counter()</span>
-<span id="cb7-63"><a href="#cb7-63" aria-hidden="true" tabindex="-1"></a>    logits <span class="op">=</span> sitzung.run(<span class="va">None</span>, {<span class="st">&quot;image&quot;</span>: vorverarbeiten(bild)})[<span class="dv">0</span>][<span class="dv">0</span>]</span>
-<span id="cb7-64"><a href="#cb7-64" aria-hidden="true" tabindex="-1"></a>    latenz <span class="op">=</span> (time.perf_counter() <span class="op">-</span> t0) <span class="op">*</span> <span class="dv">1000</span></span>
-<span id="cb7-65"><a href="#cb7-65" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> np.exp(logits <span class="op">-</span> logits.<span class="bu">max</span>())</span>
-<span id="cb7-66"><a href="#cb7-66" aria-hidden="true" tabindex="-1"></a>    p <span class="op">/=</span> p.<span class="bu">sum</span>()</span>
-<span id="cb7-67"><a href="#cb7-67" aria-hidden="true" tabindex="-1"></a>    k <span class="op">=</span> <span class="bu">int</span>(p.argmax())</span>
-<span id="cb7-68"><a href="#cb7-68" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Jede Vorhersage protokollieren: Grundlage für Monitoring und Feedback (Kapitel 11.10)</span></span>
-<span id="cb7-69"><a href="#cb7-69" aria-hidden="true" tabindex="-1"></a>    log.info(<span class="st">&quot;vorhersage datei=</span><span class="sc">%s</span><span class="st"> klasse=</span><span class="sc">%s</span><span class="st"> p=</span><span class="sc">%.3f</span><span class="st"> latenz_ms=</span><span class="sc">%.2f</span><span class="st"> version=</span><span class="sc">%s</span><span class="st">&quot;</span>,</span>
-<span id="cb7-70"><a href="#cb7-70" aria-hidden="true" tabindex="-1"></a>             datei.filename, KLASSEN[k], p[k], latenz, VERSION)</span>
-<span id="cb7-71"><a href="#cb7-71" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Vorhersage(klasse<span class="op">=</span>KLASSEN[k], wahrscheinlichkeit<span class="op">=</span><span class="bu">round</span>(<span class="bu">float</span>(p[k]), <span class="dv">4</span>),</span>
-<span id="cb7-72"><a href="#cb7-72" aria-hidden="true" tabindex="-1"></a>                      modellversion<span class="op">=</span>VERSION, latenz_ms<span class="op">=</span><span class="bu">round</span>(latenz, <span class="dv">3</span>))</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb7-61"><a href="#cb7-61" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> HTTPException(status_code<span class="op">=</span><span class="dv">415</span>,</span>
+<span id="cb7-62"><a href="#cb7-62" aria-hidden="true" tabindex="-1"></a>                            detail<span class="op">=</span><span class="st">&quot;Die Datei ist kein lesbares Bild (PNG oder JPEG).&quot;</span>)</span>
+<span id="cb7-63"><a href="#cb7-63" aria-hidden="true" tabindex="-1"></a>    t0 <span class="op">=</span> time.perf_counter()</span>
+<span id="cb7-64"><a href="#cb7-64" aria-hidden="true" tabindex="-1"></a>    logits <span class="op">=</span> sitzung.run(<span class="va">None</span>, {<span class="st">&quot;image&quot;</span>: vorverarbeiten(bild)})[<span class="dv">0</span>][<span class="dv">0</span>]</span>
+<span id="cb7-65"><a href="#cb7-65" aria-hidden="true" tabindex="-1"></a>    latenz <span class="op">=</span> (time.perf_counter() <span class="op">-</span> t0) <span class="op">*</span> <span class="dv">1000</span></span>
+<span id="cb7-66"><a href="#cb7-66" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> np.exp(logits <span class="op">-</span> logits.<span class="bu">max</span>())</span>
+<span id="cb7-67"><a href="#cb7-67" aria-hidden="true" tabindex="-1"></a>    p <span class="op">/=</span> p.<span class="bu">sum</span>()</span>
+<span id="cb7-68"><a href="#cb7-68" aria-hidden="true" tabindex="-1"></a>    k <span class="op">=</span> <span class="bu">int</span>(p.argmax())</span>
+<span id="cb7-69"><a href="#cb7-69" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Jede Vorhersage protokollieren: Grundlage für Monitoring und Feedback (Kapitel 11.10)</span></span>
+<span id="cb7-70"><a href="#cb7-70" aria-hidden="true" tabindex="-1"></a>    log.info(<span class="st">&quot;vorhersage datei=</span><span class="sc">%s</span><span class="st"> klasse=</span><span class="sc">%s</span><span class="st"> p=</span><span class="sc">%.3f</span><span class="st"> latenz_ms=</span><span class="sc">%.2f</span><span class="st"> version=</span><span class="sc">%s</span><span class="st">&quot;</span>,</span>
+<span id="cb7-71"><a href="#cb7-71" aria-hidden="true" tabindex="-1"></a>             datei.filename, KLASSEN[k], p[k], latenz, VERSION)</span>
+<span id="cb7-72"><a href="#cb7-72" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Vorhersage(klasse<span class="op">=</span>KLASSEN[k], wahrscheinlichkeit<span class="op">=</span><span class="bu">round</span>(<span class="bu">float</span>(p[k]), <span class="dv">4</span>),</span>
+<span id="cb7-73"><a href="#cb7-73" aria-hidden="true" tabindex="-1"></a>                      modellversion<span class="op">=</span>VERSION, latenz_ms<span class="op">=</span><span class="bu">round</span>(latenz, <span class="dv">3</span>))</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
@@ -2573,15 +2575,16 @@ transform: translateX(105%); transition: transform .3s ease; font: 16px/1.5 Aria
 <span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> pfad <span class="kw">in</span> dateien:</span>
 <span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    t0 <span class="op">=</span> time.perf_counter()</span>
 <span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> <span class="bu">open</span>(pfad, <span class="st">&quot;rb&quot;</span>) <span class="im">as</span> f:</span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>        antwort <span class="op">=</span> requests.post(<span class="ss">f&quot;</span><span class="sc">{</span>url<span class="sc">}</span><span class="ss">/predict&quot;</span>, files<span class="op">=</span>{<span class="st">&quot;datei&quot;</span>: (pfad, f, <span class="st">&quot;image/png&quot;</span>)}, timeout<span class="op">=</span><span class="dv">10</span>)</span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    gesamt <span class="op">=</span> (time.perf_counter() <span class="op">-</span> t0) <span class="op">*</span> <span class="dv">1000</span></span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    antwort.raise_for_status()</span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    v <span class="op">=</span> antwort.json()</span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;</span><span class="sc">{</span>pfad<span class="sc">:24}</span><span class="ss"> </span><span class="sc">{</span>v[<span class="st">&#39;klasse&#39;</span>]<span class="sc">:8}</span><span class="ss"> </span><span class="sc">{</span>v[<span class="st">&#39;wahrscheinlichkeit&#39;</span>]<span class="sc">:6.1%}</span><span class="ss">   &quot;</span></span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f&quot;Modell </span><span class="sc">{</span>v[<span class="st">&#39;latenz_ms&#39;</span>]<span class="sc">:5.1f}</span><span class="ss"> ms · gesamt mit Netz </span><span class="sc">{</span>gesamt<span class="sc">:6.1f}</span><span class="ss"> ms&quot;</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>        antwort <span class="op">=</span> requests.post(<span class="ss">f&quot;</span><span class="sc">{</span>url<span class="sc">}</span><span class="ss">/predict&quot;</span>, timeout<span class="op">=</span><span class="dv">10</span>,</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>                                files<span class="op">=</span>{<span class="st">&quot;datei&quot;</span>: (pfad, f, <span class="st">&quot;image/png&quot;</span>)})</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    gesamt <span class="op">=</span> (time.perf_counter() <span class="op">-</span> t0) <span class="op">*</span> <span class="dv">1000</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    antwort.raise_for_status()</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    v <span class="op">=</span> antwort.json()</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;</span><span class="sc">{</span>pfad<span class="sc">:24}</span><span class="ss"> </span><span class="sc">{</span>v[<span class="st">&#39;klasse&#39;</span>]<span class="sc">:8}</span><span class="ss"> </span><span class="sc">{</span>v[<span class="st">&#39;wahrscheinlichkeit&#39;</span>]<span class="sc">:6.1%}</span><span class="ss">   &quot;</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f&quot;Modell </span><span class="sc">{</span>v[<span class="st">&#39;latenz_ms&#39;</span>]<span class="sc">:5.1f}</span><span class="ss"> ms · gesamt mit Netz </span><span class="sc">{</span>gesamt<span class="sc">:6.1f}</span><span class="ss"> ms&quot;</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Die Antwort sieht so aus. (Für diese Seite wird der Dienst mit dem <code>TestClient</code> von FastAPI aufgerufen; er verhält sich wie <code>requests</code>, braucht aber keinen laufenden Server.)</p>
-<div id="081b6a0c" class="cell" data-execution_count="6">
+<div id="fef13340" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> fastapi.testclient <span class="im">import</span> TestClient</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> serve</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -2591,11 +2594,9 @@ transform: translateX(105%); transition: transform .3s ease; font: 16px/1.5 Aria
 <span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    antwort <span class="op">=</span> client.post(<span class="st">&quot;/predict&quot;</span>, files<span class="op">=</span>{<span class="st">&quot;datei&quot;</span>: (<span class="st">&quot;img1.png&quot;</span>, f, <span class="st">&quot;image/png&quot;</span>)})</span>
 <span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(antwort.status_code, antwort.json())</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>HTTP Request: GET http://testserver/health &quot;HTTP/1.1 200 OK&quot;
-{&#39;status&#39;: &#39;ok&#39;, &#39;modell&#39;: &#39;weed_cnn.onnx&#39;, &#39;modellversion&#39;: &#39;1.0.0&#39;}
-vorhersage datei=img1.png klasse=unkraut p=0.984 latenz_ms=3.06 version=1.0.0
-HTTP Request: POST http://testserver/predict &quot;HTTP/1.1 200 OK&quot;
-200 {&#39;klasse&#39;: &#39;unkraut&#39;, &#39;wahrscheinlichkeit&#39;: 0.9843, &#39;modellversion&#39;: &#39;1.0.0&#39;, &#39;latenz_ms&#39;: 3.058}</code></pre>
+<pre><code>{&#39;status&#39;: &#39;ok&#39;, &#39;modell&#39;: &#39;weed_cnn.onnx&#39;, &#39;modellversion&#39;: &#39;1.0.0&#39;}
+vorhersage datei=img1.png klasse=unkraut p=0.984 latenz_ms=2.59 version=1.0.0
+200 {&#39;klasse&#39;: &#39;unkraut&#39;, &#39;wahrscheinlichkeit&#39;: 0.9843, &#39;modellversion&#39;: &#39;1.0.0&#39;, &#39;latenz_ms&#39;: 2.592}</code></pre>
 </div>
 </div>
 <p>Im Terminal, in dem der Dienst läuft, erscheint für jede Vorhersage eine Zeile im Protokoll – mit Datei, Ergebnis, Latenz und Modellversion.</p>
@@ -2616,16 +2617,14 @@ HTTP Request: POST http://testserver/predict &quot;HTTP/1.1 200 OK&quot;
 <section id="fehler-sauber-behandeln" class="level2">
 <h2 class="anchored" data-anchor-id="fehler-sauber-behandeln"><span class="schritt">5</span> Fehler sauber behandeln</h2>
 <p>Ein Dienst muss mit falschen Eingaben rechnen. Was passiert, wenn jemand eine Textdatei schickt – oder gar nichts?</p>
-<div id="9cef1ccc" class="cell" data-execution_count="7">
+<div id="23d9a2ae" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>antwort <span class="op">=</span> client.post(<span class="st">&quot;/predict&quot;</span>, files<span class="op">=</span>{<span class="st">&quot;datei&quot;</span>: (<span class="st">&quot;notizen.txt&quot;</span>, <span class="st">b&quot;kein Bild&quot;</span>, <span class="st">&quot;text/plain&quot;</span>)})</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(antwort.status_code, antwort.json())</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>antwort <span class="op">=</span> client.post(<span class="st">&quot;/predict&quot;</span>)</span>
 <span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(antwort.status_code, antwort.json()[<span class="st">&quot;detail&quot;</span>][<span class="dv">0</span>][<span class="st">&quot;msg&quot;</span>])</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>HTTP Request: POST http://testserver/predict &quot;HTTP/1.1 415 Unsupported Media Type&quot;
-415 {&#39;detail&#39;: &#39;Die Datei ist kein lesbares Bild (PNG oder JPEG).&#39;}
-HTTP Request: POST http://testserver/predict &quot;HTTP/1.1 422 Unprocessable Content&quot;
+<pre><code>415 {&#39;detail&#39;: &#39;Die Datei ist kein lesbares Bild (PNG oder JPEG).&#39;}
 422 Field required</code></pre>
 </div>
 </div>

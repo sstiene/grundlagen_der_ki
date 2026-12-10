@@ -1,0 +1,360 @@
+---
+title: "PyTorch: quantising models – from INT8 to QAT"
+subtitle: "Tutorial for chapter 11 · Foundations of Artificial Intelligence"
+lang: en
+toc-title: "Contents"
+---
+
+```{python}
+#| include: false
+# Working folder for execution during rendering: copy the files from ../daten into an empty folder.
+import os, shutil, sys, tempfile, datetime, logging, warnings
+_here = os.getcwd()
+_folder = tempfile.mkdtemp()
+for _f in ["weed_model.py", "weed_cnn.pt", "test.npz", "calib.npz", "erzeuge_modell.py"]:
+    shutil.copy(os.path.join(_here, "..", "daten", _f), _folder)
+os.chdir(_folder)
+sys.path.insert(0, _folder)
+warnings.filterwarnings("ignore")
+logging.getLogger("torch").setLevel(logging.ERROR)
+import torch as _t, torchao as _ao
+TESTED = (f"Python {sys.version.split()[0]}, PyTorch {_t.__version__.split('+')[0]}, torchao {_ao.__version__} · "
+          f"{datetime.date.today():%Y-%m-%d} · server with {os.cpu_count()} CPU cores (x86)")
+```
+
+::: {.tut-nav}
+[← All tutorials](../index.html)
+[🎞 Slides chapter 11](../../kapitel11/kapitel11.en.html#/sec-quant)
+[📖 Study notes](../../kapitel11/kapitel11.en-skript.html#sec-quant)
+[⚡ onnxruntime tutorial](../onnxruntime/onnxruntime.en.html)
+[Deutsche Version](pytorch.html)
+:::
+
+::: {.steckbrief}
+**Goal**
+
+Quantise a PyTorch model with torchao: statically to INT8 with calibration (PTQ), accelerated with `torch.compile` – and at 3 bits see how quantisation-aware training (QAT) recovers the loss.
+
+**Duration**
+
+about 45 minutes
+
+**Prerequisites**
+
+PyTorch from sheets 1 and 5; slides 11.2 – especially “Symmetric or asymmetric?”, “Per tensor or per channel?”, “Calibration”, “PTQ” and “QAT”
+
+**Tested with**
+
+`{python} TESTED`
+:::
+
+**The scenario.** Once again it is about the small CNN that classifies image patches as *crop* or *weed* – this time not as an ONNX file but as a PyTorch model, as it comes out of training. You quantise it directly in PyTorch and meet everything from the slides again: symmetric weights per channel, asymmetric activations, calibration, and the difference between PTQ and QAT.
+
+::: {.callout-note title="Which PyTorch API?"}
+PyTorch has moved its quantisation into the library **torchao**. The older API under `torch.ao.quantization` (*eager mode* and *FX graph mode*) is being replaced; you will still find it in older guides. torchao offers two routes:
+
+- **`quantize_`** – quantises the weights of individual layers, mainly linear layers. Intended for language models (step 2).
+- **PT2E** (*PyTorch 2 Export*) – captures the whole network as a graph with `torch.export`, and a **quantizer** for the target hardware determines what is quantised and how. The route for CNNs (from step 3).
+:::
+
+## Preparation
+
+```bash
+pip install torch torchao numpy pillow
+```
+
+::: {.downloads}
+[⬇ Everything as ZIP](../downloads/pytorch.zip){.haupt download=""}
+[weed_model.py](../daten/weed_model.py){download=""}
+[weed_cnn.pt](../daten/weed_cnn.pt){download=""}
+[test.npz](../daten/test.npz){download=""}
+[calib.npz](../daten/calib.npz){download=""}
+[erzeuge_modell.py](../daten/erzeuge_modell.py){download=""}
+[Complete script pytorch_quant_en.py](pytorch_quant_en.py){download=""}
+:::
+
+`weed_model.py` contains the architecture, `weed_cnn.pt` the trained weights. You need `erzeuge_modell.py` in step 6 to generate training images for QAT.
+
+## [1]{.schritt} Load the model and measure the baseline
+
+```{python}
+import time
+import numpy as np
+import torch
+from weed_model import WeedCNN
+
+model = WeedCNN()
+model.load_state_dict(torch.load("weed_cnn.pt"))
+model.eval()
+
+data = np.load("test.npz")
+X = torch.tensor(data["images"]).permute(0, 3, 1, 2).float() / 255   # [200, 3, 96, 96]
+y = torch.tensor(data["labels"])                                      # 0 = crop, 1 = weed
+
+@torch.no_grad()
+def evaluate(m):
+    """Accuracy and recall for weeds – the value that matters in spot spraying."""
+    p = m(X).argmax(1)
+    acc = (p == y).float().mean().item()
+    recall = ((p == 1) & (y == 1)).sum().item() / (y == 1).sum().item()
+    return f"accuracy {acc:.3f} · weed recall {recall:.3f}"
+
+@torch.no_grad()
+def measure(m, x=X[:1], n=100):
+    for _ in range(10):
+        m(x)
+    times = []
+    for _ in range(n):
+        t0 = time.perf_counter(); m(x); times.append((time.perf_counter() - t0) * 1000)
+    return f"{np.median(times):.2f} ms"
+
+print("FP32:", evaluate(model), "·", measure(model))
+```
+
+This is the benchmark: every quantised variant has to measure up to the accuracy, recall and latency of this FP32 model.
+
+## [2]{.schritt} The simple route – and why it is not enough here
+
+The shortest way to quantise is `quantize_` with a ready-made configuration:
+
+```{python}
+import copy
+from torchao.quantization import quantize_, Int8WeightOnlyConfig
+
+m_wo = copy.deepcopy(model)
+quantize_(m_wo, Int8WeightOnlyConfig())     # weights to INT8, activations stay FP32
+
+for name, layer in m_wo.named_modules():
+    if isinstance(layer, (torch.nn.Conv2d, torch.nn.Linear)):
+        print(f"{name:6} {type(layer).__name__:7} weights: {type(layer.weight).__name__}")
+```
+
+Only the **one linear layer** at the end was quantised (`Int8Tensor`); all seven convolutions are unchanged (`Parameter` in FP32). This is not a bug: `quantize_` is intended for models that consist almost entirely of linear layers – transformers and language models. In our CNN, however, practically all of the computation is in the convolutions:
+
+```{python}
+n_lin = sum(p.numel() for m in model.modules()
+            if isinstance(m, torch.nn.Linear) for p in m.parameters())
+n_all = sum(p.numel() for p in model.parameters())
+print(f"Share of parameters in linear layers: {n_lin / n_all:.2%}")
+```
+
+A CNN therefore needs the second route.
+
+## [3]{.schritt} Static PTQ with PT2E
+
+The PT2E procedure has four steps – just like the PTQ figure on the slides: capture the graph, insert observers, calibrate, convert.
+
+**a) Capture the graph.** `torch.export` translates the model into a graph of elementary operations. The batch size should remain variable:
+
+```{python}
+from torch.export import export, Dim
+
+example = (X[:4],)                                   # example with 4 images, not with 1!
+graph = export(copy.deepcopy(model), example,
+               dynamic_shapes={"input": {0: Dim("batch")}}).module()
+```
+
+**b) Choose a quantizer.** The quantizer describes what the target hardware can do. For x86 processors (Intel, AMD) this is the `X86InductorQuantizer`:
+
+```{python}
+import torchao.quantization.pt2e.quantizer.x86_inductor_quantizer as xiq
+
+config = xiq.get_default_x86_inductor_quantization_config()
+quantizer = xiq.X86InductorQuantizer()
+quantizer.set_global(config)
+
+print("weights:    ", config.weight.dtype, config.weight.qscheme,
+      f"[{config.weight.quant_min}, {config.weight.quant_max}]")
+print("activation: ", config.input_activation.dtype, config.input_activation.qscheme,
+      f"[{config.input_activation.quant_min}, {config.input_activation.quant_max}]")
+```
+
+Here you see what you know from the slides ([“Symmetric or asymmetric?”](../../kapitel11/kapitel11.en.html#/symmetric-or-asymmetric), [“Per tensor or per channel?”](../../kapitel11/kapitel11.en.html#/per-tensor-or-per-channel)): **weights** symmetric and **per channel** (`per_channel_symmetric`, INT8 from −128 to 127), **activations** asymmetric and **per tensor** (`per_tensor_affine`, UINT8 from 0 to 255).
+
+**c) Prepare and calibrate.** `prepare_pt2e` folds the batch normalisation into the convolutions and places an **observer** behind every point that is to be quantised. Then you pass the calibration images through – without labels, only measuring ([slide “Calibration”](../../kapitel11/kapitel11.en.html#/calibration-value-ranges-of-the-activations)):
+
+```{python}
+from torchao.quantization.pt2e.quantize_pt2e import prepare_pt2e, convert_pt2e
+
+prepared = prepare_pt2e(graph, quantizer)
+
+calib = torch.tensor(np.load("calib.npz")["images"]).permute(0, 3, 1, 2).float() / 255
+with torch.no_grad():
+    for i in range(0, len(calib), 10):                # 100 images in batches of 10
+        prepared(calib[i:i + 10])
+```
+
+The observers for the activations are *histogram observers*: they do not simply choose the range as minimum and maximum but so that the quantisation error becomes small ([slide “PTQ”](../../kapitel11/kapitel11.en.html#/ptq-quantising-after-training), step “choose range”).
+
+**d) Convert.** `convert_pt2e` replaces the observers with quantisation steps using the measured values:
+
+```{python}
+int8 = convert_pt2e(prepared)
+print("INT8 (PTQ):", evaluate(int8))
+```
+
+::: {.callout-tip title="Checkpoint"}
+Accuracy and recall are close to the FP32 model – typical for INT8 PTQ with per-channel weights.
+:::
+
+**What is inside the model?** The measured scales and zero points are stored in the graph. For the first convolution with its 32 filters:
+
+```{python}
+buffers = dict(int8.named_buffers())
+s, z = buffers["_scale_0"], buffers["_zero_point_0"]
+print(f"weights conv 1: {len(s)} scales (one per filter), "
+      f"from {s.min():.5f} to {s.max():.5f}; zero points all {int(z.max())}")
+
+for node in int8.graph.nodes:
+    if node.target == torch.ops.quantized_decomposed.quantize_per_tensor.default:
+        s_a, z_a, q_min, q_max, dtype = node.args[1:]
+        print(f"input image: s = {s_a:.5f}, z = {z_a}, levels {q_min} … {q_max} ({dtype})")
+        break
+```
+
+Each filter has its own scale – the largest is a multiple of the smallest, exactly the case “per channel” is made for. The zero points of the weights are 0 (symmetric). For the input image the zero point is also 0 because there are no negative pixel values; the 256 levels therefore range from 0 to 255 · s ≈ `{python} f"{s_a * 255:.2f}"`. The observer has thus chosen the range somewhat narrower than 0 … 1 – the very rare, very bright pixels are clipped, and in return the grid becomes finer for all others.
+
+## [4]{.schritt} It only gets fast when compiled
+
+Let's measure the latency:
+
+```{python}
+print("FP32         :", measure(model))
+print("INT8 (PTQ)   :", measure(int8))
+```
+
+The quantised model is **slower** than the original. The reason: after `convert_pt2e` the quantisation is only *described* – each layer converts weights and activations to INT8, immediately converts them back to FP32 and then computes in FP32. That is realistic for the accuracy but more work than before. Only a compiler fuses these steps into real INT8 operations ([slide “What the compiler optimises”](../../kapitel11/kapitel11.en.html#/what-the-compiler-optimises)):
+
+```{python}
+import torch._inductor.config as inductor_config
+inductor_config.freezing = True                     # treat weights as constants
+
+with torch.no_grad():
+    fp32_c = torch.compile(model)
+    int8_c = torch.compile(int8)
+    t0 = time.perf_counter()
+    fp32_c(X[:1]); int8_c(X[:1])                       # the first call compiles
+print(f"Compiling: {time.perf_counter() - t0:.0f} s (often much longer the very first time)")
+
+print("FP32 compiled:", measure(fp32_c))
+print("INT8 compiled:", measure(int8_c))
+```
+
+::: {.callout-warning title="If torch.compile does not run"}
+- `torch.compile` generates C++ code and needs a **C++ compiler**: `gcc` on Linux, the Xcode Command Line Tools on macOS, the *Visual Studio Build Tools* on Windows. If it is missing, skip this step – accuracy and QAT (steps 5 and 6) work without it.
+- The `X86InductorQuantizer` is for **x86 processors**. On ARM (e.g. Apple Silicon) there is the `ArmInductorQuantizer` in the same package.
+- Older x86 CPUs without *VNNI* instructions: use `get_default_x86_inductor_quantization_config(reduce_range=True)`, otherwise accuracy may suffer.
+:::
+
+::: {.aufgabe}
+Compare your four times with those of your neighbour. How much does the compiler already bring for FP32, how much more does INT8 add? What does that mean for the question “Is quantisation worth it?”
+:::
+
+## [5]{.schritt} When PTQ is not enough: 3 bits
+
+At 8 bits PTQ is unproblematic. The fewer bits, the coarser the grid. The default configuration is easy to modify – here for weights with any number of bits (activations stay at 8 bits):
+
+```{python}
+import dataclasses
+
+def config_bits(bits, qat=False):
+    """Default configuration, but weights with `bits` bits (symmetric)."""
+    c = xiq.get_default_x86_inductor_quantization_config(is_qat=qat)
+    w = dataclasses.replace(c.weight, quant_min=-2 ** (bits - 1),
+                            quant_max=2 ** (bits - 1) - 1)
+    return dataclasses.replace(c, weight=w)
+
+def ptq(bits):
+    g = export(copy.deepcopy(model), example,
+               dynamic_shapes={"input": {0: Dim("batch")}}).module()
+    q = xiq.X86InductorQuantizer(); q.set_global(config_bits(bits))
+    p = prepare_pt2e(g, q)
+    with torch.no_grad():
+        for i in range(0, len(calib), 10):
+            p(calib[i:i + 10])
+    return convert_pt2e(p)
+
+for bits in [8, 4, 3]:
+    print(f"PTQ {bits} bits:", evaluate(ptq(bits)))
+```
+
+At 4 bits the model still keeps up – thanks to the per-channel scale. At **3 bits** (only 7 levels per filter) it collapses, especially in the **weed recall**: the overall accuracy still looks acceptable, but many more weeds would be missed ([slide “PTQ or QAT?”](../../kapitel11/kapitel11.en.html#/ptq-or-qat)).
+
+## [6]{.schritt} QAT: getting the network used to rounding
+
+In quantisation-aware training the rounding is built in during training (*fake quantisation*), and the network is fine-tuned for a few epochs ([slide “QAT”](../../kapitel11/kapitel11.en.html#/qat-simulating-rounding-during-training)). This needs **training data with labels** – we generate 1000 new images with the generator:
+
+```{python}
+from erzeuge_modell import datensatz
+
+images, labels = datensatz(1000, seed=7)
+X_train = torch.tensor(images).permute(0, 3, 1, 2).float() / 255
+y_train = torch.tensor(labels)
+```
+
+The procedure is almost the same as for PTQ – with `prepare_qat_pt2e` instead of `prepare_pt2e` and a training loop instead of calibration:
+
+```{python}
+from torchao.quantization.pt2e.quantize_pt2e import prepare_qat_pt2e
+from torchao.quantization.pt2e import move_exported_model_to_eval
+
+torch.manual_seed(0)
+m_train = copy.deepcopy(model).train()                 # capture in training mode
+g = export(m_train, (X_train[:4],), dynamic_shapes={"input": {0: Dim("batch")}}).module()
+q = xiq.X86InductorQuantizer(); q.set_global(config_bits(3, qat=True))
+qat = prepare_qat_pt2e(g, q)                           # inserts fake quantisation steps
+
+opt = torch.optim.SGD(qat.parameters(), lr=1e-3, momentum=0.9)   # small learning rate
+for epoch in range(3):                                 # a few epochs are enough
+    perm = torch.randperm(len(X_train))
+    for i in range(0, len(X_train), 32):
+        idx = perm[i:i + 32]
+        loss = torch.nn.functional.cross_entropy(qat(X_train[idx]), y_train[idx])
+        opt.zero_grad(); loss.backward(); opt.step()
+
+move_exported_model_to_eval(qat)                       # batch norm etc. into evaluation mode
+qat3 = convert_pt2e(qat)
+print("PTQ 3 bits:", evaluate(ptq(3)))
+print("QAT 3 bits:", evaluate(qat3))
+```
+
+Three epochs of fine-tuning recover a large part of the loss – especially in recall. The rounding stays the same; the weights have learned to cope with it.
+
+::: {.aufgabe}
+Try QAT with 4 bits and with 2 bits. At 4 bits there is hardly anything to gain – why? And what happens at 2 bits (only the levels −2 … 1)? What do you conclude for the choice of bit width on an agricultural machine?
+:::
+
+## [7]{.schritt} And how does the model get onto the machine?
+
+The quantised PT2E model is a PyTorch graph. There are several routes to deployment:
+
+- **In Python with `torch.compile`** as in step 4 – on an industrial PC with an x86 processor.
+- **[ExecuTorch](https://docs.pytorch.org/executorch/)** – PyTorch's runtime for mobile and embedded devices; it has its own quantizers (e.g. for XNNPACK on ARM processors) in the same PT2E procedure.
+- **Via ONNX** – export the FP32 model to ONNX and quantise it there, as in the [onnxruntime tutorial](../onnxruntime/onnxruntime.en.html).
+- **NVIDIA Jetson** – usually via TensorRT, which itself quantises to INT8 with calibration data (see [slide “Quantisation in practice”](../../kapitel11/kapitel11.en.html#/quantisation-in-practice)).
+
+Which route fits depends on the hardware on the machine ([slide “Which runtime for what?”](../../kapitel11/kapitel11.en.html#/which-runtime-for-what)).
+
+## Typical mistakes
+
+| Message or symptom | Cause | Fix |
+|---|---|---|
+| `Guard failed: input.size()[0] == 1` | graph captured with fixed batch size | `dynamic_shapes={"input": {0: Dim("batch")}}` |
+| `Constraints violated (batch)! … specialized it to be a constant (1)` | example with only one image: PyTorch fixes the size to 1 | example with several images, e.g. `X[:4]` |
+| `quantize_` changes almost nothing for a CNN | `Int8WeightOnlyConfig` only quantises linear layers | PT2E with a quantizer (step 3) |
+| quantised model slower than FP32 | without a compiler the quantisation is only simulated | `torch.compile` (step 4) |
+| error when compiling (`cl`, `gcc` not found) | no C++ compiler installed | install a compiler or skip step 4 |
+| accuracy clearly worse after PTQ | calibration images not representative, too few bits | other calibration images, more bits, QAT |
+| forgot `move_exported_model_to_eval` | batch norm and fake quantisation stay in training mode | call it before `convert_pt2e` |
+
+## Further reading
+
+- [torchao: PT2E quantisation – overview](https://docs.pytorch.org/ao/stable/pt2e_quantization/index.html)
+- [torchao: PT2E with the x86 backend and Inductor](https://docs.pytorch.org/ao/stable/pt2e_quantization/pt2e_quant_x86_inductor.html) – PTQ and QAT on x86 CPUs
+- [PyTorch: note on the move to torchao](https://docs.pytorch.org/docs/stable/quantization.html)
+- [Nagel et al.: “A White Paper on Neural Network Quantization”](https://arxiv.org/abs/2106.08295) – the theory of PTQ and QAT
+- [onnxruntime tutorial](../onnxruntime/onnxruntime.en.html) – the same route without PyTorch
+
+::: {.lizenz}
+© 2026 Prof. Dr. Stefan Stiene, Osnabrück University of Applied Sciences. Text, code, model and images of this tutorial are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Excluded are linked third-party content and the libraries used (own licences).
+:::

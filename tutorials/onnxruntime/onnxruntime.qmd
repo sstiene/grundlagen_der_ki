@@ -206,7 +206,7 @@ Messen Sie auf Ihrem Laptop und vergleichen Sie mit Ihren Nachbarn. Wie groß is
 
 ## [5]{.schritt} Quantisieren: INT8 mit Kalibrierung
 
-Jetzt wird das Modell kleiner und schneller: Gewichte **und** Aktivierungen werden von 32-Bit-Gleitkomma auf 8-Bit-Ganzzahlen abgebildet ([Folie „Quantisierung: die Idee“](../../kapitel11/kapitel11.html#/quantisierung-die-idee)). Für die Aktivierungen muss onnxruntime wissen, in welchem Wertebereich sie liegen. Das lernt es aus **Kalibrierdaten**: einigen repräsentativen Bildern, die nicht in den Testdaten sind ([Folie „Feinheiten: Bereich, Granularität, Kalibrierung“](../../kapitel11/kapitel11.html#/feinheiten-bereich-granularität-kalibrierung)). Das ist *Post-Training Quantization* (PTQ) – es wird nicht neu trainiert.
+Jetzt wird das Modell kleiner und schneller: Gewichte **und** Aktivierungen werden von 32-Bit-Gleitkomma auf 8-Bit-Ganzzahlen abgebildet ([Folie „Quantisierung: die Idee“](../../kapitel11/kapitel11.html#/quantisierung-die-idee)). Für die Aktivierungen muss onnxruntime wissen, in welchem Wertebereich sie liegen. Das lernt es aus **Kalibrierdaten**: einigen repräsentativen Bildern, die nicht in den Testdaten sind ([Folie „Kalibrierung: Wertebereiche der Aktivierungen“](../../kapitel11/kapitel11.html#/kalibrierung-wertebereiche-der-aktivierungen)). Das ist *Post-Training Quantization* (PTQ) – es wird nicht neu trainiert.
 
 ```{python}
 from onnxruntime.quantization import CalibrationDataReader, QuantFormat, quantize_static
@@ -232,7 +232,7 @@ print("fertig")
 
 - `quant_pre_process` bereitet das Modell vor (Formen ableiten, Schichten zusammenfassen) – von der Dokumentation empfohlen.
 - `QuantFormat.QDQ` fügt vor und nach den Operatoren Quantize-/Dequantize-Knoten ein; die Laufzeit fasst sie zu INT8-Operationen zusammen. Das ist das empfohlene Standardformat.
-- `per_channel=True` bestimmt für jeden Filter einer Faltung einen eigenen Skalierungsfaktor (feinere Granularität, meist genauer).
+- `per_channel=True` bestimmt für jeden Filter einer Faltung einen eigenen Skalierungsfaktor (feinere Granularität, meist genauer; [Folie „Pro Tensor oder pro Kanal?“](../../kapitel11/kapitel11.html#/pro-tensor-oder-pro-kanal)).
 
 Der Vergleich der drei Kenngrößen – Größe, Latenz, Genauigkeit:
 

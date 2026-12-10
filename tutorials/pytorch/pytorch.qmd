@@ -1,0 +1,360 @@
+---
+title: "PyTorch: Modelle quantisieren – von INT8 bis QAT"
+subtitle: "Tutorial zu Kapitel 11 · Grundlagen der Künstlichen Intelligenz"
+lang: de
+toc-title: "Inhalt"
+---
+
+```{python}
+#| include: false
+# Arbeitsordner für die Ausführung beim Rendern: Dateien aus ../daten in einen leeren Ordner kopieren.
+import os, shutil, sys, tempfile, datetime, logging, warnings
+_hier = os.getcwd()
+_ordner = tempfile.mkdtemp()
+for _f in ["weed_model.py", "weed_cnn.pt", "test.npz", "calib.npz", "erzeuge_modell.py"]:
+    shutil.copy(os.path.join(_hier, "..", "daten", _f), _ordner)
+os.chdir(_ordner)
+sys.path.insert(0, _ordner)
+warnings.filterwarnings("ignore")
+logging.getLogger("torch").setLevel(logging.ERROR)
+import torch as _t, torchao as _ao
+GETESTET = (f"Python {sys.version.split()[0]}, PyTorch {_t.__version__.split('+')[0]}, torchao {_ao.__version__} · "
+            f"{datetime.date.today():%d.%m.%Y} · Server mit {os.cpu_count()} CPU-Kernen (x86)")
+```
+
+::: {.tut-nav}
+[← Alle Tutorials](../index.html)
+[🎞 Folien Kapitel 11](../../kapitel11/kapitel11.html#/sec-quant)
+[📖 Lernskript](../../kapitel11/kapitel11-skript.html#sec-quant)
+[⚡ Tutorial onnxruntime](../onnxruntime/onnxruntime.html)
+[English version](pytorch.en.html)
+:::
+
+::: {.steckbrief}
+**Ziel**
+
+Ein PyTorch-Modell mit torchao quantisieren: statisch auf INT8 mit Kalibrierung (PTQ), beschleunigt mit `torch.compile` – und bei 3 Bit sehen, wie Quantization-Aware Training (QAT) den Verlust zurückholt.
+
+**Dauer**
+
+ca. 45 Minuten
+
+**Voraussetzungen**
+
+PyTorch aus Blatt 1 und 5; Folien 11.2 – vor allem „Symmetrisch oder asymmetrisch?“, „Pro Tensor oder pro Kanal?“, „Kalibrierung“, „PTQ“ und „QAT“
+
+**Getestet mit**
+
+`{python} GETESTET`
+:::
+
+**Das Szenario.** Wieder geht es um das kleine CNN, das Bildausschnitte als *Kulturpflanze* oder *Unkraut* einordnet – diesmal nicht als ONNX-Datei, sondern als PyTorch-Modell, so wie es aus dem Training kommt. Sie quantisieren es direkt in PyTorch und sehen dabei alles wieder, was auf den Folien steht: symmetrische Gewichte pro Kanal, asymmetrische Aktivierungen, Kalibrierung, und den Unterschied zwischen PTQ und QAT.
+
+::: {.callout-note title="Welche PyTorch-API?"}
+PyTorch hat seine Quantisierung in die Bibliothek **torchao** verlagert. Die ältere API unter `torch.ao.quantization` (*Eager Mode* und *FX Graph Mode*) wird abgelöst; in älteren Anleitungen finden Sie sie noch. torchao bietet zwei Wege:
+
+- **`quantize_`** – quantisiert die Gewichte einzelner Schichten, vor allem lineare Schichten. Gedacht für Sprachmodelle (Schritt 2).
+- **PT2E** (*PyTorch 2 Export*) – erfasst das ganze Netz mit `torch.export` als Graph, und ein **Quantizer** für die Zielhardware legt fest, was wie quantisiert wird. Der Weg für CNNs (ab Schritt 3).
+:::
+
+## Vorbereitung
+
+```bash
+pip install torch torchao numpy pillow
+```
+
+::: {.downloads}
+[⬇ Alles als ZIP](../downloads/pytorch.zip){.haupt download=""}
+[weed_model.py](../daten/weed_model.py){download=""}
+[weed_cnn.pt](../daten/weed_cnn.pt){download=""}
+[test.npz](../daten/test.npz){download=""}
+[calib.npz](../daten/calib.npz){download=""}
+[erzeuge_modell.py](../daten/erzeuge_modell.py){download=""}
+[Fertiges Skript pytorch_quant.py](pytorch_quant.py){download=""}
+:::
+
+`weed_model.py` enthält die Architektur, `weed_cnn.pt` die trainierten Gewichte. `erzeuge_modell.py` brauchen Sie in Schritt 6, um Trainingsbilder für QAT zu erzeugen.
+
+## [1]{.schritt} Modell laden und Ausgangswerte messen
+
+```{python}
+import time
+import numpy as np
+import torch
+from weed_model import WeedCNN
+
+model = WeedCNN()
+model.load_state_dict(torch.load("weed_cnn.pt"))
+model.eval()
+
+daten = np.load("test.npz")
+X = torch.tensor(daten["images"]).permute(0, 3, 1, 2).float() / 255   # [200, 3, 96, 96]
+y = torch.tensor(daten["labels"])                                       # 0 = Kultur, 1 = Unkraut
+
+@torch.no_grad()
+def bewerten(m):
+    """Genauigkeit und Recall für Unkraut – der Wert, auf den es beim Spot Spraying ankommt."""
+    p = m(X).argmax(1)
+    genau = (p == y).float().mean().item()
+    recall = ((p == 1) & (y == 1)).sum().item() / (y == 1).sum().item()
+    return f"Genauigkeit {genau:.3f} · Recall Unkraut {recall:.3f}"
+
+@torch.no_grad()
+def messen(m, x=X[:1], n=100):
+    for _ in range(10):
+        m(x)
+    zeiten = []
+    for _ in range(n):
+        t0 = time.perf_counter(); m(x); zeiten.append((time.perf_counter() - t0) * 1000)
+    return f"{np.median(zeiten):.2f} ms"
+
+print("FP32:", bewerten(model), "·", messen(model))
+```
+
+Das ist die Messlatte: Jede quantisierte Variante muss sich an Genauigkeit, Recall und Latenz dieses FP32-Modells messen lassen.
+
+## [2]{.schritt} Der einfache Weg – und warum er hier nicht reicht
+
+Die kürzeste Art zu quantisieren ist `quantize_` mit einer fertigen Konfiguration:
+
+```{python}
+import copy
+from torchao.quantization import quantize_, Int8WeightOnlyConfig
+
+m_wo = copy.deepcopy(model)
+quantize_(m_wo, Int8WeightOnlyConfig())     # Gewichte auf INT8, Aktivierungen bleiben FP32
+
+for name, schicht in m_wo.named_modules():
+    if isinstance(schicht, (torch.nn.Conv2d, torch.nn.Linear)):
+        print(f"{name:6} {type(schicht).__name__:7} Gewichte: {type(schicht.weight).__name__}")
+```
+
+Nur die **eine lineare Schicht** am Ende wurde quantisiert (`Int8Tensor`), alle sieben Faltungen sind unverändert (`Parameter` in FP32). Das ist kein Fehler: `quantize_` ist für Modelle gedacht, die fast nur aus linearen Schichten bestehen – Transformer und Sprachmodelle. Bei unserem CNN steckt aber praktisch die ganze Rechenarbeit in den Faltungen:
+
+```{python}
+n_lin = sum(p.numel() for m in model.modules()
+            if isinstance(m, torch.nn.Linear) for p in m.parameters())
+n_all = sum(p.numel() for p in model.parameters())
+print(f"Anteil der Parameter in linearen Schichten: {n_lin / n_all:.2%}")
+```
+
+Für ein CNN braucht man also den zweiten Weg.
+
+## [3]{.schritt} Statische PTQ mit PT2E
+
+Der PT2E-Ablauf hat vier Schritte – genau wie die PTQ-Abbildung auf den Folien: Graph erfassen, Beobachter einfügen, kalibrieren, umwandeln.
+
+**a) Graph erfassen.** `torch.export` übersetzt das Modell in einen Graphen aus elementaren Operationen. Die Batch-Größe soll variabel bleiben:
+
+```{python}
+from torch.export import export, Dim
+
+beispiel = (X[:4],)                                  # Beispiel mit 4 Bildern, nicht mit 1!
+graph = export(copy.deepcopy(model), beispiel,
+               dynamic_shapes={"input": {0: Dim("batch")}}).module()
+```
+
+**b) Quantizer wählen.** Der Quantizer beschreibt, was die Zielhardware kann. Für x86-Prozessoren (Intel, AMD) ist das der `X86InductorQuantizer`:
+
+```{python}
+import torchao.quantization.pt2e.quantizer.x86_inductor_quantizer as xiq
+
+konfig = xiq.get_default_x86_inductor_quantization_config()
+quantizer = xiq.X86InductorQuantizer()
+quantizer.set_global(konfig)
+
+print("Gewichte:    ", konfig.weight.dtype, konfig.weight.qscheme,
+      f"[{konfig.weight.quant_min}, {konfig.weight.quant_max}]")
+print("Aktivierung: ", konfig.input_activation.dtype, konfig.input_activation.qscheme,
+      f"[{konfig.input_activation.quant_min}, {konfig.input_activation.quant_max}]")
+```
+
+Hier steht, was Sie von den Folien kennen ([„Symmetrisch oder asymmetrisch?“](../../kapitel11/kapitel11.html#/symmetrisch-oder-asymmetrisch), [„Pro Tensor oder pro Kanal?“](../../kapitel11/kapitel11.html#/pro-tensor-oder-pro-kanal)): **Gewichte** symmetrisch und **pro Kanal** (`per_channel_symmetric`, INT8 von −128 bis 127), **Aktivierungen** asymmetrisch und **pro Tensor** (`per_tensor_affine`, UINT8 von 0 bis 255).
+
+**c) Vorbereiten und kalibrieren.** `prepare_pt2e` rechnet die BatchNorm in die Faltungen ein und setzt hinter jede Stelle, die quantisiert werden soll, einen **Beobachter**. Dann schicken Sie die Kalibrierbilder durch – ohne Labels, es wird nur gemessen ([Folie „Kalibrierung“](../../kapitel11/kapitel11.html#/kalibrierung-wertebereiche-der-aktivierungen)):
+
+```{python}
+from torchao.quantization.pt2e.quantize_pt2e import prepare_pt2e, convert_pt2e
+
+vorbereitet = prepare_pt2e(graph, quantizer)
+
+kalib = torch.tensor(np.load("calib.npz")["images"]).permute(0, 3, 1, 2).float() / 255
+with torch.no_grad():
+    for i in range(0, len(kalib), 10):                # 100 Bilder in Paketen zu 10
+        vorbereitet(kalib[i:i + 10])
+```
+
+Die Beobachter für die Aktivierungen sind *Histogramm-Beobachter*: Sie wählen den Bereich nicht einfach als Minimum und Maximum, sondern so, dass der Quantisierungsfehler klein wird ([Folie „PTQ“](../../kapitel11/kapitel11.html#/ptq-nachträglich-quantisieren), Schritt „Bereich wählen“).
+
+**d) Umwandeln.** `convert_pt2e` ersetzt die Beobachter durch Quantisierungsschritte mit den gemessenen Werten:
+
+```{python}
+int8 = convert_pt2e(vorbereitet)
+print("INT8 (PTQ):", bewerten(int8))
+```
+
+::: {.callout-tip title="Prüfpunkt"}
+Genauigkeit und Recall liegen nahe am FP32-Modell – typisch für INT8-PTQ mit Gewichten pro Kanal.
+:::
+
+**Was steckt im Modell?** Die gemessenen Skalierungen und Nullpunkte sind im Graphen gespeichert. Für die erste Faltung mit ihren 32 Filtern:
+
+```{python}
+skalen = dict(int8.named_buffers())
+s, z = skalen["_scale_0"], skalen["_zero_point_0"]
+print(f"Gewichte Faltung 1: {len(s)} Skalierungen (eine pro Filter), "
+      f"von {s.min():.5f} bis {s.max():.5f}; Nullpunkte alle {int(z.max())}")
+
+for knoten in int8.graph.nodes:
+    if knoten.target == torch.ops.quantized_decomposed.quantize_per_tensor.default:
+        s_a, z_a, q_min, q_max, typ = knoten.args[1:]
+        print(f"Eingangsbild: s = {s_a:.5f}, z = {z_a}, Stufen {q_min} … {q_max} ({typ})")
+        break
+```
+
+Jeder Filter hat seine eigene Skalierung – die größte ist ein Vielfaches der kleinsten, genau der Fall, für den „pro Kanal“ gemacht ist. Die Nullpunkte der Gewichte sind 0 (symmetrisch). Beim Eingangsbild ist der Nullpunkt ebenfalls 0, weil es keine negativen Pixelwerte gibt; die 256 Stufen reichen also von 0 bis 255 · s ≈ `{python} f"{s_a * 255:.2f}"`. Der Beobachter hat den Bereich damit etwas enger gewählt als 0 … 1 – die sehr seltenen ganz hellen Pixel werden abgeschnitten, dafür wird das Raster für alle anderen feiner.
+
+## [4]{.schritt} Schnell wird es erst kompiliert
+
+Messen wir die Latenz:
+
+```{python}
+print("FP32         :", messen(model))
+print("INT8 (PTQ)   :", messen(int8))
+```
+
+Das quantisierte Modell ist **langsamer** als das Original. Der Grund: Nach `convert_pt2e` ist die Quantisierung nur *beschrieben* – jede Schicht rechnet Gewichte und Aktivierungen auf INT8, rechnet sie sofort zurück in FP32 und rechnet dann in FP32. Das ist für die Genauigkeit realistisch, aber mehr Arbeit als vorher. Erst ein Compiler fasst diese Schritte zu echten INT8-Operationen zusammen ([Folie „Was der Compiler optimiert“](../../kapitel11/kapitel11.html#/was-der-compiler-optimiert)):
+
+```{python}
+import torch._inductor.config as inductor_config
+inductor_config.freezing = True                     # Gewichte als Konstanten behandeln
+
+with torch.no_grad():
+    fp32_c = torch.compile(model)
+    int8_c = torch.compile(int8)
+    t0 = time.perf_counter()
+    fp32_c(X[:1]); int8_c(X[:1])                       # der erste Aufruf kompiliert
+print(f"Kompilieren: {time.perf_counter() - t0:.0f} s (beim allerersten Mal oft deutlich länger)")
+
+print("FP32 kompiliert:", messen(fp32_c))
+print("INT8 kompiliert:", messen(int8_c))
+```
+
+::: {.callout-warning title="Wenn torch.compile nicht läuft"}
+- `torch.compile` erzeugt C++-Code und braucht einen **C++-Compiler**: unter Linux `gcc`, unter macOS die Xcode Command Line Tools, unter Windows die *Visual Studio Build Tools*. Fehlt er, überspringen Sie diesen Schritt – Genauigkeit und QAT (Schritte 5 und 6) funktionieren auch ohne.
+- Der `X86InductorQuantizer` ist für **x86-Prozessoren**. Auf ARM (z. B. Apple Silicon) gibt es den `ArmInductorQuantizer` im selben Paket.
+- Ältere x86-CPUs ohne *VNNI*-Befehle: `get_default_x86_inductor_quantization_config(reduce_range=True)` verwenden, sonst kann die Genauigkeit leiden.
+:::
+
+::: {.aufgabe}
+Vergleichen Sie Ihre vier Zeiten mit denen Ihres Nachbarn. Wie viel bringt der Compiler schon für FP32, wie viel zusätzlich INT8? Was heißt das für die Frage „Lohnt sich Quantisierung?“
+:::
+
+## [5]{.schritt} Wenn PTQ nicht reicht: 3 Bit
+
+Bei 8 Bit ist PTQ unproblematisch. Je weniger Bits, desto gröber das Raster. Die Standardkonfiguration lässt sich leicht abwandeln – hier für Gewichte mit beliebig vielen Bits (Aktivierungen bleiben 8 Bit):
+
+```{python}
+import dataclasses
+
+def konfig_bits(bits, qat=False):
+    """Standardkonfiguration, aber Gewichte mit `bits` Bit (symmetrisch)."""
+    k = xiq.get_default_x86_inductor_quantization_config(is_qat=qat)
+    w = dataclasses.replace(k.weight, quant_min=-2 ** (bits - 1),
+                            quant_max=2 ** (bits - 1) - 1)
+    return dataclasses.replace(k, weight=w)
+
+def ptq(bits):
+    g = export(copy.deepcopy(model), beispiel,
+               dynamic_shapes={"input": {0: Dim("batch")}}).module()
+    q = xiq.X86InductorQuantizer(); q.set_global(konfig_bits(bits))
+    v = prepare_pt2e(g, q)
+    with torch.no_grad():
+        for i in range(0, len(kalib), 10):
+            v(kalib[i:i + 10])
+    return convert_pt2e(v)
+
+for bits in [8, 4, 3]:
+    print(f"PTQ {bits} Bit:", bewerten(ptq(bits)))
+```
+
+Bei 4 Bit hält das Modell noch mit – dank der Skalierung pro Kanal. Bei **3 Bit** (nur 7 Stufen pro Filter) bricht es ein, und zwar besonders beim **Recall für Unkraut**: Die Gesamtgenauigkeit sieht noch passabel aus, aber viel mehr Unkraut würde übersehen ([Folie „PTQ oder QAT?“](../../kapitel11/kapitel11.html#/ptq-oder-qat)).
+
+## [6]{.schritt} QAT: das Netz an die Rundung gewöhnen
+
+Beim Quantization-Aware Training wird die Rundung schon im Training eingebaut (*Fake Quantization*), und das Netz trainiert ein paar Epochen nach ([Folie „QAT“](../../kapitel11/kapitel11.html#/qat-rundung-im-training-simulieren)). Dafür braucht es **Trainingsdaten mit Labels** – wir erzeugen 1000 neue Bilder mit dem Generator:
+
+```{python}
+from erzeuge_modell import datensatz
+
+bilder, labels = datensatz(1000, seed=7)
+X_train = torch.tensor(bilder).permute(0, 3, 1, 2).float() / 255
+y_train = torch.tensor(labels)
+```
+
+Der Ablauf ist fast derselbe wie bei PTQ – mit `prepare_qat_pt2e` statt `prepare_pt2e` und einer Trainingsschleife statt der Kalibrierung:
+
+```{python}
+from torchao.quantization.pt2e.quantize_pt2e import prepare_qat_pt2e
+from torchao.quantization.pt2e import move_exported_model_to_eval
+
+torch.manual_seed(0)
+m_train = copy.deepcopy(model).train()                 # im Trainingsmodus erfassen
+g = export(m_train, (X_train[:4],), dynamic_shapes={"input": {0: Dim("batch")}}).module()
+q = xiq.X86InductorQuantizer(); q.set_global(konfig_bits(3, qat=True))
+qat = prepare_qat_pt2e(g, q)                           # fügt Fake-Quantization-Schritte ein
+
+opt = torch.optim.SGD(qat.parameters(), lr=1e-3, momentum=0.9)   # kleine Lernrate
+for epoche in range(3):                                # wenige Epochen genügen
+    perm = torch.randperm(len(X_train))
+    for i in range(0, len(X_train), 32):
+        idx = perm[i:i + 32]
+        loss = torch.nn.functional.cross_entropy(qat(X_train[idx]), y_train[idx])
+        opt.zero_grad(); loss.backward(); opt.step()
+
+move_exported_model_to_eval(qat)                       # BatchNorm & Co. in den Auswertemodus
+qat3 = convert_pt2e(qat)
+print("PTQ 3 Bit:", bewerten(ptq(3)))
+print("QAT 3 Bit:", bewerten(qat3))
+```
+
+Drei Epochen Nachtraining holen einen großen Teil des Verlusts zurück – vor allem beim Recall. Die Rundung bleibt dieselbe; die Gewichte haben gelernt, mit ihr umzugehen.
+
+::: {.aufgabe}
+Probieren Sie QAT mit 4 Bit und mit 2 Bit. Bei 4 Bit gibt es kaum etwas zu gewinnen – warum? Und was passiert bei 2 Bit (nur die Stufen −2 … 1)? Welche Folgerung ziehen Sie für die Wahl der Bitbreite auf einer Landmaschine?
+:::
+
+## [7]{.schritt} Und wie kommt das Modell auf die Maschine?
+
+Das quantisierte PT2E-Modell ist ein PyTorch-Graph. Für den Einsatz gibt es mehrere Wege:
+
+- **In Python mit `torch.compile`** wie in Schritt 4 – auf einem Industrie-PC mit x86-Prozessor.
+- **[ExecuTorch](https://docs.pytorch.org/executorch/)** – PyTorchs Laufzeit für Mobil- und Embedded-Geräte; dort gibt es eigene Quantizer (z. B. für XNNPACK auf ARM-Prozessoren) im selben PT2E-Ablauf.
+- **Über ONNX** – das FP32-Modell nach ONNX exportieren und dort quantisieren, wie im [Tutorial onnxruntime](../onnxruntime/onnxruntime.html).
+- **NVIDIA Jetson** – meist über TensorRT, das selbst mit Kalibrierdaten auf INT8 quantisiert (siehe [Folie „Quantisierung in der Praxis“](../../kapitel11/kapitel11.html#/quantisierung-in-der-praxis)).
+
+Welcher Weg passt, entscheidet die Hardware auf der Maschine ([Folie „Welche Laufzeitumgebung wofür?“](../../kapitel11/kapitel11.html#/welche-laufzeitumgebung-wofür)).
+
+## Typische Fehler
+
+| Meldung oder Symptom | Ursache | Abhilfe |
+|---|---|---|
+| `Guard failed: input.size()[0] == 1` | Graph mit fester Batch-Größe erfasst | `dynamic_shapes={"input": {0: Dim("batch")}}` |
+| `Constraints violated (batch)! … specialized it to be a constant (1)` | Beispiel mit nur einem Bild: PyTorch legt Größe 1 fest | Beispiel mit mehreren Bildern, z. B. `X[:4]` |
+| `quantize_` ändert bei einem CNN fast nichts | `Int8WeightOnlyConfig` quantisiert nur lineare Schichten | PT2E mit Quantizer (Schritt 3) |
+| quantisiertes Modell langsamer als FP32 | ohne Compiler wird die Quantisierung nur simuliert | `torch.compile` (Schritt 4) |
+| Fehler beim Kompilieren (`cl`, `gcc` nicht gefunden) | kein C++-Compiler installiert | Compiler installieren oder Schritt 4 überspringen |
+| Genauigkeit nach PTQ deutlich schlechter | Kalibrierbilder nicht repräsentativ, zu wenige Bits | andere Kalibrierbilder, mehr Bits, QAT |
+| `move_exported_model_to_eval` vergessen | BatchNorm und Fake Quantization bleiben im Trainingsmodus | vor `convert_pt2e` aufrufen |
+
+## Weiterlesen
+
+- [torchao: PT2E-Quantisierung – Überblick](https://docs.pytorch.org/ao/stable/pt2e_quantization/index.html)
+- [torchao: PT2E mit dem x86-Backend und Inductor](https://docs.pytorch.org/ao/stable/pt2e_quantization/pt2e_quant_x86_inductor.html) – PTQ und QAT auf x86-CPUs
+- [PyTorch: Hinweis zur Umstellung auf torchao](https://docs.pytorch.org/docs/stable/quantization.html)
+- [Nagel et al.: „A White Paper on Neural Network Quantization“](https://arxiv.org/abs/2106.08295) – die Theorie zu PTQ und QAT
+- [Tutorial onnxruntime](../onnxruntime/onnxruntime.html) – derselbe Weg ohne PyTorch
+
+::: {.lizenz}
+© 2026 Prof. Dr. Stefan Stiene, Hochschule Osnabrück. Texte, Code, Modell und Bilder dieses Tutorials stehen unter der Lizenz [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de). Ausgenommen sind verlinkte Inhalte Dritter und die verwendeten Bibliotheken (eigene Lizenzen).
+:::
