@@ -1,0 +1,30 @@
+# Tutorials: konkrete Anleitungen zu Bibliotheken (die Folien erklären das Prinzip). Eigenes Quarto-Projekt.
+# Der Code wird beim Rendern ausgeführt; die Ergebnisse liegen in _freeze/ (mit committen).
+# Neues Tutorial: Ordner <name>/ mit <name>.qmd und <name>.en.qmd anlegen, hier eintragen, in tutorials.js eintragen.
+project:
+  type: default
+  render:
+    - onnxruntime/onnxruntime.qmd
+    - onnxruntime/onnxruntime.en.qmd
+    - fastapi/fastapi.qmd
+    - fastapi/fastapi.en.qmd
+
+execute:
+  freeze: auto          # nur neu ausführen, wenn sich die .qmd ändert
+  echo: true
+  warning: false
+
+format:
+  html:
+    theme: default
+    css: tutorial.css
+    toc: true
+    toc-depth: 2
+    toc-location: right
+    grid:
+      body-width: 920px
+    code-copy: true
+    highlight-style: github
+    embed-resources: true
+    anchor-sections: true
+    include-after-body: tutor.html

@@ -158,17 +158,44 @@ Computers store numbers in fixed formats. **Floating-point numbers** (FP) consis
 
 ```{python}
 #| fig-align: center
-quant_fig(L, bits=3, figsize=(10.5, 3.0))
+quant_fig(L, bits=3, figsize=(12, 2.2))
 ```
 
-$$q = \operatorname{round}\!\left(\frac{x}{s}\right) + z \qquad \hat x = s\,(q - z) \qquad s = \frac{x_{\max} - x_{\min}}{2^b - 1}$$
+:::: {.columns}
+::: {.column width="42%"}
+| Symbol | Meaning |
+|:--:|:-------------------------------|
+| $x$ | original value (FP32), e.g. weight $w$ |
+| $q$ | stored integer = index of the level |
+| $\hat x$ | reconstructed value |
+| $s$ | scale = width of one level |
+| $z$ | zero point: integer for the real 0 |
+| $b$ | bit width → $2^b$ levels (8 bits: 256) |
+| $x_{\min}, x_{\max}$ | limits of the value range |
+| round | round to an integer |
 
-**Example** (8 bits, symmetric, weights in $[-0.5,\ 0.5]$): $s = 0.5/127 \approx 0.00394$ · $w = 0.123 \to q = \operatorname{round}(31.2) = 31 \to \hat w = 0.1220$
+: {.striped .spick}
+:::
+::: {.column width="5%"}
+:::
+::: {.column width="53%" style="font-size: .72em;"}
+$$q = \operatorname{round}\!\left(\frac{x}{s}\right) + z \qquad\qquad \hat x = s\,(q - z)$$
+
+**Affine:** $s = \dfrac{x_{\max} - x_{\min}}{2^b - 1}$ · any $z$ · levels $0 \ldots 255$
+
+**Symmetric:** $s = \dfrac{\max|x|}{2^{b-1} - 1}$ · $z = 0$ · levels $-127 \ldots 127$
+
+**Example** symmetric, 8 bits, $w \in [-0.5,\ 0.5]$, $w = 0.123$:<br>
+$s = 0.5/127 \approx 0.00394 \;\to\; q = \operatorname{round}(31.2) = 31 \;\to\; \hat w = 0.1220$
+:::
+::::
 
 ::: {.vertiefung}
 Quantisation maps a continuous range of values onto a **grid** of $2^b$ levels. You determine the range $[x_{\min}, x_{\max}]$ of the values (e.g. of all weights of a layer), divide it into equal steps of width $s$ (*scale*) and store for each value only the index $q$ of the nearest level. The **zero point** $z$ ensures that the real zero can be represented exactly – important because, for example, after ReLU very many values are exactly zero. Computation uses $\hat x = s\,(q - z)$; the difference $\hat x - x$ is the **quantisation error** and is at most $s/2$.
 
-In the example, the weights lie between −0.5 and 0.5. With 8 bits symmetric (levels −127 … 127), $s = 0.5/127 \approx 0.00394$. The weight 0.123 becomes $q = 31$ and is turned back into $31 \cdot 0.00394 = 0.1220$ for computation – an error of less than 0.001. Because such small errors partly cancel out over many weights, most networks lose hardly any accuracy at INT8 [@jacob2018quantization; @nagel2021whitepaper]. At 4 bits there are only 16 levels; the errors become much larger.
+The formulas for $q$ and $\hat x$ always apply. For the scale $s$ and the zero point $z$ there are two common variants. **Affine** (asymmetric) quantisation spreads the range $[x_{\min}, x_{\max}]$ over all $2^b$ levels, i.e. 0 … 255 with 255 gaps for 8 bits; $z$ is the level onto which the real 0 falls. **Symmetric** quantisation places the range symmetrically around zero, sets $z = 0$ and uses only the levels −127 … 127; level −128 stays unused so that the range is equally large on both sides. This gives $s = \max|x| / (2^{b-1} - 1)$, i.e. $\max|x|/127$ for 8 bits. Symmetric quantisation is simpler to compute because $z$ drops out ($\hat x = s\,q$); it is mostly used for weights. Affine quantisation suits activations better, which are, for example, only positive after ReLU.
+
+In the example, the weights lie between −0.5 and 0.5. With 8 bits symmetric (levels −127 … 127), $s = 0.5/127 \approx 0.00394$. For comparison, affine: $s = 1/255 \approx 0.00392$, $z = 128$; the weight 0.123 becomes $q = 31 + 128 = 159$ and is turned back into $\hat w = 0.1216$ – almost the same result, just stored differently. The weight 0.123 becomes $q = 31$ and is turned back into $31 \cdot 0.00394 = 0.1220$ for computation – an error of less than 0.001. Because such small errors partly cancel out over many weights, most networks lose hardly any accuracy at INT8 [@jacob2018quantization; @nagel2021whitepaper]. At 4 bits there are only 16 levels; the errors become much larger.
 
 **Further learning**
 
@@ -186,9 +213,17 @@ In the example, the weights lie between −0.5 and 0.5. With 8 bits symmetric (l
 :::
 
 ::: {.vertiefung}
-The widget quantises 4000 values of a simulated tensor. On the left you see the distribution of the values (blue) and the quantisation levels (orange), on the right the transfer curve that maps every original value to its quantised value. The **RMSE** measures the average error; the **signal-to-quantisation-noise ratio** (SQNR) relates the strength of the signal to the quantisation noise; each additional bit adds about 6 dB. How much noise a network tolerates cannot be read from these numbers alone – only measuring the metrics on validation data shows that.
+**Where the values come from.** The widget simulates a tensor of 4000 values. For *weights* they are normally distributed around 0 with a standard deviation of 0.05 – this is what the weights of a typical layer look like. For *activations after ReLU* all negative values are set to 0, hence the tall bar at 0. *Outliers in the tensor* adds 10 single, very large values (weights: ±0.45 to ±0.75, activations: 4 to 7). All values are quantised with the formulas from the previous slide.
 
-Two observations are important. **Outliers**: a few very large values stretch the range $[x_{\min}, x_{\max}]$ – almost all levels then lie where there are hardly any values, and the many small values share few levels. Clipping the range distorts the outliers but represents all other values much more accurately – in the widget the error “without outliers” drops considerably. Whether the distorted outliers harm the network has to be measured again. Good quantisation tools search for this compromise automatically. **Asymmetry**: activations after ReLU are never negative. A symmetric grid then wastes half of its levels; an asymmetric grid with a zero point uses all of them.
+**Left: histogram and levels.** The blue bars count how many values fall into each small interval of the x-axis. Where only one or two values lie – at the outliers and at the outermost edges of the distribution – a bar would not be visible; these places are therefore marked in **red**. The **orange lines** are the levels, i.e. the only values that still occur after quantisation; the number above is the stored integer $q$. Their spacing is the scale $s$, which depends only on the value range and the bit width: symmetric, $s = \max|x| / (2^{b-1} - 1)$. With outliers, $\max|x| \approx 0.75$, so at 4 bits $s \approx 0.75 / 7 \approx 0.107$. The 15 levels are therefore spread evenly up to the outliers – also where there are hardly any values. Shaded **grey** is what lies outside the chosen value range; such values are set to the outermost level (*clipped*).
+
+**Right: the transfer curve.** For every possible original value $x$ (horizontal) it shows which value $\hat x$ comes out after quantising and converting back (vertical). Both axes use the same scale as the x-axis on the left. Without quantisation this would be the dashed diagonal $\hat x = x$. Quantisation turns it into a **staircase**: all values near a level end up on the same level. Each horizontal step belongs to an orange line on the left; its width is $s$. The vertical distance between staircase and diagonal is the quantisation error, at most $s/2$; outside the value range the staircase becomes flat and the error grows. The blue band shows where 99 % of the values lie.
+
+**The connection.** Move the mouse over either plot. On the left, the dashed line marks the value $x$ and the red arrow shows which level it is rounded to. On the right, the same value is a point on the staircase, and the red line is its error. Below, the calculation is shown with the current numbers: $q = \operatorname{round}(x/s) + z$ and $\hat x = (q - z)\,s$.
+
+**The key figures.** The **RMSE** measures the average error over all values; the **signal-to-quantisation-noise ratio** (SQNR) relates the strength of the signal to the quantisation noise; each additional bit adds about 6 dB. How much noise a network tolerates cannot be read from these numbers alone – only measuring the metrics on validation data shows that.
+
+Two observations are important. **Outliers**: a few very large values stretch the range $[x_{\min}, x_{\max}]$ – almost all levels then lie where there are hardly any values, and the many small values share few levels. At 4 bits with outliers, 99 % of the weights lie between −0.13 and 0.13 and thus on only three levels (−1, 0, 1); all 4000 normal values together use only 5 of the 15 levels. Without outliers, $\max|x|$ drops to about 0.17 and $s$ to 0.025 – then all 15 levels are used. Clipping the range distorts the outliers but represents all other values much more accurately – in the widget the error “without outliers” drops considerably. Whether the distorted outliers harm the network has to be measured again. Good quantisation tools search for this compromise automatically. **Asymmetry**: activations after ReLU are never negative. A symmetric grid then wastes half of its levels; an asymmetric grid with a zero point uses all of them.
 
 **Further learning**
 
@@ -278,15 +313,15 @@ model.export(format="engine", quantize=8, data="weeds.yaml")   # 16 = FP16
 from torchao.quantization import quantize_, Int8WeightOnlyConfig
 quantize_(model, Int8WeightOnlyConfig())
 
-# ONNX Runtime: dynamic quantisation of an ONNX model
-from onnxruntime.quantization import quantize_dynamic, QuantType
-quantize_dynamic("model.onnx", "model_int8.onnx", weight_type=QuantType.QInt8)
+# ONNX Runtime: static quantisation, calibration images via a CalibrationDataReader
+from onnxruntime.quantization import quantize_static
+quantize_static("model.onnx", "model_int8.onnx", calibration_data)   # CNNs: static
 ```
 
 ⚠️ Afterwards **always** re-measure with the metrics from Chapter 6 on the validation data – per class and per field
 
 ::: {.vertiefung}
-In practice you rarely program quantisation yourself. The tools of the respective platform do it: Ultralytics exports YOLO models directly as quantised TensorRT, OpenVINO or LiteRT models with one argument and uses the given data for calibration. In PyTorch, quantisation has moved to the **torchao** library; the older functions under `torch.ao.quantization` are being phased out. ONNX Runtime provides its own functions for static and dynamic quantisation of ONNX models.
+In practice you rarely program quantisation yourself. The tools of the respective platform do it: Ultralytics exports YOLO models directly as quantised TensorRT, OpenVINO or LiteRT models with one argument and uses the given data for calibration. In PyTorch, quantisation has moved to the **torchao** library; the older functions under `torch.ao.quantization` are being phased out. ONNX Runtime provides its own functions for static and dynamic quantisation of ONNX models. For CNNs the documentation recommends the static variant with calibration data, for transformers and RNNs the dynamic one – the onnxruntime tutorial shows that dynamic quantisation can even make a CNN slower.
 
 The most important step comes afterwards: **re-measure**. A quantised model can be just as good on average but considerably worse for a rare class or under difficult conditions. You therefore compare recall, precision or mAP before and after quantisation – per class and separately for different fields, as discussed in Chapter 6. The code examples show the state of the tools at the end of 2026; argument names change occasionally – when in doubt, the linked documentation applies.
 
@@ -295,6 +330,7 @@ The most important step comes afterwards: **re-measure**. A quantised model can 
 - 🌐 [Ultralytics: “Model Export”](https://docs.ultralytics.com/modes/export/) – export formats and quantisation options for YOLO
 - 🌐 [torchao documentation](https://docs.pytorch.org/ao/stable/index.html) – quantisation and sparsity in PyTorch
 - 🌐 [ONNX Runtime: “Quantize ONNX Models”](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html)
+- 🛠 [onnxruntime tutorial](../tutorials/onnxruntime/onnxruntime.en.html) – run a model, measure latency, quantise statically and dynamically, hands-on
 :::
 
 ## 11.3 Smaller models: pruning and distillation {#sec-klein .unterkapitel}
@@ -653,6 +689,7 @@ For real-time systems what matters is not the mean but the **rare slow runs**: i
 **Further learning**
 
 - 🌐 [NVIDIA TensorRT: trtexec – performance metrics](https://docs.nvidia.com/deeplearning/tensorrt/10.x.x/reference/command-line-programs.html) – explains latency, throughput, H2D/D2H times
+- 🛠 [onnxruntime tutorial, step 4](../tutorials/onnxruntime/onnxruntime.en.html#measure-latency-properly) – measure median and p95 on your own laptop
 :::
 
 ## Latency or throughput?
@@ -948,6 +985,40 @@ The functions `preprocess` and `log_prediction` are only sketched here. In pract
 
 - 🌐 [FastAPI: Tutorial](https://fastapi.tiangolo.com/tutorial/) – web APIs with Python
 - 🌐 [MLflow: Serving models](https://mlflow.org/docs/latest/ml/deployment/) – including a local model server
+- 🛠 [FastAPI tutorial](../tutorials/fastapi/fastapi.en.html) – build and test exactly this service step by step
+:::
+
+## Hands-on: from model to service {#praxis-tutorials}
+
+:::: {.columns}
+::: {.column width="50%"}
+**⚡ [onnxruntime tutorial](../tutorials/onnxruntime/onnxruntime.en.html)** · about 30 min
+
+1. Load the model, classify one image
+2. Measure latency: median and p95
+3. Quantise to INT8 and compare
+:::
+::: {.column width="50%"}
+**🌐 [FastAPI tutorial](../tutorials/fastapi/fastapi.en.html)** · about 30 min
+
+1. Serve `/health` and `/predict`
+2. Test with `/docs` and `client_en.py`
+3. Call your neighbour's service
+:::
+::::
+
+- 💻 Laptop with the Python environment from sheet 1 · files as ZIP on the tutorial page
+- 🔗 **sstiene.github.io/grundlagen_der_ki/tutorials**
+- Questions: raise your hand or use the 🤖 AI tutor on the tutorial page
+
+::: {.vertiefung}
+In two tutorials you implement the tool chain from this chapter yourself. It is based on a small CNN that classifies image patches as crop or weed; model and images are provided. In the **onnxruntime tutorial** you run the model without PyTorch, measure its latency properly (11.6) and quantise it statically to INT8 (11.2) – and see that the dynamic variant is even slower for a CNN. In the **FastAPI tutorial** you wrap the model in a service with `/predict` and `/health` as on the previous slide, test it and call your neighbour's service over the network. Finally you roll out the quantised model and run into a question from 11.9: which version is actually running?
+
+If you only want to work on the deployment part, do steps 1 and 2 of the onnxruntime tutorial and then move on to FastAPI. The times on the tutorial pages were measured on a server; on your laptop they will differ – compare with your neighbours.
+
+**Further learning**
+
+- 🛠 [All tutorials](../tutorials/index.html?lang=en) – specific guides to libraries; the slides explain the principle
 :::
 
 ## 11.9 Updating and replacing models {#sec-update .unterkapitel}

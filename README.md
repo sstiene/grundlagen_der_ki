@@ -28,6 +28,13 @@ Slides (reveal.js) and study notes are generated from Markdown with [Quarto](htt
 [lernpfade/](lernpfade/index.html) breaks the lab course exercise sheets into small modules with result checks, hints, AI tutor, XP and badges
 (German and English). Details for authors: section 11 of [AGENTS.md](AGENTS.md).
 
+## Tutorials
+
+[tutorials/](tutorials/index.html) holds hands-on guides to specific libraries – the slides explain the principle, the tutorials show
+how it is done with one library, step by step, with downloadable code and data, checkpoints and typical mistakes (German and English).
+So far: [onnxruntime](tutorials/onnxruntime/onnxruntime.en.html) and [FastAPI](tutorials/fastapi/fastapi.en.html) for chapter 11.
+Details for authors: section 12 of [AGENTS.md](AGENTS.md).
+
 ## Using the slides
 
 - Arrow keys / space: next · **F**: full screen · **S**: speaker view · **O** / Esc: overview · **M** or ☰: menu

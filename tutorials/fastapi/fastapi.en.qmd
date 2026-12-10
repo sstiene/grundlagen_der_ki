@@ -1,0 +1,265 @@
+---
+title: "FastAPI: serving a model as a web service"
+subtitle: "Tutorial for chapter 11 · Foundations of Artificial Intelligence"
+lang: en
+toc-title: "Contents"
+---
+
+```{python}
+#| include: false
+# Working folder for execution during rendering (students work in their download folder).
+import os, shutil, sys, tempfile, datetime, logging
+_here = os.getcwd()
+_folder = tempfile.mkdtemp()
+for _f in ["weed_cnn.onnx", "img1.png", "img2.png"]:
+    shutil.copy(os.path.join(_here, "..", "daten", _f), _folder)
+shutil.copy(os.path.join(_here, "serve_en.py"), _folder)
+os.chdir(_folder)
+sys.path.insert(0, _folder)
+logging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(message)s", force=True)
+logging.getLogger("httpx").setLevel(logging.WARNING)
+import fastapi as _fa, onnxruntime as _ort, pydantic as _pd
+TESTED = (f"Python {sys.version.split()[0]}, FastAPI {_fa.__version__}, Pydantic {_pd.__version__}, "
+          f"onnxruntime {_ort.__version__} · {datetime.date.today():%Y-%m-%d}")
+def show(file, start=None, end=None):
+    """Print part of a file as a code block so that tutorial and download never drift apart."""
+    z = open(os.path.join(_here, file), encoding="utf-8").read().splitlines()
+    a = 0 if start is None else next(i for i, l in enumerate(z) if l.startswith(start))
+    e = len(z) if end is None else next(i for i, l in enumerate(z) if i > a and l.startswith(end))
+    print(f'```{{.python filename="{file}"}}\n' + "\n".join(z[a:e]).strip("\n") + "\n```")
+```
+
+::: {.tut-nav}
+[← All tutorials](../index.html)
+[🎞 Slides chapter 11](../../kapitel11/kapitel11.en.html#/sec-backend)
+[📖 Study notes](../../kapitel11/kapitel11.en-skript.html#sec-backend)
+[⬅ Previous: onnxruntime tutorial](../onnxruntime/onnxruntime.en.html)
+[Deutsche Version](fastapi.html)
+:::
+
+::: {.steckbrief}
+**Goal**
+
+Serve the weed model from the onnxruntime tutorial as a web service with FastAPI, test it and call it from another computer.
+
+**Duration**
+
+about 30 minutes
+
+**Prerequisites**
+
+[onnxruntime tutorial](../onnxruntime/onnxruntime.en.html) (steps 1–2 are enough); slides 11.8 (backend architectures) and 11.9 (updating models)
+
+**Tested with**
+
+`{python} TESTED`
+:::
+
+**The scenario.** On the machine, the model runs directly inside the camera program. Often, however, it should also be available to other programs: the control room, an app, a second device on the farm. Then you wrap it in a **service** that accepts requests over HTTP ([slide “How is a model served?”](../../kapitel11/kapitel11.en.html#/how-is-a-model-served)). [FastAPI](https://fastapi.tiangolo.com) is the most common way to do this in Python: you write ordinary Python functions, and FastAPI turns them into a web interface with input validation and automatic documentation.
+
+## Preparation
+
+```bash
+pip install "fastapi[standard]" onnxruntime numpy pillow requests
+```
+
+`fastapi[standard]` brings the web server *Uvicorn*, the `fastapi` command and support for file uploads.
+
+::: {.downloads}
+[⬇ Everything as ZIP](../downloads/fastapi.zip){.haupt download=""}
+[serve_en.py](serve_en.py){download=""}
+[client_en.py](client_en.py){download=""}
+[weed_cnn.onnx](../daten/weed_cnn.onnx){download=""}
+[Test images img1.png … img6.png](../downloads/fastapi.zip){download=""}
+:::
+
+## [1]{.schritt} The smallest service
+
+Create a file `serve_en.py`:
+
+```{.python filename="serve_en.py"}
+from fastapi import FastAPI
+
+app = FastAPI(title="Weed detection")
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+```
+
+The decorator `@app.get("/health")` connects the function to an address: whoever calls `GET /health` receives the returned dictionary as JSON. Start the service in a terminal, in the same folder:
+
+```bash
+fastapi dev serve_en.py
+```
+
+Open [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health) in your browser – and then [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
+
+::: {.callout-tip title="Checkpoint"}
+`/health` shows `{"status":"ok"}`. `/docs` shows automatically generated, interactive documentation of your interface (*Swagger UI*). `fastapi dev` restarts the service as soon as you save `serve_en.py` – so you can simply keep writing.
+:::
+
+## [2]{.schritt} Load the model – once at start-up
+
+Loading the model takes much longer than a prediction. It is therefore loaded **once when the service starts**, not on every request. Version and class names come from the metadata of the ONNX file:
+
+```{python}
+#| echo: false
+#| output: asis
+show("serve_en.py", start="log = ", end="app = FastAPI")
+```
+
+The model path comes from the environment variable `MODEL` (default: `weed_cnn.onnx`). This lets you start a different model later without changing the code – like the alias in a model registry ([slide “Building blocks of a model service”](../../kapitel11/kapitel11.en.html#/building-blocks-of-a-model-service)).
+
+## [3]{.schritt} The `/predict` endpoint
+
+Now the actual function. It accepts an uploaded image, pre-processes it **exactly as in training** and returns label, probability, model version and computing time:
+
+```{python}
+#| echo: false
+#| output: asis
+show("serve_en.py", start="class Prediction", end="@app.get")
+show("serve_en.py", start='@app.post("/predict"')
+```
+
+Three things FastAPI does for you here:
+
+- **`file: UploadFile`** – the parameter type tells FastAPI that a file upload is expected. If it is missing, FastAPI itself responds with an error.
+- **`response_model=Prediction`** – the response is validated against the Pydantic class and documented in `/docs`. Anyone using the service knows exactly what comes back.
+- **`async def`** – while waiting for the uploaded data, the server can handle other requests.
+
+The function `preprocess` is the same as in the onnxruntime tutorial. If it deviates from training, the service silently delivers worse results (*training-serving skew*). In a real project it therefore lives in **one** module shared by training and service.
+
+::: {.callout-note title="The complete serve_en.py" collapse="true"}
+```{python}
+#| echo: false
+#| output: asis
+show("serve_en.py")
+```
+:::
+
+## [4]{.schritt} Try it out
+
+**In the browser:** open `/docs`, expand `POST /predict`, click *Try it out*, choose `img1.png` and then *Execute*.
+
+**In the terminal with curl** (on Windows PowerShell use `curl.exe` instead of `curl`):
+
+```bash
+curl -F "file=@img1.png" http://127.0.0.1:8000/predict
+```
+
+**From Python** – this is how another program would use the service. The script [`client_en.py`](client_en.py) sends all `img*.png` in the folder:
+
+```{python}
+#| echo: false
+#| output: asis
+show("client_en.py", start="url = ")
+```
+
+The response looks like this. (For this page the service is called with FastAPI's `TestClient`; it behaves like `requests` but does not need a running server.)
+
+```{python}
+from fastapi.testclient import TestClient
+import serve_en
+
+client = TestClient(serve_en.app)
+print(client.get("/health").json())
+with open("img1.png", "rb") as f:
+    response = client.post("/predict", files={"file": ("img1.png", f, "image/png")})
+print(response.status_code, response.json())
+```
+
+In the terminal where the service runs, a log line appears for every prediction – with file, result, latency and model version.
+
+::: {.callout-tip title="Checkpoint"}
+`img1.png` is recognised as `weed` with a probability of about 98 %.
+:::
+
+## [5]{.schritt} Handle errors cleanly
+
+A service must expect wrong input. What happens if someone sends a text file – or nothing at all?
+
+```{python}
+response = client.post("/predict", files={"file": ("notes.txt", b"not an image", "text/plain")})
+print(response.status_code, response.json())
+
+response = client.post("/predict")
+print(response.status_code, response.json()["detail"][0]["msg"])
+```
+
+Our own code catches the text file (`HTTPException` with status 415); FastAPI itself detects the missing upload (422). In both cases the caller gets a clear message instead of a crash.
+
+| Status | Meaning | here |
+|---|---|---|
+| 200 | OK | prediction successful |
+| 415 | Unsupported Media Type | file is not an image |
+| 422 | Unprocessable Content | required field `file` missing or of the wrong type |
+| 500 | Internal Server Error | unexpected error in the code – check the log |
+
+## [6]{.schritt} Call it from your neighbour's computer
+
+So far the service is only reachable from your own computer (`127.0.0.1`). To let others call it, start it like this:
+
+```bash
+fastapi run serve_en.py --host 0.0.0.0 --port 8000
+```
+
+You find your IP address on the network with `ipconfig` on Windows (entry *IPv4 address*), `ipconfig getifaddr en0` on macOS and `hostname -I` on Linux. Your neighbour then calls, for example:
+
+```bash
+python client_en.py http://192.168.0.23:8000
+```
+
+::: {.callout-warning title="If it does not work"}
+- **Firewall:** on first start, Windows asks whether Python may accept connections – allow it for *private networks*.
+- **University Wi-Fi:** in many Wi-Fi networks (including eduroam) devices cannot reach each other. Then use a phone hotspot that both of you join.
+- **Security:** this service has no authentication. Only start it with `0.0.0.0` on a network you trust, and stop it afterwards (Ctrl + C).
+:::
+
+::: {.aufgabe}
+Call your neighbour's service. `client_en.py` shows two times: the model's computing time (measured by the service) and the total time including the network. What share is due to the network? What does that mean for the choice between edge and cloud in spot spraying ([slide “Cloud or edge?”](../../kapitel11/kapitel11.en.html#/cloud-or-edge))?
+:::
+
+## [7]{.schritt} Roll out a new model
+
+In the onnxruntime tutorial you created an INT8 model. Start the service with it – without changing the code:
+
+```bash
+# Windows (PowerShell):  $env:MODEL="weed_cnn_int8.onnx"; fastapi dev serve_en.py
+MODEL=weed_cnn_int8.onnx fastapi dev serve_en.py
+```
+
+::: {.aufgabe}
+Which `model_version` do `/health` and `/predict` report now? Why is that a problem if a wrong prediction shows up in the log later? What should additionally happen during quantisation ([slide “What belongs to a model version”](../../kapitel11/kapitel11.en.html#/what-belongs-to-a-model-version))? And how could you use the new model for only part of the requests at first ([slide “Rolling out new models safely”](../../kapitel11/kapitel11.en.html#/rolling-out-new-models-safely))?
+:::
+
+## What next?
+
+A service in real operation needs further building blocks – you know most of them from chapter 11:
+
+- **Several processes:** `fastapi run serve_en.py --workers 4` starts four copies and distributes the requests.
+- **Containers:** package service, model and dependencies into a Docker image ([FastAPI in containers](https://fastapi.tiangolo.com/deployment/docker/)).
+- **Monitoring:** the log lines are a start. Add statistics of the inputs (drift), latency percentiles and feedback from the field ([slide “What to monitor”](../../kapitel11/kapitel11.en.html#/what-to-monitor)).
+- **Protection:** authentication (e.g. API keys), size limits for uploads, timeouts.
+- **Specialised model servers** such as NVIDIA Triton, KServe or BentoML batch requests automatically and manage several model versions.
+
+## Typical mistakes
+
+| Message or symptom | Cause | Fix |
+|---|---|---|
+| `Form data requires "python-multipart" to be installed` | only `fastapi` instead of `fastapi[standard]` installed | `pip install "fastapi[standard]"` |
+| `Could not import module "serve_en"` | terminal is in a different folder | change to the folder containing `serve_en.py` |
+| `NO_SUCHFILE … weed_cnn.onnx` | model not in the folder | copy the file there or set `MODEL` |
+| `[Errno 98/10048] address already in use` | port 8000 is taken (is the service already running?) | stop the old service or use `--port 8001` |
+| neighbour cannot connect | `fastapi dev` instead of `fastapi run --host 0.0.0.0`, firewall or Wi-Fi | see step 6 |
+
+## Further reading
+
+- [FastAPI: Tutorial – User Guide](https://fastapi.tiangolo.com/tutorial/) – step by step, including uploads and errors
+- [FastAPI: Request files](https://fastapi.tiangolo.com/tutorial/request-files/)
+- [FastAPI: Testing with the TestClient](https://fastapi.tiangolo.com/tutorial/testing/)
+- [HTTP status codes (MDN)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+
+::: {.lizenz}
+© 2026 Prof. Dr. Stefan Stiene, Osnabrück University of Applied Sciences. Text, code, model and images of this tutorial are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Excluded are linked third-party content and the libraries used (own licences).
+:::

@@ -120,7 +120,7 @@
     div.csl-indent {
       margin-left: 2em;
     }  </style>
-  <link rel="stylesheet" href="kapitel11.en_files/libs/revealjs/dist/theme/quarto-6cea7cacd6d1f5f3b36ead3e09593da4.css">
+  <link rel="stylesheet" href="kapitel11.en_files/libs/revealjs/dist/theme/quarto-b90245b9c3596ca0ab9b4e83944178ac.css">
   <link href="kapitel11.en_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="kapitel11.en_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="kapitel11.en_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -258,7 +258,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="the-time-budget-in-spot-spraying" class="slide level2">
 <h2>The time budget in spot spraying</h2>
 <div class="fig-h260">
-<div id="8b4898a2" class="cell" data-execution_count="2">
+<div id="7c46f2d9" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -348,7 +348,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 </ul>
 </div><div class="column" style="width:60%;">
 <div class="fig-h260">
-<div id="c9dd8822" class="cell" data-execution_count="3">
+<div id="cec5f50a" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -460,11 +460,62 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="quantisation-the-idea" class="slide level2">
 <h2>Quantisation: the idea</h2>
 
-<img data-src="kapitel11.en_files/figure-revealjs/cell-6-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><p><span class="math display">\[q = \operatorname{round}\!\left(\frac{x}{s}\right) + z \qquad \hat x = s\,(q - z) \qquad s = \frac{x_{\max} - x_{\min}}{2^b - 1}\]</span></p>
-<p><strong>Example</strong> (8 bits, symmetric, weights in <span class="math inline">\([-0.5,\ 0.5]\)</span>): <span class="math inline">\(s = 0.5/127 \approx 0.00394\)</span> · <span class="math inline">\(w = 0.123 \to q = \operatorname{round}(31.2) = 31 \to \hat w = 0.1220\)</span></p>
+<img data-src="kapitel11.en_files/figure-revealjs/cell-6-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><div class="columns">
+<div class="column" style="width:42%;">
+<table class="table-striped spick caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: center;">Symbol</th>
+<th style="text-align: left;">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(x\)</span></td>
+<td style="text-align: left;">original value (FP32), e.g.&nbsp;weight <span class="math inline">\(w\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(q\)</span></td>
+<td style="text-align: left;">stored integer = index of the level</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(\hat x\)</span></td>
+<td style="text-align: left;">reconstructed value</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(s\)</span></td>
+<td style="text-align: left;">scale = width of one level</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(z\)</span></td>
+<td style="text-align: left;">zero point: integer for the real 0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(b\)</span></td>
+<td style="text-align: left;">bit width → <span class="math inline">\(2^b\)</span> levels (8 bits: 256)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(x_{\min}, x_{\max}\)</span></td>
+<td style="text-align: left;">limits of the value range</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">round</td>
+<td style="text-align: left;">round to an integer</td>
+</tr>
+</tbody>
+</table>
+</div><div class="column" style="width:5%;">
+
+</div><div class="column" style="font-size: .72em;">
+<p><span class="math display">\[q = \operatorname{round}\!\left(\frac{x}{s}\right) + z \qquad\qquad \hat x = s\,(q - z)\]</span></p>
+<p><strong>Affine:</strong> <span class="math inline">\(s = \dfrac{x_{\max} - x_{\min}}{2^b - 1}\)</span> · any <span class="math inline">\(z\)</span> · levels <span class="math inline">\(0 \ldots 255\)</span></p>
+<p><strong>Symmetric:</strong> <span class="math inline">\(s = \dfrac{\max|x|}{2^{b-1} - 1}\)</span> · <span class="math inline">\(z = 0\)</span> · levels <span class="math inline">\(-127 \ldots 127\)</span></p>
+<p><strong>Example</strong> symmetric, 8 bits, <span class="math inline">\(w \in [-0.5,\ 0.5]\)</span>, <span class="math inline">\(w = 0.123\)</span>:<br> <span class="math inline">\(s = 0.5/127 \approx 0.00394 \;\to\; q = \operatorname{round}(31.2) = 31 \;\to\; \hat w = 0.1220\)</span></p>
+</div></div>
 <div class="vertiefung">
 <p>Quantisation maps a continuous range of values onto a <strong>grid</strong> of <span class="math inline">\(2^b\)</span> levels. You determine the range <span class="math inline">\([x_{\min}, x_{\max}]\)</span> of the values (e.g.&nbsp;of all weights of a layer), divide it into equal steps of width <span class="math inline">\(s\)</span> (<em>scale</em>) and store for each value only the index <span class="math inline">\(q\)</span> of the nearest level. The <strong>zero point</strong> <span class="math inline">\(z\)</span> ensures that the real zero can be represented exactly – important because, for example, after ReLU very many values are exactly zero. Computation uses <span class="math inline">\(\hat x = s\,(q - z)\)</span>; the difference <span class="math inline">\(\hat x - x\)</span> is the <strong>quantisation error</strong> and is at most <span class="math inline">\(s/2\)</span>.</p>
-<p>In the example, the weights lie between −0.5 and 0.5. With 8 bits symmetric (levels −127 … 127), <span class="math inline">\(s = 0.5/127 \approx 0.00394\)</span>. The weight 0.123 becomes <span class="math inline">\(q = 31\)</span> and is turned back into <span class="math inline">\(31 \cdot 0.00394 = 0.1220\)</span> for computation – an error of less than 0.001. Because such small errors partly cancel out over many weights, most networks lose hardly any accuracy at INT8 <span class="citation" data-cites="jacob2018quantization nagel2021whitepaper">(<a href="#/references" role="doc-biblioref" onclick="">Jacob et al. 2018</a>; <a href="#/references" role="doc-biblioref" onclick="">Nagel et al. 2021</a>)</span>. At 4 bits there are only 16 levels; the errors become much larger.</p>
+<p>The formulas for <span class="math inline">\(q\)</span> and <span class="math inline">\(\hat x\)</span> always apply. For the scale <span class="math inline">\(s\)</span> and the zero point <span class="math inline">\(z\)</span> there are two common variants. <strong>Affine</strong> (asymmetric) quantisation spreads the range <span class="math inline">\([x_{\min}, x_{\max}]\)</span> over all <span class="math inline">\(2^b\)</span> levels, i.e.&nbsp;0 … 255 with 255 gaps for 8 bits; <span class="math inline">\(z\)</span> is the level onto which the real 0 falls. <strong>Symmetric</strong> quantisation places the range symmetrically around zero, sets <span class="math inline">\(z = 0\)</span> and uses only the levels −127 … 127; level −128 stays unused so that the range is equally large on both sides. This gives <span class="math inline">\(s = \max|x| / (2^{b-1} - 1)\)</span>, i.e.&nbsp;<span class="math inline">\(\max|x|/127\)</span> for 8 bits. Symmetric quantisation is simpler to compute because <span class="math inline">\(z\)</span> drops out (<span class="math inline">\(\hat x = s\,q\)</span>); it is mostly used for weights. Affine quantisation suits activations better, which are, for example, only positive after ReLU.</p>
+<p>In the example, the weights lie between −0.5 and 0.5. With 8 bits symmetric (levels −127 … 127), <span class="math inline">\(s = 0.5/127 \approx 0.00394\)</span>. For comparison, affine: <span class="math inline">\(s = 1/255 \approx 0.00392\)</span>, <span class="math inline">\(z = 128\)</span>; the weight 0.123 becomes <span class="math inline">\(q = 31 + 128 = 159\)</span> and is turned back into <span class="math inline">\(\hat w = 0.1216\)</span> – almost the same result, just stored differently. The weight 0.123 becomes <span class="math inline">\(q = 31\)</span> and is turned back into <span class="math inline">\(31 \cdot 0.00394 = 0.1220\)</span> for computation – an error of less than 0.001. Because such small errors partly cancel out over many weights, most networks lose hardly any accuracy at INT8 <span class="citation" data-cites="jacob2018quantization nagel2021whitepaper">(<a href="#/references" role="doc-biblioref" onclick="">Jacob et al. 2018</a>; <a href="#/references" role="doc-biblioref" onclick="">Nagel et al. 2021</a>)</span>. At 4 bits there are only 16 levels; the errors become much larger.</p>
 <p><strong>Further learning</strong></p>
 <ul>
 <li>🌐 <a href="https://huggingface.co/docs/transformers/quantization/concept_guide">Hugging Face: “Quantization concepts” – affine quantization</a> – formula and worked example</li>
@@ -481,8 +532,12 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 
 </div>
 <div class="vertiefung">
-<p>The widget quantises 4000 values of a simulated tensor. On the left you see the distribution of the values (blue) and the quantisation levels (orange), on the right the transfer curve that maps every original value to its quantised value. The <strong>RMSE</strong> measures the average error; the <strong>signal-to-quantisation-noise ratio</strong> (SQNR) relates the strength of the signal to the quantisation noise; each additional bit adds about 6 dB. How much noise a network tolerates cannot be read from these numbers alone – only measuring the metrics on validation data shows that.</p>
-<p>Two observations are important. <strong>Outliers</strong>: a few very large values stretch the range <span class="math inline">\([x_{\min}, x_{\max}]\)</span> – almost all levels then lie where there are hardly any values, and the many small values share few levels. Clipping the range distorts the outliers but represents all other values much more accurately – in the widget the error “without outliers” drops considerably. Whether the distorted outliers harm the network has to be measured again. Good quantisation tools search for this compromise automatically. <strong>Asymmetry</strong>: activations after ReLU are never negative. A symmetric grid then wastes half of its levels; an asymmetric grid with a zero point uses all of them.</p>
+<p><strong>Where the values come from.</strong> The widget simulates a tensor of 4000 values. For <em>weights</em> they are normally distributed around 0 with a standard deviation of 0.05 – this is what the weights of a typical layer look like. For <em>activations after ReLU</em> all negative values are set to 0, hence the tall bar at 0. <em>Outliers in the tensor</em> adds 10 single, very large values (weights: ±0.45 to ±0.75, activations: 4 to 7). All values are quantised with the formulas from the previous slide.</p>
+<p><strong>Left: histogram and levels.</strong> The blue bars count how many values fall into each small interval of the x-axis. Where only one or two values lie – at the outliers and at the outermost edges of the distribution – a bar would not be visible; these places are therefore marked in <strong>red</strong>. The <strong>orange lines</strong> are the levels, i.e.&nbsp;the only values that still occur after quantisation; the number above is the stored integer <span class="math inline">\(q\)</span>. Their spacing is the scale <span class="math inline">\(s\)</span>, which depends only on the value range and the bit width: symmetric, <span class="math inline">\(s = \max|x| / (2^{b-1} - 1)\)</span>. With outliers, <span class="math inline">\(\max|x| \approx 0.75\)</span>, so at 4 bits <span class="math inline">\(s \approx 0.75 / 7 \approx 0.107\)</span>. The 15 levels are therefore spread evenly up to the outliers – also where there are hardly any values. Shaded <strong>grey</strong> is what lies outside the chosen value range; such values are set to the outermost level (<em>clipped</em>).</p>
+<p><strong>Right: the transfer curve.</strong> For every possible original value <span class="math inline">\(x\)</span> (horizontal) it shows which value <span class="math inline">\(\hat x\)</span> comes out after quantising and converting back (vertical). Both axes use the same scale as the x-axis on the left. Without quantisation this would be the dashed diagonal <span class="math inline">\(\hat x = x\)</span>. Quantisation turns it into a <strong>staircase</strong>: all values near a level end up on the same level. Each horizontal step belongs to an orange line on the left; its width is <span class="math inline">\(s\)</span>. The vertical distance between staircase and diagonal is the quantisation error, at most <span class="math inline">\(s/2\)</span>; outside the value range the staircase becomes flat and the error grows. The blue band shows where 99 % of the values lie.</p>
+<p><strong>The connection.</strong> Move the mouse over either plot. On the left, the dashed line marks the value <span class="math inline">\(x\)</span> and the red arrow shows which level it is rounded to. On the right, the same value is a point on the staircase, and the red line is its error. Below, the calculation is shown with the current numbers: <span class="math inline">\(q = \operatorname{round}(x/s) + z\)</span> and <span class="math inline">\(\hat x = (q - z)\,s\)</span>.</p>
+<p><strong>The key figures.</strong> The <strong>RMSE</strong> measures the average error over all values; the <strong>signal-to-quantisation-noise ratio</strong> (SQNR) relates the strength of the signal to the quantisation noise; each additional bit adds about 6 dB. How much noise a network tolerates cannot be read from these numbers alone – only measuring the metrics on validation data shows that.</p>
+<p>Two observations are important. <strong>Outliers</strong>: a few very large values stretch the range <span class="math inline">\([x_{\min}, x_{\max}]\)</span> – almost all levels then lie where there are hardly any values, and the many small values share few levels. At 4 bits with outliers, 99 % of the weights lie between −0.13 and 0.13 and thus on only three levels (−1, 0, 1); all 4000 normal values together use only 5 of the 15 levels. Without outliers, <span class="math inline">\(\max|x|\)</span> drops to about 0.17 and <span class="math inline">\(s\)</span> to 0.025 – then all 15 levels are used. Clipping the range distorts the outliers but represents all other values much more accurately – in the widget the error “without outliers” drops considerably. Whether the distorted outliers harm the network has to be measured again. Good quantisation tools search for this compromise automatically. <strong>Asymmetry</strong>: activations after ReLU are never negative. A symmetric grid then wastes half of its levels; an asymmetric grid with a zero point uses all of them.</p>
 <p><strong>Further learning</strong></p>
 <ul>
 <li>📖 <a href="https://arxiv.org/abs/2106.08295">Nagel et al.: “A White Paper on Neural Network Quantization”</a> – section 3 covers range setting, outliers and calibration</li>
@@ -565,18 +620,19 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <span id="cb1-7"><a href="" aria-label="7"></a><span class="im">from</span> torchao.quantization <span class="im">import</span> quantize_, Int8WeightOnlyConfig</span>
 <span id="cb1-8"><a href="" aria-label="8"></a>quantize_(model, Int8WeightOnlyConfig())</span>
 <span id="cb1-9"><a href="" aria-label="9"></a></span>
-<span id="cb1-10"><a href="" aria-label="10"></a><span class="co"># ONNX Runtime: dynamic quantisation of an ONNX model</span></span>
-<span id="cb1-11"><a href="" aria-label="11"></a><span class="im">from</span> onnxruntime.quantization <span class="im">import</span> quantize_dynamic, QuantType</span>
-<span id="cb1-12"><a href="" aria-label="12"></a>quantize_dynamic(<span class="st">"model.onnx"</span>, <span class="st">"model_int8.onnx"</span>, weight_type<span class="op">=</span>QuantType.QInt8)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-10"><a href="" aria-label="10"></a><span class="co"># ONNX Runtime: static quantisation, calibration images via a CalibrationDataReader</span></span>
+<span id="cb1-11"><a href="" aria-label="11"></a><span class="im">from</span> onnxruntime.quantization <span class="im">import</span> quantize_static</span>
+<span id="cb1-12"><a href="" aria-label="12"></a>quantize_static(<span class="st">"model.onnx"</span>, <span class="st">"model_int8.onnx"</span>, calibration_data)   <span class="co"># CNNs: static</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>⚠️ Afterwards <strong>always</strong> re-measure with the metrics from Chapter 6 on the validation data – per class and per field</p>
 <div class="vertiefung">
-<p>In practice you rarely program quantisation yourself. The tools of the respective platform do it: Ultralytics exports YOLO models directly as quantised TensorRT, OpenVINO or LiteRT models with one argument and uses the given data for calibration. In PyTorch, quantisation has moved to the <strong>torchao</strong> library; the older functions under <code>torch.ao.quantization</code> are being phased out. ONNX Runtime provides its own functions for static and dynamic quantisation of ONNX models.</p>
+<p>In practice you rarely program quantisation yourself. The tools of the respective platform do it: Ultralytics exports YOLO models directly as quantised TensorRT, OpenVINO or LiteRT models with one argument and uses the given data for calibration. In PyTorch, quantisation has moved to the <strong>torchao</strong> library; the older functions under <code>torch.ao.quantization</code> are being phased out. ONNX Runtime provides its own functions for static and dynamic quantisation of ONNX models. For CNNs the documentation recommends the static variant with calibration data, for transformers and RNNs the dynamic one – the onnxruntime tutorial shows that dynamic quantisation can even make a CNN slower.</p>
 <p>The most important step comes afterwards: <strong>re-measure</strong>. A quantised model can be just as good on average but considerably worse for a rare class or under difficult conditions. You therefore compare recall, precision or mAP before and after quantisation – per class and separately for different fields, as discussed in Chapter 6. The code examples show the state of the tools at the end of 2026; argument names change occasionally – when in doubt, the linked documentation applies.</p>
 <p><strong>Further learning</strong></p>
 <ul>
 <li>🌐 <a href="https://docs.ultralytics.com/modes/export/">Ultralytics: “Model Export”</a> – export formats and quantisation options for YOLO</li>
 <li>🌐 <a href="https://docs.pytorch.org/ao/stable/index.html">torchao documentation</a> – quantisation and sparsity in PyTorch</li>
 <li>🌐 <a href="https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html">ONNX Runtime: “Quantize ONNX Models”</a></li>
+<li>🛠 <a href="../tutorials/onnxruntime/onnxruntime.en.html">onnxruntime tutorial</a> – run a model, measure latency, quantise statically and dynamically, hands-on</li>
 </ul>
 </div>
 </section>
@@ -606,7 +662,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <h2>Unstructured or structured?</h2>
 <div class="columns">
 <div class="column" style="width:45%;">
-<div id="4638e47f" class="cell" data-execution_count="7">
+<div id="05c5c6bf" class="cell" data-execution_count="7">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -662,7 +718,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="knowledge-distillation" class="slide level2">
 <h2>Knowledge distillation</h2>
 <div class="fig-h260">
-<div id="1ae04a93" class="cell" data-execution_count="8">
+<div id="88aaf1cb" class="cell" data-execution_count="8">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -758,7 +814,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="what-the-compiler-optimises" class="slide level2">
 <h2>What the compiler optimises</h2>
 <div class="fig-h260">
-<div id="9532171d" class="cell" data-execution_count="10">
+<div id="5d4a5113" class="cell" data-execution_count="10">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -873,7 +929,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <h2>Compute units compared</h2>
 <div class="columns">
 <div class="column" style="width:45%;">
-<div id="6b86e57d" class="cell" data-execution_count="11">
+<div id="77ecdcc2" class="cell" data-execution_count="11">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -967,7 +1023,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 </ul>
 </div><div class="column" style="width:50%;">
 <div class="fig-h300">
-<div id="f7704ff3" class="cell" data-execution_count="12">
+<div id="9949dd16" class="cell" data-execution_count="12">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1016,7 +1072,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 </ul>
 </div><div class="column" style="width:48%;">
 <div class="fig-h300">
-<div id="927134ee" class="cell" data-execution_count="13">
+<div id="bf85e1c7" class="cell" data-execution_count="13">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1033,6 +1089,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <p><strong>Further learning</strong></p>
 <ul>
 <li>🌐 <a href="https://docs.nvidia.com/deeplearning/tensorrt/10.x.x/reference/command-line-programs.html">NVIDIA TensorRT: trtexec – performance metrics</a> – explains latency, throughput, H2D/D2H times</li>
+<li>🛠 <a href="../tutorials/onnxruntime/onnxruntime.en.html#measure-latency-properly">onnxruntime tutorial, step 4</a> – measure median and p95 on your own laptop</li>
 </ul>
 </div>
 </section>
@@ -1040,7 +1097,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <h2>Latency or throughput?</h2>
 <div class="columns">
 <div class="column" style="width:50%;">
-<div id="90071153" class="cell" data-execution_count="14">
+<div id="335fa671" class="cell" data-execution_count="14">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1070,7 +1127,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <h2>Accuracy versus speed</h2>
 <div class="columns">
 <div class="column" style="width:58%;">
-<div id="fe0cf6ec" class="cell" data-execution_count="15">
+<div id="3a98e882" class="cell" data-execution_count="15">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1158,7 +1215,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="the-model-is-only-a-small-part" class="slide level2">
 <h2>The model is only a small part</h2>
 <div class="fig-h300">
-<div id="8fae17ac" class="cell" data-execution_count="16">
+<div id="fd40fe19" class="cell" data-execution_count="16">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1411,6 +1468,39 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <ul>
 <li>🌐 <a href="https://fastapi.tiangolo.com/tutorial/">FastAPI: Tutorial</a> – web APIs with Python</li>
 <li>🌐 <a href="https://mlflow.org/docs/latest/ml/deployment/">MLflow: Serving models</a> – including a local model server</li>
+<li>🛠 <a href="../tutorials/fastapi/fastapi.en.html">FastAPI tutorial</a> – build and test exactly this service step by step</li>
+</ul>
+</div>
+</section>
+<section id="praxis-tutorials" class="slide level2">
+<h2>Hands-on: from model to service</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>⚡ <a href="../tutorials/onnxruntime/onnxruntime.en.html">onnxruntime tutorial</a></strong> · about 30 min</p>
+<ol type="1">
+<li>Load the model, classify one image</li>
+<li>Measure latency: median and p95</li>
+<li>Quantise to INT8 and compare</li>
+</ol>
+</div><div class="column" style="width:50%;">
+<p><strong>🌐 <a href="../tutorials/fastapi/fastapi.en.html">FastAPI tutorial</a></strong> · about 30 min</p>
+<ol type="1">
+<li>Serve <code>/health</code> and <code>/predict</code></li>
+<li>Test with <code>/docs</code> and <code>client_en.py</code></li>
+<li>Call your neighbour’s service</li>
+</ol>
+</div></div>
+<ul>
+<li>💻 Laptop with the Python environment from sheet 1 · files as ZIP on the tutorial page</li>
+<li>🔗 <strong>sstiene.github.io/grundlagen_der_ki/tutorials</strong></li>
+<li>Questions: raise your hand or use the 🤖 AI tutor on the tutorial page</li>
+</ul>
+<div class="vertiefung">
+<p>In two tutorials you implement the tool chain from this chapter yourself. It is based on a small CNN that classifies image patches as crop or weed; model and images are provided. In the <strong>onnxruntime tutorial</strong> you run the model without PyTorch, measure its latency properly (11.6) and quantise it statically to INT8 (11.2) – and see that the dynamic variant is even slower for a CNN. In the <strong>FastAPI tutorial</strong> you wrap the model in a service with <code>/predict</code> and <code>/health</code> as on the previous slide, test it and call your neighbour’s service over the network. Finally you roll out the quantised model and run into a question from 11.9: which version is actually running?</p>
+<p>If you only want to work on the deployment part, do steps 1 and 2 of the onnxruntime tutorial and then move on to FastAPI. The times on the tutorial pages were measured on a server; on your laptop they will differ – compare with your neighbours.</p>
+<p><strong>Further learning</strong></p>
+<ul>
+<li>🛠 <a href="../tutorials/index.html?lang=en">All tutorials</a> – specific guides to libraries; the slides explain the principle</li>
 </ul>
 </div>
 </section>
@@ -1421,7 +1511,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="why-models-age" class="slide level2">
 <h2>Why models age</h2>
 <div class="fig-h300">
-<div id="0b688cca" class="cell" data-execution_count="18">
+<div id="e2bfa2bb" class="cell" data-execution_count="18">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1478,7 +1568,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="rolling-out-new-models-safely" class="slide level2">
 <h2>Rolling out new models safely</h2>
 <div class="fig-h300">
-<div id="a573cffe" class="cell" data-execution_count="19">
+<div id="0c8c4c30" class="cell" data-execution_count="19">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1505,7 +1595,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="updates-to-the-machine-over-the-air" class="slide level2">
 <h2>Updates to the machine: over the air</h2>
 <div class="fig-h260">
-<div id="7b00e7cc" class="cell" data-execution_count="20">
+<div id="b7c954b3" class="cell" data-execution_count="20">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>

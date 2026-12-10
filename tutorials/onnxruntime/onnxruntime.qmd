@@ -1,0 +1,330 @@
+---
+title: "onnxruntime: Modelle ausführen, messen und quantisieren"
+subtitle: "Tutorial zu Kapitel 11 · Grundlagen der Künstlichen Intelligenz"
+lang: de
+toc-title: "Inhalt"
+---
+
+```{python}
+#| include: false
+# Arbeitsordner für die Ausführung beim Rendern: Dateien aus ../daten in einen leeren Ordner kopieren.
+# Die Studierenden arbeiten einfach in dem Ordner, in den sie die Dateien heruntergeladen haben.
+import os, shutil, sys, tempfile, datetime
+_hier = os.getcwd()
+_ordner = tempfile.mkdtemp()
+for _f in ["weed_cnn.onnx", "test.npz", "calib.npz", "img1.png"]:
+    shutil.copy(os.path.join(_hier, "..", "daten", _f), _ordner)
+os.chdir(_ordner)
+import onnxruntime as _ort, numpy as _np, PIL as _pil
+GETESTET = (f"Python {sys.version.split()[0]}, onnxruntime {_ort.__version__}, numpy {_np.__version__}, "
+            f"Pillow {_pil.__version__} · {datetime.date.today():%d.%m.%Y} · Server mit {os.cpu_count()} CPU-Kernen")
+```
+
+::: {.tut-nav}
+[← Alle Tutorials](../index.html)
+[🎞 Folien Kapitel 11](../../kapitel11/kapitel11.html#/sec-quant)
+[📖 Lernskript](../../kapitel11/kapitel11-skript.html#sec-quant)
+[➡ Weiter: Tutorial FastAPI](../fastapi/fastapi.html)
+[English version](onnxruntime.en.html)
+:::
+
+::: {.steckbrief}
+**Ziel**
+
+Ein fertiges ONNX-Modell mit onnxruntime ausführen, seine Latenz richtig messen und es mit INT8-Quantisierung kleiner und schneller machen.
+
+**Dauer**
+
+ca. 30 Minuten
+
+**Voraussetzungen**
+
+Python-Umgebung wie in Blatt 1 ([Lernpfad-Modul](../../lernpfade/modul.html?m=umgebung&lang=de)); Folien 11.2 (Quantisierung), 11.4 (Werkzeugkette) und 11.6 (Messen)
+
+**Getestet mit**
+
+`{python} GETESTET`
+:::
+
+**Das Szenario.** Eine Kamera am Spritzbalken liefert Bildausschnitte von 96 × 96 Pixeln. Ein kleines CNN entscheidet für jeden Ausschnitt: *Kulturpflanze* oder *Unkraut*. Nur bei Unkraut öffnet die Düse. Bei 12 km/h und 0,5 m zwischen Kamera und Düse bleiben für das Netz vielleicht 50–60 ms – und ein Kamerabild enthält viele solcher Ausschnitte ([Folie „Das Zeitbudget beim Spot Spraying“](../../kapitel11/kapitel11.html#/das-zeitbudget-beim-spot-spraying)). Das Modell ist schon trainiert und liegt als ONNX-Datei vor. Ihre Aufgabe: es außerhalb von PyTorch ausführen, messen, ob es schnell genug ist, und es für ein Edge-Gerät verkleinern.
+
+::: {.callout-note title="Woher kommen Modell und Bilder?"}
+Die Bilder sind synthetisch erzeugt (im Stil von `feldbild.png` aus Blatt 1), das Modell ist ein kleines CNN mit sieben Faltungsschichten, trainiert mit PyTorch und nach ONNX exportiert. Das Skript dafür liegt zum Nachlesen bei: [`erzeuge_modell.py`](../daten/erzeuge_modell.py). Sie brauchen für dieses Tutorial **kein PyTorch** – genau das ist der Sinn von ONNX.
+:::
+
+## Vorbereitung
+
+Installieren Sie die drei Pakete in Ihrer Umgebung:
+
+```bash
+pip install onnxruntime numpy pillow
+```
+
+Laden Sie die Dateien in einen neuen Ordner und starten Sie Python (oder ein Jupyter-Notebook) **in diesem Ordner**:
+
+::: {.downloads}
+[⬇ Alles als ZIP](../downloads/onnxruntime.zip){.haupt download=""}
+[weed_cnn.onnx](../daten/weed_cnn.onnx){download=""}
+[test.npz](../daten/test.npz){download=""}
+[calib.npz](../daten/calib.npz){download=""}
+[img1.png](../daten/img1.png){download=""}
+[Fertiges Skript ort_tutorial.py](ort_tutorial.py){download=""}
+:::
+
+## [1]{.schritt} Modell laden und ansehen
+
+Eine `InferenceSession` lädt das Modell und bereitet es für die Ausführung vor. Mit `providers` wählen Sie, *worauf* gerechnet wird – hier auf der CPU.
+
+```{python}
+import json
+import numpy as np
+import onnxruntime as ort
+
+sitzung = ort.InferenceSession("weed_cnn.onnx", providers=["CPUExecutionProvider"])
+
+for e in sitzung.get_inputs():
+    print("Eingang:", e.name, e.shape, e.type)
+for a in sitzung.get_outputs():
+    print("Ausgang:", a.name, a.shape, a.type)
+
+meta = sitzung.get_modelmeta().custom_metadata_map
+KLASSEN = json.loads(meta["klassen"])
+print("Version:", meta["version"], "· Klassen:", KLASSEN)
+```
+
+Das Modell erwartet einen Tensor namens `image` mit der Form `[batch, 3, 96, 96]` – also *Kanäle zuerst* (NCHW), wie in PyTorch üblich. Die Batch-Größe ist variabel. In den Metadaten stehen Version und Klassennamen: Sie gehören zum Modell und reisen mit der Datei mit ([Folie „Was zu einer Modellversion gehört“](../../kapitel11/kapitel11.html#/was-zu-einer-modellversion-gehört)).
+
+::: {.callout-tip title="Prüfpunkt"}
+Sie sehen `Eingang: image ['batch', 3, 96, 96] tensor(float)` und zwei Klassen. Welche Provider Ihr Rechner sonst noch kennt, zeigt `ort.get_available_providers()`. Den Graphen selbst können Sie in [Netron](https://netron.app) ansehen (Datei per Drag & Drop).
+:::
+
+## [2]{.schritt} Ein Bild klassifizieren
+
+![`img1.png` – ein Ausschnitt mit 96 × 96 Pixeln](../daten/img1.png){width=160}
+
+Das Modell rechnet nicht mit einem Bild, sondern mit einem Tensor. Die **Vorverarbeitung** muss genau der aus dem Training entsprechen: Größe 96 × 96, RGB, Werte durch 255 geteilt, Achsen in der Reihenfolge Kanal–Höhe–Breite, davor die Batch-Achse.
+
+```{python}
+from PIL import Image
+
+def vorverarbeiten(bild: Image.Image) -> np.ndarray:
+    """PIL-Bild -> float32-Tensor [1, 3, 96, 96], Werte in [0, 1] – wie beim Training."""
+    x = np.asarray(bild.convert("RGB").resize((96, 96)), dtype=np.float32) / 255.0
+    return x.transpose(2, 0, 1)[np.newaxis]          # HWC -> CHW, Batch-Achse davor
+
+def softmax(z):
+    z = z - z.max(axis=1, keepdims=True)
+    return np.exp(z) / np.exp(z).sum(axis=1, keepdims=True)
+
+x = vorverarbeiten(Image.open("img1.png"))
+print("Eingabe:", x.shape, x.dtype)
+
+logits = sitzung.run(None, {"image": x})[0]      # None = alle Ausgänge
+p = softmax(logits)[0]
+print(f"Vorhersage: {KLASSEN[p.argmax()]} ({p.max():.1%})")
+```
+
+`run` bekommt die Namen der gewünschten Ausgänge (`None` = alle) und ein Dictionary *Eingangsname → NumPy-Array*. Zurück kommt eine Liste von Arrays. Die Softmax steckt nicht im Modell, sie wird hier nachträglich berechnet.
+
+::: {.callout-warning title="Typischer Fehler: falscher Datentyp"}
+NumPy rechnet standardmäßig mit `float64`. onnxruntime wandelt nicht automatisch um:
+
+```{python}
+#| error: true
+sitzung.run(None, {"image": x.astype(np.float64)})
+```
+
+Abhilfe: `.astype(np.float32)` – oder wie oben gleich `dtype=np.float32` beim Erzeugen.
+:::
+
+## [3]{.schritt} Genauigkeit auf den Testdaten
+
+Weil die Batch-Achse variabel ist, können Sie alle 200 Testbilder auf einmal durch das Modell schicken:
+
+```{python}
+daten = np.load("test.npz")
+# Bilder: uint8 [200, 96, 96, 3] -> float32 [200, 3, 96, 96]; Labels: 0 = Kultur, 1 = Unkraut
+X = daten["images"].astype(np.float32).transpose(0, 3, 1, 2) / 255.0
+y = daten["labels"]
+
+vorhersage_fp32 = sitzung.run(None, {"image": X})[0].argmax(axis=1)
+print(f"Genauigkeit FP32: {(vorhersage_fp32 == y).mean():.3f}")
+```
+
+::: {.callout-tip title="Prüfpunkt"}
+Die Genauigkeit liegt bei etwa 0,945. Das ist auf jedem Rechner gleich – anders als die Zeiten im nächsten Schritt.
+:::
+
+## [4]{.schritt} Latenz richtig messen
+
+Ein einzelner Aufruf mit `time.time()` sagt wenig ([Folie „Latenz richtig messen“](../../kapitel11/kapitel11.html#/latenz-richtig-messen)). Richtig ist: erst **aufwärmen** (der erste Aufruf reserviert Speicher und ist langsam), dann **viele Durchläufe** mit einer genauen Uhr messen und **Median und p95** berichten – nicht den Mittelwert, denn einzelne Ausreißer verzerren ihn.
+
+```{python}
+import time
+
+def messen(sitzung, x, n=200, aufwaermen=20):
+    """Median und 95-%-Perzentil der Latenz in Millisekunden."""
+    for _ in range(aufwaermen):
+        sitzung.run(None, {"image": x})
+    zeiten = []
+    for _ in range(n):
+        t0 = time.perf_counter()
+        sitzung.run(None, {"image": x})
+        zeiten.append((time.perf_counter() - t0) * 1000)
+    return np.median(zeiten), np.percentile(zeiten, 95)
+
+med, p95 = messen(sitzung, X[:1])
+print(f"FP32, 1 Bild: Median {med:.2f} ms, p95 {p95:.2f} ms")
+```
+
+**Latenz oder Durchsatz?** Schickt man mehrere Bilder gemeinsam, dauert ein Aufruf länger, dafür *kann* jedes einzelne Bild billiger werden ([Folie „Latenz oder Durchsatz?“](../../kapitel11/kapitel11.html#/latenz-oder-durchsatz)):
+
+```{python}
+for b in [1, 8, 32]:
+    med, _ = messen(sitzung, X[:b], n=50)
+    print(f"Batch {b:2}: {med:6.2f} ms pro Aufruf · {1000 * b / med:6.0f} Bilder/s")
+```
+
+Auf einer GPU steigt der Durchsatz mit der Batch-Größe meist deutlich, auf einer CPU mit diesem kleinen Modell oft kaum – die CPU ist schon mit einem Bild ausgelastet. Genau deshalb muss man messen statt raten.
+
+Und wie verhält sich das Modell auf einem kleinen Gerät mit nur einem Kern? Über `SessionOptions` lässt sich die Zahl der Threads begrenzen:
+
+```{python}
+optionen = ort.SessionOptions()
+optionen.intra_op_num_threads = 1
+sitzung_1kern = ort.InferenceSession("weed_cnn.onnx", optionen,
+                                     providers=["CPUExecutionProvider"])
+med, p95 = messen(sitzung_1kern, X[:1])
+print(f"FP32, 1 Thread: Median {med:.2f} ms, p95 {p95:.2f} ms")
+```
+
+Bei einem so kleinen Modell bringen weitere Kerne für *ein* Bild wenig; bei größeren Modellen und Bildern ist der Unterschied deutlich.
+
+::: {.aufgabe}
+Messen Sie auf Ihrem Laptop und vergleichen Sie mit Ihren Nachbarn. Wie groß ist der Unterschied beim Median, wie groß beim p95? Was passiert, wenn nebenher ein Video läuft oder der Laptop nicht am Netzteil hängt? Welcher der beiden Werte ist für das Zeitbudget der Spritzdüse entscheidend?
+:::
+
+## [5]{.schritt} Quantisieren: INT8 mit Kalibrierung
+
+Jetzt wird das Modell kleiner und schneller: Gewichte **und** Aktivierungen werden von 32-Bit-Gleitkomma auf 8-Bit-Ganzzahlen abgebildet ([Folie „Quantisierung: die Idee“](../../kapitel11/kapitel11.html#/quantisierung-die-idee)). Für die Aktivierungen muss onnxruntime wissen, in welchem Wertebereich sie liegen. Das lernt es aus **Kalibrierdaten**: einigen repräsentativen Bildern, die nicht in den Testdaten sind ([Folie „Feinheiten: Bereich, Granularität, Kalibrierung“](../../kapitel11/kapitel11.html#/feinheiten-bereich-granularität-kalibrierung)). Das ist *Post-Training Quantization* (PTQ) – es wird nicht neu trainiert.
+
+```{python}
+from onnxruntime.quantization import CalibrationDataReader, QuantFormat, quantize_static
+from onnxruntime.quantization.shape_inference import quant_pre_process
+
+class Kalibrierdaten(CalibrationDataReader):
+    """Liefert onnxruntime die Kalibrierbilder einzeln als {Eingangsname: Tensor}."""
+    def __init__(self, pfad):
+        b = np.load(pfad)["images"].astype(np.float32).transpose(0, 3, 1, 2) / 255.0
+        self.bilder = iter(b[i:i + 1] for i in range(len(b)))
+
+    def get_next(self):
+        b = next(self.bilder, None)
+        return None if b is None else {"image": b}
+
+# 1. Vorbereiten: Formen ableiten, Graph optimieren
+quant_pre_process("weed_cnn.onnx", "weed_cnn_pre.onnx")
+# 2. Quantisieren: Standard ist INT8 für Gewichte und Aktivierungen
+quantize_static("weed_cnn_pre.onnx", "weed_cnn_int8.onnx", Kalibrierdaten("calib.npz"),
+                quant_format=QuantFormat.QDQ, per_channel=True)
+print("fertig")
+```
+
+- `quant_pre_process` bereitet das Modell vor (Formen ableiten, Schichten zusammenfassen) – von der Dokumentation empfohlen.
+- `QuantFormat.QDQ` fügt vor und nach den Operatoren Quantize-/Dequantize-Knoten ein; die Laufzeit fasst sie zu INT8-Operationen zusammen. Das ist das empfohlene Standardformat.
+- `per_channel=True` bestimmt für jeden Filter einer Faltung einen eigenen Skalierungsfaktor (feinere Granularität, meist genauer).
+
+Der Vergleich der drei Kenngrößen – Größe, Latenz, Genauigkeit:
+
+```{python}
+import os
+
+def vergleichen(pfade):
+    print(f"{'Modell':20} {'Größe':>8} {'Median':>9} {'p95':>9} {'Genauigk.':>9} {'wie FP32':>9}")
+    for pfad in pfade:
+        s = ort.InferenceSession(pfad, providers=["CPUExecutionProvider"])
+        med, p95 = messen(s, X[:1])
+        v = s.run(None, {"image": X})[0].argmax(axis=1)
+        mb = os.path.getsize(pfad) / 1e6
+        print(f"{pfad:20} {mb:5.2f} MB {med:6.2f} ms {p95:6.2f} ms "
+              f"{(v == y).mean():9.3f} {(v == vorhersage_fp32).mean():9.1%}")
+
+vergleichen(["weed_cnn.onnx", "weed_cnn_int8.onnx"])
+```
+
+Die Datei ist etwa viermal kleiner – 8 statt 32 Bit pro Gewicht. Wie viel schneller das Modell wird, hängt von der CPU ab: Prozessoren mit Befehlen für INT8-Skalarprodukte (bei x86 z. B. *VNNI*) profitieren deutlich, ältere kaum ([onnxruntime-Dokumentation](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html)).
+
+::: {.aufgabe}
+Die Genauigkeit ist gleich geblieben. Reicht das als Nachweis, dass das quantisierte Modell „genauso gut“ ist? Was sagt die letzte Spalte zusätzlich aus – und was würden Sie vor dem Einsatz auf der Maschine noch prüfen?
+:::
+
+## [6]{.schritt} Gegenprobe: dynamische Quantisierung
+
+Es gibt eine noch bequemere Variante ohne Kalibrierdaten: Bei der **dynamischen** Quantisierung werden nur die Gewichte vorab quantisiert, die Skalierung der Aktivierungen wird bei jedem Aufruf neu berechnet. Klingt praktisch – messen wir nach:
+
+```{python}
+from onnxruntime.quantization import QuantType, quantize_dynamic
+
+quantize_dynamic("weed_cnn_pre.onnx", "weed_cnn_dyn.onnx", weight_type=QuantType.QInt8)
+vergleichen(["weed_cnn.onnx", "weed_cnn_int8.onnx", "weed_cnn_dyn.onnx"])
+```
+
+Klein ist das Modell auch, aber für dieses CNN ist es **deutlich langsamer** als das Original. Die zusätzliche Arbeit bei jedem Aufruf frisst den Gewinn auf. Die onnxruntime-Dokumentation empfiehlt deshalb dynamische Quantisierung für RNNs und Transformer, statische für CNNs.
+
+::: {.callout-important title="Die eigentliche Lektion"}
+Eine Optimierung ist erst dann eine, wenn sie auf der **Zielhardware gemessen** wurde ([Folie „Vorgehen in der Praxis“](../../kapitel11/kapitel11.html#/vorgehen-in-der-praxis)).
+:::
+
+## [7]{.schritt} Und mit Ihrem eigenen Modell?
+
+**Aus PyTorch exportieren** – zum Beispiel das Netz aus Blatt 5 ([Lernpfad-Modul „Exportieren und ansehen“](../../lernpfade/modul.html?m=onnx-netron&lang=de)):
+
+```python
+import torch
+model.eval()
+beispiel = torch.randn(1, 4)                       # Form eines Eingabe-Beispiels
+# benötigt das Paket onnxscript
+torch.onnx.export(model, beispiel, "mein_modell.onnx",
+                  input_names=["x"], output_names=["y"],
+                  dynamic_shapes={"x": {0: "batch"}})
+```
+
+**Aus Ultralytics YOLO exportieren** – das Ergebnis führen Sie genauso mit onnxruntime aus (Vor- und Nachverarbeitung inklusive Non-Maximum Suppression müssen Sie dann selbst schreiben):
+
+```bash
+yolo export model=yolo11n.pt format=onnx imgsz=640
+```
+
+**Auf anderer Hardware ausführen** – Sie tauschen nur den Provider. onnxruntime nimmt den ersten verfügbaren aus der Liste:
+
+```python
+sitzung = ort.InferenceSession("weed_cnn.onnx", providers=[
+    "TensorrtExecutionProvider",   # NVIDIA Jetson / GPU mit TensorRT
+    "CUDAExecutionProvider",       # NVIDIA-GPU
+    "CPUExecutionProvider",        # Rückfall: immer vorhanden
+])
+```
+
+Dafür brauchen Sie das passende Paket (z. B. `onnxruntime-gpu`); eine Übersicht steht in der [Dokumentation der Execution Providers](https://onnxruntime.ai/docs/execution-providers/).
+
+## Typische Fehler
+
+| Meldung oder Symptom | Ursache | Abhilfe |
+|---|---|---|
+| `Unexpected input data type … tensor(double)` | Eingabe ist `float64` | `.astype(np.float32)` |
+| `Got invalid dimensions for input: image …` | Achsen falsch (HWC statt CHW) oder Batch-Achse fehlt | `x.transpose(2, 0, 1)[np.newaxis]` |
+| Modell sagt fast immer dieselbe Klasse | Vorverarbeitung anders als beim Training (z. B. `/ 255` vergessen, BGR aus OpenCV statt RGB) | Vorverarbeitung als *eine* Funktion schreiben und überall verwenden |
+| `NO_SUCHFILE` / `File doesn't exist` | Python läuft in einem anderen Ordner | `os.getcwd()` prüfen, Pfad anpassen |
+| INT8 nicht schneller | CPU ohne passende INT8-Befehle, oder dynamisch statt statisch quantisiert | statisch quantisieren, auf der Zielhardware messen |
+
+## Weiterlesen
+
+- [onnxruntime: Python-API und erste Schritte](https://onnxruntime.ai/docs/get-started/with-python.html)
+- [onnxruntime: Quantisierung](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html) – Formate, Kalibrierverfahren, Hardware
+- [PyTorch: Export nach ONNX](https://docs.pytorch.org/docs/stable/onnx_export.html)
+- [Netron](https://netron.app) – Modelle im Browser ansehen
+- Nächster Schritt: das Modell als Web-Dienst anbieten → [Tutorial FastAPI](../fastapi/fastapi.html)
+
+::: {.lizenz}
+© 2026 Prof. Dr. Stefan Stiene, Hochschule Osnabrück. Texte, Code, Modell und Bilder dieses Tutorials stehen unter der Lizenz [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de). Ausgenommen sind verlinkte Inhalte Dritter und die verwendeten Bibliotheken (eigene Lizenzen).
+:::

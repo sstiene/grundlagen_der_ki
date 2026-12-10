@@ -2,7 +2,7 @@
  * Reines JavaScript, läuft offline und auf GitHub Pages. Inhalte: module/*.js (LP.modul({...})) und pfade.js (LP.pfad({...})).
  * Richtige Antworten stehen nur als Prüfsumme in den Moduldateien (cyrb53 über "modul|schritt|normierte Antwort");
  * neue Prüfsummen erzeugt tools/lernpfad_hash.py. Fortschritt nur im Browser (localStorage) und als Datei (Export/Import).
- * Seiten: index.html (Pfade und Pfadkarte), modul.html?m=<modul>&p=<pfad> (ein Modul Schritt für Schritt).
+ * Seiten: index.html (Pfade und Pfadkarte), modul.html?m=<modul>&p=<pfad> (ein Modul Schritt für Schritt); optional &lang=de|en.
  */
 (function () {
   const LP = window.LP = window.LP || {};
@@ -13,6 +13,9 @@
   // ---------- Sprache ----------
   let LANG = (navigator.language || 'de').startsWith('de') ? 'de' : 'en';
   try { LANG = localStorage.getItem('uebersichtLang') || LANG; } catch (e) { }
+  // ?lang=de|en in der Adresse (z. B. Links aus Tutorials und Folien) hat Vorrang und wird gemerkt
+  const LANG_URL = new URLSearchParams(location.search).get('lang');
+  if (LANG_URL === 'de' || LANG_URL === 'en') { LANG = LANG_URL; try { localStorage.setItem('uebersichtLang', LANG); } catch (e) { } }
   const LX = () => (LANG === 'de' ? 0 : 1);
   const T = x => (Array.isArray(x) ? (x[LX()] != null ? x[LX()] : x[0]) : (x == null ? '' : x));
   const TX = {

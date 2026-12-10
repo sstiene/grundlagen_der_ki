@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorials · Grundlagen der KI</title>
+<meta name="description" content="Tutorials zur Vorlesung Grundlagen der Künstlichen Intelligenz – konkrete Anleitungen zu Bibliotheken wie onnxruntime und FastAPI (DE/EN). CC BY 4.0.">
+<link rel="stylesheet" href="../lernpfade/lernpfade.css">
+<style>
+  /* Kacheln der Tutorials (Kopf, Sprache, Fußzeile und KI-Tutor kommen aus ../lernpfade/lernpfade.css) */
+  .tut-gruppe h2 { font-size: 20px; margin: 26px 0 12px; color: var(--ink); }
+  .tut-gruppe h2 span { color: var(--grau); font-weight: 400; font-size: 15px; margin-left: 8px; }
+  .tut-gitter { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+  .tut-kachel { position: relative; display: flex; flex-direction: column; gap: 8px; background: var(--karte); border: 1px solid var(--rand); border-radius: 16px;
+    padding: 18px 20px; text-decoration: none; color: inherit; box-shadow: 0 2px 4px rgba(16,40,60,.05); transition: transform .15s, box-shadow .15s; overflow: hidden; }
+  .tut-kachel::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; background: linear-gradient(90deg, var(--blau), var(--lila)); }
+  .tut-kachel:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(16,40,60,.06), 0 14px 32px rgba(0,112,160,.14); }
+  .tut-kachel h3 { margin: 0; font-size: 19px; display: flex; gap: 10px; align-items: center; }
+  .tut-kachel h3 i { font-style: normal; font-size: 24px; }
+  .tut-kachel p { margin: 0; color: var(--grau); font-size: 14.5px; }
+  .tut-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 4px; }
+  .tut-chips span { font-size: 12.5px; background: #eef6fb; color: var(--blau-d); border-radius: 10px; padding: 2px 9px; }
+  .tut-chips span.lib { background: #1d2330; color: #8BE9FD; font-family: Consolas, monospace; }
+  .tut-info { background: #fff; border: 1px solid var(--rand); border-radius: 14px; padding: 14px 18px; color: var(--grau); font-size: 14.5px; }
+  .tut-info b { color: var(--ink); }
+</style>
+</head>
+<body>
+<header><div class="kopf">
+  <div class="leiste">
+    <div class="links"><a href="../index.html" data-de="← Vorlesung" data-en="← Lecture">← Vorlesung</a><a href="../lernpfade/index.html" data-de="Lernpfade" data-en="Learning paths">Lernpfade</a><a href="index.html">Tutorials</a></div>
+    <div class="sprache" role="group" aria-label="Sprache / Language"><button type="button" data-l="de" aria-pressed="true">DE</button><button type="button" data-l="en" aria-pressed="false">EN</button></div>
+  </div>
+  <p class="kicker" data-de="Praxis · Tutorials" data-en="Practice · Tutorials">Praxis · Tutorials</p>
+  <h1 data-de="Tuto<span>rials</span>" data-en="Tuto<span>rials</span>">Tuto<span>rials</span></h1>
+  <p class="unter" data-de="Die Folien erklären das Prinzip, die Tutorials zeigen, wie es mit einer konkreten Bibliothek geht: Schritt für Schritt, mit lauffähigem Code, Prüfpunkten und den typischen Fehlern. Der Code auf den Seiten wurde beim Erstellen tatsächlich ausgeführt."
+     data-en="The slides explain the principle; the tutorials show how to do it with a specific library: step by step, with working code, checkpoints and the typical mistakes. The code on these pages was actually run when they were built.">Die Folien erklären das Prinzip, die Tutorials zeigen, wie es mit einer konkreten Bibliothek geht.</p>
+</div></header>
+<main>
+  <div class="tut-info" data-de="<b>So arbeiten Sie mit den Tutorials:</b> Laden Sie das ZIP des Tutorials herunter, entpacken Sie es in einen eigenen Ordner und arbeiten Sie in Ihrer Python-Umgebung aus Blatt 1 mit. Ihre Zeiten werden von denen auf der Seite abweichen – genau das ist der Punkt beim Messen."
+       data-en="<b>How to work with the tutorials:</b> download the tutorial's ZIP, unpack it into a folder of its own and follow along in your Python environment from sheet 1. Your times will differ from those on the page – which is exactly the point of measuring.">So arbeiten Sie mit den Tutorials.</div>
+  <div id="tut-liste"></div>
+</main>
+<footer data-de="Grundlagen der Künstlichen Intelligenz · Tutorials · Texte, Code und eigene Daten: &lt;a href='https://creativecommons.org/licenses/by/4.0/deed.de'&gt;CC BY 4.0&lt;/a&gt;"
+        data-en="Foundations of Artificial Intelligence · Tutorials · Text, code and own data: &lt;a href='https://creativecommons.org/licenses/by/4.0/'&gt;CC BY 4.0&lt;/a&gt;">Grundlagen der Künstlichen Intelligenz · Tutorials</footer>
+<script src="../kurs.js"></script>
+<script>
+/* ---------- Tutorials: neues Tutorial hier eintragen (Ordner <dir>/ mit <dir>.qmd und <dir>.en.qmd, siehe AGENTS.md) ---------- */
+const TUT = [
+  { dir: 'onnxruntime', icon: '⚡', kapitel: 11, dauer: 30, libs: ['onnxruntime', 'numpy'],
+    de: 'onnxruntime: Modelle ausführen, messen und quantisieren', en: 'onnxruntime: running, measuring and quantising models',
+    tde: 'Ein ONNX-Modell zur Unkrauterkennung ohne PyTorch ausführen, Latenz mit Median und p95 messen, statisch auf INT8 quantisieren – und sehen, warum dynamische Quantisierung hier langsamer ist.',
+    ten: 'Run an ONNX weed-detection model without PyTorch, measure latency with median and p95, quantise statically to INT8 – and see why dynamic quantisation is slower here.' },
+  { dir: 'fastapi', icon: '🌐', kapitel: 11, dauer: 30, libs: ['FastAPI', 'onnxruntime'],
+    de: 'FastAPI: ein Modell als Web-Dienst anbieten', en: 'FastAPI: serving a model as a web service',
+    tde: 'Das Modell hinter /predict und /health anbieten, mit Swagger UI, curl und Python testen, Fehler sauber behandeln, den Dienst des Nachbarn aufrufen und ein neues Modell ausrollen.',
+    ten: 'Serve the model behind /predict and /health, test it with Swagger UI, curl and Python, handle errors cleanly, call your neighbour\'s service and roll out a new model.' },
+];
+const KAPITEL = { 11: ['Modelloptimierung und Deployment', 'Model optimisation and deployment'] };
+
+let LANG = (navigator.language || 'de').startsWith('de') ? 'de' : 'en';
+try { LANG = localStorage.getItem('uebersichtLang') || LANG; } catch (e) {}
+const LANG_URL = new URLSearchParams(location.search).get('lang');   // ?lang=de|en (z. B. aus den Folien) hat Vorrang
+if (LANG_URL === 'de' || LANG_URL === 'en') { LANG = LANG_URL; try { localStorage.setItem('uebersichtLang', LANG); } catch (e) {} }
+document.documentElement.lang = LANG;
+document.querySelectorAll('[data-de]').forEach(e => { e.innerHTML = e.dataset[LANG]; });
+document.querySelectorAll('.sprache button').forEach(b => {
+  b.setAttribute('aria-pressed', b.dataset.l === LANG);
+  b.onclick = () => { try { localStorage.setItem('uebersichtLang', b.dataset.l); } catch (e) {} location.reload(); };
+});
+const en = LANG === 'en', liste = document.getElementById('tut-liste');
+[...new Set(TUT.map(t => t.kapitel))].sort((a, b) => a - b).forEach(k => {
+  const g = document.createElement('section'); g.className = 'tut-gruppe';
+  g.innerHTML = `<h2>${en ? 'Chapter' : 'Kapitel'} ${k}<span>${KAPITEL[k] ? KAPITEL[k][en ? 1 : 0] : ''}</span></h2><div class="tut-gitter"></div>`;
+  TUT.filter(t => t.kapitel === k).forEach(t => {
+    const a = document.createElement('a'); a.className = 'tut-kachel';
+    a.href = `${t.dir}/${t.dir}${en ? '.en' : ''}.html`;
+    a.innerHTML = `<h3><i>${t.icon}</i>${en ? t.en : t.de}</h3><p>${en ? t.ten : t.tde}</p>
+      <div class="tut-chips">${t.libs.map(l => `<span class="lib">${l}</span>`).join('')}<span>⏱ ${t.dauer} ${en ? 'min' : 'Min.'}</span><span>DE · EN</span></div>`;
+    g.querySelector('.tut-gitter').append(a);
+  });
+  liste.append(g);
+});
+
+/* ---------- KI-Tutor (aus widgets.js, Kursmodus) wie bei den Lernpfaden ---------- */
+window.KI_KURSMODUS = true;
+window.KI_ROOT = '../';
+window.KI_KURS = [{"nr": 1, "de": "Was ist KI?", "en": "What is AI?", "tde": "", "ten": "", "fertig": true}, {"nr": 2, "de": "Modellbildung & Maschinelles Lernen", "en": "Modelling & machine learning", "tde": "", "ten": "", "fertig": true}, {"nr": 3, "de": "Daten & Training", "en": "Data & training", "tde": "", "ten": "", "fertig": true}, {"nr": 4, "de": "Unüberwachtes Lernen", "en": "Unsupervised learning", "tde": "", "ten": "", "fertig": true}, {"nr": 5, "de": "Überwachtes Lernen", "en": "Supervised learning", "tde": "", "ten": "", "fertig": true}, {"nr": 6, "de": "Modellbewertung", "en": "Model evaluation", "tde": "", "ten": "", "fertig": true}, {"nr": 7, "de": "Neuronale Netze", "en": "Neural networks", "tde": "", "ten": "", "fertig": true}, {"nr": 8, "de": "Convolutional Neural Networks", "en": "Convolutional neural networks", "tde": "", "ten": "", "fertig": true}, {"nr": 9, "de": "Sequenzen & Transformer", "en": "Sequences & transformers", "tde": "", "ten": "", "fertig": true}, {"nr": 10, "de": "LLMs, RAG & KI-Agenten", "en": "LLMs, RAG & AI agents", "tde": "", "ten": "", "fertig": true}, {"nr": 11, "de": "Modelloptimierung und Deployment", "en": "Model optimisation and deployment", "tde": "", "ten": "", "fertig": true}, {"nr": 12, "de": "KI & Gesellschaft", "en": "AI & society", "tde": "", "ten": "", "fertig": true}];
+(function () { const s = document.createElement('script'); s.src = '../kapitel01/widgets.js'; document.body.append(s); })();
+</script>
+</body>
+</html>

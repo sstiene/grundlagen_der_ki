@@ -1,0 +1,100 @@
+/* Tutorials – Layout der einzelnen Seiten (Quarto, Standard-Theme ohne externe Schriften). Farben wie Kursübersicht und Lernpfade. */
+:root { --blau: #00B0F0; --blau-d: #0079A8; --lila: #6A4FC8; --gruen: #1f9d6b; --ink: #13202b; --grau: #5b6874; }
+body { font-family: "Segoe UI", Arial, "Liberation Sans", sans-serif; color: var(--ink); }
+a { color: var(--blau-d); }
+
+/* Kopf wie bei den Lernpfaden */
+#title-block-header { color: #fff; margin: 0 0 1.5rem; padding: 1.4rem 1.6rem 1.6rem; border-radius: 16px;
+  background: radial-gradient(800px 320px at 85% -10%, rgba(106,79,200,.85), transparent 60%), linear-gradient(120deg, #062c44 0%, #0a4f73 45%, #0a6f9c 100%); }
+#title-block-header .title { font-weight: 800; font-size: clamp(1.7rem, 3.4vw, 2.4rem); margin: 0; }
+#title-block-header .subtitle { color: #d9eef8; font-size: 1.05rem; margin-top: .4rem; }
+#title-block-header .quarto-title-meta, #title-block-header .description { color: #d9eef8; }
+.tut-nav, .tut-nav p { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: .92rem; margin-bottom: 1.2rem; }
+.tut-nav p { margin: 0; }
+.tut-nav a { text-decoration: none; font-weight: 600; }
+
+/* Steckbrief des Tutorials */
+.steckbrief { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; background: #f2fbfe; border: 1px solid #b5dff2;
+  border-radius: 12px; padding: .8rem 1.1rem; margin: 0 0 1.4rem; font-size: .95rem; }
+.steckbrief b { color: var(--blau-d); }
+.steckbrief p { margin: 0; }
+
+h2 { border-bottom: 2px solid var(--blau); padding-bottom: .2em; margin-top: 2.2em; }
+h2 .schritt { display: inline-block; min-width: 1.8em; height: 1.8em; line-height: 1.8em; border-radius: 50%; text-align: center;
+  background: var(--blau); color: #fff; font-size: .75em; margin-right: .4em; vertical-align: .12em; }
+
+/* Code und Ausgaben */
+div.sourceCode { border-radius: 10px; }
+.cell-output pre, .cell-output-stdout pre { background: #f4f6f9; border-left: 4px solid #c9d2e0; border-radius: 0 8px 8px 0; padding: .5rem .8rem; }
+.cell-output-error pre { background: #fff2f2; border-left-color: #c0392b; }
+.code-with-filename .code-with-filename-file { background: #e8f3fa; border-radius: 10px 10px 0 0; }
+
+/* Aufgaben in der Vorlesung */
+.aufgabe { background: #eafaf2; border: 1px solid #bfe8d3; border-left: 6px solid var(--gruen); border-radius: 0 12px 12px 0; padding: .7rem 1.1rem; margin: 1.2rem 0; }
+.aufgabe::before { content: "Aufgabe"; display: block; font-weight: 700; color: #14724c; text-transform: uppercase; font-size: .8em; letter-spacing: .06em; margin-bottom: .3em; }
+:lang(en) .aufgabe::before { content: "Task"; }
+.downloads a { display: inline-block; margin: .2rem .4rem .2rem 0; padding: .25rem .7rem; border: 1px solid #b5dff2; border-radius: 8px; background: #fff; text-decoration: none; font-size: .92rem; }
+.downloads a.haupt { background: var(--gruen); border-color: var(--gruen); color: #fff; font-weight: 700; }
+.lizenz { margin-top: 3em; padding-top: 1em; border-top: 1px solid #ddd; font-size: .85em; color: #555; }
+
+/* KI-Tutor-Panel: Kopie der Regeln aus ../lernpfade/lernpfade.css (dort gepflegt) */
+.vt-x { position: absolute; top: 14px; right: 16px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+
+.ki-btn { position: fixed; right: 12px; bottom: 46px; z-index: 40; font: bold 14px Arial, sans-serif; color: #fff;
+  background: #6A4FC8; border: none; border-radius: 16px; padding: 6px 14px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+.ki-btn:hover { background: #563BB0; }
+.ki-panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(46vw, 720px); z-index: 55; background: #fff; display: flex; flex-direction: column;
+  box-shadow: -6px 0 24px rgba(0,0,0,.18); border-left: 6px solid #6A4FC8; padding: 18px 24px 12px; gap: 10px;
+  transform: translateX(105%); transition: transform .3s ease; font: 16px/1.5 Arial, "Liberation Sans", sans-serif; color: #222; }
+.ki-panel.open { transform: none; }
+.ki-panel h3 { margin: 0; font-size: 1.2em; color: #3d2a8a; }
+.ki-ctx { font-size: .85em; color: #555; background: #f4f1fd; border-radius: 6px; padding: 4px 8px; }
+.ki-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+.ki-quick button { font: 13px Arial, sans-serif; border: 1px solid #cfc6f2; background: #faf8ff; border-radius: 14px; padding: 4px 10px; cursor: pointer; }
+.ki-quick button:hover { background: #ece6ff; }
+.ki-log { flex: 1; overflow-y: auto; border-top: 1px solid #eee; padding-top: 8px; }
+.ki-q { background: #eef4ff; border-radius: 10px; padding: 6px 10px; margin: 8px 0 4px 15%; }
+.ki-a { padding: 2px 4px; margin-bottom: 10px; } .ki-a p { margin: 0 0 .6em; } .ki-a pre { background: #1d2330; color: #e6e6e6; padding: 8px; border-radius: 6px; overflow-x: auto; font-size: .85em; }
+.ki-a code { background: #eef2f8; padding: 0 .25em; border-radius: 3px; } .ki-a pre code { background: none; }
+.ki-a b, .ki-q b { font-weight: bold; } .ki-a i { font-style: italic; } .ki-a h4 { margin: .6em 0 .3em; font-size: 1em; }
+.ki-err { background: #fff2f2; border-left: 4px solid #d62728; padding: 6px 10px; font-size: .9em; }
+.ki-info { color: #3d2a8a; font-size: .9em; margin: 6px 0; }
+.ki-form textarea { width: 100%; box-sizing: border-box; font: 15px Arial, sans-serif; border: 1px solid #ccc; border-radius: 8px; padding: 6px 8px; resize: vertical; }
+.ki-row { display: flex; gap: 6px; margin-top: 6px; } .ki-row button { font: 13px Arial, sans-serif; border: 1px solid #ccc; background: #fff; border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+.ki-row .ki-send { background: #6A4FC8; color: #fff; border-color: #6A4FC8; } .ki-row .ki-gear { margin-left: auto; }
+.ki-chat { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.ki-panel.setting .ki-chat { display: none; }
+.ki-ctx a { color: #3d2a8a; }
+.ki-web { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .8em; color: #555; border-top: 1px dashed #ddd; padding-top: 6px; }
+.ki-web span { width: 100%; }
+.ki-web button { font: 13px Arial, sans-serif; border: 1px solid #b9c7e6; background: #f3f7ff; border-radius: 8px; padding: 3px 10px; cursor: pointer; }
+.ki-web button:hover { background: #e2ecff; } .ki-web .ki-copy { background: #fff; border-color: #ccc; }
+.ki-set { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; font-size: .85em; padding-right: 6px; }
+.ki-set h4 { margin: 0; color: #3d2a8a; font-size: 1.1em; }
+.ki-set label { display: grid; gap: 2px; font-weight: bold; color: #444; }
+.ki-set input, .ki-set select { width: 100%; box-sizing: border-box; font: 14px monospace; padding: 4px 6px; border: 1px solid #ccc; border-radius: 6px; font-weight: normal; }
+.ki-set select { font-family: Arial, sans-serif; }
+.ki-guide { background: #faf8ff; border: 1px solid #e3dcf7; border-radius: 8px; padding: 6px 12px; line-height: 1.45; }
+.ki-guide p { margin: .4em 0; } .ki-guide ol { list-style: decimal; padding-left: 1.4em; margin: .3em 0; } .ki-guide li { margin: .3em 0; }
+.ki-guide code, .ki-set code { background: #eef2f8; padding: 0 .25em; border-radius: 3px; font-size: .95em; }
+.ki-guide a { color: #3d2a8a; } .ki-guide b { font-weight: bold; } .ki-guide i { font-style: italic; }
+.ki-hint { color: #666; font-size: .92em; }
+.ki-keynote { font-size: .9em; color: #666; margin: 0; }
+.ki-ok { color: #1a7f37; font-weight: bold; }
+.ki-mlist { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.ki-mlist button { font: 12px monospace; border: 1px solid #ccc; background: #fff; border-radius: 6px; padding: 1px 6px; cursor: pointer; }
+.ki-back { align-self: flex-start; font: 13px Arial, sans-serif; border: 1px solid #ccc; background: #fff; border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+.ki-keyrow[hidden] { display: none; }
+.ki-note { font-size: .75em; color: #888; }
+
+.ki-set[hidden] { display: none; }
+.ki-a ul { list-style: disc; padding-left: 1.4em; margin: 0 0 .6em; } .ki-a ol { list-style: decimal; padding-left: 1.6em; margin: 0 0 .6em; }
+.ki-set .ki-row { flex-wrap: wrap; }
+.ki-info b { font-weight: bold; }
+.ki-from { color: #888; }
+.ki-go { display: inline-block; margin: 3px 0; font: 13px Arial, sans-serif; border: 1px solid #6A4FC8; color: #3d2a8a; background: #f3efff; border-radius: 8px; padding: 3px 9px; cursor: pointer; text-align: left; }
+.ki-go:hover { background: #e6ddff; }
+.ki-row .ki-mic.rec { background: #D62728; color: #fff; border-color: #D62728; animation: kipuls 1s infinite; }
+.ki-row .ki-tts.on { background: #ece6ff; border-color: #6A4FC8; }
+@keyframes kipuls { 50% { opacity: .55; } }
+.ki-quick .ki-sess { border-color: #9fd8f2; background: #f2fbfe; }

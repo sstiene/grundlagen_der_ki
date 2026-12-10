@@ -712,8 +712,8 @@ LP.modul({
     "Export"
    ],
    "text": [
-    "Der Export braucht ein Beispiel-Eingabetensor. Öffnen Sie die Datei anschließend in <a href=\"https://netron.app\" target=\"_blank\" rel=\"noopener\">netron.app</a> (läuft im Browser).",
-    "The export needs an example input tensor. Then open the file in <a href=\"https://netron.app\" target=\"_blank\" rel=\"noopener\">netron.app</a> (runs in the browser)."
+    "Der Export braucht ein Beispiel-Eingabetensor. Öffnen Sie die Datei anschließend in <a href=\"https://netron.app\" target=\"_blank\" rel=\"noopener\">netron.app</a> (läuft im Browser). Wie Sie ein ONNX-Modell danach ausführen, messen und quantisieren, zeigt das <a href=\"../tutorials/onnxruntime/onnxruntime.html\">Tutorial onnxruntime</a>.",
+    "The export needs an example input tensor. Then open the file in <a href=\"https://netron.app\" target=\"_blank\" rel=\"noopener\">netron.app</a> (runs in the browser). How to then run, measure and quantise an ONNX model is shown in the <a href=\"../tutorials/onnxruntime/onnxruntime.en.html\">onnxruntime tutorial</a>."
    ],
    "code": "model = SimpleClassifier(4, 16, 3)\nbeispiel = torch.randn(1, 4)\ntorch.onnx.export(model, beispiel, \"simple_classifier.onnx\")   # benötigt das Paket onnxscript"
   },

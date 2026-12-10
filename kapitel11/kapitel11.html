@@ -120,7 +120,7 @@
     div.csl-indent {
       margin-left: 2em;
     }  </style>
-  <link rel="stylesheet" href="kapitel11_files/libs/revealjs/dist/theme/quarto-6cea7cacd6d1f5f3b36ead3e09593da4.css">
+  <link rel="stylesheet" href="kapitel11_files/libs/revealjs/dist/theme/quarto-b90245b9c3596ca0ab9b4e83944178ac.css">
   <link href="kapitel11_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="kapitel11_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="kapitel11_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -258,7 +258,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Hochschule Osnabrück
 <section id="das-zeitbudget-beim-spot-spraying" class="slide level2">
 <h2>Das Zeitbudget beim Spot Spraying</h2>
 <div class="fig-h260">
-<div id="afa5b8c8" class="cell" data-execution_count="2">
+<div id="d0654a92" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -348,7 +348,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Hochschule Osnabrück
 </ul>
 </div><div class="column" style="width:60%;">
 <div class="fig-h260">
-<div id="ef233639" class="cell" data-execution_count="3">
+<div id="9047122b" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -460,11 +460,62 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Hochschule Osnabrück
 <section id="quantisierung-die-idee" class="slide level2">
 <h2>Quantisierung: die Idee</h2>
 
-<img data-src="kapitel11_files/figure-revealjs/cell-6-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><p><span class="math display">\[q = \operatorname{round}\!\left(\frac{x}{s}\right) + z \qquad \hat x = s\,(q - z) \qquad s = \frac{x_{\max} - x_{\min}}{2^b - 1}\]</span></p>
-<p><strong>Beispiel</strong> (8 Bit, symmetrisch, Gewichte in <span class="math inline">\([-0{,}5;\ 0{,}5]\)</span>): <span class="math inline">\(s = 0{,}5/127 \approx 0{,}00394\)</span> · <span class="math inline">\(w = 0{,}123 \to q = \operatorname{round}(31{,}2) = 31 \to \hat w = 0{,}1220\)</span></p>
+<img data-src="kapitel11_files/figure-revealjs/cell-6-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><div class="columns">
+<div class="column" style="width:42%;">
+<table class="table-striped spick caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: center;">Zeichen</th>
+<th style="text-align: left;">Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(x\)</span></td>
+<td style="text-align: left;">Originalwert (FP32), z. B. Gewicht <span class="math inline">\(w\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(q\)</span></td>
+<td style="text-align: left;">gespeicherte Ganzzahl = Nummer der Stufe</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(\hat x\)</span></td>
+<td style="text-align: left;">zurückgerechneter Wert</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(s\)</span></td>
+<td style="text-align: left;">Skalierung (<em>scale</em>) = Breite einer Stufe</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(z\)</span></td>
+<td style="text-align: left;">Nullpunkt (<em>zero point</em>): Ganzzahl für die 0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(b\)</span></td>
+<td style="text-align: left;">Bitbreite → <span class="math inline">\(2^b\)</span> Stufen (8 Bit: 256)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(x_{\min}, x_{\max}\)</span></td>
+<td style="text-align: left;">Grenzen des Wertebereichs</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">round</td>
+<td style="text-align: left;">auf ganze Zahl runden</td>
+</tr>
+</tbody>
+</table>
+</div><div class="column" style="width:5%;">
+
+</div><div class="column" style="font-size: .72em;">
+<p><span class="math display">\[q = \operatorname{round}\!\left(\frac{x}{s}\right) + z \qquad\qquad \hat x = s\,(q - z)\]</span></p>
+<p><strong>Affin:</strong> <span class="math inline">\(s = \dfrac{x_{\max} - x_{\min}}{2^b - 1}\)</span> · <span class="math inline">\(z\)</span> beliebig · Stufen <span class="math inline">\(0 \ldots 255\)</span></p>
+<p><strong>Symmetrisch:</strong> <span class="math inline">\(s = \dfrac{\max|x|}{2^{b-1} - 1}\)</span> · <span class="math inline">\(z = 0\)</span> · Stufen <span class="math inline">\(-127 \ldots 127\)</span></p>
+<p><strong>Beispiel</strong> symmetrisch, 8 Bit, <span class="math inline">\(w \in [-0{,}5;\ 0{,}5]\)</span>, <span class="math inline">\(w = 0{,}123\)</span>:<br> <span class="math inline">\(s = 0{,}5/127 \approx 0{,}00394 \;\to\; q = \operatorname{round}(31{,}2) = 31 \;\to\; \hat w = 0{,}1220\)</span></p>
+</div></div>
 <div class="vertiefung">
 <p>Quantisierung bildet einen kontinuierlichen Wertebereich auf ein <strong>Raster</strong> aus <span class="math inline">\(2^b\)</span> Stufen ab. Man bestimmt den Bereich <span class="math inline">\([x_{\min}, x_{\max}]\)</span> der Werte (z. B. aller Gewichte einer Schicht), teilt ihn in gleich große Schritte der Breite <span class="math inline">\(s\)</span> (<em>scale</em>) und speichert für jeden Wert nur noch die Nummer <span class="math inline">\(q\)</span> der nächstgelegenen Stufe. Der <strong>Nullpunkt</strong> <span class="math inline">\(z\)</span> (<em>zero point</em>) sorgt dafür, dass die reelle Null exakt darstellbar ist – wichtig, weil z. B. nach ReLU sehr viele Werte genau null sind. Beim Rechnen wird <span class="math inline">\(\hat x = s\,(q - z)\)</span> verwendet; der Unterschied <span class="math inline">\(\hat x - x\)</span> ist der <strong>Quantisierungsfehler</strong> und beträgt höchstens <span class="math inline">\(s/2\)</span>.</p>
-<p>Im Beispiel liegen die Gewichte zwischen −0,5 und 0,5. Bei 8 Bit symmetrisch (Stufen −127 … 127) ist <span class="math inline">\(s = 0{,}5/127 \approx 0{,}00394\)</span>. Das Gewicht 0,123 wird zu <span class="math inline">\(q = 31\)</span> und beim Rechnen wieder zu <span class="math inline">\(31 \cdot 0{,}00394 = 0{,}1220\)</span> – ein Fehler von weniger als 0,001. Weil sich solche kleinen Fehler über viele Gewichte teilweise ausgleichen, verlieren die meisten Netze bei INT8 kaum Genauigkeit <span class="citation" data-cites="jacob2018quantization nagel2021whitepaper">(<a href="#/quellen" role="doc-biblioref" onclick="">Jacob u.&nbsp;a. 2018</a>; <a href="#/quellen" role="doc-biblioref" onclick="">Nagel u.&nbsp;a. 2021</a>)</span>. Bei 4 Bit gibt es nur noch 16 Stufen; dort werden die Fehler deutlich größer.</p>
+<p>Die Formeln für <span class="math inline">\(q\)</span> und <span class="math inline">\(\hat x\)</span> gelten immer. Für die Skalierung <span class="math inline">\(s\)</span> und den Nullpunkt <span class="math inline">\(z\)</span> gibt es zwei verbreitete Varianten. Die <strong>affine</strong> (asymmetrische) Quantisierung verteilt den Bereich <span class="math inline">\([x_{\min}, x_{\max}]\)</span> auf alle <span class="math inline">\(2^b\)</span> Stufen, bei 8 Bit also auf 0 … 255 mit 255 Abständen; <span class="math inline">\(z\)</span> ist die Stufe, auf die die reelle 0 fällt. Die <strong>symmetrische</strong> Quantisierung legt den Bereich symmetrisch um null, setzt <span class="math inline">\(z = 0\)</span> und nutzt nur die Stufen −127 … 127; die Stufe −128 bleibt ungenutzt, damit der Bereich nach beiden Seiten gleich groß ist. Daraus folgt <span class="math inline">\(s = \max|x| / (2^{b-1} - 1)\)</span>, bei 8 Bit <span class="math inline">\(\max|x|/127\)</span>. Symmetrisch rechnet es sich einfacher, weil <span class="math inline">\(z\)</span> wegfällt (<span class="math inline">\(\hat x = s\,q\)</span>); man nutzt es meist für Gewichte. Affin passt besser für Aktivierungen, die etwa nach ReLU nur positiv sind.</p>
+<p>Im Beispiel liegen die Gewichte zwischen −0,5 und 0,5. Bei 8 Bit symmetrisch (Stufen −127 … 127) ist <span class="math inline">\(s = 0{,}5/127 \approx 0{,}00394\)</span>. Zum Vergleich affin: <span class="math inline">\(s = 1/255 \approx 0{,}00392\)</span>, <span class="math inline">\(z = 128\)</span>, das Gewicht 0,123 wird zu <span class="math inline">\(q = 31 + 128 = 159\)</span> und zurück zu <span class="math inline">\(\hat w = 0{,}1216\)</span> – fast dasselbe Ergebnis, nur anders gespeichert. Das Gewicht 0,123 wird zu <span class="math inline">\(q = 31\)</span> und beim Rechnen wieder zu <span class="math inline">\(31 \cdot 0{,}00394 = 0{,}1220\)</span> – ein Fehler von weniger als 0,001. Weil sich solche kleinen Fehler über viele Gewichte teilweise ausgleichen, verlieren die meisten Netze bei INT8 kaum Genauigkeit <span class="citation" data-cites="jacob2018quantization nagel2021whitepaper">(<a href="#/quellen" role="doc-biblioref" onclick="">Jacob u.&nbsp;a. 2018</a>; <a href="#/quellen" role="doc-biblioref" onclick="">Nagel u.&nbsp;a. 2021</a>)</span>. Bei 4 Bit gibt es nur noch 16 Stufen; dort werden die Fehler deutlich größer.</p>
 <p><strong>Weiterlernen</strong></p>
 <ul>
 <li>🌐 <a href="https://huggingface.co/docs/transformers/quantization/concept_guide">Hugging Face: „Quantization concepts“ – Affine quantization</a> – Formel und Rechenbeispiel</li>
@@ -481,8 +532,12 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Hochschule Osnabrück
 
 </div>
 <div class="vertiefung">
-<p>Das Widget quantisiert 4000 Werte eines simulierten Tensors. Links sehen Sie die Verteilung der Werte (blau) und die Quantisierungsstufen (orange), rechts die Kennlinie, die jeden Originalwert auf seinen quantisierten Wert abbildet. Der <strong>RMSE</strong> misst den mittleren Fehler, der <strong>Signal-Rausch-Abstand</strong> (SQNR, <em>signal-to-quantization-noise ratio</em>) setzt die Stärke des Signals ins Verhältnis zum Quantisierungsrauschen; jedes zusätzliche Bit bringt etwa 6 dB. Wie viel Rauschen ein Netz verträgt, lässt sich aus diesen Zahlen allein nicht ablesen – das zeigt nur die Messung der Metriken auf Validierungsdaten.</p>
-<p>Zwei Beobachtungen sind wichtig. <strong>Ausreißer</strong>: Wenige sehr große Werte dehnen den Bereich <span class="math inline">\([x_{\min}, x_{\max}]\)</span> – fast alle Stufen liegen dann dort, wo kaum Werte sind, und die vielen kleinen Werte teilen sich wenige Stufen. Schneidet man den Bereich ab (<em>Clipping</em>), werden die Ausreißer zwar verfälscht, aber alle anderen Werte viel genauer dargestellt – im Widget sinkt der Fehler „ohne Ausreißer“ deutlich. Ob die verfälschten Ausreißer dem Netz schaden, muss man wieder messen. Gute Quantisierungswerkzeuge suchen diesen Kompromiss automatisch. <strong>Asymmetrie</strong>: Aktivierungen nach ReLU sind nie negativ. Ein symmetrisches Raster verschenkt dann die Hälfte der Stufen; ein asymmetrisches Raster mit Nullpunkt nutzt alle.</p>
+<p><strong>Woher die Werte kommen.</strong> Das Widget simuliert einen Tensor aus 4000 Werten. Bei <em>Gewichte</em> sind sie normalverteilt um 0 mit einer Standardabweichung von 0,05 – so sehen die Gewichte einer typischen Schicht aus. Bei <em>Aktivierungen nach ReLU</em> sind alle negativen Werte auf 0 gesetzt, deshalb der hohe Balken bei 0. Mit <em>Ausreißer im Tensor</em> kommen 10 einzelne, sehr große Werte hinzu (Gewichte: ±0,45 bis ±0,75, Aktivierungen: 4 bis 7). Alle Werte werden mit den Formeln der vorigen Folie quantisiert.</p>
+<p><strong>Links: Histogramm und Stufen.</strong> Die blauen Balken zählen, wie viele Werte in jedes kleine Intervall der x-Achse fallen. Wo nur ein oder zwei Werte liegen – bei den Ausreißern und an den äußersten Rändern der Verteilung –, wäre ein Balken nicht zu sehen; diese Stellen sind deshalb <strong>rot</strong> markiert. Die <strong>orangen Linien</strong> sind die Stufen, also die einzigen Werte, die nach dem Quantisieren noch vorkommen; die Zahl darüber ist die gespeicherte Ganzzahl <span class="math inline">\(q\)</span>. Ihr Abstand ist die Skalierung <span class="math inline">\(s\)</span>, und die hängt nur vom Wertebereich und der Bitbreite ab: symmetrisch ist <span class="math inline">\(s = \max|x| / (2^{b-1} - 1)\)</span>. Mit Ausreißern ist <span class="math inline">\(\max|x| \approx 0{,}75\)</span>, bei 4 Bit also <span class="math inline">\(s \approx 0{,}75 / 7 \approx 0{,}107\)</span>. Die 15 Stufen verteilen sich deshalb gleichmäßig bis zu den Ausreißern – auch dorthin, wo fast keine Werte liegen. <strong>Grau</strong> hinterlegt ist, was außerhalb des gewählten Wertebereichs liegt; solche Werte werden auf die äußerste Stufe gesetzt (<em>abgeschnitten</em>).</p>
+<p><strong>Rechts: die Kennlinie.</strong> Sie zeigt für jeden möglichen Originalwert <span class="math inline">\(x\)</span> (waagerecht), welcher Wert <span class="math inline">\(\hat x\)</span> nach dem Quantisieren und Zurückrechnen herauskommt (senkrecht). Beide Achsen haben dieselbe Skala wie die x-Achse links. Ohne Quantisierung wäre das die gestrichelte Diagonale <span class="math inline">\(\hat x = x\)</span>. Die Quantisierung macht daraus eine <strong>Treppe</strong>: Alle Werte in der Umgebung einer Stufe landen auf derselben Stufe. Jede waagerechte Treppenstufe gehört zu einer orangen Linie links, ihre Breite ist <span class="math inline">\(s\)</span>. Der senkrechte Abstand zwischen Treppe und Diagonale ist der Quantisierungsfehler, höchstens <span class="math inline">\(s/2\)</span>; außerhalb des Wertebereichs wird die Treppe flach, und der Fehler wächst. Das blaue Band zeigt, wo 99 % der Werte liegen.</p>
+<p><strong>Die Verbindung.</strong> Fahren Sie mit der Maus über eines der beiden Diagramme. Links markiert die gestrichelte Linie den Wert <span class="math inline">\(x\)</span>, der rote Pfeil zeigt, auf welche Stufe er gerundet wird. Rechts liegt derselbe Wert als Punkt auf der Treppe, der rote Strich ist sein Fehler. Darunter steht die Rechnung mit den aktuellen Zahlen: <span class="math inline">\(q = \operatorname{round}(x/s) + z\)</span> und <span class="math inline">\(\hat x = (q - z)\,s\)</span>.</p>
+<p><strong>Die Kennzahlen.</strong> Der <strong>RMSE</strong> misst den mittleren Fehler über alle Werte, der <strong>Signal-Rausch-Abstand</strong> (SQNR, <em>signal-to-quantization-noise ratio</em>) setzt die Stärke des Signals ins Verhältnis zum Quantisierungsrauschen; jedes zusätzliche Bit bringt etwa 6 dB. Wie viel Rauschen ein Netz verträgt, lässt sich aus diesen Zahlen allein nicht ablesen – das zeigt nur die Messung der Metriken auf Validierungsdaten.</p>
+<p>Zwei Beobachtungen sind wichtig. <strong>Ausreißer</strong>: Wenige sehr große Werte dehnen den Bereich <span class="math inline">\([x_{\min}, x_{\max}]\)</span> – fast alle Stufen liegen dann dort, wo kaum Werte sind, und die vielen kleinen Werte teilen sich wenige Stufen. Bei 4 Bit mit Ausreißern liegen 99 % der Gewichte zwischen −0,13 und 0,13 und damit auf nur drei Stufen (−1, 0, 1); alle 4000 normalen Werte zusammen nutzen nur 5 der 15 Stufen. Ohne Ausreißer sinkt <span class="math inline">\(\max|x|\)</span> auf etwa 0,17 und <span class="math inline">\(s\)</span> auf 0,025 – dann werden alle 15 Stufen genutzt. Schneidet man den Bereich ab (<em>Clipping</em>), werden die Ausreißer zwar verfälscht, aber alle anderen Werte viel genauer dargestellt – im Widget sinkt der Fehler „ohne Ausreißer“ deutlich. Ob die verfälschten Ausreißer dem Netz schaden, muss man wieder messen. Gute Quantisierungswerkzeuge suchen diesen Kompromiss automatisch. <strong>Asymmetrie</strong>: Aktivierungen nach ReLU sind nie negativ. Ein symmetrisches Raster verschenkt dann die Hälfte der Stufen; ein asymmetrisches Raster mit Nullpunkt nutzt alle.</p>
 <p><strong>Weiterlernen</strong></p>
 <ul>
 <li>📖 <a href="https://arxiv.org/abs/2106.08295">Nagel et al.: „A White Paper on Neural Network Quantization“</a> – Abschnitt 3 behandelt Bereichswahl, Ausreißer und Kalibrierung</li>
@@ -565,18 +620,19 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Hochschule Osnabrück
 <span id="cb1-7"><a href="" aria-label="7"></a><span class="im">from</span> torchao.quantization <span class="im">import</span> quantize_, Int8WeightOnlyConfig</span>
 <span id="cb1-8"><a href="" aria-label="8"></a>quantize_(model, Int8WeightOnlyConfig())</span>
 <span id="cb1-9"><a href="" aria-label="9"></a></span>
-<span id="cb1-10"><a href="" aria-label="10"></a><span class="co"># ONNX Runtime: dynamische Quantisierung eines ONNX-Modells</span></span>
-<span id="cb1-11"><a href="" aria-label="11"></a><span class="im">from</span> onnxruntime.quantization <span class="im">import</span> quantize_dynamic, QuantType</span>
-<span id="cb1-12"><a href="" aria-label="12"></a>quantize_dynamic(<span class="st">"modell.onnx"</span>, <span class="st">"modell_int8.onnx"</span>, weight_type<span class="op">=</span>QuantType.QInt8)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-10"><a href="" aria-label="10"></a><span class="co"># ONNX Runtime: statisch quantisieren, Kalibrierbilder über einen CalibrationDataReader</span></span>
+<span id="cb1-11"><a href="" aria-label="11"></a><span class="im">from</span> onnxruntime.quantization <span class="im">import</span> quantize_static</span>
+<span id="cb1-12"><a href="" aria-label="12"></a>quantize_static(<span class="st">"modell.onnx"</span>, <span class="st">"modell_int8.onnx"</span>, kalibrierdaten)   <span class="co"># CNNs: statisch</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 <p>⚠️ Danach <strong>immer</strong> mit den Metriken aus Kapitel 6 auf den Validierungsdaten nachmessen – pro Klasse und pro Feld</p>
 <div class="vertiefung">
-<p>In der Praxis programmiert man Quantisierung selten selbst. Die Werkzeuge der jeweiligen Plattform erledigen das: Ultralytics exportiert YOLO-Modelle mit einem Argument direkt als quantisierte TensorRT-, OpenVINO- oder LiteRT-Modelle und nutzt die angegebenen Daten zur Kalibrierung. In PyTorch ist die Quantisierung in die Bibliothek <strong>torchao</strong> umgezogen; die älteren Funktionen unter <code>torch.ao.quantization</code> werden abgelöst. ONNX Runtime bietet eigene Funktionen für statische und dynamische Quantisierung von ONNX-Modellen.</p>
+<p>In der Praxis programmiert man Quantisierung selten selbst. Die Werkzeuge der jeweiligen Plattform erledigen das: Ultralytics exportiert YOLO-Modelle mit einem Argument direkt als quantisierte TensorRT-, OpenVINO- oder LiteRT-Modelle und nutzt die angegebenen Daten zur Kalibrierung. In PyTorch ist die Quantisierung in die Bibliothek <strong>torchao</strong> umgezogen; die älteren Funktionen unter <code>torch.ao.quantization</code> werden abgelöst. ONNX Runtime bietet eigene Funktionen für statische und dynamische Quantisierung von ONNX-Modellen. Für CNNs empfiehlt die Dokumentation die statische Variante mit Kalibrierdaten, für Transformer und RNNs die dynamische – im Tutorial onnxruntime sieht man, dass ein CNN durch dynamische Quantisierung sogar langsamer werden kann.</p>
 <p>Der wichtigste Schritt kommt danach: <strong>nachmessen</strong>. Ein quantisiertes Modell kann im Mittel genauso gut sein, aber bei einer seltenen Klasse oder unter schwierigen Bedingungen deutlich schlechter. Deshalb vergleicht man Recall, Precision bzw. mAP vor und nach der Quantisierung – pro Klasse und getrennt für verschiedene Felder, wie in Kapitel 6 besprochen. Die Code-Beispiele zeigen den Stand der Werkzeuge Ende 2026; Argumentnamen ändern sich gelegentlich, im Zweifel gilt die verlinkte Dokumentation.</p>
 <p><strong>Weiterlernen</strong></p>
 <ul>
 <li>🌐 <a href="https://docs.ultralytics.com/modes/export/">Ultralytics: „Model Export“</a> – Exportformate und Quantisierungsoptionen für YOLO</li>
 <li>🌐 <a href="https://docs.pytorch.org/ao/stable/index.html">torchao-Dokumentation</a> – Quantisierung und Sparsity in PyTorch</li>
 <li>🌐 <a href="https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html">ONNX Runtime: „Quantize ONNX Models“</a></li>
+<li>🛠 <a href="../tutorials/onnxruntime/onnxruntime.html">Tutorial onnxruntime</a> – Modell ausführen, Latenz messen, statisch und dynamisch quantisieren, zum Mitmachen</li>
 </ul>
 </div>
 </section>
@@ -606,7 +662,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Hochschule Osnabrück
 <h2>Unstrukturiert oder strukturiert?</h2>
 <div class="columns">
 <div class="column" style="width:45%;">
-<div id="a7d6aac3" class="cell" data-execution_count="7">
+<div id="00c77472" class="cell" data-execution_count="7">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -662,7 +718,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Hochschule Osnabrück
 <section id="wissensdestillation" class="slide level2">
 <h2>Wissensdestillation</h2>
 <div class="fig-h260">
-<div id="31020239" class="cell" data-execution_count="8">
+<div id="cbf8fe65" class="cell" data-execution_count="8">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -758,7 +814,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Hochschule Osnabrück
 <section id="was-der-compiler-optimiert" class="slide level2">
 <h2>Was der Compiler optimiert</h2>
 <div class="fig-h260">
-<div id="d382a969" class="cell" data-execution_count="10">
+<div id="5ac25230" class="cell" data-execution_count="10">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -873,7 +929,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Hochschule Osnabrück
 <h2>Rechenwerke im Vergleich</h2>
 <div class="columns">
 <div class="column" style="width:45%;">
-<div id="8129059b" class="cell" data-execution_count="11">
+<div id="3c4f8032" class="cell" data-execution_count="11">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -967,7 +1023,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Hochschule Osnabrück
 </ul>
 </div><div class="column" style="width:50%;">
 <div class="fig-h300">
-<div id="dc1f382a" class="cell" data-execution_count="12">
+<div id="10cdb5be" class="cell" data-execution_count="12">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1016,7 +1072,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Hochschule Osnabrück
 </ul>
 </div><div class="column" style="width:48%;">
 <div class="fig-h300">
-<div id="368922cd" class="cell" data-execution_count="13">
+<div id="483b4df7" class="cell" data-execution_count="13">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1033,6 +1089,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Hochschule Osnabrück
 <p><strong>Weiterlernen</strong></p>
 <ul>
 <li>🌐 <a href="https://docs.nvidia.com/deeplearning/tensorrt/10.x.x/reference/command-line-programs.html">NVIDIA TensorRT: trtexec – Performance-Metriken</a> – erklärt Latenz, Durchsatz, H2D/D2H-Zeiten</li>
+<li>🛠 <a href="../tutorials/onnxruntime/onnxruntime.html#latenz-richtig-messen">Tutorial onnxruntime, Schritt 4</a> – Median und p95 auf dem eigenen Laptop messen</li>
 </ul>
 </div>
 </section>
@@ -1040,7 +1097,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Hochschule Osnabrück
 <h2>Latenz oder Durchsatz?</h2>
 <div class="columns">
 <div class="column" style="width:50%;">
-<div id="1e2d10c2" class="cell" data-execution_count="14">
+<div id="e594c36a" class="cell" data-execution_count="14">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1070,7 +1127,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Hochschule Osnabrück
 <h2>Genauigkeit gegen Geschwindigkeit</h2>
 <div class="columns">
 <div class="column" style="width:58%;">
-<div id="1d6998c7" class="cell" data-execution_count="15">
+<div id="3c2e10d9" class="cell" data-execution_count="15">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1158,7 +1215,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Hochschule Osnabrück
 <section id="das-modell-ist-nur-ein-kleiner-teil" class="slide level2">
 <h2>Das Modell ist nur ein kleiner Teil</h2>
 <div class="fig-h300">
-<div id="29def06b" class="cell" data-execution_count="16">
+<div id="9a2814ae" class="cell" data-execution_count="16">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1411,6 +1468,39 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Hochschule Osnabrück
 <ul>
 <li>🌐 <a href="https://fastapi.tiangolo.com/tutorial/">FastAPI: Tutorial</a> – Web-APIs mit Python</li>
 <li>🌐 <a href="https://mlflow.org/docs/latest/ml/deployment/">MLflow: Modelle laden und bereitstellen</a> – inklusive lokalem Modellserver</li>
+<li>🛠 <a href="../tutorials/fastapi/fastapi.html">Tutorial FastAPI</a> – genau diesen Dienst Schritt für Schritt bauen und testen</li>
+</ul>
+</div>
+</section>
+<section id="praxis-tutorials" class="slide level2">
+<h2>Praxis: Vom Modell zum Dienst</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>⚡ <a href="../tutorials/onnxruntime/onnxruntime.html">Tutorial onnxruntime</a></strong> · ca. 30 Min.</p>
+<ol type="1">
+<li>Modell laden, ein Bild klassifizieren</li>
+<li>Latenz messen: Median und p95</li>
+<li>Auf INT8 quantisieren und vergleichen</li>
+</ol>
+</div><div class="column" style="width:50%;">
+<p><strong>🌐 <a href="../tutorials/fastapi/fastapi.html">Tutorial FastAPI</a></strong> · ca. 30 Min.</p>
+<ol type="1">
+<li><code>/health</code> und <code>/predict</code> anbieten</li>
+<li>Testen mit <code>/docs</code> und <code>client.py</code></li>
+<li>Den Dienst des Nachbarn aufrufen</li>
+</ol>
+</div></div>
+<ul>
+<li>💻 Laptop mit der Python-Umgebung aus Blatt 1 · Dateien als ZIP auf der Tutorial-Seite</li>
+<li>🔗 <strong>sstiene.github.io/grundlagen_der_ki/tutorials</strong></li>
+<li>Fragen: Hand heben oder 🤖 KI-Tutor auf der Tutorial-Seite</li>
+</ul>
+<div class="vertiefung">
+<p>In zwei Tutorials setzen Sie die Werkzeugkette aus diesem Kapitel selbst um. Grundlage ist ein kleines CNN, das Bildausschnitte als Kulturpflanze oder Unkraut einordnet; Modell und Bilder werden mitgeliefert. Im <strong>Tutorial onnxruntime</strong> führen Sie das Modell ohne PyTorch aus, messen seine Latenz richtig (11.6) und quantisieren es statisch auf INT8 (11.2) – und sehen, dass die dynamische Variante bei einem CNN sogar langsamer ist. Im <strong>Tutorial FastAPI</strong> verpacken Sie das Modell in einen Dienst mit <code>/predict</code> und <code>/health</code> wie auf der vorigen Folie, testen ihn und rufen den Dienst Ihres Nachbarn über das Netz auf. Zum Schluss rollen Sie das quantisierte Modell aus und stoßen auf eine Frage aus 11.9: Welche Version läuft eigentlich?</p>
+<p>Wer nur den Deployment-Teil bearbeiten will, macht im Tutorial onnxruntime die Schritte 1 und 2 und geht dann zu FastAPI. Die Zeiten auf den Tutorial-Seiten wurden auf einem Server gemessen; auf Ihrem Laptop werden sie anders sein – vergleichen Sie mit Ihren Nachbarn.</p>
+<p><strong>Weiterlernen</strong></p>
+<ul>
+<li>🛠 <a href="../tutorials/index.html?lang=de">Alle Tutorials</a> – konkrete Anleitungen zu Bibliotheken, die Folien erklären das Prinzip</li>
 </ul>
 </div>
 </section>
@@ -1421,7 +1511,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Hochschule Osnabrück
 <section id="warum-modelle-altern" class="slide level2">
 <h2>Warum Modelle altern</h2>
 <div class="fig-h300">
-<div id="3370538d" class="cell" data-execution_count="18">
+<div id="b1539f89" class="cell" data-execution_count="18">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1478,7 +1568,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Hochschule Osnabrück
 <section id="neue-modelle-sicher-ausrollen" class="slide level2">
 <h2>Neue Modelle sicher ausrollen</h2>
 <div class="fig-h300">
-<div id="d679a7b1" class="cell" data-execution_count="19">
+<div id="cd4cc150" class="cell" data-execution_count="19">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1505,7 +1595,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Hochschule Osnabrück
 <section id="updates-auf-die-maschine-over-the-air" class="slide level2">
 <h2>Updates auf die Maschine: Over the Air</h2>
 <div class="fig-h260">
-<div id="a08a3457" class="cell" data-execution_count="20">
+<div id="1c3067cc" class="cell" data-execution_count="20">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>

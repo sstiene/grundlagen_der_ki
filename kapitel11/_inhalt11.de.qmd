@@ -158,17 +158,44 @@ Computer speichern Zahlen in festen Formaten. **Gleitkommazahlen** (FP, *floatin
 
 ```{python}
 #| fig-align: center
-quant_fig(L, bits=3, figsize=(10.5, 3.0))
+quant_fig(L, bits=3, figsize=(12, 2.2))
 ```
 
-$$q = \operatorname{round}\!\left(\frac{x}{s}\right) + z \qquad \hat x = s\,(q - z) \qquad s = \frac{x_{\max} - x_{\min}}{2^b - 1}$$
+:::: {.columns}
+::: {.column width="42%"}
+| Zeichen | Bedeutung |
+|:--:|:-------------------------------|
+| $x$ | Originalwert (FP32), z. B. Gewicht $w$ |
+| $q$ | gespeicherte Ganzzahl = Nummer der Stufe |
+| $\hat x$ | zurückgerechneter Wert |
+| $s$ | Skalierung (*scale*) = Breite einer Stufe |
+| $z$ | Nullpunkt (*zero point*): Ganzzahl für die 0 |
+| $b$ | Bitbreite → $2^b$ Stufen (8 Bit: 256) |
+| $x_{\min}, x_{\max}$ | Grenzen des Wertebereichs |
+| round | auf ganze Zahl runden |
 
-**Beispiel** (8 Bit, symmetrisch, Gewichte in $[-0{,}5;\ 0{,}5]$): $s = 0{,}5/127 \approx 0{,}00394$ · $w = 0{,}123 \to q = \operatorname{round}(31{,}2) = 31 \to \hat w = 0{,}1220$
+: {.striped .spick}
+:::
+::: {.column width="5%"}
+:::
+::: {.column width="53%" style="font-size: .72em;"}
+$$q = \operatorname{round}\!\left(\frac{x}{s}\right) + z \qquad\qquad \hat x = s\,(q - z)$$
+
+**Affin:** $s = \dfrac{x_{\max} - x_{\min}}{2^b - 1}$ · $z$ beliebig · Stufen $0 \ldots 255$
+
+**Symmetrisch:** $s = \dfrac{\max|x|}{2^{b-1} - 1}$ · $z = 0$ · Stufen $-127 \ldots 127$
+
+**Beispiel** symmetrisch, 8 Bit, $w \in [-0{,}5;\ 0{,}5]$, $w = 0{,}123$:<br>
+$s = 0{,}5/127 \approx 0{,}00394 \;\to\; q = \operatorname{round}(31{,}2) = 31 \;\to\; \hat w = 0{,}1220$
+:::
+::::
 
 ::: {.vertiefung}
 Quantisierung bildet einen kontinuierlichen Wertebereich auf ein **Raster** aus $2^b$ Stufen ab. Man bestimmt den Bereich $[x_{\min}, x_{\max}]$ der Werte (z. B. aller Gewichte einer Schicht), teilt ihn in gleich große Schritte der Breite $s$ (*scale*) und speichert für jeden Wert nur noch die Nummer $q$ der nächstgelegenen Stufe. Der **Nullpunkt** $z$ (*zero point*) sorgt dafür, dass die reelle Null exakt darstellbar ist – wichtig, weil z. B. nach ReLU sehr viele Werte genau null sind. Beim Rechnen wird $\hat x = s\,(q - z)$ verwendet; der Unterschied $\hat x - x$ ist der **Quantisierungsfehler** und beträgt höchstens $s/2$.
 
-Im Beispiel liegen die Gewichte zwischen −0,5 und 0,5. Bei 8 Bit symmetrisch (Stufen −127 … 127) ist $s = 0{,}5/127 \approx 0{,}00394$. Das Gewicht 0,123 wird zu $q = 31$ und beim Rechnen wieder zu $31 \cdot 0{,}00394 = 0{,}1220$ – ein Fehler von weniger als 0,001. Weil sich solche kleinen Fehler über viele Gewichte teilweise ausgleichen, verlieren die meisten Netze bei INT8 kaum Genauigkeit [@jacob2018quantization; @nagel2021whitepaper]. Bei 4 Bit gibt es nur noch 16 Stufen; dort werden die Fehler deutlich größer.
+Die Formeln für $q$ und $\hat x$ gelten immer. Für die Skalierung $s$ und den Nullpunkt $z$ gibt es zwei verbreitete Varianten. Die **affine** (asymmetrische) Quantisierung verteilt den Bereich $[x_{\min}, x_{\max}]$ auf alle $2^b$ Stufen, bei 8 Bit also auf 0 … 255 mit 255 Abständen; $z$ ist die Stufe, auf die die reelle 0 fällt. Die **symmetrische** Quantisierung legt den Bereich symmetrisch um null, setzt $z = 0$ und nutzt nur die Stufen −127 … 127; die Stufe −128 bleibt ungenutzt, damit der Bereich nach beiden Seiten gleich groß ist. Daraus folgt $s = \max|x| / (2^{b-1} - 1)$, bei 8 Bit $\max|x|/127$. Symmetrisch rechnet es sich einfacher, weil $z$ wegfällt ($\hat x = s\,q$); man nutzt es meist für Gewichte. Affin passt besser für Aktivierungen, die etwa nach ReLU nur positiv sind.
+
+Im Beispiel liegen die Gewichte zwischen −0,5 und 0,5. Bei 8 Bit symmetrisch (Stufen −127 … 127) ist $s = 0{,}5/127 \approx 0{,}00394$. Zum Vergleich affin: $s = 1/255 \approx 0{,}00392$, $z = 128$, das Gewicht 0,123 wird zu $q = 31 + 128 = 159$ und zurück zu $\hat w = 0{,}1216$ – fast dasselbe Ergebnis, nur anders gespeichert. Das Gewicht 0,123 wird zu $q = 31$ und beim Rechnen wieder zu $31 \cdot 0{,}00394 = 0{,}1220$ – ein Fehler von weniger als 0,001. Weil sich solche kleinen Fehler über viele Gewichte teilweise ausgleichen, verlieren die meisten Netze bei INT8 kaum Genauigkeit [@jacob2018quantization; @nagel2021whitepaper]. Bei 4 Bit gibt es nur noch 16 Stufen; dort werden die Fehler deutlich größer.
 
 **Weiterlernen**
 
@@ -186,9 +213,17 @@ Im Beispiel liegen die Gewichte zwischen −0,5 und 0,5. Bei 8 Bit symmetrisch (
 :::
 
 ::: {.vertiefung}
-Das Widget quantisiert 4000 Werte eines simulierten Tensors. Links sehen Sie die Verteilung der Werte (blau) und die Quantisierungsstufen (orange), rechts die Kennlinie, die jeden Originalwert auf seinen quantisierten Wert abbildet. Der **RMSE** misst den mittleren Fehler, der **Signal-Rausch-Abstand** (SQNR, *signal-to-quantization-noise ratio*) setzt die Stärke des Signals ins Verhältnis zum Quantisierungsrauschen; jedes zusätzliche Bit bringt etwa 6 dB. Wie viel Rauschen ein Netz verträgt, lässt sich aus diesen Zahlen allein nicht ablesen – das zeigt nur die Messung der Metriken auf Validierungsdaten.
+**Woher die Werte kommen.** Das Widget simuliert einen Tensor aus 4000 Werten. Bei *Gewichte* sind sie normalverteilt um 0 mit einer Standardabweichung von 0,05 – so sehen die Gewichte einer typischen Schicht aus. Bei *Aktivierungen nach ReLU* sind alle negativen Werte auf 0 gesetzt, deshalb der hohe Balken bei 0. Mit *Ausreißer im Tensor* kommen 10 einzelne, sehr große Werte hinzu (Gewichte: ±0,45 bis ±0,75, Aktivierungen: 4 bis 7). Alle Werte werden mit den Formeln der vorigen Folie quantisiert.
 
-Zwei Beobachtungen sind wichtig. **Ausreißer**: Wenige sehr große Werte dehnen den Bereich $[x_{\min}, x_{\max}]$ – fast alle Stufen liegen dann dort, wo kaum Werte sind, und die vielen kleinen Werte teilen sich wenige Stufen. Schneidet man den Bereich ab (*Clipping*), werden die Ausreißer zwar verfälscht, aber alle anderen Werte viel genauer dargestellt – im Widget sinkt der Fehler „ohne Ausreißer“ deutlich. Ob die verfälschten Ausreißer dem Netz schaden, muss man wieder messen. Gute Quantisierungswerkzeuge suchen diesen Kompromiss automatisch. **Asymmetrie**: Aktivierungen nach ReLU sind nie negativ. Ein symmetrisches Raster verschenkt dann die Hälfte der Stufen; ein asymmetrisches Raster mit Nullpunkt nutzt alle.
+**Links: Histogramm und Stufen.** Die blauen Balken zählen, wie viele Werte in jedes kleine Intervall der x-Achse fallen. Wo nur ein oder zwei Werte liegen – bei den Ausreißern und an den äußersten Rändern der Verteilung –, wäre ein Balken nicht zu sehen; diese Stellen sind deshalb **rot** markiert. Die **orangen Linien** sind die Stufen, also die einzigen Werte, die nach dem Quantisieren noch vorkommen; die Zahl darüber ist die gespeicherte Ganzzahl $q$. Ihr Abstand ist die Skalierung $s$, und die hängt nur vom Wertebereich und der Bitbreite ab: symmetrisch ist $s = \max|x| / (2^{b-1} - 1)$. Mit Ausreißern ist $\max|x| \approx 0{,}75$, bei 4 Bit also $s \approx 0{,}75 / 7 \approx 0{,}107$. Die 15 Stufen verteilen sich deshalb gleichmäßig bis zu den Ausreißern – auch dorthin, wo fast keine Werte liegen. **Grau** hinterlegt ist, was außerhalb des gewählten Wertebereichs liegt; solche Werte werden auf die äußerste Stufe gesetzt (*abgeschnitten*).
+
+**Rechts: die Kennlinie.** Sie zeigt für jeden möglichen Originalwert $x$ (waagerecht), welcher Wert $\hat x$ nach dem Quantisieren und Zurückrechnen herauskommt (senkrecht). Beide Achsen haben dieselbe Skala wie die x-Achse links. Ohne Quantisierung wäre das die gestrichelte Diagonale $\hat x = x$. Die Quantisierung macht daraus eine **Treppe**: Alle Werte in der Umgebung einer Stufe landen auf derselben Stufe. Jede waagerechte Treppenstufe gehört zu einer orangen Linie links, ihre Breite ist $s$. Der senkrechte Abstand zwischen Treppe und Diagonale ist der Quantisierungsfehler, höchstens $s/2$; außerhalb des Wertebereichs wird die Treppe flach, und der Fehler wächst. Das blaue Band zeigt, wo 99 % der Werte liegen.
+
+**Die Verbindung.** Fahren Sie mit der Maus über eines der beiden Diagramme. Links markiert die gestrichelte Linie den Wert $x$, der rote Pfeil zeigt, auf welche Stufe er gerundet wird. Rechts liegt derselbe Wert als Punkt auf der Treppe, der rote Strich ist sein Fehler. Darunter steht die Rechnung mit den aktuellen Zahlen: $q = \operatorname{round}(x/s) + z$ und $\hat x = (q - z)\,s$.
+
+**Die Kennzahlen.** Der **RMSE** misst den mittleren Fehler über alle Werte, der **Signal-Rausch-Abstand** (SQNR, *signal-to-quantization-noise ratio*) setzt die Stärke des Signals ins Verhältnis zum Quantisierungsrauschen; jedes zusätzliche Bit bringt etwa 6 dB. Wie viel Rauschen ein Netz verträgt, lässt sich aus diesen Zahlen allein nicht ablesen – das zeigt nur die Messung der Metriken auf Validierungsdaten.
+
+Zwei Beobachtungen sind wichtig. **Ausreißer**: Wenige sehr große Werte dehnen den Bereich $[x_{\min}, x_{\max}]$ – fast alle Stufen liegen dann dort, wo kaum Werte sind, und die vielen kleinen Werte teilen sich wenige Stufen. Bei 4 Bit mit Ausreißern liegen 99 % der Gewichte zwischen −0,13 und 0,13 und damit auf nur drei Stufen (−1, 0, 1); alle 4000 normalen Werte zusammen nutzen nur 5 der 15 Stufen. Ohne Ausreißer sinkt $\max|x|$ auf etwa 0,17 und $s$ auf 0,025 – dann werden alle 15 Stufen genutzt. Schneidet man den Bereich ab (*Clipping*), werden die Ausreißer zwar verfälscht, aber alle anderen Werte viel genauer dargestellt – im Widget sinkt der Fehler „ohne Ausreißer“ deutlich. Ob die verfälschten Ausreißer dem Netz schaden, muss man wieder messen. Gute Quantisierungswerkzeuge suchen diesen Kompromiss automatisch. **Asymmetrie**: Aktivierungen nach ReLU sind nie negativ. Ein symmetrisches Raster verschenkt dann die Hälfte der Stufen; ein asymmetrisches Raster mit Nullpunkt nutzt alle.
 
 **Weiterlernen**
 
@@ -278,15 +313,15 @@ model.export(format="engine", quantize=8, data="unkraut.yaml")   # 16 = FP16
 from torchao.quantization import quantize_, Int8WeightOnlyConfig
 quantize_(model, Int8WeightOnlyConfig())
 
-# ONNX Runtime: dynamische Quantisierung eines ONNX-Modells
-from onnxruntime.quantization import quantize_dynamic, QuantType
-quantize_dynamic("modell.onnx", "modell_int8.onnx", weight_type=QuantType.QInt8)
+# ONNX Runtime: statisch quantisieren, Kalibrierbilder über einen CalibrationDataReader
+from onnxruntime.quantization import quantize_static
+quantize_static("modell.onnx", "modell_int8.onnx", kalibrierdaten)   # CNNs: statisch
 ```
 
 ⚠️ Danach **immer** mit den Metriken aus Kapitel 6 auf den Validierungsdaten nachmessen – pro Klasse und pro Feld
 
 ::: {.vertiefung}
-In der Praxis programmiert man Quantisierung selten selbst. Die Werkzeuge der jeweiligen Plattform erledigen das: Ultralytics exportiert YOLO-Modelle mit einem Argument direkt als quantisierte TensorRT-, OpenVINO- oder LiteRT-Modelle und nutzt die angegebenen Daten zur Kalibrierung. In PyTorch ist die Quantisierung in die Bibliothek **torchao** umgezogen; die älteren Funktionen unter `torch.ao.quantization` werden abgelöst. ONNX Runtime bietet eigene Funktionen für statische und dynamische Quantisierung von ONNX-Modellen.
+In der Praxis programmiert man Quantisierung selten selbst. Die Werkzeuge der jeweiligen Plattform erledigen das: Ultralytics exportiert YOLO-Modelle mit einem Argument direkt als quantisierte TensorRT-, OpenVINO- oder LiteRT-Modelle und nutzt die angegebenen Daten zur Kalibrierung. In PyTorch ist die Quantisierung in die Bibliothek **torchao** umgezogen; die älteren Funktionen unter `torch.ao.quantization` werden abgelöst. ONNX Runtime bietet eigene Funktionen für statische und dynamische Quantisierung von ONNX-Modellen. Für CNNs empfiehlt die Dokumentation die statische Variante mit Kalibrierdaten, für Transformer und RNNs die dynamische – im Tutorial onnxruntime sieht man, dass ein CNN durch dynamische Quantisierung sogar langsamer werden kann.
 
 Der wichtigste Schritt kommt danach: **nachmessen**. Ein quantisiertes Modell kann im Mittel genauso gut sein, aber bei einer seltenen Klasse oder unter schwierigen Bedingungen deutlich schlechter. Deshalb vergleicht man Recall, Precision bzw. mAP vor und nach der Quantisierung – pro Klasse und getrennt für verschiedene Felder, wie in Kapitel 6 besprochen. Die Code-Beispiele zeigen den Stand der Werkzeuge Ende 2026; Argumentnamen ändern sich gelegentlich, im Zweifel gilt die verlinkte Dokumentation.
 
@@ -295,6 +330,7 @@ Der wichtigste Schritt kommt danach: **nachmessen**. Ein quantisiertes Modell ka
 - 🌐 [Ultralytics: „Model Export“](https://docs.ultralytics.com/modes/export/) – Exportformate und Quantisierungsoptionen für YOLO
 - 🌐 [torchao-Dokumentation](https://docs.pytorch.org/ao/stable/index.html) – Quantisierung und Sparsity in PyTorch
 - 🌐 [ONNX Runtime: „Quantize ONNX Models“](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html)
+- 🛠 [Tutorial onnxruntime](../tutorials/onnxruntime/onnxruntime.html) – Modell ausführen, Latenz messen, statisch und dynamisch quantisieren, zum Mitmachen
 :::
 
 ## 11.3 Kleinere Modelle: Pruning und Destillation {#sec-klein .unterkapitel}
@@ -653,6 +689,7 @@ Für Echtzeitsysteme ist nicht der Mittelwert entscheidend, sondern die **selten
 **Weiterlernen**
 
 - 🌐 [NVIDIA TensorRT: trtexec – Performance-Metriken](https://docs.nvidia.com/deeplearning/tensorrt/10.x.x/reference/command-line-programs.html) – erklärt Latenz, Durchsatz, H2D/D2H-Zeiten
+- 🛠 [Tutorial onnxruntime, Schritt 4](../tutorials/onnxruntime/onnxruntime.html#latenz-richtig-messen) – Median und p95 auf dem eigenen Laptop messen
 :::
 
 ## Latenz oder Durchsatz?
@@ -948,6 +985,40 @@ Die Funktionen `vorverarbeiten` und `protokollieren` sind hier nur angedeutet. I
 
 - 🌐 [FastAPI: Tutorial](https://fastapi.tiangolo.com/tutorial/) – Web-APIs mit Python
 - 🌐 [MLflow: Modelle laden und bereitstellen](https://mlflow.org/docs/latest/ml/deployment/) – inklusive lokalem Modellserver
+- 🛠 [Tutorial FastAPI](../tutorials/fastapi/fastapi.html) – genau diesen Dienst Schritt für Schritt bauen und testen
+:::
+
+## Praxis: Vom Modell zum Dienst {#praxis-tutorials}
+
+:::: {.columns}
+::: {.column width="50%"}
+**⚡ [Tutorial onnxruntime](../tutorials/onnxruntime/onnxruntime.html)** · ca. 30 Min.
+
+1. Modell laden, ein Bild klassifizieren
+2. Latenz messen: Median und p95
+3. Auf INT8 quantisieren und vergleichen
+:::
+::: {.column width="50%"}
+**🌐 [Tutorial FastAPI](../tutorials/fastapi/fastapi.html)** · ca. 30 Min.
+
+1. `/health` und `/predict` anbieten
+2. Testen mit `/docs` und `client.py`
+3. Den Dienst des Nachbarn aufrufen
+:::
+::::
+
+- 💻 Laptop mit der Python-Umgebung aus Blatt 1 · Dateien als ZIP auf der Tutorial-Seite
+- 🔗 **sstiene.github.io/grundlagen_der_ki/tutorials**
+- Fragen: Hand heben oder 🤖 KI-Tutor auf der Tutorial-Seite
+
+::: {.vertiefung}
+In zwei Tutorials setzen Sie die Werkzeugkette aus diesem Kapitel selbst um. Grundlage ist ein kleines CNN, das Bildausschnitte als Kulturpflanze oder Unkraut einordnet; Modell und Bilder werden mitgeliefert. Im **Tutorial onnxruntime** führen Sie das Modell ohne PyTorch aus, messen seine Latenz richtig (11.6) und quantisieren es statisch auf INT8 (11.2) – und sehen, dass die dynamische Variante bei einem CNN sogar langsamer ist. Im **Tutorial FastAPI** verpacken Sie das Modell in einen Dienst mit `/predict` und `/health` wie auf der vorigen Folie, testen ihn und rufen den Dienst Ihres Nachbarn über das Netz auf. Zum Schluss rollen Sie das quantisierte Modell aus und stoßen auf eine Frage aus 11.9: Welche Version läuft eigentlich?
+
+Wer nur den Deployment-Teil bearbeiten will, macht im Tutorial onnxruntime die Schritte 1 und 2 und geht dann zu FastAPI. Die Zeiten auf den Tutorial-Seiten wurden auf einem Server gemessen; auf Ihrem Laptop werden sie anders sein – vergleichen Sie mit Ihren Nachbarn.
+
+**Weiterlernen**
+
+- 🛠 [Alle Tutorials](../tutorials/index.html?lang=de) – konkrete Anleitungen zu Bibliotheken, die Folien erklären das Prinzip
 :::
 
 ## 11.9 Modelle aktualisieren und austauschen {#sec-update .unterkapitel}
