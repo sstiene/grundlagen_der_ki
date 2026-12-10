@@ -28,17 +28,17 @@
 <body>
 <header><div class="kopf">
   <div class="leiste">
-    <div class="links"><a href="../index.html" data-de="← Vorlesung" data-en="← Lecture">← Vorlesung</a><a href="../lernpfade/index.html" data-de="Lernpfade" data-en="Learning paths">Lernpfade</a><a href="index.html">Tutorials</a></div>
+    <div class="links"><a href="../index.html" data-de="← Vorlesung" data-en="← Lecture">← Vorlesung</a><a href="../lernpfade/index.html" data-de="Lernpfade" data-en="Learning paths">Lernpfade</a><a href="../praktikum/index.html" data-de="Praktikum" data-en="Lab">Praktikum</a><a href="index.html">Tutorials</a></div>
     <div class="sprache" role="group" aria-label="Sprache / Language"><button type="button" data-l="de" aria-pressed="true">DE</button><button type="button" data-l="en" aria-pressed="false">EN</button></div>
   </div>
-  <p class="kicker" data-de="Praxis · Tutorials" data-en="Practice · Tutorials">Praxis · Tutorials</p>
+  <p class="kicker" data-de="Freiwillige Vertiefung · keine Abgabe" data-en="Optional deepening · no hand-in">Freiwillige Vertiefung · keine Abgabe</p>
   <h1 data-de="Tuto<span>rials</span>" data-en="Tuto<span>rials</span>">Tuto<span>rials</span></h1>
   <p class="unter" data-de="Die Folien erklären das Prinzip, die Tutorials zeigen, wie es mit einer konkreten Bibliothek geht: Schritt für Schritt, mit lauffähigem Code, Prüfpunkten und den typischen Fehlern. Der Code auf den Seiten wurde beim Erstellen tatsächlich ausgeführt."
      data-en="The slides explain the principle; the tutorials show how to do it with a specific library: step by step, with working code, checkpoints and the typical mistakes. The code on these pages was actually run when they were built.">Die Folien erklären das Prinzip, die Tutorials zeigen, wie es mit einer konkreten Bibliothek geht.</p>
 </div></header>
 <main>
-  <div class="tut-info" data-de="<b>So arbeiten Sie mit den Tutorials:</b> Laden Sie das ZIP des Tutorials herunter, entpacken Sie es in einen eigenen Ordner und arbeiten Sie in Ihrer Python-Umgebung aus Blatt 1 mit. Ihre Zeiten werden von denen auf der Seite abweichen – genau das ist der Punkt beim Messen."
-       data-en="<b>How to work with the tutorials:</b> download the tutorial's ZIP, unpack it into a folder of its own and follow along in your Python environment from sheet 1. Your times will differ from those on the page – which is exactly the point of measuring.">So arbeiten Sie mit den Tutorials.</div>
+  <div class="tut-info" data-de="<b>Freiwillig, ohne Abgabe:</b> Die Tutorials vertiefen einzelne Themen in der Praxis. Die Pflichtaufgaben mit Abgabe stehen im &lt;a href='../praktikum/index.html'&gt;Praktikum&lt;/a&gt;. <b>So arbeiten Sie mit den Tutorials:</b> Laden Sie das ZIP des Tutorials herunter, entpacken Sie es in einen eigenen Ordner und arbeiten Sie in Ihrer Python-Umgebung aus Blatt 1 mit. Ihre Zeiten werden von denen auf der Seite abweichen – genau das ist der Punkt beim Messen."
+       data-en="<b>Optional, no hand-in:</b> the tutorials deepen individual topics in practice. The compulsory tasks with hand-in are in the &lt;a href='../praktikum/index.html?lang=en'&gt;lab&lt;/a&gt;. <b>How to work with the tutorials:</b> download the tutorial's ZIP, unpack it into a folder of its own and follow along in your Python environment from sheet 1. Your times will differ from those on the page – which is exactly the point of measuring.">So arbeiten Sie mit den Tutorials.</div>
   <div id="tut-liste"></div>
 </main>
 <footer data-de="Grundlagen der Künstlichen Intelligenz · Tutorials · Texte, Code und eigene Daten: &lt;a href='https://creativecommons.org/licenses/by/4.0/deed.de'&gt;CC BY 4.0&lt;/a&gt;"
@@ -80,7 +80,7 @@ const en = LANG === 'en', liste = document.getElementById('tut-liste');
     const a = document.createElement('a'); a.className = 'tut-kachel';
     a.href = `${t.dir}/${t.dir}${en ? '.en' : ''}.html`;
     a.innerHTML = `<h3><i>${t.icon}</i>${en ? t.en : t.de}</h3><p>${en ? t.ten : t.tde}</p>
-      <div class="tut-chips">${t.libs.map(l => `<span class="lib">${l}</span>`).join('')}<span>⏱ ${t.dauer} ${en ? 'min' : 'Min.'}</span><span>DE · EN</span></div>`;
+      <div class="tut-chips">${t.libs.map(l => `<span class="lib">${l}</span>`).join('')}<span>⏱ ${t.dauer} ${en ? 'min' : 'Min.'}</span><span>${en ? 'optional' : 'freiwillig'}</span><span>DE · EN</span></div>`;
     g.querySelector('.tut-gitter').append(a);
   });
   liste.append(g);

@@ -37,6 +37,11 @@ div.sourceCode { border-radius: 10px; }
 .downloads a.haupt { background: var(--gruen); border-color: var(--gruen); color: #fff; font-weight: 700; }
 .lizenz { margin-top: 3em; padding-top: 1em; border-top: 1px solid #ddd; font-size: .85em; color: #555; }
 
+/* Kennzeichen „freiwillig“ (setzt tutor.html in den Seitenkopf) */
+.frei-band { display: inline-block; margin-top: .8rem; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.35); color: #fff;
+  border-radius: 10px; padding: .2rem .75rem; font-size: .9rem; }
+.frei-band a { color: #fff; text-decoration: underline; }
+
 /* KI-Tutor-Panel: Kopie der Regeln aus ../lernpfade/lernpfade.css (dort gepflegt) */
 .vt-x { position: absolute; top: 14px; right: 16px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
 

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Praktikum · Grundlagen der KI</title>
+<meta name="description" content="Praktikum zur Vorlesung Grundlagen der Künstlichen Intelligenz: die offiziellen Übungsblätter mit Pflichtabgabe (DE/EN), ohne Musterlösung.">
+<link rel="stylesheet" href="../lernpfade/lernpfade.css">
+<style>
+  /* Praktikum = Pflicht: Orange statt Blau (Kopf, Sprache, Fußzeile und KI-Tutor kommen aus ../lernpfade/lernpfade.css) */
+  header { background: radial-gradient(1000px 420px at 85% -10%, rgba(255,170,60,.55), transparent 60%), linear-gradient(120deg, #5a2400 0%, #8a3c00 45%, #b85c00 100%); }
+  .kicker { color: #ffd9a8; }
+  header h1 span { background: linear-gradient(90deg, #ffd08a, #fff1d6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .pr-regeln { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin: 0 0 8px; }
+  .pr-regeln div { background: #fff; border: 1px solid #f3c58a; border-left: 6px solid #d96b00; border-radius: 0 12px 12px 0; padding: 10px 14px; font-size: 14.5px; color: var(--grau); }
+  .pr-regeln b { display: block; color: #7a3a00; font-size: 15px; margin-bottom: 2px; }
+  .pr-gruppe h2 { font-size: 20px; margin: 26px 0 12px; color: var(--ink); }
+  .pr-gruppe h2 span { color: var(--grau); font-weight: 400; font-size: 15px; margin-left: 8px; }
+  .pr-gitter { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+  .pr-kachel { position: relative; display: flex; flex-direction: column; gap: 8px; background: var(--karte); border: 1px solid var(--rand); border-radius: 16px;
+    padding: 18px 20px; text-decoration: none; color: inherit; box-shadow: 0 2px 4px rgba(16,40,60,.05); transition: transform .15s, box-shadow .15s; overflow: hidden; }
+  .pr-kachel::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; background: linear-gradient(90deg, #d96b00, #f0a030); }
+  .pr-kachel:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(16,40,60,.06), 0 14px 32px rgba(185,92,0,.16); }
+  .pr-kachel h3 { margin: 0; font-size: 19px; display: flex; gap: 10px; align-items: center; }
+  .pr-kachel h3 i { font-style: normal; font-size: 24px; }
+  .pr-kachel p { margin: 0; color: var(--grau); font-size: 14.5px; }
+  .pr-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 4px; }
+  .pr-chips span { font-size: 12.5px; background: #fff1e0; color: #7a3a00; border-radius: 10px; padding: 2px 9px; }
+  .pr-chips span.lib { background: #1d2330; color: #8BE9FD; font-family: Consolas, monospace; }
+  .pr-chips span.pflicht { background: #d96b00; color: #fff; font-weight: 700; }
+  .pr-frei { margin-top: 30px; background: linear-gradient(135deg, #e8f6fd, #fff); border: 1px solid #b5dff2; border-radius: 16px; padding: 16px 20px; color: var(--grau); font-size: 14.5px; }
+  .pr-frei h2 { margin: 0 0 6px; font-size: 18px; color: var(--ink); }
+  .pr-frei a { font-weight: 600; }
+</style>
+</head>
+<body>
+<header><div class="kopf">
+  <div class="leiste">
+    <div class="links"><a href="../index.html" data-de="← Vorlesung" data-en="← Lecture">← Vorlesung</a><a href="index.html" data-de="Praktikum" data-en="Lab">Praktikum</a><a href="../lernpfade/index.html" data-de="Lernpfade" data-en="Learning paths">Lernpfade</a><a href="../tutorials/index.html">Tutorials</a></div>
+    <div class="sprache" role="group" aria-label="Sprache / Language"><button type="button" data-l="de" aria-pressed="true">DE</button><button type="button" data-l="en" aria-pressed="false">EN</button></div>
+  </div>
+  <p class="kicker" data-de="Pflicht · mit Abgabe" data-en="Compulsory · with hand-in">Pflicht · mit Abgabe</p>
+  <h1 data-de="Prakti<span>kum</span>" data-en="La<span>b</span>">Prakti<span>kum</span></h1>
+  <p class="unter" data-de="Die offiziellen Übungsblätter zur Vorlesung – mit Abgabe und Bewertung. Hier finden Sie jedes Blatt als PDF-Formular und als Webseite (Deutsch und Englisch), ohne Musterlösung."
+     data-en="The official exercise sheets for the lecture – with hand-in and assessment. Each sheet is available as a PDF form and as a web page (German and English), without sample solutions.">Die offiziellen Übungsblätter zur Vorlesung – mit Abgabe und Bewertung.</p>
+</div></header>
+<main>
+  <div class="pr-regeln">
+    <div data-de="<b>👥 Im Tandem</b>Sie bearbeiten jedes Blatt zu zweit." data-en="<b>👥 In pairs</b>You work on every sheet in pairs.">Im Tandem</div>
+    <div data-de="<b>📄 PDF-Formular</b>Antworten tragen Sie in das Formular ein, der Code kommt als Python-Dateien dazu." data-en="<b>📄 PDF form</b>You enter your answers in the form (in German); your code goes into Python files.">PDF-Formular</div>
+    <div data-de="<b>📦 Abgabe als ZIP</b>Alles in ein ZIP mit dem Namen, den das Blatt vorgibt." data-en="<b>📦 Hand-in as a ZIP</b>Put everything into one ZIP named as the sheet specifies.">Abgabe als ZIP</div>
+    <div data-de="<b>📅 Termine</b>Die Abgabetermine gibt die Veranstaltung bekannt. Die meisten Blätter sind für eine Woche gedacht." data-en="<b>📅 Deadlines</b>The deadlines are announced in the course. Most sheets are meant for one week.">Termine</div>
+  </div>
+  <div id="pr-liste"></div>
+  <section class="pr-frei">
+    <h2 data-de="🧭 Freiwillig dazu – keine Abgabe" data-en="🧭 Optional extras – no hand-in">🧭 Freiwillig dazu – keine Abgabe</h2>
+    <span data-de="Die <a href='../lernpfade/index.html'>Lernpfade</a> zerlegen jedes Blatt in kleine Schritte mit sofortiger Rückmeldung – gut zum Üben vor und neben der Abgabe. Die <a href='../tutorials/index.html'>Tutorials</a> gehen über die Blätter hinaus und zeigen einzelne Bibliotheken in der Praxis. Beides wird nicht bewertet."
+          data-en="The <a href='../lernpfade/index.html'>learning paths</a> break every sheet into small steps with instant feedback – good for practising before and alongside the hand-in. The <a href='../tutorials/index.html'>tutorials</a> go beyond the sheets and show individual libraries in practice. Neither is assessed.">Lernpfade und Tutorials sind freiwillig.</span>
+  </section>
+</main>
+<footer data-de="Grundlagen der Künstlichen Intelligenz · Praktikum · Aufgabenblätter: Prof. Dr. Stefan Stiene, Prof. Dr. Julius Schöning, Hochschule Osnabrück"
+        data-en="Foundations of Artificial Intelligence · Lab · Exercise sheets: Prof. Dr. Stefan Stiene, Prof. Dr. Julius Schöning, Hochschule Osnabrück">Grundlagen der Künstlichen Intelligenz · Praktikum</footer>
+<script src="../kurs.js"></script>
+<script>
+/* ---------- Übungsblätter: Seiten in blattNN/, erzeugt mit aus_tex.py aus den LaTeX-Quellen (ohne Musterlösung, ohne Termine), siehe AGENTS.md ---------- */
+const BLAETTER = [
+  { nr: '01', icon: '🧰', libs: ['pandas', 'seaborn', 'OpenCV', 'YOLO'],
+    de: 'Arbeiten mit Daten', en: 'Working with data',
+    tde: 'Python-Umgebung einrichten, Tabellen mit pandas erkunden und filtern, mit seaborn visualisieren, Bilder mit OpenCV bearbeiten, YOLO testen und eigene Bilder labeln.',
+    ten: 'Set up a Python environment, explore and filter tables with pandas, visualise with seaborn, process images with OpenCV, test YOLO and label your own images.' },
+  { nr: '02', icon: '🧹', libs: ['pandas', 'scikit-learn', 'OpenCV'],
+    de: 'Von Rohdaten zu ML-nutzbaren Daten', en: 'From raw data to ML-ready data',
+    tde: 'Einen verschmutzten Datensatz bereinigen, Ausreißer mit dem Isolation Forest finden und aus einzelnen Bildern einen sauberen Bilddatensatz machen.',
+    ten: 'Clean a dirty dataset, find outliers with the Isolation Forest and turn single images into a clean image dataset.' },
+  { nr: '03', icon: '🐧', libs: ['seaborn', 'scikit-learn'],
+    de: 'Unüberwachtes Lernen', en: 'Unsupervised learning',
+    tde: 'Pinguine mit k-Means clustern, das Ergebnis mit den echten Arten vergleichen und sehen, was Skalierung und korrelierte Merkmale bewirken.',
+    ten: 'Cluster penguins with k-means, compare the result with the true species and see what scaling and correlated features do.' },
+  { nr: '04', icon: '🌸', libs: ['scikit-learn'],
+    de: 'Überwachtes Lernen', en: 'Supervised learning',
+    tde: 'Iris-Daten richtig aufteilen, mit PCA reduzieren, KNN, Entscheidungsbaum und Random Forest trainieren, bewerten und ihre Entscheidungsgrenzen zeichnen.',
+    ten: 'Split the Iris data correctly, reduce it with PCA, train, evaluate and draw the decision boundaries of KNN, a decision tree and a random forest.' },
+  { nr: '05', icon: '🧠', libs: ['PyTorch', 'ONNX', 'Netron'],
+    de: 'Einführung in neuronale Netze mit PyTorch', en: 'Introduction to neural networks with PyTorch',
+    tde: 'Klassen und Objekte verstehen, ein eigenes Netz als nn.Module definieren, den Forward Pass testen, als ONNX exportieren und in Netron ansehen.',
+    ten: 'Understand classes and objects, define your own network as an nn.Module, test the forward pass, export it as ONNX and view it in Netron.' },
+  { nr: '06', icon: '🤖', libs: ['LM Studio', 'OpenCode'],
+    de: 'Coding Agents mit OpenCode', en: 'Coding agents with OpenCode',
+    tde: 'Ein lokales Sprachmodell an einen Coding Agent anbinden, eine Aufgabe planen lassen und Agent Prompting mit einer Agent Loop aus Coder und Reviewer vergleichen.',
+    ten: 'Connect a local language model to a coding agent, let it plan a task and compare agent prompting with an agent loop of coder and reviewer.' },
+];
+
+let LANG = (navigator.language || 'de').startsWith('de') ? 'de' : 'en';
+try { LANG = localStorage.getItem('uebersichtLang') || LANG; } catch (e) {}
+const LANG_URL = new URLSearchParams(location.search).get('lang');
+if (LANG_URL === 'de' || LANG_URL === 'en') { LANG = LANG_URL; try { localStorage.setItem('uebersichtLang', LANG); } catch (e) {} }
+document.documentElement.lang = LANG;
+document.querySelectorAll('[data-de]').forEach(e => { e.innerHTML = e.dataset[LANG]; });
+document.querySelectorAll('.sprache button').forEach(b => {
+  b.setAttribute('aria-pressed', b.dataset.l === LANG);
+  b.onclick = () => { try { localStorage.setItem('uebersichtLang', b.dataset.l); } catch (e) {} location.reload(); };
+});
+const en = LANG === 'en';
+const g = document.createElement('section'); g.className = 'pr-gruppe';
+g.innerHTML = `<h2>${en ? 'Exercise sheets' : 'Übungsblätter'}<span>${en ? 'in course order · compulsory hand-in' : 'in der Reihenfolge der Veranstaltung · Pflichtabgabe'}</span></h2><div class="pr-gitter"></div>`;
+BLAETTER.forEach(t => {
+  const a = document.createElement('a'); a.className = 'pr-kachel';
+  a.href = `blatt${t.nr}/blatt${t.nr}${en ? '.en' : ''}.html`;
+  a.innerHTML = `<h3><i>${t.icon}</i>${en ? 'Sheet' : 'Blatt'} ${t.nr}: ${en ? t.en : t.de}</h3><p>${en ? t.ten : t.tde}</p>
+    <div class="pr-chips"><span class="pflicht">📝 ${en ? 'compulsory' : 'Pflicht'}</span>${t.libs.map(l => `<span class="lib">${l}</span>`).join('')}<span>📄 PDF</span><span>DE · EN</span></div>`;
+  g.querySelector('.pr-gitter').append(a);
+});
+document.getElementById('pr-liste').append(g);
+
+/* ---------- KI-Tutor (aus widgets.js, Kursmodus) wie bei Lernpfaden und Tutorials ---------- */
+window.KI_KURSMODUS = true;
+window.KI_ROOT = '../';
+window.KI_KURS = [{"nr": 1, "de": "Was ist KI?", "en": "What is AI?", "tde": "", "ten": "", "fertig": true}, {"nr": 2, "de": "Modellbildung & Maschinelles Lernen", "en": "Modelling & machine learning", "tde": "", "ten": "", "fertig": true}, {"nr": 3, "de": "Daten & Training", "en": "Data & training", "tde": "", "ten": "", "fertig": true}, {"nr": 4, "de": "Unüberwachtes Lernen", "en": "Unsupervised learning", "tde": "", "ten": "", "fertig": true}, {"nr": 5, "de": "Überwachtes Lernen", "en": "Supervised learning", "tde": "", "ten": "", "fertig": true}, {"nr": 6, "de": "Modellbewertung", "en": "Model evaluation", "tde": "", "ten": "", "fertig": true}, {"nr": 7, "de": "Neuronale Netze", "en": "Neural networks", "tde": "", "ten": "", "fertig": true}, {"nr": 8, "de": "Convolutional Neural Networks", "en": "Convolutional neural networks", "tde": "", "ten": "", "fertig": true}, {"nr": 9, "de": "Sequenzen & Transformer", "en": "Sequences & transformers", "tde": "", "ten": "", "fertig": true}, {"nr": 10, "de": "LLMs, RAG & KI-Agenten", "en": "LLMs, RAG & AI agents", "tde": "", "ten": "", "fertig": true}, {"nr": 11, "de": "Modelloptimierung und Deployment", "en": "Model optimisation and deployment", "tde": "", "ten": "", "fertig": true}, {"nr": 12, "de": "KI & Gesellschaft", "en": "AI & society", "tde": "", "ten": "", "fertig": true}];
+(function () { const s = document.createElement('script'); s.src = '../kapitel01/widgets.js'; document.body.append(s); })();
+</script>
+</body>
+</html>

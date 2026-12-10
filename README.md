@@ -33,9 +33,15 @@ Slides (reveal.js) and study notes are generated from Markdown with [Quarto](htt
 [galerie/](galerie/index.html) shows all interactive widgets of the slides as tiles with a preview and a link to the slide
 (German and English). Previews and the list `galerie/widgets.js` are generated with `python tools/galerie.py` after rendering.
 
+## Lab (Praktikum)
+
+[praktikum/](praktikum/index.html) holds the official exercise sheets 1–6 – compulsory, with a hand-in – as PDF forms
+and web pages (German and English), generated from the LaTeX sources without sample solutions and without semester-specific dates (`praktikum/aus_tex.py`).
+Learning paths and tutorials are optional extras; the pages mark this clearly (orange = compulsory). Details: section 13 of [AGENTS.md](AGENTS.md).
+
 ## Tutorials
 
-[tutorials/](tutorials/index.html) holds hands-on guides to specific libraries – the slides explain the principle, the tutorials show
+[tutorials/](tutorials/index.html) (optional, no hand-in) holds hands-on guides to specific libraries – the slides explain the principle, the tutorials show
 how it is done with one library, step by step, with downloadable code and data, checkpoints and typical mistakes (German and English).
 So far: [onnxruntime](tutorials/onnxruntime/onnxruntime.en.html), [PyTorch quantisation](tutorials/pytorch/pytorch.en.html) and [FastAPI](tutorials/fastapi/fastapi.en.html) for chapter 11.
 Details for authors: section 12 of [AGENTS.md](AGENTS.md).

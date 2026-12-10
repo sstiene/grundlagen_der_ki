@@ -1,0 +1,63 @@
+---
+title: "Exercise sheet 03: Unsupervised learning"
+subtitle: "Lab · Foundations of Artificial Intelligence"
+lang: en
+toc-title: "Contents"
+---
+
+<!-- Erzeugt von aus_tex.py – nicht von Hand ändern. Der Aufgabentext steht in _inhalt.en.md. -->
+
+::: {.pflicht-band}
+📝 **Compulsory hand-in** · the deadline is announced in the course
+:::
+
+::: {.tut-nav}
+[← All exercise sheets](../index.html?lang=en)
+[➡ Next sheet](../blatt04/blatt04.en.html)
+[Deutsche Fassung](blatt03.html)
+:::
+
+::: {.steckbrief}
+**Hand-in**
+
+As a ZIP (details at the end of the tasks); the deadline is announced in the course
+
+**Format**
+
+In pairs. You enter your answers in the PDF form (in German); your code goes into Python files.
+
+**Download**
+
+::: {.downloads}
+[📄 Exercise sheet 03 (PDF form, German)](b03.pdf){.haupt download="b03.pdf"}
+:::
+:::
+
+::: {.callout-note title="About this English version"}
+The official sheet and the PDF form are in German. This page is a translation for reading; please hand in the German form.
+:::
+
+{{< include _inhalt.en.md >}}
+
+## Going further (optional)
+
+::: {.vertiefung-frei}
+No hand-in, no assessment – for practice and further learning.
+
+**🧭 Lernpfad-Module** – the same steps with instant feedback:
+
+-   [🐧 Exploring the penguins](../../lernpfade/modul.html?m=pinguine-erkunden&p=alle&lang=en)
+-   [⚖️ Standardising features](../../lernpfade/modul.html?m=standardisieren&p=alle&lang=en)
+-   [🎯 Clustering with k-means](../../lernpfade/modul.html?m=kmeans&p=alle&lang=en)
+-   [📏 k-means without scaling](../../lernpfade/modul.html?m=kmeans-ohne-skalierung&p=alle&lang=en)
+-   [🧩 Removing correlated features](../../lernpfade/modul.html?m=merkmalsauswahl&p=alle&lang=en)
+
+**🎞 Slides and study notes**
+
+-   Chapter 3: [slides](../../kapitel03/kapitel03.en.html) · [study notes](../../kapitel03/kapitel03.en-skript.html)
+-   Chapter 4: [slides](../../kapitel04/kapitel04.en.html) · [study notes](../../kapitel04/kapitel04.en-skript.html)
+:::
+
+::: {.lizenz}
+Exercise sheet: Prof. Dr. Stefan Stiene, Prof. Dr. Julius Schöning, Hochschule Osnabrück. PDF layout based on the Lachaise Assignment Template ([LaTeXTemplates.com](http://www.LaTeXTemplates.com), CC BY-NC-SA 3.0).
+:::

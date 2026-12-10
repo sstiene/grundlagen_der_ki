@@ -1,0 +1,58 @@
+---
+title: "Aufgabenblatt 06: Coding Agents mit OpenCode"
+subtitle: "Praktikum · Grundlagen der Künstlichen Intelligenz"
+lang: de
+toc-title: "Inhalt"
+---
+
+<!-- Erzeugt von aus_tex.py – nicht von Hand ändern. Der Aufgabentext steht in _inhalt.de.md. -->
+
+::: {.pflicht-band}
+📝 **Pflichtabgabe** · den Abgabetermin gibt die Veranstaltung bekannt
+:::
+
+::: {.tut-nav}
+[← Alle Übungsblätter](../index.html)
+[English version](blatt06.en.html)
+:::
+
+::: {.steckbrief}
+**Abgabe**
+
+Als ZIP (Details am Ende der Aufgaben); den Termin gibt die Veranstaltung bekannt
+
+**Bearbeitung**
+
+Im Tandem. Antworten tragen Sie in das PDF-Formular ein; der Code kommt als Python-Dateien dazu.
+
+**Download**
+
+::: {.downloads}
+[📄 Aufgabenblatt 06 (PDF-Formular)](b06.pdf){.haupt download="b06.pdf"} [📦 b06_vorlage.zip](b06_vorlage.zip){download="b06_vorlage.zip"}
+:::
+:::
+
+
+{{< include _inhalt.de.md >}}
+
+## Zur Vertiefung (freiwillig)
+
+::: {.vertiefung-frei}
+Keine Abgabe, keine Bewertung – zum Üben und Weiterlernen.
+
+**🧭 Lernpfad-Module** – dieselben Schritte mit sofortiger Rückmeldung:
+
+-   [💻 Lokale Sprachmodelle](../../lernpfade/modul.html?m=lokale-llms&p=alle&lang=de)
+-   [🧾 Was ein Agent dem Modell schickt](../../lernpfade/modul.html?m=agent-kontext&p=alle&lang=de)
+-   [🗒️ Einen Plan bewerten](../../lernpfade/modul.html?m=plan-agent&p=alle&lang=de)
+-   [🔐 Rechte von Agenten](../../lernpfade/modul.html?m=agent-rechte&p=alle&lang=de)
+-   [⚖️ Agent Prompting oder Agent Loop?](../../lernpfade/modul.html?m=agent-vergleich&p=alle&lang=de)
+
+**🎞 Folien und Lernskripte**
+
+-   Kapitel 10: [Folien](../../kapitel10/kapitel10.html) · [Lernskript](../../kapitel10/kapitel10-skript.html)
+:::
+
+::: {.lizenz}
+Aufgabenblatt: Prof. Dr. Stefan Stiene, Prof. Dr. Julius Schöning, Hochschule Osnabrück. Layout des PDFs nach dem Lachaise Assignment Template ([LaTeXTemplates.com](http://www.LaTeXTemplates.com), CC BY-NC-SA 3.0).
+:::

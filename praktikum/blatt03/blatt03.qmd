@@ -1,0 +1,60 @@
+---
+title: "Aufgabenblatt 03: Unüberwachtes Lernen"
+subtitle: "Praktikum · Grundlagen der Künstlichen Intelligenz"
+lang: de
+toc-title: "Inhalt"
+---
+
+<!-- Erzeugt von aus_tex.py – nicht von Hand ändern. Der Aufgabentext steht in _inhalt.de.md. -->
+
+::: {.pflicht-band}
+📝 **Pflichtabgabe** · den Abgabetermin gibt die Veranstaltung bekannt
+:::
+
+::: {.tut-nav}
+[← Alle Übungsblätter](../index.html)
+[➡ Nächstes Blatt](../blatt04/blatt04.html)
+[English version](blatt03.en.html)
+:::
+
+::: {.steckbrief}
+**Abgabe**
+
+Als ZIP (Details am Ende der Aufgaben); den Termin gibt die Veranstaltung bekannt
+
+**Bearbeitung**
+
+Im Tandem. Antworten tragen Sie in das PDF-Formular ein; der Code kommt als Python-Dateien dazu.
+
+**Download**
+
+::: {.downloads}
+[📄 Aufgabenblatt 03 (PDF-Formular)](b03.pdf){.haupt download="b03.pdf"}
+:::
+:::
+
+
+{{< include _inhalt.de.md >}}
+
+## Zur Vertiefung (freiwillig)
+
+::: {.vertiefung-frei}
+Keine Abgabe, keine Bewertung – zum Üben und Weiterlernen.
+
+**🧭 Lernpfad-Module** – dieselben Schritte mit sofortiger Rückmeldung:
+
+-   [🐧 Pinguine erkunden](../../lernpfade/modul.html?m=pinguine-erkunden&p=alle&lang=de)
+-   [⚖️ Merkmale standardisieren](../../lernpfade/modul.html?m=standardisieren&p=alle&lang=de)
+-   [🎯 k-Means clustern](../../lernpfade/modul.html?m=kmeans&p=alle&lang=de)
+-   [📏 k-Means ohne Skalierung](../../lernpfade/modul.html?m=kmeans-ohne-skalierung&p=alle&lang=de)
+-   [🧩 Korrelierte Merkmale aussortieren](../../lernpfade/modul.html?m=merkmalsauswahl&p=alle&lang=de)
+
+**🎞 Folien und Lernskripte**
+
+-   Kapitel 3: [Folien](../../kapitel03/kapitel03.html) · [Lernskript](../../kapitel03/kapitel03-skript.html)
+-   Kapitel 4: [Folien](../../kapitel04/kapitel04.html) · [Lernskript](../../kapitel04/kapitel04-skript.html)
+:::
+
+::: {.lizenz}
+Aufgabenblatt: Prof. Dr. Stefan Stiene, Prof. Dr. Julius Schöning, Hochschule Osnabrück. Layout des PDFs nach dem Lachaise Assignment Template ([LaTeXTemplates.com](http://www.LaTeXTemplates.com), CC BY-NC-SA 3.0).
+:::

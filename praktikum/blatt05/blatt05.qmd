@@ -1,0 +1,69 @@
+---
+title: "Aufgabenblatt 05: Einführung in neuronale Netze mit PyTorch"
+subtitle: "Praktikum · Grundlagen der Künstlichen Intelligenz"
+lang: de
+toc-title: "Inhalt"
+---
+
+<!-- Erzeugt von aus_tex.py – nicht von Hand ändern. Der Aufgabentext steht in _inhalt.de.md. -->
+
+::: {.pflicht-band}
+📝 **Pflichtabgabe** · den Abgabetermin gibt die Veranstaltung bekannt
+:::
+
+::: {.tut-nav}
+[← Alle Übungsblätter](../index.html)
+[➡ Nächstes Blatt](../blatt06/blatt06.html)
+[English version](blatt05.en.html)
+:::
+
+::: {.steckbrief}
+**Abgabe**
+
+Als ZIP (Details am Ende der Aufgaben); den Termin gibt die Veranstaltung bekannt
+
+**Bearbeitung**
+
+Im Tandem. Antworten tragen Sie in das PDF-Formular ein; der Code kommt als Python-Dateien dazu.
+
+**Download**
+
+::: {.downloads}
+[📄 Aufgabenblatt 05 (PDF-Formular)](b05.pdf){.haupt download="b05.pdf"}
+:::
+:::
+
+
+{{< include _inhalt.de.md >}}
+
+## Zur Vertiefung (freiwillig)
+
+::: {.vertiefung-frei}
+Keine Abgabe, keine Bewertung – zum Üben und Weiterlernen.
+
+**🧭 Lernpfad-Module** – dieselben Schritte mit sofortiger Rückmeldung:
+
+-   [🧱 Klassen und Objekte in Python](../../lernpfade/modul.html?m=oop-python&p=alle&lang=de)
+-   [🧠 Ein eigenes Netz definieren](../../lernpfade/modul.html?m=nn-module&p=alle&lang=de)
+-   [➡️ Forward Pass und ReLU](../../lernpfade/modul.html?m=forward-relu&p=alle&lang=de)
+-   [📦 Dataset und DataLoader](../../lernpfade/modul.html?m=dataloader&p=alle&lang=de)
+-   [🔁 Die Trainingsschleife](../../lernpfade/modul.html?m=training-loop&p=alle&lang=de)
+-   [🔍 Exportieren und ansehen](../../lernpfade/modul.html?m=onnx-netron&p=alle&lang=de)
+
+**🛠 Tutorials** – über das Blatt hinaus, mit einer konkreten Bibliothek:
+
+-   [onnxruntime: Modelle ausführen, messen und quantisieren](../../tutorials/onnxruntime/onnxruntime.html)
+-   [PyTorch: Modelle quantisieren](../../tutorials/pytorch/pytorch.html)
+-   [FastAPI: ein Modell als Web-Dienst anbieten](../../tutorials/fastapi/fastapi.html)
+
+**🎞 Folien und Lernskripte**
+
+-   Kapitel 2: [Folien](../../kapitel02/kapitel02.html) · [Lernskript](../../kapitel02/kapitel02-skript.html)
+-   Kapitel 3: [Folien](../../kapitel03/kapitel03.html) · [Lernskript](../../kapitel03/kapitel03-skript.html)
+-   Kapitel 7: [Folien](../../kapitel07/kapitel07.html) · [Lernskript](../../kapitel07/kapitel07-skript.html)
+-   Kapitel 11: [Folien](../../kapitel11/kapitel11.html) · [Lernskript](../../kapitel11/kapitel11-skript.html)
+:::
+
+::: {.lizenz}
+Aufgabenblatt: Prof. Dr. Stefan Stiene, Prof. Dr. Julius Schöning, Hochschule Osnabrück. Layout des PDFs nach dem Lachaise Assignment Template ([LaTeXTemplates.com](http://www.LaTeXTemplates.com), CC BY-NC-SA 3.0).
+:::

@@ -1,0 +1,65 @@
+---
+title: "Exercise sheet 04: Supervised learning"
+subtitle: "Lab · Foundations of Artificial Intelligence"
+lang: en
+toc-title: "Contents"
+---
+
+<!-- Erzeugt von aus_tex.py – nicht von Hand ändern. Der Aufgabentext steht in _inhalt.en.md. -->
+
+::: {.pflicht-band}
+📝 **Compulsory hand-in** · the deadline is announced in the course
+:::
+
+::: {.tut-nav}
+[← All exercise sheets](../index.html?lang=en)
+[➡ Next sheet](../blatt05/blatt05.en.html)
+[Deutsche Fassung](blatt04.html)
+:::
+
+::: {.steckbrief}
+**Hand-in**
+
+As a ZIP (details at the end of the tasks); the deadline is announced in the course
+
+**Format**
+
+In pairs. You enter your answers in the PDF form (in German); your code goes into Python files.
+
+**Download**
+
+::: {.downloads}
+[📄 Exercise sheet 04 (PDF form, German)](b04.pdf){.haupt download="b04.pdf"}
+:::
+:::
+
+::: {.callout-note title="About this English version"}
+The official sheet and the PDF form are in German. This page is a translation for reading; please hand in the German form.
+:::
+
+{{< include _inhalt.en.md >}}
+
+## Going further (optional)
+
+::: {.vertiefung-frei}
+No hand-in, no assessment – for practice and further learning.
+
+**🧭 Lernpfad-Module** – the same steps with instant feedback:
+
+-   [✂️ Training and test data](../../lernpfade/modul.html?m=train-test-split&p=alle&lang=en)
+-   [🧭 Dimensionality reduction with PCA](../../lernpfade/modul.html?m=iris-pca&p=alle&lang=en)
+-   [🌳 Three classifiers compared](../../lernpfade/modul.html?m=klassifikatoren&p=alle&lang=en)
+-   [📊 Precision, recall and F1](../../lernpfade/modul.html?m=metriken&p=alle&lang=en)
+-   [🗺️ Decision boundaries](../../lernpfade/modul.html?m=entscheidungsgrenzen&p=alle&lang=en)
+-   [🎚️ Overfitting and underfitting](../../lernpfade/modul.html?m=overfitting&p=alle&lang=en)
+
+**🎞 Slides and study notes**
+
+-   Chapter 4: [slides](../../kapitel04/kapitel04.en.html) · [study notes](../../kapitel04/kapitel04.en-skript.html)
+-   Chapter 5: [slides](../../kapitel05/kapitel05.en.html) · [study notes](../../kapitel05/kapitel05.en-skript.html)
+-   Chapter 6: [slides](../../kapitel06/kapitel06.en.html) · [study notes](../../kapitel06/kapitel06.en-skript.html)
+:::
+
+::: {.lizenz}
+Exercise sheet: Prof. Dr. Stefan Stiene, Prof. Dr. Julius Schöning, Hochschule Osnabrück. PDF layout based on the Lachaise Assignment Template ([LaTeXTemplates.com](http://www.LaTeXTemplates.com), CC BY-NC-SA 3.0).
+:::

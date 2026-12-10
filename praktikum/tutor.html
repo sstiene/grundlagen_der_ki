@@ -1,0 +1,13 @@
+<script>
+/* Sprache der Seite merken: Übersichten (Tutorials, Lernpfade, Vorlesung) öffnen danach in derselben Sprache */
+try { localStorage.setItem('uebersichtLang', document.documentElement.lang.slice(0, 2)); } catch (e) {}
+/* KI-Tutor aus dem gemeinsamen Motor im Kursmodus (wie die Lernpfade): kennt die Kapitel, springt zu Folien. */
+window.KI_KURSMODUS = true;
+window.KI_ROOT = '../../';
+window.KI_KURS = [{"nr": 1, "de": "Was ist KI?", "en": "What is AI?", "tde": "", "ten": "", "fertig": true}, {"nr": 2, "de": "Modellbildung & Maschinelles Lernen", "en": "Modelling & machine learning", "tde": "", "ten": "", "fertig": true}, {"nr": 3, "de": "Daten & Training", "en": "Data & training", "tde": "", "ten": "", "fertig": true}, {"nr": 4, "de": "Unüberwachtes Lernen", "en": "Unsupervised learning", "tde": "", "ten": "", "fertig": true}, {"nr": 5, "de": "Überwachtes Lernen", "en": "Supervised learning", "tde": "", "ten": "", "fertig": true}, {"nr": 6, "de": "Modellbewertung", "en": "Model evaluation", "tde": "", "ten": "", "fertig": true}, {"nr": 7, "de": "Neuronale Netze", "en": "Neural networks", "tde": "", "ten": "", "fertig": true}, {"nr": 8, "de": "Convolutional Neural Networks", "en": "Convolutional neural networks", "tde": "", "ten": "", "fertig": true}, {"nr": 9, "de": "Sequenzen & Transformer", "en": "Sequences & transformers", "tde": "", "ten": "", "fertig": true}, {"nr": 10, "de": "LLMs, RAG & KI-Agenten", "en": "LLMs, RAG & AI agents", "tde": "", "ten": "", "fertig": true}, {"nr": 11, "de": "Modelloptimierung und Deployment", "en": "Model optimisation and deployment", "tde": "", "ten": "", "fertig": true}, {"nr": 12, "de": "KI & Gesellschaft", "en": "AI & society", "tde": "", "ten": "", "fertig": true}];
+(function () {
+  const k = document.createElement('script'); k.src = '../../kurs.js';
+  k.onload = () => { const s = document.createElement('script'); s.src = '../../kapitel01/widgets.js'; document.body.append(s); };
+  document.body.append(k);
+})();
+</script>

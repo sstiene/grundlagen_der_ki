@@ -1,0 +1,70 @@
+---
+title: "Aufgabenblatt 01: Arbeiten mit Daten"
+subtitle: "Praktikum · Grundlagen der Künstlichen Intelligenz"
+lang: de
+toc-title: "Inhalt"
+---
+
+<!-- Erzeugt von aus_tex.py – nicht von Hand ändern. Der Aufgabentext steht in _inhalt.de.md. -->
+
+::: {.pflicht-band}
+📝 **Pflichtabgabe** · den Abgabetermin gibt die Veranstaltung bekannt
+:::
+
+::: {.tut-nav}
+[← Alle Übungsblätter](../index.html)
+[➡ Nächstes Blatt](../blatt02/blatt02.html)
+[English version](blatt01.en.html)
+:::
+
+::: {.steckbrief}
+**Abgabe**
+
+Als ZIP (Details am Ende der Aufgaben); den Termin gibt die Veranstaltung bekannt
+
+**Bearbeitung**
+
+Im Tandem. Antworten tragen Sie in das PDF-Formular ein; der Code kommt als Python-Dateien dazu.
+
+**Download**
+
+::: {.downloads}
+[📄 Aufgabenblatt 01 (PDF-Formular)](b01.pdf){.haupt download="b01.pdf"}
+:::
+
+**Material**
+
+::: {.material}
+-   [⬇ example.jpg](example.jpg){download="example.jpg"} – Bild für Aufgabe 4
+-   [⬇ test_yolo.py](test_yolo.py){download="test_yolo.py"} – Skript für Aufgabe 5
+-   [⬇ example.txt](example.txt){download="example.txt"} – YOLO-Labels zu example.jpg (Aufgabe 6.4)
+:::
+:::
+
+
+{{< include _inhalt.de.md >}}
+
+## Zur Vertiefung (freiwillig)
+
+::: {.vertiefung-frei}
+Keine Abgabe, keine Bewertung – zum Üben und Weiterlernen.
+
+**🧭 Lernpfad-Module** – dieselben Schritte mit sofortiger Rückmeldung:
+
+-   [🧰 Eine Python-Umgebung für ML](../../lernpfade/modul.html?m=umgebung&p=alle&lang=de)
+-   [📋 Tabellen mit pandas erkunden](../../lernpfade/modul.html?m=pandas-erkunden&p=alle&lang=de)
+-   [🔎 Daten filtern](../../lernpfade/modul.html?m=pandas-filtern&p=alle&lang=de)
+-   [📈 Zusammenhänge sichtbar machen](../../lernpfade/modul.html?m=seaborn-scatter&p=alle&lang=de)
+-   [🖼️ Bilder als Arrays](../../lernpfade/modul.html?m=bilder-opencv&p=alle&lang=de)
+-   [🎯 Objekterkennung mit YOLO](../../lernpfade/modul.html?m=yolo-erkennen&p=alle&lang=de)
+-   [🏷️ Labels im YOLO-Format](../../lernpfade/modul.html?m=labels-yolo&p=alle&lang=de)
+
+**🎞 Folien und Lernskripte**
+
+-   Kapitel 3: [Folien](../../kapitel03/kapitel03.html) · [Lernskript](../../kapitel03/kapitel03-skript.html)
+-   Kapitel 8: [Folien](../../kapitel08/kapitel08.html) · [Lernskript](../../kapitel08/kapitel08-skript.html)
+:::
+
+::: {.lizenz}
+Aufgabenblatt: Prof. Dr. Stefan Stiene, Prof. Dr. Julius Schöning, Hochschule Osnabrück. Layout des PDFs nach dem Lachaise Assignment Template ([LaTeXTemplates.com](http://www.LaTeXTemplates.com), CC BY-NC-SA 3.0).
+:::

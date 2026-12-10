@@ -2235,6 +2235,10 @@ div.sourceCode { border-radius: 10px; }
 .downloads a.haupt { background: var(--gruen); border-color: var(--gruen); color: #fff; font-weight: 700; }
 .lizenz { margin-top: 3em; padding-top: 1em; border-top: 1px solid #ddd; font-size: .85em; color: #555; }
 
+.frei-band { display: inline-block; margin-top: .8rem; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.35); color: #fff;
+border-radius: 10px; padding: .2rem .75rem; font-size: .9rem; }
+.frei-band a { color: #fff; text-decoration: underline; }
+
 .vt-x { position: absolute; top: 14px; right: 16px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
 .ki-btn { position: fixed; right: 12px; bottom: 46px; z-index: 40; font: bold 14px Arial, sans-serif; color: #fff;
 background: #6A4FC8; border: none; border-radius: 16px; padding: 6px 14px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
@@ -2734,6 +2738,14 @@ weed_cnn_dyn.onnx     0.61 MB   9.34 ms  11.70 ms     0.945    100.0%</code></pr
 <script>
 /* Sprache der Seite merken: Übersichten (Tutorials, Lernpfade, Vorlesung) öffnen danach in derselben Sprache */
 try { localStorage.setItem('uebersichtLang', document.documentElement.lang.slice(0, 2)); } catch (e) {}
+/* Kennzeichen im Seitenkopf: Tutorials sind freiwillig, die Pflichtaufgaben stehen im Praktikum */
+(function () {
+  const kopf = document.getElementById('title-block-header'); if (!kopf) return;
+  const en = document.documentElement.lang.startsWith('en'), d = document.createElement('div'); d.className = 'frei-band';
+  d.innerHTML = en ? '🧭 Optional deepening · no hand-in · the compulsory tasks are in the <a href="../../praktikum/index.html?lang=en">lab</a>'
+                   : '🧭 Freiwillige Vertiefung · keine Abgabe · die Pflichtaufgaben stehen im <a href="../../praktikum/index.html">Praktikum</a>';
+  kopf.append(d);
+})();
 /* KI-Tutor aus dem gemeinsamen Motor im Kursmodus (wie die Lernpfade): kennt die Kapitel, springt zu Folien. */
 window.KI_KURSMODUS = true;
 window.KI_ROOT = '../../';

@@ -1,0 +1,72 @@
+---
+title: "Exercise sheet 05: Introduction to neural networks with PyTorch"
+subtitle: "Lab · Foundations of Artificial Intelligence"
+lang: en
+toc-title: "Contents"
+---
+
+<!-- Erzeugt von aus_tex.py – nicht von Hand ändern. Der Aufgabentext steht in _inhalt.en.md. -->
+
+::: {.pflicht-band}
+📝 **Compulsory hand-in** · the deadline is announced in the course
+:::
+
+::: {.tut-nav}
+[← All exercise sheets](../index.html?lang=en)
+[➡ Next sheet](../blatt06/blatt06.en.html)
+[Deutsche Fassung](blatt05.html)
+:::
+
+::: {.steckbrief}
+**Hand-in**
+
+As a ZIP (details at the end of the tasks); the deadline is announced in the course
+
+**Format**
+
+In pairs. You enter your answers in the PDF form (in German); your code goes into Python files.
+
+**Download**
+
+::: {.downloads}
+[📄 Exercise sheet 05 (PDF form, German)](b05.pdf){.haupt download="b05.pdf"}
+:::
+:::
+
+::: {.callout-note title="About this English version"}
+The official sheet and the PDF form are in German. This page is a translation for reading; please hand in the German form.
+:::
+
+{{< include _inhalt.en.md >}}
+
+## Going further (optional)
+
+::: {.vertiefung-frei}
+No hand-in, no assessment – for practice and further learning.
+
+**🧭 Lernpfad-Module** – the same steps with instant feedback:
+
+-   [🧱 Classes and objects in Python](../../lernpfade/modul.html?m=oop-python&p=alle&lang=en)
+-   [🧠 Defining your own network](../../lernpfade/modul.html?m=nn-module&p=alle&lang=en)
+-   [➡️ Forward pass and ReLU](../../lernpfade/modul.html?m=forward-relu&p=alle&lang=en)
+-   [📦 Dataset and DataLoader](../../lernpfade/modul.html?m=dataloader&p=alle&lang=en)
+-   [🔁 The training loop](../../lernpfade/modul.html?m=training-loop&p=alle&lang=en)
+-   [🔍 Exporting and viewing](../../lernpfade/modul.html?m=onnx-netron&p=alle&lang=en)
+
+**🛠 Tutorials** – going beyond the sheet with a specific library:
+
+-   [onnxruntime: running, measuring and quantising models](../../tutorials/onnxruntime/onnxruntime.en.html)
+-   [PyTorch: quantising models](../../tutorials/pytorch/pytorch.en.html)
+-   [FastAPI: serving a model as a web service](../../tutorials/fastapi/fastapi.en.html)
+
+**🎞 Slides and study notes**
+
+-   Chapter 2: [slides](../../kapitel02/kapitel02.en.html) · [study notes](../../kapitel02/kapitel02.en-skript.html)
+-   Chapter 3: [slides](../../kapitel03/kapitel03.en.html) · [study notes](../../kapitel03/kapitel03.en-skript.html)
+-   Chapter 7: [slides](../../kapitel07/kapitel07.en.html) · [study notes](../../kapitel07/kapitel07.en-skript.html)
+-   Chapter 11: [slides](../../kapitel11/kapitel11.en.html) · [study notes](../../kapitel11/kapitel11.en-skript.html)
+:::
+
+::: {.lizenz}
+Exercise sheet: Prof. Dr. Stefan Stiene, Prof. Dr. Julius Schöning, Hochschule Osnabrück. PDF layout based on the Lachaise Assignment Template ([LaTeXTemplates.com](http://www.LaTeXTemplates.com), CC BY-NC-SA 3.0).
+:::

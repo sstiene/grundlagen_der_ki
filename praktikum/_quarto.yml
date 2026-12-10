@@ -1,0 +1,32 @@
+# Praktikum: die offiziellen Übungsblätter (Pflichtabgabe), erzeugt mit aus_tex.py aus den LaTeX-Quellen – ohne Musterlösung.
+# Eigenes Quarto-Projekt (kein Code wird ausgeführt). Nach Änderungen: python aus_tex.py "<Pfad zu Übungen>" && quarto render
+project:
+  type: default
+  render:
+    - blatt01/blatt01.qmd
+    - blatt01/blatt01.en.qmd
+    - blatt02/blatt02.qmd
+    - blatt02/blatt02.en.qmd
+    - blatt03/blatt03.qmd
+    - blatt03/blatt03.en.qmd
+    - blatt04/blatt04.qmd
+    - blatt04/blatt04.en.qmd
+    - blatt05/blatt05.qmd
+    - blatt05/blatt05.en.qmd
+    - blatt06/blatt06.qmd
+    - blatt06/blatt06.en.qmd
+
+format:
+  html:
+    theme: default
+    css: praktikum.css
+    toc: true
+    toc-depth: 2
+    toc-location: right
+    grid:
+      body-width: 920px
+    code-copy: true
+    highlight-style: github
+    embed-resources: true
+    anchor-sections: true
+    include-after-body: tutor.html

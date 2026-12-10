@@ -1,0 +1,69 @@
+---
+title: "Exercise sheet 02: From raw data to ML-ready data"
+subtitle: "Lab · Foundations of Artificial Intelligence"
+lang: en
+toc-title: "Contents"
+---
+
+<!-- Erzeugt von aus_tex.py – nicht von Hand ändern. Der Aufgabentext steht in _inhalt.en.md. -->
+
+::: {.pflicht-band}
+📝 **Compulsory hand-in** · the deadline is announced in the course
+:::
+
+::: {.tut-nav}
+[← All exercise sheets](../index.html?lang=en)
+[➡ Next sheet](../blatt03/blatt03.en.html)
+[Deutsche Fassung](blatt02.html)
+:::
+
+::: {.steckbrief}
+**Hand-in**
+
+As a ZIP (details at the end of the tasks); the deadline is announced in the course
+
+**Format**
+
+In pairs. You enter your answers in the PDF form (in German); your code goes into Python files.
+
+**Download**
+
+::: {.downloads}
+[📄 Exercise sheet 02 (PDF form, German)](b02.pdf){.haupt download="b02.pdf"}
+:::
+
+**Material**
+
+::: {.material}
+-   [🔗 animal_data_dirty.csv on Kaggle (task 1)](https://www.kaggle.com/datasets/abdirahimabdilahi/animal-dirty)
+:::
+:::
+
+::: {.callout-note title="About this English version"}
+The official sheet and the PDF form are in German. This page is a translation for reading; please hand in the German form.
+:::
+
+{{< include _inhalt.en.md >}}
+
+## Going further (optional)
+
+::: {.vertiefung-frei}
+No hand-in, no assessment – for practice and further learning.
+
+**🧭 Lernpfad-Module** – the same steps with instant feedback:
+
+-   [🧪 Spotting problems in raw data](../../lernpfade/modul.html?m=rohdaten-probleme&p=alle&lang=en)
+-   [🧹 Cleaning data with pandas](../../lernpfade/modul.html?m=daten-bereinigen&p=alle&lang=en)
+-   [🌲 Outliers with the Isolation Forest](../../lernpfade/modul.html?m=ausreisser&p=alle&lang=en)
+-   [🗂️ From single image to image dataset](../../lernpfade/modul.html?m=bilddatensatz&p=alle&lang=en)
+
+**🎞 Slides and study notes**
+
+-   Chapter 3: [slides](../../kapitel03/kapitel03.en.html) · [study notes](../../kapitel03/kapitel03.en-skript.html)
+-   Chapter 4: [slides](../../kapitel04/kapitel04.en.html) · [study notes](../../kapitel04/kapitel04.en-skript.html)
+-   Chapter 8: [slides](../../kapitel08/kapitel08.en.html) · [study notes](../../kapitel08/kapitel08.en-skript.html)
+:::
+
+::: {.lizenz}
+Exercise sheet: Prof. Dr. Stefan Stiene, Prof. Dr. Julius Schöning, Hochschule Osnabrück. PDF layout based on the Lachaise Assignment Template ([LaTeXTemplates.com](http://www.LaTeXTemplates.com), CC BY-NC-SA 3.0).
+:::

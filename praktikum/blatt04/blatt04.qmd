@@ -1,0 +1,62 @@
+---
+title: "Aufgabenblatt 04: Überwachtes Lernen"
+subtitle: "Praktikum · Grundlagen der Künstlichen Intelligenz"
+lang: de
+toc-title: "Inhalt"
+---
+
+<!-- Erzeugt von aus_tex.py – nicht von Hand ändern. Der Aufgabentext steht in _inhalt.de.md. -->
+
+::: {.pflicht-band}
+📝 **Pflichtabgabe** · den Abgabetermin gibt die Veranstaltung bekannt
+:::
+
+::: {.tut-nav}
+[← Alle Übungsblätter](../index.html)
+[➡ Nächstes Blatt](../blatt05/blatt05.html)
+[English version](blatt04.en.html)
+:::
+
+::: {.steckbrief}
+**Abgabe**
+
+Als ZIP (Details am Ende der Aufgaben); den Termin gibt die Veranstaltung bekannt
+
+**Bearbeitung**
+
+Im Tandem. Antworten tragen Sie in das PDF-Formular ein; der Code kommt als Python-Dateien dazu.
+
+**Download**
+
+::: {.downloads}
+[📄 Aufgabenblatt 04 (PDF-Formular)](b04.pdf){.haupt download="b04.pdf"}
+:::
+:::
+
+
+{{< include _inhalt.de.md >}}
+
+## Zur Vertiefung (freiwillig)
+
+::: {.vertiefung-frei}
+Keine Abgabe, keine Bewertung – zum Üben und Weiterlernen.
+
+**🧭 Lernpfad-Module** – dieselben Schritte mit sofortiger Rückmeldung:
+
+-   [✂️ Trainings- und Testdaten](../../lernpfade/modul.html?m=train-test-split&p=alle&lang=de)
+-   [🧭 Dimensionsreduktion mit PCA](../../lernpfade/modul.html?m=iris-pca&p=alle&lang=de)
+-   [🌳 Drei Klassifikatoren im Vergleich](../../lernpfade/modul.html?m=klassifikatoren&p=alle&lang=de)
+-   [📊 Precision, Recall und F1](../../lernpfade/modul.html?m=metriken&p=alle&lang=de)
+-   [🗺️ Entscheidungsgrenzen](../../lernpfade/modul.html?m=entscheidungsgrenzen&p=alle&lang=de)
+-   [🎚️ Overfitting und Underfitting](../../lernpfade/modul.html?m=overfitting&p=alle&lang=de)
+
+**🎞 Folien und Lernskripte**
+
+-   Kapitel 4: [Folien](../../kapitel04/kapitel04.html) · [Lernskript](../../kapitel04/kapitel04-skript.html)
+-   Kapitel 5: [Folien](../../kapitel05/kapitel05.html) · [Lernskript](../../kapitel05/kapitel05-skript.html)
+-   Kapitel 6: [Folien](../../kapitel06/kapitel06.html) · [Lernskript](../../kapitel06/kapitel06-skript.html)
+:::
+
+::: {.lizenz}
+Aufgabenblatt: Prof. Dr. Stefan Stiene, Prof. Dr. Julius Schöning, Hochschule Osnabrück. Layout des PDFs nach dem Lachaise Assignment Template ([LaTeXTemplates.com](http://www.LaTeXTemplates.com), CC BY-NC-SA 3.0).
+:::
