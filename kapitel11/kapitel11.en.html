@@ -235,11 +235,11 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="learning-objectives" class="slide level2">
 <h2>Learning objectives</h2>
 <div class="lernziele zweispaltig">
-<p>In this chapter you will learn:</p>
+<p>In this chapter you will learn, in two parts – <strong>Part A</strong> (11.1–11.6) model optimisation, <strong>Part B</strong> (11.7–11.11) deployment:</p>
 <ul>
 <li><a href="#/sec-warum"><span class="nr">11.1</span>Why optimise models?</a></li>
 <li><a href="#/sec-quant"><span class="nr">11.2</span>Number formats and quantisation</a></li>
-<li><a href="#/sec-klein"><span class="nr">11.3</span>Smaller models: pruning and distillation</a></li>
+<li><a href="#/sec-klein"><span class="nr">11.3</span>Smaller models: pruning, distillation, efficient architectures</a></li>
 <li><a href="#/sec-tools"><span class="nr">11.4</span>The tool chain</a></li>
 <li><a href="#/sec-hardware"><span class="nr">11.5</span>Hardware for inference</a></li>
 <li><a href="#/sec-messen"><span class="nr">11.6</span>Measuring and deciding</a></li>
@@ -253,12 +253,12 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 </section>
 <section id="sec-warum" class="slide level2 unterkapitel">
 <h2>11.1 Why optimise models?</h2>
-<p>From the lab to the machine</p>
+<p>Part A: model optimisation – from the lab to the machine</p>
 </section>
 <section id="the-time-budget-in-spot-spraying" class="slide level2">
 <h2>The time budget in spot spraying</h2>
 <div class="fig-h260">
-<div id="4c351594" class="cell" data-execution_count="2">
+<div id="89d84ae4" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -348,7 +348,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 </ul>
 </div><div class="column" style="width:60%;">
 <div class="fig-h260">
-<div id="18acd1d8" class="cell" data-execution_count="3">
+<div id="752ede0b" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -359,7 +359,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 </div>
 </div>
 </div></div>
-<p>A value from DRAM costs more than <strong>700 times</strong> the energy of an addition → smaller numbers and fewer weights mainly save <strong>memory accesses</strong>.</p>
+<p>A value from main memory (DRAM) costs more than <strong>700 times</strong> the energy of an addition → smaller numbers and fewer weights mainly save <strong>memory accesses</strong>.</p>
 <div class="vertiefung">
 <p>Three quantities determine how “expensive” a model is in operation. <strong>Memory</strong> is the number of parameters times the bytes per parameter: a model with 3 million weights in 32-bit floating point (4 bytes) needs 12 MB, in 8 bits only 3 MB. <strong>Compute</strong> counts the multiplications and additions per input (often given as FLOPs or MACs). <strong>Energy</strong> is dominated surprisingly strongly by data movement: the measurements by <span class="citation" data-cites="horowitz2014energy">Horowitz (<a href="#/references" role="doc-biblioref" onclick="">2014</a>)</span> (45 nm chip technology) show that reading a 32-bit value from external DRAM costs about 640 pJ – a 32-bit floating-point addition only 0.9 pJ, an 8-bit integer addition just 0.03 pJ.</p>
 <p>This explains why the methods in this chapter are so effective: fewer bits per weight (quantisation) and fewer weights (pruning, smaller models) mean less data that has to go through memory. If a model even fits entirely into fast on-chip memory, energy consumption drops drastically – one of the key ideas of “Deep Compression” <span class="citation" data-cites="han2016deepcompression">(<a href="#/references" role="doc-biblioref" onclick="">Han et al. 2016</a>)</span>.</p>
@@ -395,39 +395,45 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <td>retrain</td>
 </tr>
 <tr class="even">
+<td><strong>Smaller input</strong></td>
+<td>lower image resolution or a crop</td>
+<td>half the edge length ≈ ¼ of the compute</td>
+<td>low – check small plants</td>
+</tr>
+<tr class="odd">
 <td><strong>Quantisation</strong> (11.2)</td>
 <td>fewer bits per number</td>
 <td>2–4× smaller, faster</td>
-<td>low (PTQ) to medium (QAT)</td>
+<td>low (after training, PTQ) to medium (with fine-tuning, QAT)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>Pruning</strong> (11.3)</td>
 <td>drop unimportant weights</td>
 <td>smaller; faster only with hardware support</td>
 <td>medium</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>Distillation</strong> (11.3)</td>
 <td>small model learns from a large one</td>
 <td>small model becomes more accurate</td>
 <td>training needed</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>Compiler / runtime</strong> (11.4)</td>
-<td>fusion, optimised kernels</td>
+<td>merging layers, optimised compute routines</td>
 <td>often 2× and more</td>
 <td>low</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>Suitable hardware</strong> (11.5)</td>
-<td>NPU / GPU instead of CPU</td>
+<td>AI accelerator (NPU) / GPU instead of CPU</td>
 <td>orders of magnitude</td>
 <td>cost</td>
 </tr>
 </tbody>
 </table>
 <div class="vertiefung">
-<p>The methods can be combined and in practice are usually tried in this order: first check whether a <strong>smaller model</strong> of the same family (for YOLO, for example, the n, s, m variants) already meets the requirements – this is often the simplest and most effective step. Then use an <strong>optimising runtime</strong> (e.g.&nbsp;TensorRT) with FP16, then <strong>INT8 quantisation</strong>. Only if that is not enough are more elaborate methods such as quantisation-aware training, pruning or distillation worthwhile.</p>
+<p>The methods can be combined and in practice are usually tried in this order: first check whether a <strong>smaller model</strong> of the same family (for YOLO, for example, the n, s, m variants) already meets the requirements – this is often the simplest and most effective step. A <strong>smaller input</strong> is similarly simple: in a convolutional network the compute grows with the number of pixels, so half the edge length (e.g.&nbsp;320 instead of 640 pixels) means about a quarter of the compute – but very small plants can get lost, so re-measure. Then use an <strong>optimising runtime</strong> (e.g.&nbsp;TensorRT) with FP16, then <strong>INT8 quantisation</strong>. Only if that is not enough are more elaborate methods such as quantisation-aware training, pruning or distillation worthwhile.</p>
 <p>Importantly, every optimisation can change predictive quality. After each step you therefore re-measure with the metrics from Chapter 6 on the same validation data – using the metric that matters (in spot spraying, for example, weed recall).</p>
 <p><strong>Further learning</strong></p>
 <ul>
@@ -499,23 +505,23 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <td style="text-align: left;">limits of the value range</td>
 </tr>
 <tr class="even">
-<td style="text-align: center;">round</td>
-<td style="text-align: left;">round to an integer</td>
+<td style="text-align: center;">round, clip</td>
+<td style="text-align: left;">round · limit to the range of levels</td>
 </tr>
 </tbody>
 </table>
 </div><div class="column" style="width:5%;">
 
 </div><div class="column" style="font-size: .72em;">
-<p><span class="math display">\[q = \operatorname{round}\!\left(\frac{x}{s}\right) + z \qquad\qquad \hat x = s\,(q - z)\]</span></p>
-<p><strong>Affine:</strong> <span class="math inline">\(s = \dfrac{x_{\max} - x_{\min}}{2^b - 1}\)</span> · any <span class="math inline">\(z\)</span> · levels <span class="math inline">\(0 \ldots 255\)</span></p>
+<p><span class="math display">\[q = \operatorname{clip}\!\Big(\operatorname{round}\!\left(\frac{x}{s}\right) + z\Big) \qquad\quad \hat x = s\,(q - z)\]</span></p>
+<p><strong>Asymmetric</strong> (affine): <span class="math inline">\(s = \dfrac{x_{\max} - x_{\min}}{2^b - 1}\)</span> · any <span class="math inline">\(z\)</span> · levels <span class="math inline">\(0 \ldots 255\)</span></p>
 <p><strong>Symmetric:</strong> <span class="math inline">\(s = \dfrac{\max|x|}{2^{b-1} - 1}\)</span> · <span class="math inline">\(z = 0\)</span> · levels <span class="math inline">\(-127 \ldots 127\)</span></p>
 <p><strong>Example</strong> symmetric, 8 bits, <span class="math inline">\(w \in [-0.5,\ 0.5]\)</span>, <span class="math inline">\(w = 0.123\)</span>:<br> <span class="math inline">\(s = 0.5/127 \approx 0.00394 \;\to\; q = \operatorname{round}(31.2) = 31 \;\to\; \hat w = 0.1220\)</span></p>
 </div></div>
 <div class="vertiefung">
-<p>Quantisation maps a continuous range of values onto a <strong>grid</strong> of <span class="math inline">\(2^b\)</span> levels. You determine the range <span class="math inline">\([x_{\min}, x_{\max}]\)</span> of the values (e.g.&nbsp;of all weights of a layer), divide it into equal steps of width <span class="math inline">\(s\)</span> (<em>scale</em>) and store for each value only the index <span class="math inline">\(q\)</span> of the nearest level. The <strong>zero point</strong> <span class="math inline">\(z\)</span> ensures that the real zero can be represented exactly – important because, for example, after ReLU very many values are exactly zero. Computation uses <span class="math inline">\(\hat x = s\,(q - z)\)</span>; the difference <span class="math inline">\(\hat x - x\)</span> is the <strong>quantisation error</strong> and is at most <span class="math inline">\(s/2\)</span>.</p>
-<p>The formulas for <span class="math inline">\(q\)</span> and <span class="math inline">\(\hat x\)</span> always apply. For the scale <span class="math inline">\(s\)</span> and the zero point <span class="math inline">\(z\)</span> there are two common variants. <strong>Affine</strong> (asymmetric) quantisation spreads the range <span class="math inline">\([x_{\min}, x_{\max}]\)</span> over all <span class="math inline">\(2^b\)</span> levels, i.e.&nbsp;0 … 255 with 255 gaps for 8 bits; <span class="math inline">\(z\)</span> is the level onto which the real 0 falls. <strong>Symmetric</strong> quantisation places the range symmetrically around zero, sets <span class="math inline">\(z = 0\)</span> and uses only the levels −127 … 127; level −128 stays unused so that the range is equally large on both sides. This gives <span class="math inline">\(s = \max|x| / (2^{b-1} - 1)\)</span>, i.e.&nbsp;<span class="math inline">\(\max|x|/127\)</span> for 8 bits. Symmetric quantisation is simpler to compute because <span class="math inline">\(z\)</span> drops out (<span class="math inline">\(\hat x = s\,q\)</span>); it is mostly used for weights. Affine quantisation suits activations better, which are, for example, only positive after ReLU.</p>
-<p>In the example, the weights lie between −0.5 and 0.5. With 8 bits symmetric (levels −127 … 127), <span class="math inline">\(s = 0.5/127 \approx 0.00394\)</span>. For comparison, affine: <span class="math inline">\(s = 1/255 \approx 0.00392\)</span>, <span class="math inline">\(z = 128\)</span>; the weight 0.123 becomes <span class="math inline">\(q = 31 + 128 = 159\)</span> and is turned back into <span class="math inline">\(\hat w = 0.1216\)</span> – almost the same result, just stored differently. The weight 0.123 becomes <span class="math inline">\(q = 31\)</span> and is turned back into <span class="math inline">\(31 \cdot 0.00394 = 0.1220\)</span> for computation – an error of less than 0.001. Because such small errors partly cancel out over many weights, most networks lose hardly any accuracy at INT8 <span class="citation" data-cites="jacob2018quantization nagel2021whitepaper">(<a href="#/references" role="doc-biblioref" onclick="">Jacob et al. 2018</a>; <a href="#/references" role="doc-biblioref" onclick="">Nagel et al. 2021</a>)</span>. At 4 bits there are only 16 levels; the errors become much larger.</p>
+<p>Quantisation maps a continuous range of values onto a <strong>grid</strong> of <span class="math inline">\(2^b\)</span> levels. You determine the range <span class="math inline">\([x_{\min}, x_{\max}]\)</span> of the values (e.g.&nbsp;of all weights of a layer), divide it into equal steps of width <span class="math inline">\(s\)</span> (<em>scale</em>) and store for each value only the index <span class="math inline">\(q\)</span> of the nearest level. The <strong>zero point</strong> <span class="math inline">\(z\)</span> ensures that the real zero can be represented exactly – important because, for example, after ReLU very many values are exactly zero. Computation uses <span class="math inline">\(\hat x = s\,(q - z)\)</span>; the difference <span class="math inline">\(\hat x - x\)</span> is the <strong>quantisation error</strong> and is at most <span class="math inline">\(s/2\)</span>. Values outside the range are set to the outermost level (<em>clipping</em>, <span class="math inline">\(\operatorname{clip}\)</span> in the formula); there the error can be larger.</p>
+<p>The formulas for <span class="math inline">\(q\)</span> and <span class="math inline">\(\hat x\)</span> always apply. For the scale <span class="math inline">\(s\)</span> and the zero point <span class="math inline">\(z\)</span> there are two common variants. <strong>Asymmetric</strong> (affine) quantisation, drawn in the figure with 3 bits, spreads the range <span class="math inline">\([x_{\min}, x_{\max}]\)</span> over all <span class="math inline">\(2^b\)</span> levels, i.e.&nbsp;0 … 255 with 255 gaps for 8 bits; <span class="math inline">\(z\)</span> is the level onto which the real 0 falls. <strong>Symmetric</strong> quantisation places the range symmetrically around zero, sets <span class="math inline">\(z = 0\)</span> and uses only the levels −127 … 127; level −128 stays unused so that the range is equally large on both sides. This gives <span class="math inline">\(s = \max|x| / (2^{b-1} - 1)\)</span>, i.e.&nbsp;<span class="math inline">\(\max|x|/127\)</span> for 8 bits. Symmetric quantisation is simpler to compute because <span class="math inline">\(z\)</span> drops out (<span class="math inline">\(\hat x = s\,q\)</span>); it is mostly used for weights. Asymmetric quantisation suits activations better, which are, for example, only positive after ReLU.</p>
+<p>In the example, the weights lie between −0.5 and 0.5. With 8 bits symmetric (levels −127 … 127), <span class="math inline">\(s = 0.5/127 \approx 0.00394\)</span>. The weight 0.123 becomes <span class="math inline">\(q = 31\)</span> and is turned back into <span class="math inline">\(31 \cdot 0.00394 = 0.1220\)</span> for computation – an error of less than 0.001. For comparison, asymmetric: <span class="math inline">\(s = 1/255 \approx 0.00392\)</span>, <span class="math inline">\(z = 128\)</span>; the weight 0.123 becomes <span class="math inline">\(q = 31 + 128 = 159\)</span> and is turned back into <span class="math inline">\(\hat w = 0.1216\)</span> – almost the same result, just stored differently. Because such small errors partly cancel out over many weights, most networks lose hardly any accuracy at INT8 <span class="citation" data-cites="jacob2018quantization nagel2021whitepaper">(<a href="#/references" role="doc-biblioref" onclick="">Jacob et al. 2018</a>; <a href="#/references" role="doc-biblioref" onclick="">Nagel et al. 2021</a>)</span>. At 4 bits there are only 16 levels; the errors become much larger.</p>
 <p><strong>Further learning</strong></p>
 <ul>
 <li>🌐 <a href="https://huggingface.co/docs/transformers/quantization/concept_guide">Hugging Face: “Quantization concepts” – affine quantization</a> – formula and worked example</li>
@@ -550,7 +556,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <img data-src="kapitel11.en_files/figure-revealjs/cell-7-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><ul>
 <li><strong>Weights</strong> lie around 0 → <strong>symmetric</strong> with <span class="math inline">\(z = 0\)</span>: <span class="math inline">\(\hat x = s\,q\)</span>, simpler to compute</li>
 <li><strong>Activations after ReLU</strong> are never negative → <strong>asymmetric</strong>: all levels lie where there are values</li>
-<li>➜ Each tensor gets its <strong>own</strong> values for <span class="math inline">\(s\)</span> and <span class="math inline">\(z\)</span> – a network is <strong>not uniformly</strong> quantised</li>
+<li>➜ Each <strong>tensor</strong> (array of numbers: the weights or the activations of a layer) gets its <strong>own</strong> values for <span class="math inline">\(s\)</span> and <span class="math inline">\(z\)</span> – a network is <strong>not uniformly</strong> quantised</li>
 </ul>
 <div class="vertiefung">
 <p>The figure shows three cases with only 3 bits so that the individual levels are visible; in practice it is usually 8 bits, the principle is the same.</p>
@@ -585,7 +591,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <h2>Calibration: value ranges of the activations</h2>
 <div class="columns">
 <div class="column" style="width:52%;">
-<div id="16b59b3e" class="cell" data-execution_count="8">
+<div id="be79b30a" class="cell" data-execution_count="8">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -598,7 +604,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <ul>
 <li>Weights are <strong>known</strong> after training</li>
 <li>Activations depend on the <strong>input data</strong></li>
-<li><strong>Calibration:</strong> pass a few hundred <strong>representative images</strong> through the network, measure the value ranges</li>
+<li><strong>Calibration:</strong> pass a few hundred <strong>representative images</strong> through the network, measure the value ranges and store them (<strong>static</strong> quantisation)</li>
 <li>Images from all conditions: fields, light, growth stages</li>
 </ul>
 <p>⚠️ Calibrated only on the sunny test field → with backlight many values are <strong>clipped</strong></p>
@@ -619,6 +625,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <h2>PTQ: quantising after training</h2>
 
 <img data-src="kapitel11.en_files/figure-revealjs/cell-10-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><ul>
+<li><strong>PTQ</strong> (<em>post-training quantisation</em>): quantise a fully trained model – without further training</li>
 <li><strong>Choose the range:</strong> min/max is sensitive to outliers → better a percentile or the smallest error</li>
 <li><strong>Bias correction:</strong> compensates the shift caused by rounding the weights</li>
 <li><strong>AdaRound:</strong> decides for each weight whether to round up or down</li>
@@ -636,7 +643,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <h2>QAT: simulating rounding during training</h2>
 
 <img data-src="kapitel11.en_files/figure-revealjs/cell-11-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><ul>
-<li><strong>Fake quantisation</strong> steps are inserted into the network: quantise and convert straight back – computing stays in FP32, but with rounded values</li>
+<li><strong>QAT</strong> (<em>quantisation-aware training</em>): <strong>fake quantisation</strong> steps are inserted into the network: quantise and convert straight back – computing stays in FP32, but with rounded values</li>
 <li>Rounding has derivative 0 almost everywhere → <strong>straight-through estimator</strong> (STE): in the backward pass pretend it is not there</li>
 <li>Start from the trained FP32 model, <strong>fine-tune</strong>: few epochs, small learning rate, <strong>labelled</strong> data</li>
 </ul>
@@ -710,21 +717,47 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="" aria-label="1"></a><span class="co"># Ultralytics YOLO: TensorRT engine in INT8, calibrated with your own validation images</span></span>
 <span id="cb1-2"><a href="" aria-label="2"></a><span class="im">from</span> ultralytics <span class="im">import</span> YOLO</span>
 <span id="cb1-3"><a href="" aria-label="3"></a>model <span class="op">=</span> YOLO(<span class="st">"best.pt"</span>)</span>
-<span id="cb1-4"><a href="" aria-label="4"></a>model.export(<span class="bu">format</span><span class="op">=</span><span class="st">"engine"</span>, quantize<span class="op">=</span><span class="dv">8</span>, data<span class="op">=</span><span class="st">"weeds.yaml"</span>)   <span class="co"># 16 = FP16</span></span>
-<span id="cb1-5"><a href="" aria-label="5"></a></span>
-<span id="cb1-6"><a href="" aria-label="6"></a><span class="co"># PyTorch (torchao, PT2E): static, weights per channel, with calibration – the route for CNNs</span></span>
-<span id="cb1-7"><a href="" aria-label="7"></a>graph <span class="op">=</span> torch.export.export(model, example).module()</span>
-<span id="cb1-8"><a href="" aria-label="8"></a>prepared <span class="op">=</span> prepare_pt2e(graph, X86InductorQuantizer().set_global(config))</span>
-<span id="cb1-9"><a href="" aria-label="9"></a><span class="cf">for</span> images <span class="kw">in</span> calibration_data: prepared(images)               <span class="co"># measure value ranges</span></span>
-<span id="cb1-10"><a href="" aria-label="10"></a>model_int8 <span class="op">=</span> torch.<span class="bu">compile</span>(convert_pt2e(prepared))             <span class="co"># real INT8 kernels</span></span>
-<span id="cb1-11"><a href="" aria-label="11"></a></span>
-<span id="cb1-12"><a href="" aria-label="12"></a><span class="co"># ONNX Runtime: static quantisation, calibration images via a CalibrationDataReader</span></span>
-<span id="cb1-13"><a href="" aria-label="13"></a><span class="im">from</span> onnxruntime.quantization <span class="im">import</span> quantize_static</span>
-<span id="cb1-14"><a href="" aria-label="14"></a>quantize_static(<span class="st">"model.onnx"</span>, <span class="st">"model_int8.onnx"</span>, calibration_data)   <span class="co"># CNNs: static</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-4"><a href="" aria-label="4"></a>model.export(<span class="bu">format</span><span class="op">=</span><span class="st">"engine"</span>, quantize<span class="op">=</span><span class="dv">8</span>, data<span class="op">=</span><span class="st">"weeds.yaml"</span>)   <span class="co"># 16 = FP16</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="table-striped caption-top">
+<thead>
+<tr class="header">
+<th>Tool</th>
+<th>Route to INT8</th>
+<th>Hands-on</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Ultralytics</strong></td>
+<td>one argument on export, calibration included</td>
+<td>–</td>
+</tr>
+<tr class="even">
+<td><strong>PyTorch</strong> (torchao, PT2E)</td>
+<td>export the graph → insert observers → calibrate → convert → compile</td>
+<td>🛠 <a href="../tutorials/pytorch/pytorch.en.html">PyTorch quantisation tutorial</a></td>
+</tr>
+<tr class="odd">
+<td><strong>ONNX Runtime</strong></td>
+<td><code>quantize_static</code> with your own calibration images</td>
+<td>🛠 <a href="../tutorials/onnxruntime/onnxruntime.en.html">onnxruntime tutorial</a></td>
+</tr>
+</tbody>
+</table>
+<p>Always the same pattern: <strong>trained model + calibration images → INT8 model → re-measure</strong></p>
 <p>⚠️ Afterwards <strong>always</strong> re-measure with the metrics from Chapter 6 on the validation data – per class and per field</p>
-<p>🛠 Hands-on: <a href="../tutorials/pytorch/pytorch.en.html">PyTorch quantisation tutorial</a> (PTQ, <code>torch.compile</code>, QAT at 3 bits) · <a href="../tutorials/onnxruntime/onnxruntime.en.html">onnxruntime tutorial</a></p>
 <div class="vertiefung">
 <p>In practice you rarely program quantisation yourself. The tools of the respective platform do it: Ultralytics exports YOLO models directly as quantised TensorRT, OpenVINO or LiteRT models with one argument and uses the given data for calibration. In PyTorch, quantisation has moved to the <strong>torchao</strong> library; the older functions under <code>torch.ao.quantization</code> are being phased out. torchao offers two routes: <code>quantize_</code> quantises the weights of linear layers and is intended for language models – for a CNN almost everything would stay in FP32. For CNNs there is <strong>PT2E</strong>: <code>torch.export</code> captures the whole network as a graph, a quantizer for the target hardware (here x86) specifies that weights are quantised symmetrically per channel and activations asymmetrically, <code>prepare_pt2e</code> inserts observers, the calibration images provide the value ranges, and <code>convert_pt2e</code> produces the quantised model. It only becomes fast when a compiler such as <code>torch.compile</code> turns it into real INT8 operations. How this works in detail – with measurements, and with QAT when PTQ is no longer enough at 3 bits – is shown in the PyTorch quantisation tutorial. ONNX Runtime provides its own functions for static and dynamic quantisation of ONNX models. For CNNs the documentation recommends the static variant with calibration data, for transformers and RNNs the dynamic one – the onnxruntime tutorial shows that dynamic quantisation can even make a CNN slower.</p>
+<p>This is what the other two routes from the table look like in code. <code>config</code>, <code>example</code> and <code>calibration_data</code> are only hinted at here; the tutorials have them in full.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="" aria-label="1"></a><span class="co"># PyTorch (torchao, PT2E): static, weights per channel, with calibration – the route for CNNs</span></span>
+<span id="cb2-2"><a href="" aria-label="2"></a>graph <span class="op">=</span> torch.export.export(model, example).module()</span>
+<span id="cb2-3"><a href="" aria-label="3"></a>prepared <span class="op">=</span> prepare_pt2e(graph, X86InductorQuantizer().set_global(config))</span>
+<span id="cb2-4"><a href="" aria-label="4"></a><span class="cf">for</span> images <span class="kw">in</span> calibration_data: prepared(images)               <span class="co"># measure value ranges</span></span>
+<span id="cb2-5"><a href="" aria-label="5"></a>model_int8 <span class="op">=</span> torch.<span class="bu">compile</span>(convert_pt2e(prepared))             <span class="co"># real INT8 kernels</span></span>
+<span id="cb2-6"><a href="" aria-label="6"></a></span>
+<span id="cb2-7"><a href="" aria-label="7"></a><span class="co"># ONNX Runtime: static quantisation, calibration images via a CalibrationDataReader</span></span>
+<span id="cb2-8"><a href="" aria-label="8"></a><span class="im">from</span> onnxruntime.quantization <span class="im">import</span> quantize_static</span>
+<span id="cb2-9"><a href="" aria-label="9"></a>quantize_static(<span class="st">"model.onnx"</span>, <span class="st">"model_int8.onnx"</span>, calibration_data)   <span class="co"># CNNs: static</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The most important step comes afterwards: <strong>re-measure</strong>. A quantised model can be just as good on average but considerably worse for a rare class or under difficult conditions. You therefore compare recall, precision or mAP before and after quantisation – per class and separately for different fields, as discussed in Chapter 6. The code examples show the state of the tools at the end of 2026; argument names change occasionally – when in doubt, the linked documentation applies.</p>
 <p><strong>Further learning</strong></p>
 <ul>
@@ -737,18 +770,45 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 </div>
 </section>
 <section id="sec-klein" class="slide level2 unterkapitel">
-<h2>11.3 Smaller models: pruning and distillation</h2>
-<p>Fewer weights, same knowledge</p>
+<h2>11.3 Smaller models</h2>
+<p>Thinning out, transferring knowledge, building small</p>
+</section>
+<section id="three-routes-to-smaller-models" class="slide level2">
+<h2>Three routes to smaller models</h2>
+
+<img data-src="kapitel11.en_files/figure-revealjs/cell-13-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><ul>
+<li><strong>Pruning</strong> and <strong>distillation</strong> shrink an existing, large model</li>
+<li>An <strong>efficient architecture</strong> is small before training even starts</li>
+<li>All three can be combined – and the result then <strong>quantised</strong> (11.2)</li>
+</ul>
+<div class="vertiefung">
+<p>Quantisation (11.2) makes every number smaller but does not change the number of weights and computation steps. This section covers the other direction: <strong>fewer weights and fewer computation steps</strong>. There are three fundamentally different routes.</p>
+<p><strong>Pruning</strong> (red) starts with a fully trained large model and removes afterwards what contributes little – individual weights or whole channels. Afterwards the network is briefly fine-tuned to compensate for the loss. <strong>Distillation</strong> (purple) uses the large model as a teacher: a separate small model is trained to imitate the teacher’s outputs; afterwards the teacher is no longer needed. <strong>Efficient architectures</strong> (green) take the direct route: you choose building blocks that need little compute from the outset, or simply a smaller variant of a model family, and train it quite normally.</p>
+<p>The routes do not exclude each other. A typical procedure in practice is the chain in the bottom row: choose an efficient architecture, train it with a large teacher, remove channels if necessary, then quantise – and re-measure after every step. The following slides show the three routes one after the other.</p>
+</div>
 </section>
 <section id="pruning-dropping-what-is-unimportant" class="slide level2">
 <h2>Pruning: dropping what is unimportant</h2>
-
-<img data-src="kapitel11.en_files/figure-revealjs/cell-13-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><ul>
+<div class="columns">
+<div class="column" style="width:45%;">
+<div id="98054f89" class="cell" data-execution_count="13">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="kapitel11.en_files/figure-revealjs/cell-14-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:55%;">
+<ul>
 <li><strong>Magnitude pruning</strong>: set the weights with the smallest absolute value to 0 – they contribute little to the result</li>
 <li>Then <strong>fine-tune</strong> so that the remaining weights compensate for the loss; often in several rounds</li>
+<li>Without fine-tuning, accuracy collapses much earlier (figure)</li>
 </ul>
+</div></div>
 <div class="vertiefung">
-<p>Trained networks are usually <strong>over-parameterised</strong>: many weights are very small and hardly contribute to the output. <strong>Pruning</strong> removes such weights. The simplest and very effective rule is <em>magnitude pruning</em>: set the fraction <span class="math inline">\(p\)</span> of the weights with the smallest absolute values to zero. Then train the network a little further so that the remaining weights compensate for the removed ones – often in several rounds with increasing <span class="math inline">\(p\)</span>.</p>
+<p>Trained networks are usually <strong>over-parameterised</strong>: many weights are very small and hardly contribute to the output. <strong>Pruning</strong> removes such weights. The simplest and very effective rule is <em>magnitude pruning</em>: set the fraction <span class="math inline">\(p\)</span> of the weights with the smallest absolute values to zero. Then train the network a little further so that the remaining weights compensate for the removed ones – often in several rounds with increasing <span class="math inline">\(p\)</span>. The curves in the figure are schematic; how much can be removed depends strongly on the model.</p>
 <p><span class="citation" data-cites="han2016deepcompression">Han et al. (<a href="#/references" role="doc-biblioref" onclick="">2016</a>)</span> were able to reduce the number of connections of large image classification networks to one ninth to one thirteenth; combined with quantisation, AlexNet for example shrank from 240 MB to 6.9 MB without loss of accuracy. The <em>lottery ticket hypothesis</em> of <span class="citation" data-cites="frankle2019lottery">Frankle and Carbin (<a href="#/references" role="doc-biblioref" onclick="">2019</a>)</span> offers an intuitive explanation: large networks contain small subnetworks that – correctly initialised – would learn just as well on their own; pruning finds such “winning tickets”.</p>
 <p><strong>Further learning</strong></p>
 <ul>
@@ -760,18 +820,17 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 </section>
 <section id="unstructured-or-structured" class="slide level2">
 <h2>Unstructured or structured?</h2>
-<div class="columns">
-<div class="column" style="width:45%;">
-<div id="92bdfb3b" class="cell" data-execution_count="13">
+<div class="fig-h300">
+<div id="e0a3a019" class="cell" data-execution_count="14">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="kapitel11.en_files/figure-revealjs/cell-14-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+<p><img data-src="kapitel11.en_files/figure-revealjs/cell-15-output-1.svg" class="quarto-figure quarto-figure-center"></p>
 </figure>
 </div>
 </div>
 </div>
-</div><div class="column" style="width:55%;">
+</div>
 <table class="table-striped caption-top">
 <colgroup>
 <col style="width: 33%">
@@ -792,7 +851,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <td>neurons, channels, filters</td>
 </tr>
 <tr class="even">
-<td>sparsity</td>
+<td>sparsity (share of zeros)</td>
 <td>very high possible</td>
 <td>lower</td>
 </tr>
@@ -804,10 +863,9 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 </tbody>
 </table>
 <p><strong>2:4 sparsity</strong>: 2 of every 4 weights are zero – NVIDIA GPUs from Ampere on (including Jetson Orin) compute this directly faster</p>
-</div></div>
 <div class="vertiefung">
-<p>In <strong>unstructured</strong> pruning, single weights anywhere in the matrix are set to zero. Often 80–90 % of the weights can be removed this way. The problem: the matrix keeps its shape, and ordinary arithmetic units simply multiply the zeros as well – the model becomes compressible but not automatically faster. In <strong>structured</strong> pruning you remove whole neurons, channels or filters. The matrices really become smaller and the model runs faster on any hardware – but fewer parameters can be removed before accuracy suffers.</p>
-<p>A middle way is <strong>semi-structured 2:4 sparsity</strong>: in every block of four weights exactly two are zero. NVIDIA GPUs from the Ampere generation on, including the Jetson Orin modules, can accelerate such matrices directly. This is also where the “sparse” TOPS figures in data sheets come from (11.5). The curves on the left are schematic; how much can be removed depends strongly on the model. A meta-study by <span class="citation" data-cites="blalock2020pruning">Blalock et al. (<a href="#/references" role="doc-biblioref" onclick="">2020</a>)</span> also shows that results of different pruning methods are hard to compare – and that a smaller, well-trained model from the start is often an equally good choice.</p>
+<p>The figure shows both variants on a small network. In <strong>unstructured</strong> pruning, single weights anywhere in the matrix are set to zero. Often 80–90 % of the weights can be removed this way. The problem: the matrix keeps its shape, and ordinary arithmetic units simply multiply the zeros as well – the model becomes compressible but not automatically faster. In <strong>structured</strong> pruning you remove whole neurons, channels or filters. The matrices really become smaller and the model runs faster on any hardware – but fewer parameters can be removed before accuracy suffers.</p>
+<p>A middle way is <strong>semi-structured 2:4 sparsity</strong>: in every block of four weights exactly two are zero. NVIDIA GPUs from the Ampere generation on, including the Jetson Orin modules, can accelerate such matrices directly. This is also where the “sparse” TOPS figures in data sheets come from (11.5). A meta-study by <span class="citation" data-cites="blalock2020pruning">Blalock et al. (<a href="#/references" role="doc-biblioref" onclick="">2020</a>)</span> also shows that results of different pruning methods are hard to compare – and that a smaller, well-trained model from the start is often an equally good choice.</p>
 <p><strong>Further learning</strong></p>
 <ul>
 <li>📖 <a href="https://arxiv.org/abs/2003.03033">Blalock et al.: “What is the State of Neural Network Pruning?” (MLSys 2020)</a> – a critical review</li>
@@ -815,24 +873,58 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 </ul>
 </div>
 </section>
-<section id="knowledge-distillation" class="slide level2">
-<h2>Knowledge distillation</h2>
-<div class="fig-h260">
-<div id="b8cd8681" class="cell" data-execution_count="14">
-<div class="cell-output cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="kapitel11.en_files/figure-revealjs/cell-15-output-1.svg" class="quarto-figure quarto-figure-center"></p>
-</figure>
-</div>
-</div>
-</div>
-</div>
-<p><span class="math display">\[\mathcal{L} = \alpha\,\mathcal{L}_{\text{CE}}\big(y,\ p_\mathrm{s}\big) + (1-\alpha)\,T^2\,\mathrm{KL}\big(p_\mathrm{t}^{(T)}\,\|\,p_\mathrm{s}^{(T)}\big)\]</span></p>
-<p>The <strong>student</strong> learns not only “weed A” but also: “looks a bit like weed B, not at all like soil”</p>
+<section id="knowledge-distillation-the-idea" class="slide level2">
+<h2>Knowledge distillation: the idea</h2>
+
+<img data-src="kapitel11.en_files/figure-revealjs/cell-16-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><ul>
+<li><strong>Teacher:</strong> large, accurate network – already trained, stays <strong>frozen</strong></li>
+<li><strong>Student:</strong> small, fast network – learns from the <strong>label</strong> and from the <strong>teacher</strong></li>
+<li>The teacher’s output reveals more than the label: “looks a bit like weed B, not at all like soil”</li>
+</ul>
 <div class="vertiefung">
-<p>In <strong>knowledge distillation</strong> <span class="citation" data-cites="hinton2015distilling">(<a href="#/references" role="doc-biblioref" onclick="">Hinton et al. 2015</a>)</span> a small network (student) is trained not only with the correct labels but also with the outputs of a large, accurate network (teacher). The teacher’s outputs contain more information than the hard label: they reveal which wrong classes look similar. To make this information visible, the softmax output is “softened” with a <strong>temperature</strong> <span class="math inline">\(T &gt; 1\)</span>: <span class="math inline">\(p_i = \exp(z_i/T) / \sum_j \exp(z_j/T)\)</span>. In the figure, at <span class="math inline">\(T = 1\)</span> almost everything is concentrated on “weed A”; at <span class="math inline">\(T = 4\)</span> the similarities to the other classes become visible.</p>
-<p>The loss combines the normal cross-entropy with the true label <span class="math inline">\(y\)</span> and the divergence (Kullback–Leibler) between the soft outputs of teacher <span class="math inline">\(p_\mathrm{t}\)</span> and student <span class="math inline">\(p_\mathrm{s}\)</span>; the factor <span class="math inline">\(T^2\)</span> compensates for the smaller gradients at high temperature. The result: a distilled student is usually more accurate than the same small network trained with labels only. Distillation is also why many large language models come with small “distilled” variants.</p>
+<p>In <strong>knowledge distillation</strong> <span class="citation" data-cites="hinton2015distilling">(<a href="#/references" role="doc-biblioref" onclick="">Hinton et al. 2015</a>)</span> a small network (student) is trained not only with the correct labels but also with the outputs of a large, accurate network (teacher). The figure shows the procedure; the colours also apply to the formula on the next slide: <strong>purple</strong> is everything that comes from the teacher, <strong>green</strong> everything from the student, <strong>blue</strong> the true label.</p>
+<p>The same image goes through both networks. The teacher is already trained and is not changed – it only provides its output, a probability for each class. The student also provides a probability for each class. The loss compares the student’s output with two things: with the true label (“does the student have the right class?”) and with the teacher’s output (“does the student distribute its probabilities like the teacher?”). In the backward pass only the student’s weights are updated.</p>
+<p>Why does the teacher help if there are labels? A label only says “weed A” – all other classes are equally wrong. The teacher’s output additionally says that weed B looks quite similar to this image, maize less so and soil not at all. The large teacher has learned these similarities – Hinton calls them <em>dark knowledge</em> – from many images; the small student gets them for free and learns more from the same data. A distilled student is therefore usually more accurate than the same small network trained with labels only. Distillation is also why many large language models come with small “distilled” variants.</p>
+</div>
+</section>
+<section id="the-distillation-loss" class="slide level2">
+<h2>The distillation loss</h2>
+
+<img data-src="kapitel11.en_files/figure-revealjs/cell-17-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><p><span class="math display">\[\mathcal{L} \;=\; {\color{#E67E22}\alpha}\;\underbrace{\mathrm{CE}\big({\color{#2F6FDF}y},\;{\color{#1f9d6b}p_\mathrm{s}}\big)}_{\text{learn from the label}} \;+\; {\color{#E67E22}(1-\alpha)\,T^2}\;\underbrace{\mathrm{KL}\big({\color{#8E44AD}p_\mathrm{t}^{(T)}}\;\big\|\;{\color{#1f9d6b}p_\mathrm{s}^{(T)}}\big)}_{\text{imitate the teacher}}\]</span></p>
+<table class="spick caption-top">
+<colgroup>
+<col style="width: 7%">
+<col style="width: 42%">
+<col style="width: 7%">
+<col style="width: 42%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\({\color{#2F6FDF}y}\)</span></td>
+<td style="text-align: left;">true label (a 1, otherwise 0)</td>
+<td style="text-align: left;"><span class="math inline">\({\color{#E67E22}T}\)</span></td>
+<td style="text-align: left;">temperature, e.g.&nbsp;4: makes the outputs softer</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\({\color{#1f9d6b}p_\mathrm{s}}\)</span></td>
+<td style="text-align: left;">student’s output (<span class="math inline">\({\color{#1f9d6b}p_\mathrm{s}^{(T)}}\)</span>: with temperature)</td>
+<td style="text-align: left;"><span class="math inline">\({\color{#E67E22}\alpha}\)</span></td>
+<td style="text-align: left;">weighting of the two parts, e.g.&nbsp;0.5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\({\color{#8E44AD}p_\mathrm{t}^{(T)}}\)</span></td>
+<td style="text-align: left;">teacher’s output with temperature</td>
+<td style="text-align: left;">CE / KL</td>
+<td style="text-align: left;">cross-entropy / Kullback–Leibler divergence</td>
+</tr>
+</tbody>
+</table>
+<div class="vertiefung">
+<p>The formula consists of two parts, marked with the colours of the previous slide.</p>
+<p><strong>First part – learn from the label.</strong> <span class="math inline">\(\mathrm{CE}(y, p_\mathrm{s})\)</span> is the normal cross-entropy from chapter 7: it compares the student’s output with the true label <span class="math inline">\(y\)</span>, which has a 1 only for the correct class. In the example the student (at normal temperature) gives “weed A” a probability of 0.87; the cross-entropy is then <span class="math inline">\(-\ln 0.87 \approx 0.14\)</span>. This part alone would be completely ordinary training.</p>
+<p><strong>The temperature.</strong> To make the similarities in the teacher’s output visible, the softmax is “softened” with a temperature <span class="math inline">\(T &gt; 1\)</span>: <span class="math inline">\(p_i = \exp(z_i/T) / \sum_j \exp(z_j/T)\)</span>, where <span class="math inline">\(z_i\)</span> are the network’s outputs before the softmax. The figure shows the effect: at <span class="math inline">\(T = 1\)</span>, 0.85 goes to weed A and almost nothing to the other classes. At <span class="math inline">\(T = 4\)</span> the distribution becomes flatter – 0.48 / 0.31 / 0.14 / 0.07 – and you can see that weed B is similar and soil is not. The order of the classes stays the same; only the differences become smaller.</p>
+<p><strong>Second part – imitate the teacher.</strong> <span class="math inline">\(\mathrm{KL}(p_\mathrm{t}^{(T)} \| p_\mathrm{s}^{(T)}) = \sum_i p_{\mathrm{t},i}^{(T)} \ln \big(p_{\mathrm{t},i}^{(T)} / p_{\mathrm{s},i}^{(T)}\big)\)</span> measures how much the student’s soft output deviates from the teacher’s soft output; it is 0 when both are equal. In the example it compares 0.48 / 0.31 / 0.14 / 0.07 (teacher) with 0.42 / 0.23 / 0.20 / 0.15 (student) and gives about 0.05. The student is thus penalised for giving weed B too little and soil too much probability – even though it already recognises the right class.</p>
+<p><strong>The weights.</strong> <span class="math inline">\(\alpha\)</span> determines how much the two parts count; typical values are around 0.1 to 0.5. The factor <span class="math inline">\(T^2\)</span> compensates for the fact that the gradients of the second part become smaller by about <span class="math inline">\(1/T^2\)</span> at high temperature – without it the teacher would have hardly any influence at large <span class="math inline">\(T\)</span> <span class="citation" data-cites="hinton2015distilling">(<a href="#/references" role="doc-biblioref" onclick="">Hinton et al. 2015</a>)</span>.</p>
 <p><strong>Further learning</strong></p>
 <ul>
 <li>📖 <a href="https://arxiv.org/abs/1503.02531">Hinton, Vinyals &amp; Dean: “Distilling the Knowledge in a Neural Network” (2015)</a> – the original paper, short and readable</li>
@@ -840,52 +932,52 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 </ul>
 </div>
 </section>
-<section id="efficient-from-the-start" class="slide level2">
-<h2>Efficient from the start</h2>
-<div class="columns">
-<div class="column" style="width:55%;">
-<p><strong>Depthwise separable convolution</strong> (MobileNet)</p>
-<ul>
-<li>instead of a full <span class="math inline">\(k \times k\)</span> convolution over all channels:
-<ol type="1">
-<li>one <span class="math inline">\(k \times k\)</span> convolution per channel</li>
-<li>then a <span class="math inline">\(1 \times 1\)</span> convolution to mix the channels</li>
-</ol></li>
-<li>relative compute: <span class="math inline">\(\dfrac{1}{N} + \dfrac{1}{k^2}\)</span></li>
-<li><span class="math inline">\(k = 3,\ N = 256\)</span>: <span class="math inline">\(\approx 0.115\)</span> → about <strong>9× less</strong> compute</li>
+<section id="building-small-depthwise-separable-convolution" class="slide level2">
+<h2>Building small: depthwise separable convolution</h2>
+
+<img data-src="kapitel11.en_files/figure-revealjs/cell-18-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><ul>
+<li>Standard convolution: every filter sees <strong>all</strong> channels at once</li>
+<li>Separated: <strong>1.</strong> spatially per channel, <strong>2.</strong> mix channels with <span class="math inline">\(1 \times 1\)</span> – usually only slightly less accurate, <strong>~9× less compute</strong></li>
+<li>Basic building block of MobileNet and many models for edge devices</li>
 </ul>
-</div><div class="column" style="width:45%;">
-<p><strong>Model families in sizes</strong></p>
-<table class="table-striped caption-top">
-<thead>
-<tr class="header">
-<th>YOLO variant</th>
-<th>Use</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><strong>n</strong> (nano)</td>
-<td>Jetson, NPU, CPU</td>
-</tr>
-<tr class="even">
-<td><strong>s / m</strong></td>
-<td>Jetson Orin, industrial PC</td>
-</tr>
-<tr class="odd">
-<td><strong>l / x</strong></td>
-<td>server GPU</td>
-</tr>
-</tbody>
-</table>
-<p>Test the <strong>smallest variant</strong> first that meets the recall requirement</p>
-</div></div>
 <div class="vertiefung">
-<p>Instead of shrinking a large model afterwards, you can choose an <strong>efficient architecture</strong> from the start. MobileNets <span class="citation" data-cites="howard2017mobilenets">(<a href="#/references" role="doc-biblioref" onclick="">Howard et al. 2017</a>)</span> replace the normal convolution with a <em>depthwise separable convolution</em>: first each input channel is convolved separately with a small filter, then a <span class="math inline">\(1 \times 1\)</span> convolution mixes the channels. With filter size <span class="math inline">\(k\)</span> and <span class="math inline">\(N\)</span> output channels the compute drops to the fraction <span class="math inline">\(1/N + 1/k^2\)</span> – for <span class="math inline">\(3 \times 3\)</span> filters to about one eighth to one ninth, with only a small loss of accuracy. Convolutions themselves are covered in Chapter 8.</p>
-<p>Many current model families come in several sizes; for YOLO, for example, from <em>n</em> (nano) to <em>x</em> (extra large). The sizes differ by a multiple in parameters and compute time, but often only by a few percentage points in accuracy. For embedded systems, the most important optimisation is therefore often quite unspectacular: choose the smallest variant that still meets the requirement – and then quantise it.</p>
+<p>An efficient building block found in many models for edge devices is the <strong>depthwise separable convolution</strong> from MobileNet <span class="citation" data-cites="howard2017mobilenets">(<a href="#/references" role="doc-biblioref" onclick="">Howard et al. 2017</a>)</span>. Convolutions themselves are covered in chapter 8.</p>
+<p><strong>Top – standard convolution.</strong> A convolutional layer with <span class="math inline">\(M = 256\)</span> input and <span class="math inline">\(N = 256\)</span> output channels has 256 filters. Each filter is <span class="math inline">\(3 \times 3\)</span> in size and reaches through <strong>all</strong> 256 input channels; it thus detects a spatial pattern and a combination of channels at the same time. For every output pixel this costs <span class="math inline">\(k^2 \cdot M \cdot N = 9 \cdot 256 \cdot 256 = 589{,}824\)</span> multiplications.</p>
+<p><strong>Bottom – separated into two steps.</strong> The idea: spatial pattern and channel combination are learned one after the other. In the first step (<em>depthwise</em>) each input channel gets its own <span class="math inline">\(3 \times 3\)</span> filter that sees only this one channel – 256 small filters, <span class="math inline">\(9 \cdot 256 = 2{,}304\)</span> multiplications per pixel. In the second step (<em>pointwise</em>) 256 filters of size <span class="math inline">\(1 \times 1 \times 256\)</span> mix the channels without looking spatially – <span class="math inline">\(256 \cdot 256 = 65{,}536\)</span> multiplications. Together that is <span class="math inline">\(67{,}840\)</span> instead of <span class="math inline">\(589{,}824\)</span>, i.e.&nbsp;about 8.7 times fewer. In general the cost drops to the fraction <span class="math inline">\(1/N + 1/k^2\)</span> of the standard convolution.</p>
+<p>The separated convolution cannot represent everything a full convolution can – in practice, however, it costs only little accuracy, and because it is so much cheaper you can build a deeper or wider network for the same compute. It differs from pruning and distillation in that nothing is shrunk afterwards: the network is built this way from the start.</p>
+</div>
+</section>
+<section id="building-small-choosing-the-model-size" class="slide level2">
+<h2>Building small: choosing the model size</h2>
+<div class="columns">
+<div class="column" style="width:58%;">
+<div id="caf94f9d" class="cell" data-execution_count="18">
+<div class="cell-output cell-output-display">
+<div>
+<figure>
+<p><img data-src="kapitel11.en_files/figure-revealjs/cell-19-output-1.svg"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:42%;">
+<ul>
+<li>Model families come in <strong>sizes</strong>: YOLO from <strong>n</strong> (nano) to <strong>x</strong></li>
+<li>from n to x: <strong>30× more compute</strong>, but only <strong>+15 mAP points</strong></li>
+<li>n: Jetson, NPU, CPU · s/m: Jetson Orin, industrial PC · l/x: server GPU</li>
+</ul>
+<p>➜ Choose the <strong>smallest variant</strong> that meets the <strong>recall</strong> requirement – then quantise</p>
+</div></div>
+<div class="quelle">
+<p>Manufacturer data YOLO11, COCO, 640 px <a href="https://docs.ultralytics.com/models/yolo11/">Ultralytics</a></p>
+</div>
+<div class="vertiefung">
+<p>The simplest route to a small model: take a small one from the start. Many current model families come in several sizes that differ only in width and depth; for YOLO from <em>n</em> (nano) to <em>x</em> (extra large). The figure shows the manufacturer data for YOLO11 on the COCO dataset: from n to x the compute rises from 6.5 to 195 billion operations per image – thirtyfold – and the parameters from 2.6 to 57 million. Accuracy (mAP) only rises from 39.5 to 54.7. The curve flattens clearly to the right: every further point of accuracy becomes more expensive.</p>
+<p>For embedded systems the most important optimisation is therefore often quite unspectacular: choose the smallest variant that still meets the requirement – for example a minimum recall for weeds within the time budget of the spray nozzle – and then quantise it. COCO figures are only a guide; whether <em>n</em> is enough for your own task is shown only by training on your own data. For a narrowly defined task such as “crop or weed”, the differences between the sizes are often considerably smaller than for the 80 classes of COCO.</p>
 <p><strong>Further learning</strong></p>
 <ul>
 <li>📖 <a href="https://arxiv.org/abs/1704.04861">Howard et al.: “MobileNets” (2017)</a> – section 3.1 derives the compute cost</li>
+<li>🌐 <a href="https://docs.ultralytics.com/models/yolo11/">Ultralytics: YOLO11</a> – sizes and performance data</li>
 <li>🌐 <a href="https://efficientml.ai">MIT 6.5940, lecture “Efficient Neural Architectures”</a></li>
 </ul>
 </div>
@@ -897,9 +989,9 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="from-pytorch-model-to-inference-engine" class="slide level2">
 <h2>From PyTorch model to inference engine</h2>
 
-<img data-src="kapitel11.en_files/figure-revealjs/cell-16-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><ul>
+<img data-src="kapitel11.en_files/figure-revealjs/cell-20-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><ul>
 <li><strong>ONNX</strong> (Open Neural Network Exchange): open exchange format – one model, many target platforms</li>
-<li>The <strong>runtime</strong> optimises the model for exactly one piece of hardware: precision, memory, kernels</li>
+<li>The <strong>runtime</strong> optimises the model for exactly one piece of hardware: precision, memory, compute routines (<em>kernels</em>)</li>
 </ul>
 <div class="vertiefung">
 <p>Training is usually done in PyTorch or TensorFlow. These frameworks are flexible but not ideal for deployment on a small computer: they carry a lot of baggage and do not use the hardware optimally. You therefore <strong>export</strong> the trained model – often to the open <strong>ONNX</strong> format, which describes the computation graph and the weights independently of the framework.</p>
@@ -914,11 +1006,11 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="what-the-compiler-optimises" class="slide level2">
 <h2>What the compiler optimises</h2>
 <div class="fig-h260">
-<div id="e71a5cfe" class="cell" data-execution_count="16">
+<div id="fadf565b" class="cell" data-execution_count="20">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="kapitel11.en_files/figure-revealjs/cell-17-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+<p><img data-src="kapitel11.en_files/figure-revealjs/cell-21-output-1.svg" class="quarto-figure quarto-figure-center"></p>
 </figure>
 </div>
 </div>
@@ -941,17 +1033,18 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 </section>
 <section id="example-export-to-onnx-and-tensorrt" class="slide level2">
 <h2>Example: export to ONNX and TensorRT</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="" aria-label="1"></a><span class="im">import</span> torch</span>
-<span id="cb2-2"><a href="" aria-label="2"></a>model.<span class="bu">eval</span>()</span>
-<span id="cb2-3"><a href="" aria-label="3"></a>example <span class="op">=</span> (torch.randn(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">640</span>, <span class="dv">640</span>),)</span>
-<span id="cb2-4"><a href="" aria-label="4"></a>torch.onnx.export(model, example, <span class="st">"model.onnx"</span>, dynamo<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="" aria-label="1"></a><span class="co"># on the target device (e.g. Jetson): build the engine and benchmark it</span></span>
-<span id="cb3-2"><a href="" aria-label="2"></a><span class="ex">trtexec</span> <span class="at">--onnx</span><span class="op">=</span>model.onnx <span class="at">--fp16</span> <span class="at">--saveEngine</span><span class="op">=</span>model_fp16.engine</span>
-<span id="cb3-3"><a href="" aria-label="3"></a><span class="co"># INT8 only with calibration data (--calib=…) – otherwise the results are wrong</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="" aria-label="1"></a><span class="im">import</span> torch</span>
+<span id="cb3-2"><a href="" aria-label="2"></a>model.<span class="bu">eval</span>()</span>
+<span id="cb3-3"><a href="" aria-label="3"></a>example <span class="op">=</span> (torch.randn(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">640</span>, <span class="dv">640</span>),)</span>
+<span id="cb3-4"><a href="" aria-label="4"></a>torch.onnx.export(model, example, <span class="st">"model.onnx"</span>, dynamo<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="" aria-label="1"></a><span class="co"># on the target device (e.g. Jetson): build the engine and benchmark it</span></span>
+<span id="cb4-2"><a href="" aria-label="2"></a><span class="ex">trtexec</span> <span class="at">--onnx</span><span class="op">=</span>model.onnx <span class="at">--fp16</span> <span class="at">--saveEngine</span><span class="op">=</span>model_fp16.engine</span>
+<span id="cb4-3"><a href="" aria-label="3"></a><span class="co"># INT8 only with calibration data (--calib=…) – otherwise the results are wrong</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li><strong>Compare outputs</strong> of the PyTorch and ONNX/TensorRT models on <strong>the same images</strong></li>
 <li>An engine is tied to <strong>device and TensorRT version</strong> → build it on the target hardware</li>
 </ul>
+<p>🛠 Hands-on: <a href="../tutorials/onnxruntime/onnxruntime.en.html">onnxruntime tutorial</a> – run the exported model, check outputs, measure latency</p>
 <div class="vertiefung">
 <p><code>torch.onnx.export</code> traces a run of the model with an example input and writes the computation graph as an ONNX file; with <code>dynamo=True</code> the more modern exporter based on <code>torch.export</code> is used. The <code>trtexec</code> tool is part of TensorRT: it reads the ONNX model, builds an optimised engine in the desired precision and measures latency and throughput right away. For INT8, <code>trtexec</code> needs a calibration file; without it, according to its documentation, it sets random ranges and the accuracy will be wrong.</p>
 <p>Every export should be followed by a <strong>comparison test</strong>: feed the same images into the original and the exported model and compare the outputs. Small deviations due to FP16 are normal; larger ones point to unsupported operations, wrong pre-processing (e.g.&nbsp;RGB instead of BGR, different normalisation) or calibration problems – a common mistake in practice.</p>
@@ -959,6 +1052,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <ul>
 <li>🌐 <a href="https://docs.pytorch.org/tutorials/beginner/onnx/export_simple_model_to_onnx_tutorial.html">PyTorch: “Export a PyTorch model to ONNX”</a></li>
 <li>🌐 <a href="https://docs.nvidia.com/deeplearning/tensorrt/10.x.x/reference/command-line-programs.html">NVIDIA TensorRT: trtexec</a></li>
+<li>🛠 <a href="../tutorials/onnxruntime/onnxruntime.en.html">onnxruntime tutorial</a> – run an ONNX model without PyTorch, pre-processing, measuring latency properly; step 7 shows the export from PyTorch and Ultralytics</li>
 </ul>
 </div>
 </section>
@@ -1029,11 +1123,11 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <h2>Compute units compared</h2>
 <div class="columns">
 <div class="column" style="width:45%;">
-<div id="c120d141" class="cell" data-execution_count="17">
+<div id="d1a7961f" class="cell" data-execution_count="21">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="kapitel11.en_files/figure-revealjs/cell-18-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+<p><img data-src="kapitel11.en_files/figure-revealjs/cell-22-output-1.svg" class="quarto-figure quarto-figure-center"></p>
 </figure>
 </div>
 </div>
@@ -1100,6 +1194,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 </tr>
 </tbody>
 </table>
+<p><span style="font-size: .75em; color: #555;">TOPS = <span class="math inline">\(10^{12}\)</span> operations per second, a vendor peak value – the next slide shows how to read it</span></p>
 <p><strong>Also important on the machine:</strong> temperature range, dust and moisture (IP rating), vibration, power supply from the 12/24 V on-board network, availability over years</p>
 <div class="vertiefung">
 <p>On agricultural machines and robots you mainly find three classes of AI computers today. <strong>Industrial PCs with a GPU</strong> offer a lot of performance but need correspondingly more energy and cooling. <strong>Embedded modules</strong> such as the NVIDIA Jetson family combine an ARM CPU and a GPU on one module; NVIDIA specifies the Jetson Orin Nano Super Developer Kit with up to 67 TOPS at configurable power modes from 7 to 25 W <span class="citation" data-cites="nvidia2024orinnano">(<a href="#/references" role="doc-biblioref" onclick="">NVIDIA 2024</a>)</span>. <strong>NPU add-on cards</strong> such as the Hailo-8 on the Raspberry Pi AI HAT+ (26 TOPS, <span class="citation" data-cites="raspberrypi2024aihat">Raspberry Pi Ltd (<a href="#/references" role="doc-biblioref" onclick="">2024</a>)</span>) are very frugal but require the vendor’s compiler. For simple tasks such as sensor evaluation or keyword spotting, even microcontrollers are sufficient (<em>TinyML</em>).</p>
@@ -1123,11 +1218,11 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 </ul>
 </div><div class="column" style="width:50%;">
 <div class="fig-h300">
-<div id="72c09198" class="cell" data-execution_count="18">
+<div id="b75f3f93" class="cell" data-execution_count="22">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="kapitel11.en_files/figure-revealjs/cell-19-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+<p><img data-src="kapitel11.en_files/figure-revealjs/cell-23-output-1.svg" class="quarto-figure quarto-figure-center"></p>
 </figure>
 </div>
 </div>
@@ -1152,31 +1247,31 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <h2>Measuring latency correctly</h2>
 <div class="columns">
 <div class="column" style="width:52%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="" aria-label="1"></a><span class="im">import</span> time, numpy <span class="im">as</span> np, torch</span>
-<span id="cb4-2"><a href="" aria-label="2"></a>x <span class="op">=</span> torch.randn(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">640</span>, <span class="dv">640</span>, device<span class="op">=</span><span class="st">"cuda"</span>)</span>
-<span id="cb4-3"><a href="" aria-label="3"></a><span class="cf">with</span> torch.inference_mode():</span>
-<span id="cb4-4"><a href="" aria-label="4"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">20</span>):      <span class="co"># warm-up</span></span>
-<span id="cb4-5"><a href="" aria-label="5"></a>        model(x)</span>
-<span id="cb4-6"><a href="" aria-label="6"></a>    torch.cuda.synchronize()</span>
-<span id="cb4-7"><a href="" aria-label="7"></a>    t <span class="op">=</span> []</span>
-<span id="cb4-8"><a href="" aria-label="8"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">300</span>):</span>
-<span id="cb4-9"><a href="" aria-label="9"></a>        t0 <span class="op">=</span> time.perf_counter()</span>
-<span id="cb4-10"><a href="" aria-label="10"></a>        model(x)</span>
-<span id="cb4-11"><a href="" aria-label="11"></a>        torch.cuda.synchronize()  <span class="co"># wait!</span></span>
-<span id="cb4-12"><a href="" aria-label="12"></a>        t.append(time.perf_counter() <span class="op">-</span> t0)</span>
-<span id="cb4-13"><a href="" aria-label="13"></a><span class="bu">print</span>(np.percentile(<span class="dv">1000</span> <span class="op">*</span> np.array(t), [<span class="dv">50</span>, <span class="dv">95</span>, <span class="dv">99</span>]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="" aria-label="1"></a><span class="im">import</span> time, numpy <span class="im">as</span> np, torch</span>
+<span id="cb5-2"><a href="" aria-label="2"></a>x <span class="op">=</span> torch.randn(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">640</span>, <span class="dv">640</span>, device<span class="op">=</span><span class="st">"cuda"</span>)</span>
+<span id="cb5-3"><a href="" aria-label="3"></a><span class="cf">with</span> torch.inference_mode():</span>
+<span id="cb5-4"><a href="" aria-label="4"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">20</span>):      <span class="co"># warm-up</span></span>
+<span id="cb5-5"><a href="" aria-label="5"></a>        model(x)</span>
+<span id="cb5-6"><a href="" aria-label="6"></a>    torch.cuda.synchronize()</span>
+<span id="cb5-7"><a href="" aria-label="7"></a>    t <span class="op">=</span> []</span>
+<span id="cb5-8"><a href="" aria-label="8"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">300</span>):</span>
+<span id="cb5-9"><a href="" aria-label="9"></a>        t0 <span class="op">=</span> time.perf_counter()</span>
+<span id="cb5-10"><a href="" aria-label="10"></a>        model(x)</span>
+<span id="cb5-11"><a href="" aria-label="11"></a>        torch.cuda.synchronize()  <span class="co"># wait!</span></span>
+<span id="cb5-12"><a href="" aria-label="12"></a>        t.append(time.perf_counter() <span class="op">-</span> t0)</span>
+<span id="cb5-13"><a href="" aria-label="13"></a><span class="bu">print</span>(np.percentile(<span class="dv">1000</span> <span class="op">*</span> np.array(t), [<span class="dv">50</span>, <span class="dv">95</span>, <span class="dv">99</span>]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>Do not measure the <strong>warm-up</strong> · the GPU works asynchronously → <strong>synchronise</strong></li>
-<li><strong>Percentiles</strong> instead of the mean: p99 counts for real time</li>
-<li><strong>End-to-end</strong>: include camera, pre-processing, NMS</li>
+<li><strong>Percentiles</strong> instead of the mean: p99 = 99 % of the runs are faster</li>
+<li><strong>End-to-end</strong>: include camera, pre- and post-processing</li>
 </ul>
 </div><div class="column" style="width:48%;">
 <div class="fig-h300">
-<div id="e3bf9168" class="cell" data-execution_count="19">
+<div id="ac62da2f" class="cell" data-execution_count="23">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="kapitel11.en_files/figure-revealjs/cell-20-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+<p><img data-src="kapitel11.en_files/figure-revealjs/cell-24-output-1.svg" class="quarto-figure quarto-figure-center"></p>
 </figure>
 </div>
 </div>
@@ -1185,7 +1280,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 </div></div>
 <div class="vertiefung">
 <p>Timing measurements are full of pitfalls. The <strong>first runs</strong> are almost always much slower: memory is allocated, kernels are loaded or compiled. This warm-up phase must not enter the statistics. GPUs work <strong>asynchronously</strong> – a function call in Python returns before the GPU is finished. Without <code>torch.cuda.synchronize()</code> you only measure how fast the jobs were submitted.</p>
-<p>For real-time systems what matters is not the mean but the <strong>rare slow runs</strong>: if 1 % of the images take 50 ms instead of 20 ms, at 10 images per second a valve switches too late roughly every ten seconds. You therefore report percentiles such as p50 (median), p95 and p99. And finally, the <strong>end-to-end time</strong> counts: image capture, transfer, converting and resizing the image, and post-processing (e.g.&nbsp;non-maximum suppression in object detection) often take as long as the network itself. The figure shows simulated values.</p>
+<p>For real-time systems what matters is not the mean but the <strong>rare slow runs</strong>: if 1 % of the images take 50 ms instead of 20 ms, at 10 images per second a valve switches too late roughly every ten seconds. You therefore report percentiles such as p50 (median), p95 and p99. And finally, the <strong>end-to-end time</strong> counts: image capture, transfer, converting and resizing the image, and post-processing (e.g.&nbsp;non-maximum suppression in object detection) often take as long as the network itself. Also measure under operating conditions: an on-board computer that heats up in summer throttles its performance, and modules such as the Jetson have selectable power modes – the latency after one minute on the desk says little about continuous operation. The figure shows simulated values.</p>
 <p><strong>Further learning</strong></p>
 <ul>
 <li>🌐 <a href="https://docs.nvidia.com/deeplearning/tensorrt/10.x.x/reference/command-line-programs.html">NVIDIA TensorRT: trtexec – performance metrics</a> – explains latency, throughput, H2D/D2H times</li>
@@ -1197,11 +1292,11 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <h2>Latency or throughput?</h2>
 <div class="columns">
 <div class="column" style="width:50%;">
-<div id="0a0f29ea" class="cell" data-execution_count="20">
+<div id="17070b9f" class="cell" data-execution_count="24">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="kapitel11.en_files/figure-revealjs/cell-21-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+<p><img data-src="kapitel11.en_files/figure-revealjs/cell-25-output-1.svg" class="quarto-figure quarto-figure-center"></p>
 </figure>
 </div>
 </div>
@@ -1227,11 +1322,11 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <h2>Accuracy versus speed</h2>
 <div class="columns">
 <div class="column" style="width:58%;">
-<div id="a1c77e18" class="cell" data-execution_count="21">
+<div id="13c92f14" class="cell" data-execution_count="25">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="kapitel11.en_files/figure-revealjs/cell-22-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+<p><img data-src="kapitel11.en_files/figure-revealjs/cell-26-output-1.svg" class="quarto-figure quarto-figure-center"></p>
 </figure>
 </div>
 </div>
@@ -1255,9 +1350,9 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="procedure-in-practice" class="slide level2">
 <h2>Procedure in practice</h2>
 <ol type="1">
-<li><strong>Define requirements</strong>: time budget (p99), hardware, energy, target metric (e.g.&nbsp;weed recall ≥ 0.95)</li>
-<li><strong>Measure the baseline model</strong>: metric on validation data, end-to-end latency <strong>on the target device</strong></li>
-<li>Check a <strong>smaller model variant</strong></li>
+<li><strong>Define requirements</strong>: time budget (p99), hardware, energy, target metric (e.g.&nbsp;weed recall ≥ 0.90), behaviour on a <strong>missed deadline</strong></li>
+<li><strong>Measure the baseline model</strong>: metric on validation data, end-to-end latency <strong>on the target device</strong>, warmed up</li>
+<li>Check a <strong>smaller model variant</strong> or <strong>image resolution</strong></li>
 <li>Export to the <strong>runtime</strong> with FP16</li>
 <li><strong>INT8 PTQ</strong> with representative calibration images</li>
 <li><strong>Re-measure</strong> – per class, per field, under difficult conditions</li>
@@ -1265,7 +1360,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <li><strong>Test in the field</strong> – and document version, settings and measurements</li>
 </ol>
 <div class="vertiefung">
-<p>This order goes from “little effort, often a large effect” to “much effort, targeted effect”. Steps 1, 2 and 6 are decisive: without clearly defined requirements you do not know when you are done; without measuring on the real target device you optimise blindly; and without careful re-measurement you will not notice if the optimisation has just degraded the rare but important cases.</p>
+<p>This order goes from “little effort, often a large effect” to “much effort, targeted effect”. Steps 1, 2 and 6 are decisive: without clearly defined requirements you do not know when you are done; without measuring on the real target device you optimise blindly; and without careful re-measurement you will not notice if the optimisation has just degraded the rare but important cases. The requirements also include a <strong>safe fallback</strong>: if a result arrives too late or the model fails, the machine must react in a defined way – in spot spraying, for example, spray that spot completely instead of leaving weeds standing.</p>
 <p>The last step connects optimisation with operation: which model version with which settings runs on which machine must be traceable – at the latest when an error occurs or a model is to be updated. That is exactly what the following part on <strong>deployment</strong> is about.</p>
 <p><strong>Further learning</strong></p>
 <ul>
@@ -1280,6 +1375,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <div class="column" style="width:55%;">
 <ul>
 <li><strong>Requirements first</strong>: time budget, hardware, target metric</li>
+<li><strong>Start small</strong>: the smallest model variant and image resolution that meets the requirement</li>
 <li><strong>Quantisation</strong>: FP16 almost free, INT8 with calibration, QAT for few bits</li>
 <li><strong>Pruning</strong>: structured for real speed-up; always fine-tune</li>
 <li><strong>Distillation</strong>: small model learns from a large one</li>
@@ -1315,11 +1411,11 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="the-model-is-only-a-small-part" class="slide level2">
 <h2>The model is only a small part</h2>
 <div class="fig-h300">
-<div id="890d2330" class="cell" data-execution_count="22">
+<div id="340e1ed7" class="cell" data-execution_count="26">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="kapitel11.en_files/figure-revealjs/cell-23-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+<p><img data-src="kapitel11.en_files/figure-revealjs/cell-27-output-1.svg" class="quarto-figure quarto-figure-center"></p>
 </figure>
 </div>
 </div>
@@ -1390,18 +1486,18 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 </tr>
 <tr class="even">
 <td><strong>Models</strong></td>
-<td>version, lineage, approval, alias “champion”</td>
+<td>version, origin, approval; alias “champion” = pointer to the approved version</td>
 <td>model registry</td>
 </tr>
 <tr class="odd">
 <td><strong>Environment</strong></td>
 <td>libraries, drivers, runtime</td>
-<td>containers (Docker)</td>
+<td>containers (Docker): software plus libraries as one package</td>
 </tr>
 </tbody>
 </table>
 <div class="fragment">
-<p><strong>Goal:</strong> every model in the field can be traced back to <strong>exactly one</strong> code, data and environment version – and rebuilt.</p>
+<p><strong>Goal:</strong> every model in the field can be traced back to <strong>exactly one</strong> code, data and environment version – and rebuilt. This chain is called <strong>lineage</strong>.</p>
 </div>
 <div class="vertiefung">
 <p>For classic software it is usually enough to version the code. An ML model, however, is the result of <strong>code + data + parameters + environment</strong>. If any of these changes, a different model results. That is why all four are versioned – and linked.</p>
@@ -1441,7 +1537,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 </tr>
 <tr class="odd">
 <td><strong>2 – CI/CD for pipelines</strong></td>
-<td>changes to the pipeline are tested and deployed automatically</td>
+<td>changes to the pipeline are tested (CI, <em>continuous integration</em>) and deployed (CD, <em>continuous delivery</em>) automatically</td>
 <td>many models, many teams</td>
 </tr>
 </tbody>
@@ -1489,7 +1585,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 </tr>
 <tr class="even">
 <td><strong>Online service</strong></td>
-<td>REST/gRPC API answers individual requests</td>
+<td>web interface (API, e.g.&nbsp;REST, gRPC) answers individual requests</td>
 <td>ms – s</td>
 <td>app: photo of a plant → species</td>
 </tr>
@@ -1519,8 +1615,13 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="edge-and-cloud-together" class="slide level2">
 <h2>Edge and cloud together</h2>
 
-<img data-src="kapitel11.en_files/figure-revealjs/cell-24-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><div class="vertiefung">
-<p>The figure shows a typical <strong>hybrid architecture</strong> for a connected agricultural machine (schematic). The time-critical inference runs on the <strong>machine</strong>: camera → engine → valves, entirely without network. Alongside, the machine buffers images and logs and uploads them whenever a connection is available – in the field the network is often patchy. An <strong>update agent</strong> receives new models and installs them in a fail-safe way (next slides).</p>
+<img data-src="kapitel11.en_files/figure-revealjs/cell-28-output-1.svg" class="quarto-figure quarto-figure-center r-stretch"><ul>
+<li><strong>① Real time</strong> stays on the machine: camera → engine → valves, entirely without network</li>
+<li><strong>② Data</strong> go to the backend via a buffer: check, version, train, register</li>
+<li><strong>③ Models</strong> come back as an update – the old version stays as a fallback</li>
+</ul>
+<div class="vertiefung">
+<p>The figure shows a typical <strong>hybrid architecture</strong> for a connected agricultural machine (schematic). The numbers ①–③ mark the three paths: real time on the machine, data to the backend, models back to the machine. The time-critical inference runs on the <strong>machine</strong>: camera → engine → valves, entirely without network. Alongside, the machine buffers images and logs and uploads them whenever a connection is available – in the field the network is often patchy. An <strong>update agent</strong> receives new models and installs them in a fail-safe way (next slides).</p>
 <p>The <strong>backend</strong> (cloud or own data centre) runs the blocks from the widget: ingest, data storage with versioning, training pipeline, registry, monitoring and an <strong>OTA server</strong> that distributes updates to the fleet. For applications without hard real-time requirements – such as analysing drone images in a farm management app – there is an <strong>inference service</strong>: the model runs in containers whose number grows or shrinks automatically with the load (e.g.&nbsp;with Kubernetes); an <strong>API gateway</strong> in front handles authentication, access rights and load balancing. Specialised servers such as NVIDIA Triton (now “Dynamo-Triton”) or KServe serve several models at once, group requests into batches and provide metrics for monitoring.</p>
 <p><strong>Further learning</strong></p>
 <ul>
@@ -1534,31 +1635,31 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <h2>Building blocks of a model service</h2>
 <div class="columns">
 <div class="column" style="width:50%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="" aria-label="1"></a><span class="co"># serve.py – minimal inference service (FastAPI)</span></span>
-<span id="cb5-2"><a href="" aria-label="2"></a><span class="im">from</span> fastapi <span class="im">import</span> FastAPI, UploadFile</span>
-<span id="cb5-3"><a href="" aria-label="3"></a><span class="im">import</span> mlflow</span>
-<span id="cb5-4"><a href="" aria-label="4"></a></span>
-<span id="cb5-5"><a href="" aria-label="5"></a>MODEL_URI <span class="op">=</span> <span class="st">"models:/weeds@champion"</span></span>
-<span id="cb5-6"><a href="" aria-label="6"></a>model <span class="op">=</span> mlflow.pyfunc.load_model(MODEL_URI)</span>
-<span id="cb5-7"><a href="" aria-label="7"></a>app <span class="op">=</span> FastAPI()</span>
-<span id="cb5-8"><a href="" aria-label="8"></a></span>
-<span id="cb5-9"><a href="" aria-label="9"></a><span class="at">@app.post</span>(<span class="st">"/predict"</span>)</span>
-<span id="cb5-10"><a href="" aria-label="10"></a><span class="cf">async</span> <span class="kw">def</span> predict(image: UploadFile):</span>
-<span id="cb5-11"><a href="" aria-label="11"></a>    x <span class="op">=</span> preprocess(<span class="cf">await</span> image.read())</span>
-<span id="cb5-12"><a href="" aria-label="12"></a>    y <span class="op">=</span> model.predict(x)</span>
-<span id="cb5-13"><a href="" aria-label="13"></a>    log_prediction(MODEL_URI, x, y)</span>
-<span id="cb5-14"><a href="" aria-label="14"></a>    <span class="cf">return</span> {<span class="st">"class"</span>: y, <span class="st">"model"</span>: MODEL_URI}</span>
-<span id="cb5-15"><a href="" aria-label="15"></a></span>
-<span id="cb5-16"><a href="" aria-label="16"></a><span class="at">@app.get</span>(<span class="st">"/health"</span>)</span>
-<span id="cb5-17"><a href="" aria-label="17"></a><span class="kw">def</span> health():</span>
-<span id="cb5-18"><a href="" aria-label="18"></a>    <span class="cf">return</span> {<span class="st">"ok"</span>: <span class="va">True</span>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="" aria-label="1"></a><span class="co"># serve.py – minimal inference service (FastAPI)</span></span>
+<span id="cb6-2"><a href="" aria-label="2"></a><span class="im">from</span> fastapi <span class="im">import</span> FastAPI, UploadFile</span>
+<span id="cb6-3"><a href="" aria-label="3"></a><span class="im">import</span> mlflow</span>
+<span id="cb6-4"><a href="" aria-label="4"></a></span>
+<span id="cb6-5"><a href="" aria-label="5"></a>MODEL_URI <span class="op">=</span> <span class="st">"models:/weeds@champion"</span></span>
+<span id="cb6-6"><a href="" aria-label="6"></a>model <span class="op">=</span> mlflow.pyfunc.load_model(MODEL_URI)</span>
+<span id="cb6-7"><a href="" aria-label="7"></a>app <span class="op">=</span> FastAPI()</span>
+<span id="cb6-8"><a href="" aria-label="8"></a></span>
+<span id="cb6-9"><a href="" aria-label="9"></a><span class="at">@app.post</span>(<span class="st">"/predict"</span>)</span>
+<span id="cb6-10"><a href="" aria-label="10"></a><span class="cf">async</span> <span class="kw">def</span> predict(image: UploadFile):</span>
+<span id="cb6-11"><a href="" aria-label="11"></a>    x <span class="op">=</span> preprocess(<span class="cf">await</span> image.read())</span>
+<span id="cb6-12"><a href="" aria-label="12"></a>    y <span class="op">=</span> model.predict(x)</span>
+<span id="cb6-13"><a href="" aria-label="13"></a>    log_prediction(MODEL_URI, x, y)</span>
+<span id="cb6-14"><a href="" aria-label="14"></a>    <span class="cf">return</span> {<span class="st">"class"</span>: y, <span class="st">"model"</span>: MODEL_URI}</span>
+<span id="cb6-15"><a href="" aria-label="15"></a></span>
+<span id="cb6-16"><a href="" aria-label="16"></a><span class="at">@app.get</span>(<span class="st">"/health"</span>)</span>
+<span id="cb6-17"><a href="" aria-label="17"></a><span class="kw">def</span> health():</span>
+<span id="cb6-18"><a href="" aria-label="18"></a>    <span class="cf">return</span> {<span class="st">"ok"</span>: <span class="va">True</span>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div><div class="column" style="width:50%;">
 <ul>
 <li>Load the model <strong>by alias</strong> – update without code change</li>
 <li><strong>Preprocessing</strong> belongs to the service and is versioned</li>
 <li><strong>Log</strong>: input, output, model version</li>
-<li><strong>Health check</strong> for the orchestration</li>
-<li>Package in a <strong>container</strong>, start several copies, balance the load</li>
+<li><strong>Health check</strong>: the orchestration (e.g.&nbsp;Kubernetes) detects hanging instances</li>
+<li>Package as a <strong>container</strong> (service plus libraries), start several copies, balance the load</li>
 </ul>
 </div></div>
 <div class="vertiefung">
@@ -1594,6 +1695,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <li>💻 Laptop with the Python environment from sheet 1 · files as ZIP on the tutorial page</li>
 <li>🔗 <strong>sstiene.github.io/grundlagen_der_ki/tutorials</strong></li>
 <li>Questions: raise your hand or use the 🤖 AI tutor on the tutorial page</li>
+<li>🛠 Going deeper: <a href="../tutorials/pytorch/pytorch.en.html">PyTorch quantisation tutorial</a> – PTQ and QAT at 3 bits compared</li>
 </ul>
 <div class="vertiefung">
 <p>In two tutorials you implement the tool chain from this chapter yourself. It is based on a small CNN that classifies image patches as crop or weed; model and images are provided. In the <strong>onnxruntime tutorial</strong> you run the model without PyTorch, measure its latency properly (11.6) and quantise it statically to INT8 (11.2) – and see that the dynamic variant is even slower for a CNN. In the <strong>FastAPI tutorial</strong> you wrap the model in a service with <code>/predict</code> and <code>/health</code> as on the previous slide, test it and call your neighbour’s service over the network. Finally you roll out the quantised model and run into a question from 11.9: which version is actually running?</p>
@@ -1611,11 +1713,11 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="why-models-age" class="slide level2">
 <h2>Why models age</h2>
 <div class="fig-h300">
-<div id="4f77f5bc" class="cell" data-execution_count="24">
+<div id="068f14a3" class="cell" data-execution_count="28">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="kapitel11.en_files/figure-revealjs/cell-25-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+<p><img data-src="kapitel11.en_files/figure-revealjs/cell-29-output-1.svg" class="quarto-figure quarto-figure-center"></p>
 </figure>
 </div>
 </div>
@@ -1668,11 +1770,11 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="rolling-out-new-models-safely" class="slide level2">
 <h2>Rolling out new models safely</h2>
 <div class="fig-h300">
-<div id="197f13e0" class="cell" data-execution_count="25">
+<div id="b8e1c13b" class="cell" data-execution_count="29">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="kapitel11.en_files/figure-revealjs/cell-26-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+<p><img data-src="kapitel11.en_files/figure-revealjs/cell-30-output-1.svg" class="quarto-figure quarto-figure-center"></p>
 </figure>
 </div>
 </div>
@@ -1695,18 +1797,18 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 <section id="updates-to-the-machine-over-the-air" class="slide level2">
 <h2>Updates to the machine: over the air</h2>
 <div class="fig-h260">
-<div id="e0a829a8" class="cell" data-execution_count="26">
+<div id="f6ddee28" class="cell" data-execution_count="30">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="kapitel11.en_files/figure-revealjs/cell-27-output-1.svg" class="quarto-figure quarto-figure-center"></p>
+<p><img data-src="kapitel11.en_files/figure-revealjs/cell-31-output-1.svg" class="quarto-figure quarto-figure-center"></p>
 </figure>
 </div>
 </div>
 </div>
 </div>
 <ul>
-<li><strong>A/B partitions</strong>: write the update to the inactive slot, then switch – automatic fallback on failure</li>
+<li><strong>A/B partitions</strong> (two storage slots, not the A/B test from before): write the update to the inactive slot, then switch – automatic fallback on failure</li>
 <li>Transfer <strong>signed</strong> and encrypted · roll out in <strong>waves</strong> · only when the machine is <strong>not working</strong></li>
 </ul>
 <div class="vertiefung">
@@ -1967,7 +2069,7 @@ Prof.&nbsp;Dr.&nbsp;Stefan Stiene · Osnabrück University of Applied Sciences
 </table>
 <p><strong>Pros:</strong> quick start, no own operations, scaling, security · <strong>Cons:</strong> running costs, vendor lock-in, data in the cloud</p>
 <div class="vertiefung">
-<p>The large cloud providers offer MLOps as a <strong>managed platform</strong>: storage, compute, pipelines, registry, serving and monitoring from one source. <strong>Amazon SageMaker AI</strong> (the service’s name since December 2024; “Amazon SageMaker” is now the name of the overarching data and AI platform) covers the whole life cycle, including a feature store and labelling (Ground Truth); for edge devices it works together with <strong>AWS IoT Greengrass</strong>. <strong>Azure Machine Learning</strong> uses MLflow as the interface for tracking and registry, offers managed endpoints with traffic splitting for safe rollouts and can bring models to devices via <strong>Azure IoT Edge</strong>. Google’s platform was called <strong>Vertex AI</strong> until April 2026; it is now part of the <strong>Gemini Enterprise Agent Platform</strong>, where its features remain available.</p>
+<p>The large cloud providers offer MLOps as a <strong>managed platform</strong>: storage, compute, pipelines, registry, serving and monitoring from one source. <strong>Amazon SageMaker AI</strong> (the service’s name since December 2024; “Amazon SageMaker” is now the name of the overarching data and AI platform) covers the whole life cycle, including a feature store and labelling (Ground Truth); for edge devices it works together with <strong>AWS IoT Greengrass</strong>. <strong>Azure Machine Learning</strong> uses MLflow as the interface for tracking and registry, offers managed endpoints with traffic splitting for safe rollouts and can bring models to devices via <strong>Azure IoT Edge</strong>. Google’s platform was called <strong>Vertex AI</strong> until April 2026; it is now called the <strong>Gemini Enterprise Agent Platform</strong> (“Agent Platform” for short), where its features remain available.</p>
 <p>There are also platforms that run on several clouds, e.g.&nbsp;<strong>Databricks</strong> (Mosaic AI, with managed MLflow). What matters for the decision: where is the data already? What skills does the team have? May data (e.g.&nbsp;farmers’ operational data) go to a particular cloud? How do running costs compare with own operation? Names and features change quickly with all providers – the table is a snapshot (end of 2026); if in doubt, check the current documentation.</p>
 <p><strong>Further learning</strong></p>
 <ul>

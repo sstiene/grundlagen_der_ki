@@ -57,7 +57,7 @@ def budget_fig(lang='de', v_kmh=12, d=0.5, figsize=(11, 3.4)):
     parts = [(_de(lang, 'Belichtung +\nÜbertragung', 'exposure +\ntransfer'), 20, GREY),
              (_de(lang, 'Vorver-\narbeitung', 'pre-\nprocessing'), 10, PURPLE),
              (_de(lang, 'Inferenz', 'inference'), 60, ORANGE),
-             (_de(lang, 'Nach-\nverarb.', 'post-\nproc.'), 10, PURPLE),
+             (_de(lang, 'Nach-\nverarb.', 'post-\nproc.'), 10, CYAN),
              (_de(lang, 'Ventil\nschaltet', 'valve\nswitches'), 30, GREEN)]
     x = 0
     from matplotlib.patches import Patch
@@ -149,7 +149,8 @@ def quant_fig(lang='de', bits=3, figsize=(10.5, 3.0)):
     ax.text(lo - 0.08, 0, _de(lang, f'{bits}-Bit-Raster', f'{bits}-bit grid'), ha='right', va='center', fontsize=12, color=ORANGE)
     ax.annotate('', xy=(lo, -0.52), xytext=(lo + s, -0.52), arrowprops=dict(arrowstyle='<->', color='#333'))
     ax.text(lo + s / 2, -0.62, _de(lang, 'Schrittweite s', 'step size s'), ha='center', va='top', fontsize=11)
-    ax.text(hi, -0.62, _de(lang, f'{2 ** bits} Stufen zwischen min und max', f'{2 ** bits} levels between min and max'),
+    ax.text(hi, -0.62, _de(lang, f'asymmetrisches Raster: {2 ** bits} Stufen von $x_{{\\min}}$ bis $x_{{\\max}}$',
+                                 f'asymmetric grid: {2 ** bits} levels from $x_{{\\min}}$ to $x_{{\\max}}$'),
             ha='right', va='top', fontsize=11)
     ax.set_xlim(-0.95, 0.58); ax.set_ylim(-0.85, 1.2); ax.axis('off')
     fig.tight_layout()
@@ -390,7 +391,7 @@ def sparsity_fig(lang='de', figsize=(5.6, 3.6)):
     ax.plot(s * 100, acc(s, 2.2, 0.55), color=GREEN, lw=2.4, label=_de(lang, 'mit Nachtrainieren', 'with fine-tuning'))
     ax.plot(s * 100, acc(s, 1.4, 0.25), color=RED, lw=2.4, ls='--', label=_de(lang, 'ohne Nachtrainieren', 'without fine-tuning'))
     ax.set_xlabel(_de(lang, 'entfernte Gewichte (%)', 'weights removed (%)'))
-    ax.set_ylabel('Accuracy')
+    ax.set_ylabel(_de(lang, 'Genauigkeit', 'accuracy'))
     ax.set_ylim(0.3, 1.0); ax.legend(frameon=False, fontsize=11, loc='lower left')
     ax.set_title(_de(lang, 'schematisch', 'schematic'), fontsize=11, color='#777')
     fig.tight_layout()
@@ -398,28 +399,173 @@ def sparsity_fig(lang='de', figsize=(5.6, 3.6)):
 
 # ------------------------------------------------------------------ 11.3 Wissensdestillation
 @_show
-def distill_fig(lang='de', figsize=(11, 3.6)):
-    classes = _de(lang, ['Unkraut A', 'Unkraut B', 'Mais', 'Boden'], ['weed A', 'weed B', 'maize', 'soil'])
-    z = np.array([6.0, 4.2, 1.0, -1.5])
-    soft = lambda z, T: np.exp(z / T) / np.exp(z / T).sum()
-    fig = plt.figure(figsize=figsize)
-    ax = fig.add_axes([0, 0, 0.5, 1]); ax.axis('off'); ax.set_xlim(0, 10); ax.set_ylim(0, 6)
-    _box(ax, 0.2, 2.4, 1.6, 1.2, _de(lang, 'Bild', 'image'), GREY)
-    _box(ax, 3.0, 3.6, 2.6, 1.6, _de(lang, 'Lehrer\n(groß, genau)', 'teacher\n(large, accurate)'), PURPLE)
-    _box(ax, 3.0, 0.7, 2.6, 1.3, _de(lang, 'Schüler\n(klein, schnell)', 'student\n(small, fast)'), GREEN)
-    _arrow(ax, (1.8, 3.2), (3.0, 4.3)); _arrow(ax, (1.8, 2.8), (3.0, 1.4))
-    _box(ax, 6.6, 3.7, 3.3, 1.4, _de(lang, 'weiche Labels\n(Wahrschein-\nlichkeiten)', 'soft labels\n(probabilities)'), PURPLE, fs=10.5, alpha=0.55)
-    _box(ax, 6.8, 0.75, 3.0, 1.2, _de(lang, 'Loss: Label +\nLehrer nachahmen', 'loss: label +\nimitate teacher'), GREEN, fs=11, alpha=0.55)
-    _arrow(ax, (5.6, 4.4), (6.8, 4.4)); _arrow(ax, (8.3, 3.7), (8.3, 1.95), color=PURPLE)
-    _arrow(ax, (5.6, 1.35), (6.8, 1.35))
-    for i, (T, col) in enumerate([(1, BLUE), (4, ORANGE)]):
-        b = fig.add_axes([0.56 + i * 0.23, 0.22, 0.19, 0.6])
-        p = soft(z, T)
-        b.bar(range(4), p, color=col, alpha=0.85)
-        b.set_xticks(range(4)); b.set_xticklabels(classes, rotation=40, ha='right', fontsize=10)
-        b.set_ylim(0, 1); b.set_title(f'T = {T}', fontsize=12)
-        if i == 0: b.set_ylabel(_de(lang, 'Lehrer-Ausgabe', 'teacher output'), fontsize=11)
-        else: b.set_yticklabels([])
+def distill_fig(lang='de', figsize=(12.5, 3.8)):
+    """Ablauf der Destillation: Bild -> Lehrer (fest) und Schüler (lernt); Loss vergleicht Schüler mit Label und Lehrer.
+    Farben wie in der Formel auf der nächsten Folie: blau = Label, lila = Lehrer, grün = Schüler."""
+    D = lambda de, en: _de(lang, de, en)
+    soft = lambda z, T: np.exp(np.array(z) / T) / np.exp(np.array(z) / T).sum()
+    fig, ax = plt.subplots(figsize=figsize)
+    ax.set_xlim(0, 25); ax.set_ylim(-0.4, 8.0); ax.axis('off')
+
+    def bars(x0, y0, p, color, title, w=3.0, h=1.3):
+        bw = w / len(p)
+        ax.plot([x0, x0 + w], [y0, y0], color='#555', lw=0.8)
+        for k, v in enumerate(p):
+            ax.add_patch(Rectangle((x0 + k * bw + 0.08, y0), bw - 0.16, v * h, color=color, alpha=0.85))
+        ax.text(x0 + w / 2, y0 + h + 0.2, title, ha='center', va='bottom', fontsize=11, color=color, fontweight='bold')
+
+    _box(ax, 0.2, 3.3, 2.2, 1.4, D('Bild', 'image'), GREY, fs=13)
+    _box(ax, 4.0, 5.6, 3.6, 1.5, D('Lehrer\ngroß, genau, fest', 'teacher\nlarge, accurate, frozen'), PURPLE, fs=11.5)
+    _box(ax, 4.0, 1.0, 3.6, 1.5, D('Schüler\nklein, lernt', 'student\nsmall, learns'), GREEN, fs=11.5)
+    _arrow(ax, (2.45, 4.3), (3.95, 6.2)); _arrow(ax, (2.45, 3.7), (3.95, 1.8))
+    bars(9.0, 5.6, soft([6.0, 4.2, 1.0, -1.5], 4), PURPLE, D('weiche Ausgabe des Lehrers', "teacher's soft output"))
+    bars(9.0, 3.4, [1, 0, 0, 0], BLUE, D('echtes Label', 'true label'), h=0.9)
+    bars(9.0, 1.0, soft([4.5, 2.0, 1.5, 0.5], 4), GREEN, D('Ausgabe des Schülers', "student's output"))
+    _arrow(ax, (7.65, 6.35), (8.9, 6.35), color=PURPLE); _arrow(ax, (7.65, 1.75), (8.9, 1.75), color=GREEN)
+    # Loss
+    _box(ax, 17.6, 2.3, 7.2, 3.4, '', ORANGE, alpha=0.18)
+    ax.text(21.2, 5.1, 'Loss', ha='center', fontsize=14, fontweight='bold', color='#B35A10')
+    ax.text(21.2, 4.25, D('Schüler ↔ Label', 'student ↔ label'), ha='center', fontsize=12, color=BLUE, fontweight='bold')
+    ax.text(21.2, 3.75, D('„richtige Klasse?“', '“right class?”'), ha='center', fontsize=10.5, color=BLUE)
+    ax.text(21.2, 3.1, D('+  Schüler ↔ Lehrer', '+  student ↔ teacher'), ha='center', fontsize=12, color=PURPLE, fontweight='bold')
+    ax.text(21.2, 2.6, D('„ähnlich wie der Lehrer?“', '“similar to the teacher?”'), ha='center', fontsize=10.5, color=PURPLE)
+    _arrow(ax, (12.3, 6.2), (17.5, 4.9), color=PURPLE); _arrow(ax, (12.3, 3.8), (17.5, 4.0), color=BLUE)
+    _arrow(ax, (12.3, 1.6), (17.5, 3.0), color=GREEN)
+    # Rückweg: nur der Schüler wird angepasst
+    ax.annotate('', xy=(5.8, 0.95), xytext=(21.2, 2.25),
+                arrowprops=dict(arrowstyle='-|>', color=GREEN, lw=1.6, ls='--', connectionstyle='arc3,rad=-0.2'))
+    ax.text(23.4, 1.5, D('Gradienten ändern\nnur den Schüler', 'gradients only\nupdate the student'), ha='center', va='center', fontsize=10.5, color=GREEN)
+    fig.tight_layout()
+
+
+@_show
+def distill_loss_fig(lang='de', figsize=(12.5, 2.9)):
+    """Was der Loss vergleicht: Label y, Lehrer bei T = 1 und T = 4, Schüler bei T = 4 (Beispielwerte)."""
+    D = lambda de, en: _de(lang, de, en)
+    classes = D(['Unkr. A', 'Unkr. B', 'Mais', 'Boden'], ['weed A', 'weed B', 'maize', 'soil'])
+    soft = lambda z, T: np.exp(np.array(z) / T) / np.exp(np.array(z) / T).sum()
+    zl, zs = [6.0, 4.2, 1.0, -1.5], [4.5, 2.0, 1.5, 0.5]
+    panels = [([1, 0, 0, 0], BLUE, D('Label $y$', 'label $y$')),
+              (soft(zl, 1), PURPLE, D('Lehrer bei $T = 1$', 'teacher at $T = 1$')),
+              (soft(zl, 4), PURPLE, D('Lehrer $p_L^{(T)}$ bei $T = 4$', 'teacher $p_\\mathrm{t}^{(T)}$ at $T = 4$')),
+              (soft(zs, 4), GREEN, D('Schüler $p_S^{(T)}$ bei $T = 4$', 'student $p_\\mathrm{s}^{(T)}$ at $T = 4$'))]
+    fig, axs = plt.subplots(1, 4, figsize=figsize, sharey=True)
+    for ax, (p, c, t) in zip(axs, panels):
+        ax.bar(range(4), p, color=c, alpha=0.85 if 'T = 1' not in t else 0.35)
+        for k, v in enumerate(p):
+            ax.text(k, v + 0.03, f'{v:.2f}'.replace('.', ',') if lang == 'de' else f'{v:.2f}', ha='center', fontsize=9, color='#333')
+        ax.set_xticks(range(4)); ax.set_xticklabels(classes, fontsize=9.5)
+        ax.set_title(t, fontsize=12, color=c); ax.set_ylim(0, 1.15); ax.tick_params(axis='y', labelsize=9)
+    axs[1].text(1.5, 0.62, D('fast nur „A“ –\nwenig Information', 'almost only “A” –\nlittle information'), ha='center', fontsize=10, color='#666')
+    axs[2].text(1.6, 0.75, D('T macht sichtbar:\nB ist ähnlich,\nBoden nicht', 'T reveals:\nB is similar,\nsoil is not'), ha='center', fontsize=10, color=ORANGE)
+    fig.tight_layout(w_pad=1.5)
+
+
+# ------------------------------------------------------------------ 11.3 Drei Wege zu kleineren Modellen
+@_show
+def wege_fig(lang='de', figsize=(12.5, 3.6)):
+    D = lambda de, en: _de(lang, de, en)
+    fig, ax = plt.subplots(figsize=figsize)
+    ax.set_xlim(0, 25); ax.set_ylim(-0.2, 7.6); ax.axis('off')
+    cols = [(0.2, RED, D('Pruning', 'pruning'), D('nachträglich ausdünnen', 'thin out afterwards'),
+             [D('großes Modell\n(trainiert)', 'large model\n(trained)'), D('Unwichtiges\nentfernen', 'remove what\nis unimportant'), D('kurz\nnachtrainieren', 'briefly\nfine-tune')]),
+            (8.5, PURPLE, D('Destillation', 'distillation'), D('Wissen übertragen', 'transfer knowledge'),
+             [D('großes Modell\n= Lehrer', 'large model\n= teacher'), D('kleines Modell\nahmt nach', 'small model\nimitates'), D('Lehrer\nentfällt', 'teacher is\ndropped')]),
+            (16.8, GREEN, D('Effiziente Architektur', 'efficient architecture'), D('von Anfang an klein', 'small from the start'),
+             [D('kleine Bausteine\nwählen', 'choose small\nbuilding blocks'), D('kleine Variante\n(z. B. YOLO n)', 'small variant\n(e.g. YOLO n)'), D('normal\ntrainieren', 'train\nnormally')])]
+    for x0, c, title, sub, steps in cols:
+        ax.text(x0 + 3.9, 7.25, title, ha='center', va='center', fontsize=14, fontweight='bold', color=c)
+        ax.text(x0 + 3.9, 6.6, sub, ha='center', va='center', fontsize=11.5, color='#444')
+        for k, t in enumerate(steps):
+            _box(ax, x0 + k * 2.7, 4.3, 2.3, 1.6, t, c, fs=9.8, alpha=0.85 if k != 1 else 1.0)
+            if k < 2: _arrow(ax, (x0 + k * 2.7 + 2.33, 5.1), (x0 + k * 2.7 + 2.67, 5.1), color=c, ms=11)
+    # Kombination
+    ax.text(12.5, 3.25, D('Die Wege lassen sich kombinieren – zum Beispiel:', 'The routes can be combined – for example:'),
+            ha='center', fontsize=12, color='#333')
+    chain = [(D('effiziente\nArchitektur', 'efficient\narchitecture'), GREEN), (D('mit Lehrer\ntrainieren', 'train with\nteacher'), PURPLE),
+             (D('Kanäle\npruning', 'prune\nchannels'), RED), (D('quantisieren\n(11.2)', 'quantise\n(11.2)'), ORANGE), (D('nachmessen', 're-measure'), BLUE)]
+    x = 3.0
+    for k, (t, c) in enumerate(chain):
+        _box(ax, x, 0.6, 3.1, 1.5, t, c, fs=10.5)
+        if k < len(chain) - 1: _arrow(ax, (x + 3.15, 1.35), (x + 3.85, 1.35))
+        x += 3.9
+    fig.tight_layout()
+
+
+# ------------------------------------------------------------------ 11.3 Depthwise separable Convolution
+def _stack(ax, x, y, n, w, h, color, label=None, dx=0.18, dy=0.14, fs=10):
+    for i in range(n):
+        ax.add_patch(Rectangle((x + i * dx, y + i * dy), w, h, fc=color, ec='white', lw=1.2, alpha=0.9))
+    if label: ax.text(x + w / 2 + (n - 1) * dx / 2, y - 0.25, label, ha='center', va='top', fontsize=fs)
+
+
+@_show
+def dwsep_fig(lang='de', k=3, M=256, N=256, figsize=(12.5, 4.0)):
+    D = lambda de, en: _de(lang, de, en)
+    nf = lambda v: f'{v:,}'.replace(',', '.') if lang == 'de' else f'{v:,}'
+    fig, ax = plt.subplots(figsize=figsize)
+    ax.set_xlim(0, 25); ax.set_ylim(-0.6, 8.4); ax.axis('off')
+    # oben: normale Faltung
+    ax.text(0.1, 7.9, D('Normale Faltung', 'standard convolution'), fontsize=13, fontweight='bold', color=BLUE)
+    _stack(ax, 0.4, 5.0, 6, 1.6, 1.6, '#9db8e8', D(f'Eingang: {M} Kanäle', f'input: {M} channels'))
+    _arrow(ax, (2.9, 5.9), (4.3, 5.9))
+    for j in range(3):
+        _stack(ax, 4.6 + j * 1.6, 5.3, 6, 0.6, 0.6, BLUE)
+    ax.text(5.0 + 1.6, 4.95, D(f'{N} Filter, jeder {k}×{k}×{M}\n(sieht alle Kanäle)', f'{N} filters, each {k}×{k}×{M}\n(sees all channels)'), ha='center', va='top', fontsize=10)
+    ax.text(9.3, 5.75, '…', fontsize=16)
+    _arrow(ax, (10.2, 5.9), (11.6, 5.9))
+    _stack(ax, 11.9, 5.0, 6, 1.6, 1.6, '#9db8e8', D(f'Ausgang: {N} Kanäle', f'output: {N} channels'))
+    c1 = k * k * M * N
+    ax.text(15.6, 6.3, D('Multiplikationen pro Pixel:', 'multiplications per pixel:'), fontsize=11)
+    ax.text(15.6, 5.55, f'$k^2 \\cdot M \\cdot N$ = {k}² · {M} · {N} = {nf(c1)}', fontsize=12, color=BLUE)
+    # unten: depthwise separable
+    ax.text(0.1, 3.45, D('Depthwise separable', 'depthwise separable'), fontsize=13, fontweight='bold', color=GREEN)
+    _stack(ax, 0.4, 0.55, 6, 1.6, 1.6, '#9fd8bd', D(f'Eingang: {M} Kanäle', f'input: {M} channels'))
+    _arrow(ax, (2.9, 1.45), (3.9, 1.45))
+    for j in range(3):
+        ax.add_patch(Rectangle((4.1 + j * 0.75, 1.15), 0.6, 0.6, fc=GREEN, ec='white'))
+    ax.text(5.2, 0.85, D(f'① je Kanal ein\n{k}×{k}-Filter ({M} Stück)', f'① one {k}×{k} filter\nper channel ({M})').replace('①', '1.'), ha='center', va='top', fontsize=10)
+    _arrow(ax, (6.6, 1.45), (7.6, 1.45))
+    _stack(ax, 7.8, 0.55, 6, 1.6, 1.6, '#9fd8bd', D(f'{M} Kanäle', f'{M} channels'))
+    _arrow(ax, (10.3, 1.45), (11.0, 1.45))
+    for j in range(3):
+        _stack(ax, 11.2 + j * 0.9, 1.15, 6, 0.25, 0.25, GREEN, dx=0.06, dy=0.06)
+    ax.text(12.3, 0.85, D(f'② {N} Filter 1×1×{M}\n(mischt die Kanäle)', f'② {N} filters 1×1×{M}\n(mixes the channels)').replace('②', '2.'), ha='center', va='top', fontsize=10)
+    _arrow(ax, (13.9, 1.45), (14.6, 1.45))
+    _stack(ax, 14.8, 0.55, 6, 1.6, 1.6, '#9fd8bd', D(f'{N} Kanäle', f'{N} channels'))
+    c2a, c2b = k * k * M, M * N
+    ax.text(18.6, 2.35, D('Multiplikationen pro Pixel:', 'multiplications per pixel:'), fontsize=11)
+    ax.text(18.6, 1.6, f'$k^2 \\cdot M + M \\cdot N$ = {nf(c2a)} + {nf(c2b)}', fontsize=12, color=GREEN)
+    ax.text(18.6, 0.85, f'= {nf(c2a + c2b)}  →  ' + D(f'{c1 / (c2a + c2b):.1f}× weniger', f'{c1 / (c2a + c2b):.1f}× fewer').replace('.', ',' if lang == 'de' else '.'),
+            fontsize=12, color=GREEN, fontweight='bold')
+    fig.tight_layout()
+
+
+# ------------------------------------------------------------------ 11.3 Modellgröße: YOLO11 (Herstellerangaben, COCO, 640 px)
+@_show
+def yolo_size_fig(lang='de', figsize=(7.4, 3.9)):
+    D = lambda de, en: _de(lang, de, en)
+    names = ['n', 's', 'm', 'l', 'x']
+    flops = [6.5, 21.6, 68.1, 87.2, 195.3]
+    mAP = [39.5, 47.0, 51.5, 53.4, 54.7]
+    params = [2.6, 9.4, 20.1, 25.3, 56.9]
+    fig, ax = plt.subplots(figsize=figsize)
+    ax.plot(flops, mAP, '-', color=GREY, lw=1.5, zorder=1)
+    for f, m, n, p in zip(flops, mAP, names, params):
+        ax.scatter([f], [m], s=40 + p * 9, color=GREEN if n == 'n' else BLUE, alpha=0.85, zorder=2)
+        ptxt = f'{p}'.replace('.', ',') if lang == 'de' else f'{p}'
+        off = {'n': (10, 0, 'left'), 's': (10, 0, 'left'), 'm': (-12, 12, 'right'), 'l': (8, -14, 'left'), 'x': (-6, -16, 'right')}[n]
+        ax.annotate(f'YOLO11{n}\n{ptxt} M ' + D('Param.', 'params'), (f, m), textcoords='offset points',
+                    xytext=off[:2], fontsize=9.5, va='center' if off[1] == 0 else ('bottom' if off[1] > 0 else 'top'), ha=off[2])
+    ax.set_xlabel(D('Rechenaufwand (Milliarden FLOPs pro Bild)', 'compute (billion FLOPs per image)'), fontsize=11)
+    ax.set_ylabel('mAP (COCO)', fontsize=11)
+    ax.set_xlim(0, 215); ax.set_ylim(36, 59.5)
+    ax.annotate('', xy=(195.3, 57.6), xytext=(6.5, 57.6), arrowprops=dict(arrowstyle='<->', color=ORANGE))
+    ax.text(100, 58.1, D('30× mehr Rechenaufwand', '30× more compute'), ha='center', fontsize=10.5, color=ORANGE)
+    ax.annotate('', xy=(205, 54.7), xytext=(205, 39.5), arrowprops=dict(arrowstyle='<->', color=PURPLE))
+    ax.text(202, 47, D('+15 mAP-\nPunkte', '+15 mAP\npoints'), ha='right', fontsize=10.5, color=PURPLE)
+    ax.tick_params(labelsize=9.5)
+    fig.tight_layout()
 
 
 # ------------------------------------------------------------------ 11.4 Werkzeugkette
@@ -528,7 +674,8 @@ def latency_fig(lang='de', figsize=(11, 3.3), vertical=False):
     for v, name, c in [(np.mean(tt), _de(lang, 'Mittel', 'mean'), GREY), (p50, 'p50', GREEN), (p99, 'p99', RED)]:
         a2.axvline(v, color=c, lw=2)
         a2.text(v + 0.6, a2.get_ylim()[1] * (0.9 if name == 'p99' else 0.75 if name == 'p50' else 0.6),
-                f'{name} {v:.1f}'.replace('.', ',' if lang == 'de' else '.'), color=c, fontsize=11)
+                f'{name} {v:.1f}'.replace('.', ',' if lang == 'de' else '.'), color=c, fontsize=11,
+                bbox=dict(fc='white', ec='none', pad=1.5, alpha=0.9), zorder=5)
     a2.set_xlabel(_de(lang, 'Latenz (ms) – simuliert', 'latency (ms) – simulated')); a2.set_yticks([])
     fig.tight_layout()
 
@@ -573,8 +720,10 @@ def pareto_fig(lang='de', budget=60, figsize=(7.2, 4.2)):
     ax.plot(*zip(*pf), color='#999', lw=1.2, ls=':', zorder=1)
     for n, t, a, c in v:
         ax.scatter(t, a, s=90, color=c, zorder=3)
-        dy = {0.905: -0.016}.get(a, 0.006)
-        ax.text(t * 1.07, a + dy, n, fontsize=10.5)
+        if a in (0.905, 0.71):               # links vom Punkt, damit die Budgetlinie frei bleibt
+            ax.text(t / 1.07, a + 0.008, n, fontsize=10.5, ha='right')
+        else:
+            ax.text(t * 1.07, a + {0.87: -0.017, 0.89: -0.017}.get(a, 0.006), n, fontsize=10.5)
     ax.set_xscale('log'); ax.set_xlim(7, 400); ax.set_ylim(0.68, 0.95)
     ax.set_xlabel(_de(lang, 'Latenz auf dem Zielgerät (ms, logarithmisch)', 'latency on target device (ms, log scale)'))
     ax.set_ylabel(_de(lang, 'Recall Unkraut (Validierung)', 'weed recall (validation)'))
@@ -635,20 +784,23 @@ def backend_fig(lang='de', figsize=(12, 4.6)):
     _box(ax, 14.6, 5.9, 3.6, 1.5, _de(lang, 'Data Lake +\nVersionierung', 'data lake +\nversioning'), BLUE, fs=10.5)
     _box(ax, 18.8, 5.9, 4.6, 1.5, _de(lang, 'Trainings-Pipeline\n+ Tracking', 'training pipeline\n+ tracking'), PURPLE, fs=10.5)
     _box(ax, 18.8, 3.4, 4.6, 1.5, 'Model Registry', PURPLE, fs=11)
-    _box(ax, 10.6, 3.4, 3.4, 1.5, _de(lang, 'OTA-Server\n(Rollout)', 'OTA server\n(rollout)'), PURPLE, fs=10.5)
-    _box(ax, 14.6, 3.4, 3.6, 1.5, 'Monitoring', GREEN, fs=11)
+    _box(ax, 14.6, 3.4, 3.6, 1.5, _de(lang, 'OTA-Server\n(Rollout)', 'OTA server\n(rollout)'), PURPLE, fs=10.5)
+    _box(ax, 10.6, 3.4, 3.4, 1.5, 'Monitoring', GREEN, fs=11)
     _box(ax, 10.6, 0.8, 3.4, 1.6, _de(lang, 'API-Gateway', 'API gateway'), GREY, fs=11)
     _box(ax, 14.6, 0.8, 3.6, 1.6, _de(lang, 'Inferenzdienst\n(Container, skaliert)', 'inference service\n(containers, scaled)'), ORANGE, fs=10)
     _box(ax, 18.8, 0.8, 4.6, 1.6, _de(lang, 'App / Farmmanagement:\nDrohnenbilder, Karten', 'app / farm management:\ndrone images, maps'), CYAN, fs=10)
     _arrow(ax, (3.4, 3.1), (10.6, 6.6), color=BLUE)
     ax.text(6.9, 5.35, _de(lang, 'Bilder, Logs', 'images, logs'), fontsize=10, color=BLUE, rotation=25)
     _arrow(ax, (14.0, 6.65), (14.6, 6.65)); _arrow(ax, (18.2, 6.65), (18.8, 6.65))
-    _arrow(ax, (21.1, 5.9), (21.1, 4.9)); _arrow(ax, (18.8, 4.15), (14.0, 4.6), color=PURPLE, lw=1.2, ms=10)
-    _arrow(ax, (10.6, 4.0), (6.8, 1.6), color=PURPLE)
-    ax.text(8.7, 1.2, _de(lang, 'Modell-\nupdate', 'model\nupdate'), fontsize=10, color=PURPLE, ha='center')
-    _arrow(ax, (16.4, 5.9), (16.4, 4.9), color=GREEN, lw=1.2, ms=10)
+    _arrow(ax, (21.1, 5.9), (21.1, 4.9)); _arrow(ax, (18.8, 4.15), (18.2, 4.15), color=PURPLE)
+    _arrow(ax, (15.2, 3.4), (6.8, 1.9), color=PURPLE)
+    ax.text(8.7, 0.8, _de(lang, 'Modell-\nupdate', 'model\nupdate'), fontsize=10, color=PURPLE, ha='center')
+    _arrow(ax, (12.3, 5.9), (12.3, 4.9), color=GREEN, lw=1.2, ms=10)
     _arrow(ax, (18.8, 1.6), (18.2, 1.6), style='<|-|>'); _arrow(ax, (14.6, 1.6), (14.0, 1.6), style='<|-|>')
     _arrow(ax, (19.6, 3.4), (17.6, 2.4), color=PURPLE, lw=1.1, ms=9)
+    for nr, (x, y), c in (('1', (3.3, 7.85), ORANGE), ('2', (9.75, 6.2), BLUE), ('3', (8.7, 2.85), PURPLE)):   # die drei Wege, siehe Folientext
+        ax.add_patch(Circle((x, y), 0.33, fc='white', ec=c, lw=1.8, zorder=6))
+        ax.text(x, y - 0.02, nr, ha='center', va='center', fontsize=10.5, fontweight='bold', color=c, zorder=7)
     fig.tight_layout()
 
 

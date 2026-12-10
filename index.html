@@ -67,6 +67,8 @@
   .weiter:hover { background: #1f9d6b; color: #fff; }
   .sess-laden { margin-top: 18px; font: 600 15px "Segoe UI", Arial, sans-serif; color: #fff; background: #6A4FC8; border: 1px solid rgba(255,255,255,.35); border-radius: 22px; padding: 9px 20px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
   .sess-laden:hover { background: #563BB0; }
+  .galerie-knopf { display: inline-block; margin-left: 10px; text-decoration: none; background: #0079A8; }
+  .galerie-knopf:hover { background: #00648C; }
   .links .dl { align-items: center; }
   .links .dl a { border-color: #d9d0f5; background: #f7f4ff; color: #4b34a8; }
   .links .dl a:hover { background: var(--lila); border-color: var(--lila); color: #fff; }
@@ -204,6 +206,7 @@
       <span data-de="🔓 Offen lizenziert (CC BY 4.0)" data-en="🔓 Openly licensed (CC BY 4.0)">🔓 Offen lizenziert (CC BY 4.0)</span>
     </div>
     <button type="button" class="sess-laden" data-de="🤖 KI-Tutor starten" data-en="🤖 Start AI tutor">🤖 KI-Tutor starten</button>
+    <a class="sess-laden galerie-knopf" href="galerie/index.html" data-de="🧪 Widget-Galerie" data-en="🧪 Widget gallery">🧪 Widget-Galerie</a>
   </div>
 </header>
 
@@ -349,6 +352,7 @@ function lernstand(k) {            // gespeicherte Lernsession (nur wenn im Brow
     const d = JSON.parse(localStorage.getItem('lernsession:' + k.dir) || 'null'); if (!d || !d.last) return '';
     const en = LANG === 'en', nn = String(k.nr).padStart(2, '0');
     const n = Object.values(d.notes || {}).filter(x => (x.text || '').trim()).length;
+    if (!d.last.idx && !n) return '';   // erst ab Folie 2 oder mit Notizen anbieten – „Weiter bei Folie 1“ hilft niemandem
     const url = `${k.dir}/kapitel${nn}${en ? '.en' : ''}.html` + (d.last.id ? '#/' + d.last.id : '');
     return `<a class="weiter" href="${url}">▶ ${en ? 'Continue at slide' : 'Weiter bei Folie'} ${d.last.idx + 1}` +
            (n ? ` · ${n} ${en ? 'note(s)' : 'Notiz(en)'}` : '') + '</a>';

@@ -28,6 +28,11 @@ Slides (reveal.js) and study notes are generated from Markdown with [Quarto](htt
 [lernpfade/](lernpfade/index.html) breaks the lab course exercise sheets into small modules with result checks, hints, AI tutor, XP and badges
 (German and English). Details for authors: section 11 of [AGENTS.md](AGENTS.md).
 
+## Widget gallery
+
+[galerie/](galerie/index.html) shows all interactive widgets of the slides as tiles with a preview and a link to the slide
+(German and English). Previews and the list `galerie/widgets.js` are generated with `python tools/galerie.py` after rendering.
+
 ## Tutorials
 
 [tutorials/](tutorials/index.html) holds hands-on guides to specific libraries – the slides explain the principle, the tutorials show

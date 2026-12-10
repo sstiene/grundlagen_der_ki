@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Widget-Galerie · Grundlagen der KI</title>
+<meta name="description" content="Alle interaktiven Widgets der Vorlesung Grundlagen der Künstlichen Intelligenz auf einen Blick – mit Link zur Folie (DE/EN). CC BY 4.0.">
+<link rel="stylesheet" href="../lernpfade/lernpfade.css">
+<style>
+  /* Kacheln der Galerie (Kopf, Sprache, Fußzeile und KI-Tutor kommen aus ../lernpfade/lernpfade.css) */
+  .gal-suche { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 4px 0 8px; }
+  .gal-suche input { flex: 1 1 280px; font: 15px "Segoe UI", Arial, sans-serif; padding: 9px 14px; border: 1px solid var(--rand); border-radius: 12px; }
+  .gal-suche span { color: var(--grau); font-size: 14px; }
+  .gal-gruppe h2 { font-size: 20px; margin: 26px 0 12px; color: var(--ink); }
+  .gal-gruppe h2 span { color: var(--grau); font-weight: 400; font-size: 15px; margin-left: 8px; }
+  .gal-gitter { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+  .gal-kachel { display: flex; flex-direction: column; background: var(--karte); border: 1px solid var(--rand); border-radius: 16px; overflow: hidden;
+    text-decoration: none; color: inherit; box-shadow: 0 2px 4px rgba(16,40,60,.05); transition: transform .15s, box-shadow .15s; }
+  .gal-kachel:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(16,40,60,.06), 0 14px 32px rgba(0,112,160,.14); }
+  .gal-bild { height: 180px; background: #fff; border-bottom: 1px solid var(--rand); display: flex; align-items: center; justify-content: center; padding: 8px; }
+  .gal-bild img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .gal-text { padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .gal-text h3 { margin: 0; font-size: 16.5px; line-height: 1.3; }
+  .gal-text .gal-meta { font-size: 13px; color: var(--grau); }
+  .gal-text .gal-los { font-size: 13.5px; font-weight: 600; color: var(--blau-d); }
+  .gal-leer { color: var(--grau); padding: 20px 0; }
+</style>
+</head>
+<body>
+<header><div class="kopf">
+  <div class="leiste">
+    <div class="links"><a href="../index.html" data-de="← Vorlesung" data-en="← Lecture">← Vorlesung</a><a href="../lernpfade/index.html" data-de="Lernpfade" data-en="Learning paths">Lernpfade</a><a href="../tutorials/index.html">Tutorials</a></div>
+    <div class="sprache" role="group" aria-label="Sprache / Language"><button type="button" data-l="de" aria-pressed="true">DE</button><button type="button" data-l="en" aria-pressed="false">EN</button></div>
+  </div>
+  <p class="kicker" data-de="Interaktiv · alle Kapitel" data-en="Interactive · all chapters">Interaktiv · alle Kapitel</p>
+  <h1 data-de="Widget-<span>Galerie</span>" data-en="Widget <span>gallery</span>">Widget-<span>Galerie</span></h1>
+  <p class="unter" data-de="Alle interaktiven Elemente der Folien auf einen Blick. Ein Klick auf eine Kachel öffnet die Folie mit dem Widget – dort können Sie es ausprobieren und mit „📖 Mehr dazu“ die Erklärung lesen."
+     data-en="All interactive elements of the slides at a glance. Clicking a tile opens the slide with the widget – try it out there and read the explanation with “📖 Learn more”.">Alle interaktiven Elemente der Folien auf einen Blick.</p>
+</div></header>
+<main>
+  <div class="gal-suche">
+    <input type="search" id="gal-filter" data-ph-de="Suchen, z. B. „Clustering“, „Gradient“, „Agent“ …" data-ph-en="Search, e.g. “clustering”, “gradient”, “agent” …">
+    <span id="gal-anzahl"></span>
+  </div>
+  <div id="gal-liste"></div>
+</main>
+<footer data-de="Grundlagen der Künstlichen Intelligenz · Widget-Galerie · Texte und eigene Abbildungen: &lt;a href='https://creativecommons.org/licenses/by/4.0/deed.de'&gt;CC BY 4.0&lt;/a&gt; · Vorschaubilder erzeugt mit tools/galerie.py"
+        data-en="Foundations of Artificial Intelligence · Widget gallery · Text and own figures: &lt;a href='https://creativecommons.org/licenses/by/4.0/'&gt;CC BY 4.0&lt;/a&gt; · Previews generated with tools/galerie.py">Grundlagen der Künstlichen Intelligenz · Widget-Galerie</footer>
+<script src="../kurs.js"></script>
+<script src="widgets.js"></script>
+<script>
+const KAPITEL = ["Was ist KI?|What is AI?", "Modellbildung & Maschinelles Lernen|Modelling & machine learning", "Daten & Training|Data & training",
+  "Unüberwachtes Lernen|Unsupervised learning", "Überwachtes Lernen|Supervised learning", "Modellbewertung|Model evaluation",
+  "Neuronale Netze|Neural networks", "Convolutional Neural Networks|Convolutional neural networks", "Sequenzen & Transformer|Sequences & transformers",
+  "LLMs, RAG & KI-Agenten|LLMs, RAG & AI agents", "Modelloptimierung und Deployment|Model optimisation and deployment", "KI & Gesellschaft|AI & society"]
+  .map(t => t.split('|'));
+
+let LANG = (navigator.language || 'de').startsWith('de') ? 'de' : 'en';
+try { LANG = localStorage.getItem('uebersichtLang') || LANG; } catch (e) {}
+const LANG_URL = new URLSearchParams(location.search).get('lang');   // ?lang=de|en hat Vorrang
+if (LANG_URL === 'de' || LANG_URL === 'en') { LANG = LANG_URL; try { localStorage.setItem('uebersichtLang', LANG); } catch (e) {} }
+document.documentElement.lang = LANG;
+document.querySelectorAll('[data-de]').forEach(e => { e.innerHTML = e.dataset[LANG]; });
+document.querySelectorAll('.sprache button').forEach(b => {
+  b.setAttribute('aria-pressed', b.dataset.l === LANG);
+  b.onclick = () => { try { localStorage.setItem('uebersichtLang', b.dataset.l); } catch (e) {} location.search = '?lang=' + b.dataset.l; };
+});
+const en = LANG === 'en', L = en ? 1 : 0;
+const filter = document.getElementById('gal-filter'), liste = document.getElementById('gal-liste'), anzahl = document.getElementById('gal-anzahl');
+filter.placeholder = filter.dataset[en ? 'phEn' : 'phDe'];
+
+function zeigen() {
+  const q = filter.value.trim().toLowerCase();
+  const passt = w => !q || [w[LANG].titel, w.typ, KAPITEL[w.kapitel - 1][L]].join(' ').toLowerCase().includes(q);
+  const daten = (window.GALERIE || []).filter(passt);
+  liste.innerHTML = '';
+  anzahl.textContent = `${daten.length} ${en ? 'widgets' : 'Widgets'}`;
+  if (!daten.length) { liste.innerHTML = `<p class="gal-leer">${en ? 'No widget found.' : 'Kein Widget gefunden.'}</p>`; return; }
+  [...new Set(daten.map(w => w.kapitel))].forEach(k => {
+    const g = document.createElement('section'); g.className = 'gal-gruppe';
+    g.innerHTML = `<h2>${en ? 'Chapter' : 'Kapitel'} ${k}<span>${KAPITEL[k - 1][L]}</span></h2><div class="gal-gitter"></div>`;
+    daten.filter(w => w.kapitel === k).forEach(w => {
+      const t = w[LANG], a = document.createElement('a');
+      a.className = 'gal-kachel'; a.href = t.link;
+      a.innerHTML = `<div class="gal-bild"><img src="${t.bild}" alt="" loading="lazy"></div>
+        <div class="gal-text"><h3></h3><div class="gal-meta">${en ? 'Chapter' : 'Kapitel'} ${k} · ${KAPITEL[k - 1][L]}</div>
+        <div class="gal-los">${en ? 'Open slide ▶' : 'Zur Folie ▶'}</div></div>`;
+      const titel = t.titel.replace(/^(Interaktiv|Interactive):\s*/, '');
+      a.querySelector('h3').textContent = /^k-/.test(titel) ? titel : titel[0].toUpperCase() + titel.slice(1);
+      g.querySelector('.gal-gitter').append(a);
+    });
+    liste.append(g);
+  });
+}
+filter.addEventListener('input', zeigen);
+zeigen();
+
+/* ---------- KI-Tutor (aus widgets.js, Kursmodus) wie bei Lernpfaden und Tutorials ---------- */
+window.KI_KURSMODUS = true;
+window.KI_ROOT = '../';
+window.KI_KURS = KAPITEL.map((t, i) => ({ nr: i + 1, de: t[0], en: t[1], tde: '', ten: '', fertig: true }));
+(function () { const s = document.createElement('script'); s.src = '../kapitel01/widgets.js'; document.body.append(s); })();
+</script>
+</body>
+</html>
