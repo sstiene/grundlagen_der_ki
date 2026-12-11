@@ -1110,17 +1110,58 @@ Beim **Online-Dienst** steckt das Modell hinter einer Programmierschnittstelle (
 
 ## Edge und Cloud zusammen
 
+::: {.content-visible when-format="revealjs"}
+::: {.r-stack .fig-h380}
 ```{python}
 #| fig-align: center
-backend_fig(L, figsize=(12, 4.6))
+backend_fig(L, figsize=(12, 4.3), schritt=0)
 ```
 
-- **① Echtzeit** bleibt auf der Maschine: Kamera → Engine → Ventile, ganz ohne Netz
-- **② Daten** gehen gepuffert ins Backend: prüfen, versionieren, trainieren, registrieren
-- **③ Modelle** kommen als Update zurück – die alte Version bleibt als Rückfall
+::: {.fragment fragment-index=1}
+```{python}
+#| fig-align: center
+backend_fig(L, figsize=(12, 4.3), schritt=1)
+```
+:::
+
+::: {.fragment fragment-index=2}
+```{python}
+#| fig-align: center
+backend_fig(L, figsize=(12, 4.3), schritt=2)
+```
+:::
+
+::: {.fragment fragment-index=3}
+```{python}
+#| fig-align: center
+backend_fig(L, figsize=(12, 4.3), schritt=3)
+```
+:::
+
+::: {.fragment fragment-index=4}
+```{python}
+#| fig-align: center
+backend_fig(L, figsize=(12, 4.3), schritt=4)
+```
+:::
+:::
+:::
+
+::: {.content-hidden when-format="revealjs"}
+```{python}
+#| fig-align: center
+backend_fig(L, figsize=(12, 4.3))
+```
+:::
+
+| [**① Echtzeit** auf der Maschine: Kamera → Engine → Ventile, ohne Netz]{.fragment fragment-index=1}
+| [**② Daten** gepuffert ins Backend: prüfen, versionieren, trainieren]{.fragment fragment-index=2}
+| [**③ Modelle** als Update zurück – die alte Version bleibt als Rückfall]{.fragment fragment-index=3}
+| [**④ Apps** ohne harte Echtzeit nutzen den Inferenzdienst im Backend]{.fragment fragment-index=4}
+
 
 ::: {.vertiefung}
-Die Abbildung zeigt eine typische **hybride Architektur** für eine vernetzte Landmaschine (schematisch). Die Nummern ①–③ markieren die drei Wege: Echtzeit auf der Maschine, Daten ins Backend, Modelle zurück auf die Maschine. Auf der **Maschine** läuft die zeitkritische Inferenz: Kamera → Engine → Ventile, ganz ohne Netz. Daneben puffert die Maschine Bilder und Protokolle und lädt sie hoch, sobald eine Verbindung besteht – auf dem Feld ist das Netz oft lückenhaft. Ein **Update-Agent** empfängt neue Modelle und installiert sie ausfallsicher (nächste Folien).
+Die Abbildung zeigt eine typische **hybride Architektur** für eine vernetzte Landmaschine (schematisch). Die Nummern ①–④ markieren die vier Wege: Echtzeit auf der Maschine, Daten ins Backend, Modelle zurück auf die Maschine und ein Inferenzdienst im Backend für Apps. Auf der **Maschine** läuft die zeitkritische Inferenz: Kamera → Engine → Ventile, ganz ohne Netz. Daneben puffert die Maschine Bilder und Protokolle und lädt sie hoch, sobald eine Verbindung besteht – auf dem Feld ist das Netz oft lückenhaft. Ein **Update-Agent** empfängt neue Modelle und installiert sie ausfallsicher (nächste Folien).
 
 Im **Backend** (Cloud oder eigenes Rechenzentrum) laufen die Bausteine aus dem Widget: Ingest, Datenspeicher mit Versionierung, Trainingspipeline, Registry, Monitoring und ein **OTA-Server**, der Updates an die Flotte verteilt. Für Anwendungen ohne harte Echtzeit – etwa die Auswertung von Drohnenbildern in einer Farmmanagement-App – gibt es einen **Inferenzdienst**: Das Modell läuft in Containern, die je nach Last automatisch mehr oder weniger werden (z. B. mit Kubernetes); ein **API-Gateway** davor übernimmt Anmeldung, Zugriffsrechte und Lastverteilung. Für den Inferenzdienst gibt es spezialisierte Server wie NVIDIA Triton (heute „Dynamo-Triton“) oder KServe, die mehrere Modelle gleichzeitig bereitstellen, Anfragen zu Batches bündeln und Metriken für das Monitoring liefern.
 

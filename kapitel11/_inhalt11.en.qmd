@@ -1110,17 +1110,58 @@ In an **online service** the model sits behind an application programming interf
 
 ## Edge and cloud together
 
+::: {.content-visible when-format="revealjs"}
+::: {.r-stack .fig-h380}
 ```{python}
 #| fig-align: center
-backend_fig(L, figsize=(12, 4.6))
+backend_fig(L, figsize=(12, 4.3), schritt=0)
 ```
 
-- **① Real time** stays on the machine: camera → engine → valves, entirely without network
-- **② Data** go to the backend via a buffer: check, version, train, register
-- **③ Models** come back as an update – the old version stays as a fallback
+::: {.fragment fragment-index=1}
+```{python}
+#| fig-align: center
+backend_fig(L, figsize=(12, 4.3), schritt=1)
+```
+:::
+
+::: {.fragment fragment-index=2}
+```{python}
+#| fig-align: center
+backend_fig(L, figsize=(12, 4.3), schritt=2)
+```
+:::
+
+::: {.fragment fragment-index=3}
+```{python}
+#| fig-align: center
+backend_fig(L, figsize=(12, 4.3), schritt=3)
+```
+:::
+
+::: {.fragment fragment-index=4}
+```{python}
+#| fig-align: center
+backend_fig(L, figsize=(12, 4.3), schritt=4)
+```
+:::
+:::
+:::
+
+::: {.content-hidden when-format="revealjs"}
+```{python}
+#| fig-align: center
+backend_fig(L, figsize=(12, 4.3))
+```
+:::
+
+| [**① Real time** on the machine: camera → engine → valves, no network]{.fragment fragment-index=1}
+| [**② Data** via a buffer to the backend: check, version, train]{.fragment fragment-index=2}
+| [**③ Models** back as an update – the old version stays as a fallback]{.fragment fragment-index=3}
+| [**④ Apps** without hard real time use the inference service in the backend]{.fragment fragment-index=4}
+
 
 ::: {.vertiefung}
-The figure shows a typical **hybrid architecture** for a connected agricultural machine (schematic). The numbers ①–③ mark the three paths: real time on the machine, data to the backend, models back to the machine. The time-critical inference runs on the **machine**: camera → engine → valves, entirely without network. Alongside, the machine buffers images and logs and uploads them whenever a connection is available – in the field the network is often patchy. An **update agent** receives new models and installs them in a fail-safe way (next slides).
+The figure shows a typical **hybrid architecture** for a connected agricultural machine (schematic). The numbers ①–④ mark the four paths: real time on the machine, data to the backend, models back to the machine and an inference service in the backend for apps. The time-critical inference runs on the **machine**: camera → engine → valves, entirely without network. Alongside, the machine buffers images and logs and uploads them whenever a connection is available – in the field the network is often patchy. An **update agent** receives new models and installs them in a fail-safe way (next slides).
 
 The **backend** (cloud or own data centre) runs the blocks from the widget: ingest, data storage with versioning, training pipeline, registry, monitoring and an **OTA server** that distributes updates to the fleet. For applications without hard real-time requirements – such as analysing drone images in a farm management app – there is an **inference service**: the model runs in containers whose number grows or shrinks automatically with the load (e.g. with Kubernetes); an **API gateway** in front handles authentication, access rights and load balancing. Specialised servers such as NVIDIA Triton (now “Dynamo-Triton”) or KServe serve several models at once, group requests into batches and provide metrics for monitoring.
 

@@ -759,48 +759,61 @@ def system_fig(lang='de', figsize=(10, 3.4)):
 
 # ------------------------------------------------------------------ 11.8 Hybride Architektur Edge + Cloud
 @_show
-def backend_fig(lang='de', figsize=(12, 4.6)):
+def backend_fig(lang='de', figsize=(12, 4.6), schritt=None):
+    """Hybride Edge-Cloud-Architektur. schritt=0…4 zeichnet nur die Wege ①…④ bis zu diesem Schritt
+    (für das schrittweise Einblenden auf der Folie); None = vollständiges Bild."""
     fig, ax = plt.subplots(figsize=figsize)
     ax.set_xlim(0, 24); ax.set_ylim(0, 9.2); ax.axis('off')
-    # Maschine (Edge)
+    zeig = lambda k: schritt is None or k <= schritt
+    def B(k, *a, **kw):
+        if zeig(k): _box(ax, *a, **kw)
+    def A(k, *a, **kw):
+        if zeig(k): _arrow(ax, *a, **kw)
+    def T(k, *a, **kw):
+        if zeig(k): ax.text(*a, **kw)
+    # Rahmen: Maschine, Verbindung, Backend (immer sichtbar)
     ax.add_patch(FancyBboxPatch((0.2, 0.3), 7.0, 8.4, boxstyle='round,pad=0.02,rounding_size=0.25', fc='#f2fbfe', ec=CYAN, lw=2))
     ax.text(3.7, 8.25, _de(lang, 'Maschine (Edge)', 'machine (edge)'), ha='center', fontsize=13, fontweight='bold', color='#0d5c85')
-    _box(ax, 0.6, 6.3, 2.4, 1.2, _de(lang, 'Kamera', 'camera'), GREY, fs=11)
-    _box(ax, 3.6, 6.3, 3.2, 1.2, _de(lang, 'Inferenz\nEngine v5', 'inference\nengine v5'), ORANGE, fs=11)
-    _box(ax, 3.6, 4.4, 2.3, 1.1, _de(lang, 'Ventile', 'valves'), GREEN, fs=11)
-    _box(ax, 0.6, 2.4, 2.8, 1.4, _de(lang, 'Puffer:\nBilder, Logs', 'buffer:\nimages, logs'), BLUE, fs=10.5)
-    _box(ax, 3.9, 0.7, 2.9, 1.5, _de(lang, 'Update-Agent\nSlot A | B', 'update agent\nslot A | B'), PURPLE, fs=10.5)
-    _arrow(ax, (3.0, 6.9), (3.6, 6.9)); _arrow(ax, (4.75, 6.3), (4.75, 5.5))
-    _arrow(ax, (4.2, 6.3), (2.2, 3.8), color='#888', lw=1.2, ms=10)
-    _arrow(ax, (6.4, 2.2), (6.4, 6.3), color=PURPLE, lw=1.2, ms=10, style='-|>')
-    # Verbindung
     ax.add_patch(Rectangle((7.6, 0.3), 2.2, 8.4, fc='#fafafa', ec='none'))
     ax.text(8.7, 7.9, _de(lang, 'Mobilfunk,\nWLAN am\nHof – oft\nunter-\nbrochen', 'mobile,\nfarm Wi-Fi –\noften\ninter-\nrupted'),
             ha='center', va='top', fontsize=9.5, color='#666')
-    # Cloud
     ax.add_patch(FancyBboxPatch((10.2, 0.3), 13.6, 8.4, boxstyle='round,pad=0.02,rounding_size=0.25', fc='#fff8f0', ec=ORANGE, lw=2))
     ax.text(17.0, 8.25, _de(lang, 'Cloud / Rechenzentrum (Backend)', 'cloud / data centre (backend)'), ha='center', fontsize=13, fontweight='bold', color='#a85a12')
-    _box(ax, 10.6, 5.9, 3.4, 1.5, 'Ingest', BLUE, fs=11)
-    _box(ax, 14.6, 5.9, 3.6, 1.5, _de(lang, 'Data Lake +\nVersionierung', 'data lake +\nversioning'), BLUE, fs=10.5)
-    _box(ax, 18.8, 5.9, 4.6, 1.5, _de(lang, 'Trainings-Pipeline\n+ Tracking', 'training pipeline\n+ tracking'), PURPLE, fs=10.5)
-    _box(ax, 18.8, 3.4, 4.6, 1.5, 'Model Registry', PURPLE, fs=11)
-    _box(ax, 14.6, 3.4, 3.6, 1.5, _de(lang, 'OTA-Server\n(Rollout)', 'OTA server\n(rollout)'), PURPLE, fs=10.5)
-    _box(ax, 10.6, 3.4, 3.4, 1.5, 'Monitoring', GREEN, fs=11)
-    _box(ax, 10.6, 0.8, 3.4, 1.6, _de(lang, 'API-Gateway', 'API gateway'), GREY, fs=11)
-    _box(ax, 14.6, 0.8, 3.6, 1.6, _de(lang, 'Inferenzdienst\n(Container, skaliert)', 'inference service\n(containers, scaled)'), ORANGE, fs=10)
-    _box(ax, 18.8, 0.8, 4.6, 1.6, _de(lang, 'App / Farmmanagement:\nDrohnenbilder, Karten', 'app / farm management:\ndrone images, maps'), CYAN, fs=10)
-    _arrow(ax, (3.4, 3.1), (10.6, 6.6), color=BLUE)
-    ax.text(6.9, 5.35, _de(lang, 'Bilder, Logs', 'images, logs'), fontsize=10, color=BLUE, rotation=25)
-    _arrow(ax, (14.0, 6.65), (14.6, 6.65)); _arrow(ax, (18.2, 6.65), (18.8, 6.65))
-    _arrow(ax, (21.1, 5.9), (21.1, 4.9)); _arrow(ax, (18.8, 4.15), (18.2, 4.15), color=PURPLE)
-    _arrow(ax, (15.2, 3.4), (6.8, 1.9), color=PURPLE)
-    ax.text(8.7, 0.8, _de(lang, 'Modell-\nupdate', 'model\nupdate'), fontsize=10, color=PURPLE, ha='center')
-    _arrow(ax, (12.3, 5.9), (12.3, 4.9), color=GREEN, lw=1.2, ms=10)
-    _arrow(ax, (18.8, 1.6), (18.2, 1.6), style='<|-|>'); _arrow(ax, (14.6, 1.6), (14.0, 1.6), style='<|-|>')
-    _arrow(ax, (19.6, 3.4), (17.6, 2.4), color=PURPLE, lw=1.1, ms=9)
-    for nr, (x, y), c in (('1', (3.3, 7.85), ORANGE), ('2', (9.75, 6.2), BLUE), ('3', (8.7, 2.85), PURPLE)):   # die drei Wege, siehe Folientext
-        ax.add_patch(Circle((x, y), 0.33, fc='white', ec=c, lw=1.8, zorder=6))
-        ax.text(x, y - 0.02, nr, ha='center', va='center', fontsize=10.5, fontweight='bold', color=c, zorder=7)
+    # ① Echtzeit auf der Maschine
+    B(1, 0.6, 6.3, 2.4, 1.2, _de(lang, 'Kamera', 'camera'), GREY, fs=11)
+    B(1, 3.6, 6.3, 3.2, 1.2, _de(lang, 'Inferenz\nEngine v5', 'inference\nengine v5'), ORANGE, fs=11)
+    B(1, 3.6, 4.4, 2.3, 1.1, _de(lang, 'Ventile', 'valves'), GREEN, fs=11)
+    A(1, (3.0, 6.9), (3.6, 6.9)); A(1, (4.75, 6.3), (4.75, 5.5))
+    # ② Daten ins Backend: puffern, hochladen, versionieren, trainieren, registrieren, überwachen
+    B(2, 0.6, 2.4, 2.8, 1.4, _de(lang, 'Puffer:\nBilder, Logs', 'buffer:\nimages, logs'), BLUE, fs=10.5)
+    A(2, (4.2, 6.3), (2.2, 3.8), color='#888', lw=1.2, ms=10)
+    A(2, (3.4, 3.1), (10.6, 6.6), color=BLUE)
+    T(2, 6.9, 5.35, _de(lang, 'Bilder, Logs', 'images, logs'), fontsize=10, color=BLUE, rotation=25)
+    B(2, 10.6, 5.9, 3.4, 1.5, 'Ingest', BLUE, fs=11)
+    B(2, 14.6, 5.9, 3.6, 1.5, _de(lang, 'Data Lake +\nVersionierung', 'data lake +\nversioning'), BLUE, fs=10.5)
+    B(2, 18.8, 5.9, 4.6, 1.5, _de(lang, 'Trainings-Pipeline\n+ Tracking', 'training pipeline\n+ tracking'), PURPLE, fs=10.5)
+    B(2, 18.8, 3.4, 4.6, 1.5, 'Model Registry', PURPLE, fs=11)
+    B(2, 10.6, 3.4, 3.4, 1.5, 'Monitoring', GREEN, fs=11)
+    A(2, (14.0, 6.65), (14.6, 6.65)); A(2, (18.2, 6.65), (18.8, 6.65)); A(2, (21.1, 5.9), (21.1, 4.9))
+    A(2, (12.3, 5.9), (12.3, 4.9), color=GREEN, lw=1.2, ms=10)
+    # ③ Modelle zurück auf die Maschine
+    B(3, 14.6, 3.4, 3.6, 1.5, _de(lang, 'OTA-Server\n(Rollout)', 'OTA server\n(rollout)'), PURPLE, fs=10.5)
+    B(3, 3.9, 0.7, 2.9, 1.5, _de(lang, 'Update-Agent\nSlot A | B', 'update agent\nslot A | B'), PURPLE, fs=10.5)
+    A(3, (18.8, 4.15), (18.2, 4.15), color=PURPLE)
+    A(3, (15.2, 3.4), (6.8, 1.9), color=PURPLE)
+    T(3, 8.7, 0.8, _de(lang, 'Modell-\nupdate', 'model\nupdate'), fontsize=10, color=PURPLE, ha='center')
+    A(3, (6.4, 2.2), (6.4, 6.3), color=PURPLE, lw=1.2, ms=10, style='-|>')
+    # ④ Inferenzdienst im Backend für Apps ohne harte Echtzeit
+    B(4, 10.6, 0.8, 3.4, 1.6, _de(lang, 'API-Gateway', 'API gateway'), GREY, fs=11)
+    B(4, 14.6, 0.8, 3.6, 1.6, _de(lang, 'Inferenzdienst\n(Container, skaliert)', 'inference service\n(containers, scaled)'), ORANGE, fs=10)
+    B(4, 18.8, 0.8, 4.6, 1.6, _de(lang, 'App / Farmmanagement:\nDrohnenbilder, Karten', 'app / farm management:\ndrone images, maps'), CYAN, fs=10)
+    A(4, (18.8, 1.6), (18.2, 1.6), style='<|-|>'); A(4, (14.6, 1.6), (14.0, 1.6), style='<|-|>')
+    A(4, (19.6, 3.4), (17.6, 2.4), color=PURPLE, lw=1.1, ms=9)
+    # Nummern der Wege, siehe Folientext
+    for k, (x, y), c in ((1, (3.3, 7.85), ORANGE), (2, (9.75, 6.2), BLUE), (3, (8.7, 2.85), PURPLE), (4, (14.3, 2.75), '#0a7fb0')):
+        if zeig(k):
+            ax.add_patch(Circle((x, y), 0.33, fc='white', ec=c, lw=1.8, zorder=6))
+            ax.text(x, y - 0.02, str(k), ha='center', va='center', fontsize=10.5, fontweight='bold', color=c, zorder=7)
     fig.tight_layout()
 
 
